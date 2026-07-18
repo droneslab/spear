@@ -223,10 +223,16 @@ For realistic `--beacon` replay, recorded-path rendering preserves render
 history by default and performs the same startup warmup used by realistic live
 teleop so Lumen/temporal lighting behaves like the live beacon session. Pass
 `--disable-render-history` after `--` only when deliberately requesting
-deterministic camera-cut captures. The replay metadata records the startup
-warmup, post-process volume inheritance, and JSON-safe runtime lighting
-readbacks. Current replay output is RGB-only; depth and semantic/object-ID
-descriptors are present in the path schema for future renderer wiring.
+deterministic camera-cut captures. In auto RGB mode, realistic beacon replay
+captures the live game viewport with Unreal `HighResShot` so replayed frames use
+the same post-process path as live teleop; default/non-beacon replay uses the
+scene-capture sensor path. Override this explicitly with
+`--rgb-capture-source viewport` or `--rgb-capture-source scene-capture` after
+`--` when comparing capture paths. The replay metadata records the startup
+warmup, post-process volume inheritance, selected RGB source, viewport
+screenshot diagnostics, and JSON-safe runtime lighting readbacks. Current replay
+output is RGB-only; depth and semantic/object-ID descriptors are present in the
+path schema for future renderer wiring.
 
 ## Running the flashlight orbit collection workflow
 

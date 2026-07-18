@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "95707e2a-32a5-4778-872e-27586bb44112",
+  "trace_id": "42f2918f-a427-4c03-891a-427cbf80f259",
+  "parent_packet_id": "f2d6db9d-6ff2-489d-9fe8-9386e787a65e",
+  "created_at": "2026-07-18T21:55:09Z",
+  "from_agent": "tower",
+  "to_agent": "git-master",
+  "task_type": "git",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Check in repeat viewport capture doc follow-up",
+  "objective": "Commit the small durable-doc follow-up created by Scribe after the teach-repeat/beacon replay feature commit.",
+  "instructions": [
+    "The user authorized checking in the current new features in this turn. This follow-up is part of that check-in: Scribe updated docs/running_our_example_applications.md and docs/world_ledger.md after reviewing the feature commit.",
+    "Inspect status first. Stage and commit only the Scribe documentation follow-up and the directly relevant lightweight packet/result artifacts if appropriate; do not stage .control-tower/runs outputs or licensed/generated assets.",
+    "Use a concise commit message such as 'Document repeat viewport capture behavior'."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      "docs/running_our_example_applications.md",
+      "docs/world_ledger.md"
+    ],
+    "artifacts": [
+      "Durable docs now state that realistic beacon repeat auto RGB uses live viewport HighResShot capture, while default/non-beacon repeat uses scene-capture unless --rgb-capture-source overrides it."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/scribe-103925d1-c512-4b38-b83b-aab18c73d64d-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "ResultPacket with commit hash, files committed, checks run, and final status."
+  ],
+  "definition_of_done": [
+    "The Scribe doc follow-up is committed or a concrete blocker is reported."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/scribe-103925d1-c512-4b38-b83b-aab18c73d64d-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/scribe-103925d1-c512-4b38-b83b-aab18c73d64d-result.json",
+    "seed_result_agent": "scribe",
+    "seed_result_status": "success"
+  }
+}

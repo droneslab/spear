@@ -28,6 +28,8 @@ spear live infinigen_189cc130_realistic --default
 spear live shopping_mall_scene --dry-run
 spear live public_parking --dry-run
 spear live industrial_studio --dry-run
+spear record shopping_mall_scene --default --dry-run
+spear repeat examples/flashlight/teleop_camera_path.json --beacon --dry-run
 spear orbit render cafeteria_500sqft_v2_flashlight_validation_dark
 ```
 
