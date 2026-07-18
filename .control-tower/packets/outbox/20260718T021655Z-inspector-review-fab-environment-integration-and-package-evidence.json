@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "27d644fc-3aea-4123-a1b2-ce3da66d1ce2",
+  "trace_id": "7517479b-500f-4283-9ee0-701d92279461",
+  "parent_packet_id": "builder-08b0e521-8990-4402-a2de-7e6eb0739963-result",
+  "created_at": "2026-07-18T02:16:55Z",
+  "from_agent": "tower",
+  "to_agent": "inspector",
+  "task_type": "review",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Review Fab environment integration and package evidence",
+  "objective": "Review the public_parking and industrial_studio SPEAR integration after Builder ledger update and Experimenter cook/smoke verification.",
+  "instructions": [
+    "Review docs/environment_ledger.json and tests/test_spear_launcher.py changes for correctness and consistency with the Experimenter cook result.",
+    "Verify that public_parking and industrial_studio aliases are present, live dry-runs resolve with --map-path, and the active package metadata matches sha256 19bfd7e93c83032890888ec7fbfa9cd51a72cb1114feee78bf4f12f885c2e89b, size 4740691081, entry_count 17471, target_count 10.",
+    "Confirm ignored licensed Fab content and generated Unreal pak/staged/build outputs remain ignored and are not included in tracked product files.",
+    "Check for regression risks in tests and ledger schema; surface any blockers before we report completion.",
+    "Do not commit or stage anything."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      "docs/environment_ledger.json",
+      "tests/test_spear_launcher.py"
+    ],
+    "artifacts": [
+      "2026-07-18 full-ledger local Linux package version full_ledger_local_fab_public_parking_industrial_studio_linux_2026-07-18 is now the ledger active package; archive/staged paks match sha256 19bfd7e93c83032890888ec7fbfa9cd51a72cb1114feee78bf4f12f885c2e89b, size 4740691081, entry_count 17471.",
+      "public_parking and industrial_studio launcher-style live readiness passed, but visual quality, navigation, collision, and image-capture validation remain pending; public_parking simple collision remains unresolved."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/experimenter-a47ddebe-7c84-4e40-96c2-0e8cfe290cd4-result.json",
+      ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.json",
+      ".control-tower/packets/inbox/builder-08b0e521-8990-4402-a2de-7e6eb0739963-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "Review findings with severity, validations run, git/ignore risk summary, and recommendation on whether this is ready for user handoff."
+  ],
+  "definition_of_done": [
+    "Inspector has reviewed changed tracked files and relevant run evidence; re-ran or spot-checked validation commands as appropriate; reports any findings first."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/builder-08b0e521-8990-4402-a2de-7e6eb0739963-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/builder-08b0e521-8990-4402-a2de-7e6eb0739963-result.json",
+    "seed_result_agent": "builder",
+    "seed_result_status": "success"
+  }
+}

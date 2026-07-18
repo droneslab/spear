@@ -1,0 +1,10 @@
+/Game/SPEAR/Scenes/apartment_0000/Maps/apartment_0000
+/Game/SPEAR/Scenes/infinigen_indoors_0000/Maps/infinigen_indoors_0000
+/Game/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2
+/Game/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2_flashlight_validation_dark
+/Game/SPEAR/Scenes/infinigen_1dcacf23/Maps/infinigen_1dcacf23
+/Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130
+/Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL
+/Game/Fab/Public_Parking_3D_Model/Maps/Public_Parking_3D_Model
+/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Maps/Modern_Industrial_Studio_Interior_3D_Model
+/Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic

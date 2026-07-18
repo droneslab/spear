@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "070ae8e0-3395-4558-bd6b-ba573f3ab54b",
+  "trace_id": "7517479b-500f-4283-9ee0-701d92279461",
+  "parent_packet_id": null,
+  "created_at": "2026-07-18T01:45:09Z",
+  "from_agent": "tower",
+  "to_agent": "experimenter",
+  "task_type": "unreal-map-integration",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Create local maps for public parking and industrial studio Fab models",
+  "objective": "Inspect the local Fab asset bundles Public_Parking_3D_Model and Modern_Industrial_Studio_Interior_3D_Model, identify suitable primary scene/mesh assets, create runnable local Unreal maps for each inside their ignored Fab content directories, add a PlayerStart and basic lighting/camera-spawn setup, save the maps, and report the resulting Unreal map paths for launcher integration.",
+  "instructions": [
+    "This task is authorized to create/modify local Unreal map assets under the already ignored directories cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/ and cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/. Do not stage or commit anything.",
+    "Do not move, delete, rename, or overwrite existing source asset .uasset files. If a map path already exists, inspect and preserve unless it is clearly an incomplete artifact from this run.",
+    "Use a durable run directory under .control-tower/runs and run Unreal/editor processes in a named tmux session with logs.",
+    "Candidate primary assets from filesystem names are Public_Parking_3D_Model/parking_new.uasset and Modern_Industrial_Studio_Interior_3D_Model/detailing_studio_final.uasset, but verify asset classes in Unreal before placement.",
+    "Preferred map package paths: /Game/Fab/Public_Parking_3D_Model/Maps/Public_Parking_3D_Model and /Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Maps/Modern_Industrial_Studio_Interior_3D_Model, unless Unreal path constraints require a better variant.",
+    "Place primary geometry at/near world origin, ensure it is visible, add PlayerStart at a reasonable elevated/offset location facing the asset, add simple movable lighting if needed, and save maps.",
+    "Validate by loading each created map in Unreal/editor command context and reporting actor counts, asset class, approximate bounds, PlayerStart transform, light counts, and any collision/scale risks.",
+    "If map creation is blocked because the asset is not placeable or the editor cannot run due an unrelated existing process, return partial/blocked with exact blocker and logs; do not terminate unrelated processes."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      "cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model",
+      "cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model"
+    ],
+    "artifacts": [],
+    "references": []
+  },
+  "expected_outputs": [
+    "Created local .umap paths and Unreal map paths",
+    "Primary asset class and bounds for each environment",
+    "PlayerStart/light setup details",
+    "Run directory, tmux attach command, log paths, validation status"
+  ],
+  "definition_of_done": [
+    "Both maps are saved and load-validated, or blockers are explicit and actionable"
+  ],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

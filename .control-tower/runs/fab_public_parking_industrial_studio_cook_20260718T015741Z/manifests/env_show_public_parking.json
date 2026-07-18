@@ -1,0 +1,40 @@
+{
+  "alias": "public_parking",
+  "display_name": "Public Parking 3D Model",
+  "unreal_map_path": "/Game/Fab/Public_Parking_3D_Model/Maps/Public_Parking_3D_Model",
+  "local_umap_path": "cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/Maps/Public_Parking_3D_Model.umap",
+  "category": "local-licensed-fab",
+  "status": "needs-runtime-visual-validation",
+  "source": "Local licensed Fab Public Parking 3D Model content under Content/Fab/Public_Parking_3D_Model. Source assets and map payloads are intentionally ignored and must remain uncommitted.",
+  "created_or_imported_date": "local map created and load-validated 2026-07-18",
+  "last_cooked_date": null,
+  "package_version": "local_fab_public_parking_created_not_cooked_2026-07-18",
+  "cook_artifacts": [
+    ".control-tower/runs/fab_public_parking_industrial_studio_maps_20260718T014607Z/validation_report.json",
+    ".control-tower/runs/fab_public_parking_industrial_studio_maps_20260718T014607Z/logs/editor_create_validate.log"
+  ],
+  "validation": {
+    "summary": "Local Fab public parking map created from primary StaticMesh /Game/Fab/Public_Parking_3D_Model/parking_new, with Setup_PlayerStart, Setup_DirectionalLight, Setup_SkyLight, and Setup_Fill_PointLight added. Editor load validation succeeded on 2026-07-18.",
+    "runtime_visual_validation": "needs-validation",
+    "local_content_guard": "cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/ is ignored so licensed .uasset, .umap, and media payloads are not staged by broad git add.",
+    "asset_counts": {
+      "validated_actor_count": 5,
+      "static_mesh_actors": 1,
+      "player_starts": 1,
+      "directional_lights": 1,
+      "sky_lights": 1,
+      "point_lights": 1
+    }
+  },
+  "recommended_settings": {
+    "live": "default",
+    "map_argument_preference": "--map-path"
+  },
+  "notes": [
+    "Use map-path launcher semantics because flashlight scripts do not expose a public --map alias for this licensed local Fab scene.",
+    "Do not move, import, rename, delete, modify, stage, or commit files under cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/.",
+    "This map has not been cooked into a distributable package; keep any future generated paks, staged builds, and inventories local-only.",
+    "Experimenter reported simple_collision_count=0 for parking_new despite component collision being enabled; add or verify collision separately if walking, physics, or navmesh collision matters.",
+    "Recommended dry run: spear live public_parking --dry-run"
+  ]
+}

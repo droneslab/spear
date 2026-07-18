@@ -1,28 +1,34 @@
 {
   "schema_version": "1.0.0",
-  "default_package_version": "full_ledger_plus_infinigen_189cc130_table_lamp_repositioned_screen_off_linux_2026-07-13",
+  "default_package_version": "full_ledger_local_fab_public_parking_industrial_studio_linux_2026-07-18",
   "active_package": {
-    "package_version": "full_ledger_plus_infinigen_189cc130_table_lamp_repositioned_screen_off_linux_2026-07-13",
-    "run_id": "infinigen_189cc130_table_lamp_only_20260714T002136Z",
-    "finished_at": "2026-07-14T00:59:41Z",
+    "package_version": "full_ledger_local_fab_public_parking_industrial_studio_linux_2026-07-18",
+    "run_id": "fab_public_parking_industrial_studio_cook_20260718T015741Z",
+    "finished_at": "2026-07-18T02:11:30Z",
     "uat_exit_status": 0,
     "verify_exit_status": 0,
-    "ledger_target_count": 5,
-    "coverage_summary": "Full-ledger Linux package cooked on 2026-07-13 with the non-licensed SPEAR/Infinigen environments, plus the edited infinigen_189cc130 table-lamp screen-off map.",
+    "ledger_target_count": 10,
+    "coverage_summary": "Full runnable ledger Linux package cooked on 2026-07-18 with all 10 scoped map entries present, including local licensed Fab public_parking and industrial_studio maps. Archive and staged paks match; generated paks, staged builds, and inventories remain local-only licensed evidence.",
     "archive_pak": "cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
     "staged_pak": "cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
-    "sha256": "4b9dc32d6c02ddad8093695f629f0428b0a1595822efbd8ecaac895ad94d53fa",
-    "size_bytes": 5259388196,
-    "verification_artifact": ".control-tower/runs/infinigen_189cc130_table_lamp_only_20260714T002136Z/verification_summary.txt",
-    "validation_caveat": "This package predates the source-tree pruning. Recook after the purge before using package coverage as clean sharing evidence.",
-    "source_tree_scene_dirs": [
+    "sha256": "19bfd7e93c83032890888ec7fbfa9cd51a72cb1114feee78bf4f12f885c2e89b",
+    "size_bytes": 4740691081,
+    "entry_count": 17471,
+    "verification_artifact": ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.json",
+    "coverage_artifact": ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/coverage_table.md",
+    "validation_caveat": "Launcher-style live readiness passed for public_parking and industrial_studio only. Visual quality, navigation, collision, and image-capture validation remain pending; public_parking simple collision remains a caveat.",
+    "target_aliases": [
       "apartment_0000",
+      "infinigen_indoors_0000",
       "cafeteria_500sqft_v2",
-      "infinigen_189cc130",
+      "cafeteria_500sqft_v2_flashlight_validation_dark",
       "infinigen_1dcacf23",
-      "infinigen_indoors_0000"
-    ],
-    "source_tree_runnable_count": 7
+      "infinigen_189cc130",
+      "shopping_mall_scene",
+      "public_parking",
+      "industrial_studio",
+      "infinigen_189cc130_realistic"
+    ]
   },
   "environments": [
     {
@@ -34,8 +40,8 @@
       "status": "usable",
       "source": "Bundled SPEAR scene with materials/textures under Content/SPEAR/Scenes/apartment_0000",
       "created_or_imported_date": "pre-existing",
-      "last_cooked_date": "2026-07-16",
-      "package_version": "infinigen_189cc130_realistic_lampfix_linux_2026-07-16",
+      "last_cooked_date": "2026-07-18",
+      "package_version": "full_ledger_local_fab_public_parking_industrial_studio_linux_2026-07-18",
       "cook_artifacts": [
         ".control-tower/runs/full_ledger_linux_package_20260710T175718Z/verification_summary.txt",
         ".control-tower/runs/infinigen_1dcacf23_user_edit_cook_20260713T010326Z/verification_summary.txt",
@@ -49,7 +55,9 @@
         ".control-tower/runs/cook_infinigen_189cc130_realistic_neutral_20260716T1103/verification_summary.json",
         ".control-tower/runs/cook_infinigen_189cc130_realistic_lampfix_20260716T1122/logs/cook_package.log",
         ".control-tower/runs/cook_infinigen_189cc130_realistic_lampfix_20260716T1122/verification_summary.txt",
-        ".control-tower/runs/cook_infinigen_189cc130_realistic_lampfix_20260716T1122/verification_summary.json"
+        ".control-tower/runs/cook_infinigen_189cc130_realistic_lampfix_20260716T1122/verification_summary.json",
+        ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.json",
+        ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.txt"
       ],
       "validation": {
         "summary": "Textured upstream SPEAR apartment scene.",
@@ -61,19 +69,21 @@
       },
       "notes": [
         "Good reference for packaged self-contained SPEAR worlds.",
-        "Included in the focused 2026-07-16 Linux package because run_uat.py cooks default maps alongside requested maps."
+        "Included in the focused 2026-07-16 Linux package because run_uat.py cooks default maps alongside requested maps.",
+        "Included in the 2026-07-18 full-ledger local Linux package; see active_package for current pak metadata."
       ],
       "package_artifact": {
-        "package_version": "infinigen_189cc130_realistic_lampfix_linux_2026-07-16",
-        "run_id": "cook_infinigen_189cc130_realistic_lampfix_20260716T1122",
-        "finished_at": "2026-07-16T15:23:46Z",
+        "package_version": "full_ledger_local_fab_public_parking_industrial_studio_linux_2026-07-18",
+        "run_id": "fab_public_parking_industrial_studio_cook_20260718T015741Z",
+        "finished_at": "2026-07-18T02:11:30Z",
         "uat_exit_status": 0,
         "verify_exit_status": 0,
         "archive_pak": "cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
         "staged_pak": "cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
-        "sha256": "d36ad75400ff19f0ff7d40634dbd15127bca1505550ef371606d9c841193af3a",
-        "size_bytes": 4040511343,
-        "verification_artifact": ".control-tower/runs/cook_infinigen_189cc130_realistic_lampfix_20260716T1122/verification_summary.txt"
+        "sha256": "19bfd7e93c83032890888ec7fbfa9cd51a72cb1114feee78bf4f12f885c2e89b",
+        "size_bytes": 4740691081,
+        "entry_count": 17471,
+        "verification_artifact": ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.json"
       }
     },
     {
@@ -85,14 +95,16 @@
       "status": "runnable",
       "source": "/home/yashturkar/Workspace/infinigen/outputs/indoors_gpu/coarse; FBX at /home/yashturkar/Workspace/infinigen/outputs/spear_export/export_scene.blend/export_scene.fbx",
       "created_or_imported_date": "validated 2026-06-25",
-      "last_cooked_date": "2026-07-13",
-      "package_version": "full_ledger_plus_infinigen_189cc130_table_lamp_repositioned_screen_off_linux_2026-07-13",
+      "last_cooked_date": "2026-07-18",
+      "package_version": "full_ledger_local_fab_public_parking_industrial_studio_linux_2026-07-18",
       "cook_artifacts": [
         ".control-tower/runs/full_ledger_linux_package_20260710T175718Z/verification_summary.txt",
         ".control-tower/runs/infinigen_1dcacf23_user_edit_cook_20260713T010326Z/verification_summary.txt",
         ".control-tower/runs/infinigen_1dcacf23_disable_ceiling_fix_spawn_20260713T011115Z/verification_summary.txt",
         ".control-tower/runs/infinigen_189cc130_import_20260713T235505Z/verification_summary.txt",
-        ".control-tower/runs/infinigen_189cc130_table_lamp_only_20260714T002136Z/verification_summary.txt"
+        ".control-tower/runs/infinigen_189cc130_table_lamp_only_20260714T002136Z/verification_summary.txt",
+        ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.json",
+        ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.txt"
       ],
       "validation": {
         "summary": "First validated Infinigen indoor import; user confirmed cooked map runs through the flashlight example.",
@@ -103,7 +115,8 @@
         "map_argument_preference": "--map-path"
       },
       "notes": [
-        "Launcher uses --map-path because current flashlight scripts do not expose this alias."
+        "Launcher uses --map-path because current flashlight scripts do not expose this alias.",
+        "Included in the 2026-07-18 full-ledger local Linux package; see active_package for current pak metadata."
       ]
     },
     {
@@ -115,15 +128,17 @@
       "status": "preferred-needs-live-validation",
       "source": "/home/yashturkar/Workspace/infinigen/outputs/cafeteria_500sqft_v2/coarse/scene.blend; generator /home/yashturkar/Workspace/infinigen/outputs/cafeteria_500sqft_v2/scripts/create_cafeteria_500sqft_v2.py; light script /home/yashturkar/Workspace/infinigen/outputs/cafeteria_500sqft_v2/scripts/add_unreal_lights_and_validate.py; FBX /home/yashturkar/Workspace/infinigen/outputs/cafeteria_500sqft_v2/spear_export_r256/export_scene.blend/export_scene.fbx",
       "created_or_imported_date": "generated/imported/cooked 2026-07-01; VULKAN_SM6 package verified 2026-07-08",
-      "last_cooked_date": "2026-07-13",
-      "package_version": "full_ledger_plus_infinigen_189cc130_table_lamp_repositioned_screen_off_linux_2026-07-13",
+      "last_cooked_date": "2026-07-18",
+      "package_version": "full_ledger_local_fab_public_parking_industrial_studio_linux_2026-07-18",
       "cook_artifacts": [
         ".control-tower/runs/cook_cafeteria_vulkan_sm6_hwrt_20260708T180416Z/verification_summary.txt",
         ".control-tower/runs/full_ledger_linux_package_20260710T175718Z/verification_summary.txt",
         ".control-tower/runs/infinigen_1dcacf23_user_edit_cook_20260713T010326Z/verification_summary.txt",
         ".control-tower/runs/infinigen_1dcacf23_disable_ceiling_fix_spawn_20260713T011115Z/verification_summary.txt",
         ".control-tower/runs/infinigen_189cc130_import_20260713T235505Z/verification_summary.txt",
-        ".control-tower/runs/infinigen_189cc130_table_lamp_only_20260714T002136Z/verification_summary.txt"
+        ".control-tower/runs/infinigen_189cc130_table_lamp_only_20260714T002136Z/verification_summary.txt",
+        ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.json",
+        ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.txt"
       ],
       "validation": {
         "summary": "Preferred replacement for v1; 2026-07-08 SM6/RT package-artifact approval remains historical; live runtime visual validation still pending.",
@@ -143,7 +158,8 @@
       },
       "notes": [
         "Cook/package succeeded into Standalone-Development and Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak.",
-        "The 2026-07-08 clean Linux cook/package was approved as VULKAN_SM6 and not SM5-only."
+        "The 2026-07-08 clean Linux cook/package was approved as VULKAN_SM6 and not SM5-only.",
+        "Included in the 2026-07-18 full-ledger local Linux package; see active_package for current pak metadata."
       ]
     },
     {
@@ -155,15 +171,17 @@
       "status": "preferred-orbit-validation",
       "source": "Dark validation variant created from cafeteria_500sqft_v2 for flashlight-only orbit checks",
       "created_or_imported_date": "created/cooked/validated 2026-07-01; VULKAN_SM6 package verified 2026-07-08",
-      "last_cooked_date": "2026-07-13",
-      "package_version": "full_ledger_plus_infinigen_189cc130_table_lamp_repositioned_screen_off_linux_2026-07-13",
+      "last_cooked_date": "2026-07-18",
+      "package_version": "full_ledger_local_fab_public_parking_industrial_studio_linux_2026-07-18",
       "cook_artifacts": [
         ".control-tower/runs/cook_cafeteria_vulkan_sm6_hwrt_20260708T180416Z/verification_summary.txt",
         ".control-tower/runs/full_ledger_linux_package_20260710T175718Z/verification_summary.txt",
         ".control-tower/runs/infinigen_1dcacf23_user_edit_cook_20260713T010326Z/verification_summary.txt",
         ".control-tower/runs/infinigen_1dcacf23_disable_ceiling_fix_spawn_20260713T011115Z/verification_summary.txt",
         ".control-tower/runs/infinigen_189cc130_import_20260713T235505Z/verification_summary.txt",
-        ".control-tower/runs/infinigen_189cc130_table_lamp_only_20260714T002136Z/verification_summary.txt"
+        ".control-tower/runs/infinigen_189cc130_table_lamp_only_20260714T002136Z/verification_summary.txt",
+        ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.json",
+        ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.txt"
       ],
       "validation": {
         "summary": "Orbit-validated dark cafeteria variant for flashlight-only render checks.",
@@ -176,7 +194,8 @@
       },
       "notes": [
         "The orbit workflow default color-flashlight-only preset uses this map when no map override is provided.",
-        "Current orbit collection script does not expose this alias through --map, so launcher uses --map-path."
+        "Current orbit collection script does not expose this alias through --map, so launcher uses --map-path.",
+        "Included in the 2026-07-18 full-ledger local Linux package; see active_package for current pak metadata."
       ]
     },
     {
@@ -188,8 +207,8 @@
       "status": "needs-runtime-visual-validation",
       "source": "/home/yashturkar/Workspace/infinigen/outputs/1dcacf23/fine/scene.blend; FBX /home/yashturkar/Workspace/infinigen/outputs/1dcacf23/spear_export_r1024/export_scene.blend/export_scene.fbx; run logs .control-tower/runs/infinigen_1dcacf23_import_20260712T024357Z",
       "created_or_imported_date": "imported/cooked 2026-07-12 UTC; spawn/light fix recooked 2026-07-13 UTC",
-      "last_cooked_date": "2026-07-13",
-      "package_version": "full_ledger_plus_infinigen_189cc130_table_lamp_repositioned_screen_off_linux_2026-07-13",
+      "last_cooked_date": "2026-07-18",
+      "package_version": "full_ledger_local_fab_public_parking_industrial_studio_linux_2026-07-18",
       "cook_artifacts": [
         ".control-tower/runs/infinigen_1dcacf23_import_20260712T024357Z/logs/export_r1024.log",
         ".control-tower/runs/infinigen_1dcacf23_import_20260712T024357Z/logs/import_unreal.log",
@@ -204,23 +223,26 @@
         ".control-tower/runs/infinigen_1dcacf23_disable_ceiling_fix_spawn_20260713T011115Z/fix_report.json",
         ".control-tower/runs/infinigen_1dcacf23_disable_ceiling_fix_spawn_20260713T011115Z/logs/cook_package.log",
         ".control-tower/runs/infinigen_189cc130_import_20260713T235505Z/verification_summary.txt",
-        ".control-tower/runs/infinigen_189cc130_table_lamp_only_20260714T002136Z/verification_summary.txt"
+        ".control-tower/runs/infinigen_189cc130_table_lamp_only_20260714T002136Z/verification_summary.txt",
+        ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.json",
+        ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.txt"
       ],
       "package_artifact": {
-        "package_version": "full_ledger_plus_infinigen_189cc130_table_lamp_repositioned_screen_off_linux_2026-07-13",
-        "run_id": "infinigen_189cc130_table_lamp_only_20260714T002136Z",
-        "finished_at": "2026-07-14T00:59:41Z",
+        "package_version": "full_ledger_local_fab_public_parking_industrial_studio_linux_2026-07-18",
+        "run_id": "fab_public_parking_industrial_studio_cook_20260718T015741Z",
+        "finished_at": "2026-07-18T02:11:30Z",
         "uat_exit_status": 0,
         "verify_exit_status": 0,
         "archive_pak": "cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
         "staged_pak": "cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
-        "sha256": "4b9dc32d6c02ddad8093695f629f0428b0a1595822efbd8ecaac895ad94d53fa",
-        "size_bytes": 5259388196,
+        "sha256": "19bfd7e93c83032890888ec7fbfa9cd51a72cb1114feee78bf4f12f885c2e89b",
+        "size_bytes": 4740691081,
+        "entry_count": 17471,
         "required_entries": [
           "SpearSim/Content/SPEAR/Scenes/infinigen_1dcacf23/Maps/infinigen_1dcacf23.umap",
           "SpearSim/Content/SPEAR/Scenes/infinigen_1dcacf23/Maps/infinigen_1dcacf23.uexp"
         ],
-        "verification_artifact": ".control-tower/runs/infinigen_189cc130_table_lamp_only_20260714T002136Z/verification_summary.txt",
+        "verification_artifact": ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.json",
         "fix_report": ".control-tower/runs/infinigen_1dcacf23_disable_ceiling_fix_spawn_20260713T011115Z/fix_report.json"
       },
       "validation": {
@@ -284,7 +306,8 @@
         "2026-07-13 recook packaged the user-edited Unreal map with ceiling lights disabled and one table lamp moved; no import, cleanup, or generated-light setup scripts were rerun.",
         "Latest map fix corrected the PlayerStart Y sign so live teleop starts inside the room instead of outside the cleaned environment bounds.",
         "Ceiling light fixtures and generated RectLight actors are separate runtime objects; the latest fix disables the generated RectLight components directly instead of only relying on visible fixture edits.",
-        "Active full-ledger Linux package contains infinigen_1dcacf23.umap and .uexp after the spawn/light fix recook; sha256 e7b0b2e707e72531fad9c8bd824f85f4a7455ff371fe7a1bf3714a315fb2877a, size 4183760227 bytes."
+        "Active full-ledger Linux package contains infinigen_1dcacf23.umap and .uexp after the spawn/light fix recook; sha256 e7b0b2e707e72531fad9c8bd824f85f4a7455ff371fe7a1bf3714a315fb2877a, size 4183760227 bytes.",
+        "Included in the 2026-07-18 full-ledger local Linux package; see active_package for current pak metadata."
       ]
     },
     {
@@ -296,8 +319,8 @@
       "status": "needs-runtime-visual-validation",
       "source": "/home/yashturkar/Workspace/infinigen/outputs/189cc130/fine/scene.blend1 (fine backup used because fine/scene.blend was corrupt/not readable by Blender); FBX /home/yashturkar/Workspace/infinigen/outputs/189cc130/spear_export_r1024/export_scene.blend/export_scene.fbx; run logs .control-tower/runs/infinigen_189cc130_import_20260713T235505Z",
       "created_or_imported_date": "exported/imported 2026-07-13; user-edited table-lamp-only/screen-off/lamp-repositioned version cooked 2026-07-13",
-      "last_cooked_date": "2026-07-13",
-      "package_version": "full_ledger_plus_infinigen_189cc130_table_lamp_repositioned_screen_off_linux_2026-07-13",
+      "last_cooked_date": "2026-07-18",
+      "package_version": "full_ledger_local_fab_public_parking_industrial_studio_linux_2026-07-18",
       "cook_artifacts": [
         ".control-tower/runs/infinigen_189cc130_import_20260713T235505Z/logs/export_r1024.log",
         ".control-tower/runs/infinigen_189cc130_import_20260713T235505Z/logs/export_r1024_from_fine_blend1.log",
@@ -321,24 +344,27 @@
         ".control-tower/runs/infinigen_189cc130_table_lamp_only_20260714T002136Z/logs/cook_package_lamp_repositioned.log",
         ".control-tower/runs/infinigen_189cc130_table_lamp_only_20260714T002136Z/logs/pak_infinigen_189cc130_entries_lamp_repositioned.txt",
         ".control-tower/runs/infinigen_189cc130_table_lamp_only_20260714T002136Z/logs/pak_stats_lamp_repositioned.txt",
-        ".control-tower/runs/infinigen_189cc130_table_lamp_only_20260714T002136Z/logs/pak_sha256_lamp_repositioned.txt"
+        ".control-tower/runs/infinigen_189cc130_table_lamp_only_20260714T002136Z/logs/pak_sha256_lamp_repositioned.txt",
+        ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.json",
+        ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.txt"
       ],
       "package_artifact": {
-        "package_version": "full_ledger_plus_infinigen_189cc130_table_lamp_repositioned_screen_off_linux_2026-07-13",
-        "run_id": "infinigen_189cc130_table_lamp_only_20260714T002136Z",
-        "finished_at": "2026-07-14T00:59:41Z",
+        "package_version": "full_ledger_local_fab_public_parking_industrial_studio_linux_2026-07-18",
+        "run_id": "fab_public_parking_industrial_studio_cook_20260718T015741Z",
+        "finished_at": "2026-07-18T02:11:30Z",
         "uat_exit_status": 0,
         "verify_exit_status": 0,
         "archive_pak": "cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
         "staged_pak": "cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
-        "sha256": "4b9dc32d6c02ddad8093695f629f0428b0a1595822efbd8ecaac895ad94d53fa",
-        "size_bytes": 5259388196,
+        "sha256": "19bfd7e93c83032890888ec7fbfa9cd51a72cb1114feee78bf4f12f885c2e89b",
+        "size_bytes": 4740691081,
+        "entry_count": 17471,
         "required_entries": [
           "SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130.umap",
           "SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130.uexp",
           "SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Materials/M_NonEmissive_Black_OffScreen.uasset"
         ],
-        "verification_artifact": ".control-tower/runs/infinigen_189cc130_table_lamp_only_20260714T002136Z/verification_summary.txt"
+        "verification_artifact": ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.json"
       },
       "validation": {
         "summary": "User-edited single-room version was preserved, then lighting was changed to table-lamp-only: Setup_DirectionalLight and Setup_SkyLight are hidden/zeroed/affects_world=false, and one generated movable PointLight at the desk lamp is set to 650 lumens, 2700K, inverse-square falloff, indirect_lighting_intensity 1.0, dynamic shadows, and CastRaytracedShadow=ENABLED. The lamp light was moved from the lamp/monitor midpoint to (376.31, -1233.11, 119.769), 51.18 cm from the monitor origin and on the lamp side farthest from the monitor; source_radius is 4.0 and soft_source_radius is 10.0. The monitor mesh Infinigen_MonitorFactory_1148210__spawn_asset_4488226_ has no LightComponent, emissive_light_source=false, and both material slots assigned to M_NonEmissive_Black_OffScreen. Setup_PlayerStart is at (300, -1000, 120), yaw -74.114, facing the lamp. The 22-map package was recooked successfully and contains the edited map/off-screen material. The ledger launch override disables the camera flashlight by default, so the table lamp is the only intended runtime light source unless passthrough --enable-flashlight is used. Runtime visual validation remains pending.",
@@ -439,7 +465,8 @@
         "The monitor/screen actor is explicitly non-emissive: no LightComponent, emissive_light_source=false, and both material slots use M_NonEmissive_Black_OffScreen.",
         "The table-lamp PointLight was repositioned to (376.31, -1233.11, 119.769), on the lamp side farthest from the monitor, with distance_to_monitor_origin 51.18 cm.",
         "The 2026-07-13 lamp-repositioned full-ledger recook packaged this edited table-lamp-only screen-off map; archived and staged paks both have sha256 4b9dc32d6c02ddad8093695f629f0428b0a1595822efbd8ecaac895ad94d53fa and size 5259388196 bytes.",
-        "To spawn the camera flashlight for this table-lamp scene, run spear live infinigen_189cc130 --beacon."
+        "To spawn the camera flashlight for this table-lamp scene, run spear live infinigen_189cc130 --beacon.",
+        "Included in the 2026-07-18 full-ledger local Linux package; see active_package for current pak metadata."
       ]
     },
     {
@@ -451,11 +478,13 @@
       "status": "needs-runtime-visual-validation",
       "source": "Local licensed Fab Shopping Mall Scene content under Content/Shopping_Mall_Scene. Source assets are intentionally ignored and must remain uncommitted.",
       "created_or_imported_date": "local content inspected 2026-07-17",
-      "last_cooked_date": "2026-07-17",
-      "package_version": "local_fab_shopping_mall_scene_linux_2026-07-17",
+      "last_cooked_date": "2026-07-18",
+      "package_version": "full_ledger_local_fab_public_parking_industrial_studio_linux_2026-07-18",
       "cook_artifacts": [
         ".control-tower/runs/20260717T210123Z-shopping-mall-inspection/inspection_summary.md",
-        ".control-tower/runs/20260717T211243Z-shopping-mall-cook-smoke/verification_summary.md"
+        ".control-tower/runs/20260717T211243Z-shopping-mall-cook-smoke/verification_summary.md",
+        ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.json",
+        ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.txt"
       ],
       "validation": {
         "summary": "Local Fab shopping mall payload inspected in place; launcher alias shopping_mall_scene maps to /Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL. Cook/package succeeded on 2026-07-17 with SHOPPING_MALL map and built-data entries present in the generated pak. Runtime smoke is blocked, not passed, because a pre-existing UnrealEditor/SpearSim PID 1022526 answered RPC during live startup.",
@@ -463,15 +492,16 @@
         "local_content_guard": "cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/ is ignored so licensed .uasset and media payloads are not staged by broad git add."
       },
       "package_artifact": {
-        "package_version": "local_fab_shopping_mall_scene_linux_2026-07-17",
-        "run_id": "20260717T211243Z-shopping-mall-cook-smoke",
-        "finished_at": "2026-07-17T21:25:30Z",
+        "package_version": "full_ledger_local_fab_public_parking_industrial_studio_linux_2026-07-18",
+        "run_id": "fab_public_parking_industrial_studio_cook_20260718T015741Z",
+        "finished_at": "2026-07-18T02:11:30Z",
         "uat_exit_status": 0,
         "verify_exit_status": 0,
         "archive_pak": "cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
         "staged_pak": "cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
-        "sha256": "32830db4390d33e80565d3b787f2b6d6709d70f30b843a9fe9d684ee9d233b1a",
-        "size_bytes": 4742170278,
+        "sha256": "19bfd7e93c83032890888ec7fbfa9cd51a72cb1114feee78bf4f12f885c2e89b",
+        "size_bytes": 4740691081,
+        "entry_count": 17471,
         "required_entries": [
           "SpearSim/Content/Shopping_Mall_Scene/Maps/SHOPPING_MALL.uexp",
           "SpearSim/Content/Shopping_Mall_Scene/Maps/SHOPPING_MALL.umap",
@@ -479,7 +509,7 @@
           "SpearSim/Content/Shopping_Mall_Scene/Maps/SHOPPING_MALL_BuiltData.ubulk",
           "SpearSim/Content/Shopping_Mall_Scene/Maps/SHOPPING_MALL_BuiltData.uexp"
         ],
-        "verification_artifact": ".control-tower/runs/20260717T211243Z-shopping-mall-cook-smoke/verification_summary.md",
+        "verification_artifact": ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.json",
         "caveat": "Local-only licensed Fab package evidence; do not publish or commit generated paks/inventories as clean public evidence."
       },
       "recommended_settings": {
@@ -491,8 +521,154 @@
         "Do not move, import, rename, delete, modify, stage, or commit files under cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/.",
         "Generated paks and inventory artifacts from the 2026-07-17 cook are local-only licensed Fab evidence and must not be published.",
         "Runtime smoke must be rerun after closing pre-existing UnrealEditor/SpearSim PID 1022526.",
-        "Recommended dry run: spear live shopping_mall_scene --dry-run"
+        "Recommended dry run: spear live shopping_mall_scene --dry-run",
+        "Included in the 2026-07-18 full-ledger local Linux package; see active_package for current pak metadata."
       ]
+    },
+    {
+      "alias": "public_parking",
+      "display_name": "Public Parking 3D Model",
+      "unreal_map_path": "/Game/Fab/Public_Parking_3D_Model/Maps/Public_Parking_3D_Model",
+      "local_umap_path": "cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/Maps/Public_Parking_3D_Model.umap",
+      "category": "local-licensed-fab",
+      "status": "needs-runtime-visual-validation",
+      "source": "Local licensed Fab Public Parking 3D Model content under Content/Fab/Public_Parking_3D_Model. Source assets and map payloads are intentionally ignored and must remain uncommitted.",
+      "created_or_imported_date": "local map created and load-validated 2026-07-18",
+      "last_cooked_date": "2026-07-18",
+      "package_version": "full_ledger_local_fab_public_parking_industrial_studio_linux_2026-07-18",
+      "cook_artifacts": [
+        ".control-tower/runs/fab_public_parking_industrial_studio_maps_20260718T014607Z/validation_report.json",
+        ".control-tower/runs/fab_public_parking_industrial_studio_maps_20260718T014607Z/logs/editor_create_validate.log",
+        ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.json",
+        ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.txt",
+        ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/logs/launcher_style_smoke_public_parking.log"
+      ],
+      "validation": {
+        "summary": "Local Fab public parking map created from primary StaticMesh /Game/Fab/Public_Parking_3D_Model/parking_new, with Setup_PlayerStart, Setup_DirectionalLight, Setup_SkyLight, and Setup_Fill_PointLight added. Editor load validation succeeded on 2026-07-18. Full-ledger Linux cook/package succeeded on 2026-07-18; archive and staged paks contain the map .umap and .uexp entries. Launcher-style live readiness smoke reached the ready marker before bounded timeout termination.",
+        "runtime_visual_validation": "readiness-passed-needs-visual-validation",
+        "local_content_guard": "cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/ is ignored so licensed .uasset, .umap, and media payloads are not staged by broad git add.",
+        "asset_counts": {
+          "validated_actor_count": 5,
+          "static_mesh_actors": 1,
+          "player_starts": 1,
+          "directional_lights": 1,
+          "sky_lights": 1,
+          "point_lights": 1
+        },
+        "runtime_readiness_smoke": {
+          "status": "passed",
+          "scope": "launcher-style live readiness only",
+          "artifact": ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/logs/launcher_style_smoke_public_parking.log",
+          "result": "ready_then_timeout",
+          "visual_quality": "pending",
+          "navigation": "pending",
+          "collision": "pending",
+          "image_capture": "pending"
+        }
+      },
+      "recommended_settings": {
+        "live": "default",
+        "map_argument_preference": "--map-path"
+      },
+      "notes": [
+        "Use map-path launcher semantics because flashlight scripts do not expose a public --map alias for this licensed local Fab scene.",
+        "Do not move, import, rename, delete, modify, stage, or commit files under cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/.",
+        "Cooked into the 2026-07-18 full-ledger local Linux package; generated paks, staged builds, and inventories remain local-only licensed Fab evidence.",
+        "Experimenter reported simple_collision_count=0 for parking_new despite component collision being enabled; add or verify collision separately if walking, physics, or navmesh collision matters.",
+        "Recommended dry run: spear live public_parking --dry-run",
+        "Launcher readiness does not validate walking, physics, navmesh, or image capture; simple_collision_count=0 for parking_new remains unresolved."
+      ],
+      "package_artifact": {
+        "package_version": "full_ledger_local_fab_public_parking_industrial_studio_linux_2026-07-18",
+        "run_id": "fab_public_parking_industrial_studio_cook_20260718T015741Z",
+        "finished_at": "2026-07-18T02:11:30Z",
+        "uat_exit_status": 0,
+        "verify_exit_status": 0,
+        "archive_pak": "cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+        "staged_pak": "cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+        "sha256": "19bfd7e93c83032890888ec7fbfa9cd51a72cb1114feee78bf4f12f885c2e89b",
+        "size_bytes": 4740691081,
+        "entry_count": 17471,
+        "required_entries": [
+          "SpearSim/Content/Fab/Public_Parking_3D_Model/Maps/Public_Parking_3D_Model.umap",
+          "SpearSim/Content/Fab/Public_Parking_3D_Model/Maps/Public_Parking_3D_Model.uexp"
+        ],
+        "verification_artifact": ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.json",
+        "runtime_smoke_artifact": ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/logs/launcher_style_smoke_public_parking.log",
+        "caveat": "Local-only licensed Fab package evidence; do not publish or commit generated paks, staged builds, or inventories as clean public evidence."
+      }
+    },
+    {
+      "alias": "industrial_studio",
+      "display_name": "Modern Industrial Studio Interior 3D Model",
+      "unreal_map_path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Maps/Modern_Industrial_Studio_Interior_3D_Model",
+      "local_umap_path": "cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Maps/Modern_Industrial_Studio_Interior_3D_Model.umap",
+      "category": "local-licensed-fab",
+      "status": "needs-runtime-visual-validation",
+      "source": "Local licensed Fab Modern Industrial Studio Interior 3D Model content under Content/Fab/Modern_Industrial_Studio_Interior_3D_Model. Source assets and map payloads are intentionally ignored and must remain uncommitted.",
+      "created_or_imported_date": "local map created and load-validated 2026-07-18",
+      "last_cooked_date": "2026-07-18",
+      "package_version": "full_ledger_local_fab_public_parking_industrial_studio_linux_2026-07-18",
+      "cook_artifacts": [
+        ".control-tower/runs/fab_public_parking_industrial_studio_maps_20260718T014607Z/validation_report.json",
+        ".control-tower/runs/fab_public_parking_industrial_studio_maps_20260718T014607Z/logs/editor_create_validate.log",
+        ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.json",
+        ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.txt",
+        ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/logs/launcher_style_smoke_industrial_studio.log"
+      ],
+      "validation": {
+        "summary": "Local Fab industrial studio map created from primary SkeletalMesh /Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/detailing_studio_final, with Setup_PlayerStart, Setup_DirectionalLight, Setup_SkyLight, and Setup_Fill_PointLight added. Editor load validation succeeded on 2026-07-18. Full-ledger Linux cook/package succeeded on 2026-07-18; archive and staged paks contain the map .umap and .uexp entries. Launcher-style live readiness smoke reached the ready marker before bounded timeout termination.",
+        "runtime_visual_validation": "readiness-passed-needs-visual-validation",
+        "local_content_guard": "cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/ is ignored so licensed .uasset, .umap, and media payloads are not staged by broad git add.",
+        "asset_counts": {
+          "validated_actor_count": 5,
+          "skeletal_mesh_actors": 1,
+          "player_starts": 1,
+          "directional_lights": 1,
+          "sky_lights": 1,
+          "point_lights": 1
+        },
+        "runtime_readiness_smoke": {
+          "status": "passed",
+          "scope": "launcher-style live readiness only",
+          "artifact": ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/logs/launcher_style_smoke_industrial_studio.log",
+          "result": "ready_then_timeout",
+          "visual_quality": "pending",
+          "navigation": "pending",
+          "collision": "pending",
+          "image_capture": "pending"
+        }
+      },
+      "recommended_settings": {
+        "live": "default",
+        "map_argument_preference": "--map-path"
+      },
+      "notes": [
+        "Use map-path launcher semantics because flashlight scripts do not expose a public --map alias for this licensed local Fab scene.",
+        "Do not move, import, rename, delete, modify, stage, or commit files under cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/.",
+        "Cooked into the 2026-07-18 full-ledger local Linux package; generated paks, staged builds, and inventories remain local-only licensed Fab evidence.",
+        "Experimenter reported component collision enabled and a physics asset present for detailing_studio_final.",
+        "Recommended dry run: spear live industrial_studio --dry-run"
+      ],
+      "package_artifact": {
+        "package_version": "full_ledger_local_fab_public_parking_industrial_studio_linux_2026-07-18",
+        "run_id": "fab_public_parking_industrial_studio_cook_20260718T015741Z",
+        "finished_at": "2026-07-18T02:11:30Z",
+        "uat_exit_status": 0,
+        "verify_exit_status": 0,
+        "archive_pak": "cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+        "staged_pak": "cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+        "sha256": "19bfd7e93c83032890888ec7fbfa9cd51a72cb1114feee78bf4f12f885c2e89b",
+        "size_bytes": 4740691081,
+        "entry_count": 17471,
+        "required_entries": [
+          "SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Maps/Modern_Industrial_Studio_Interior_3D_Model.umap",
+          "SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Maps/Modern_Industrial_Studio_Interior_3D_Model.uexp"
+        ],
+        "verification_artifact": ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.json",
+        "runtime_smoke_artifact": ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/logs/launcher_style_smoke_industrial_studio.log",
+        "caveat": "Local-only licensed Fab package evidence; do not publish or commit generated paks, staged builds, or inventories as clean public evidence."
+      }
     },
     {
       "alias": "infinigen_189cc130_realistic",
@@ -503,8 +679,8 @@
       "status": "needs-runtime-visual-validation",
       "source": "Duplicated from /Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130 by editor/lookdev/apply_infinigen_189cc130_realistic.py; apartment_0000 used only as a tone/material reference.",
       "created_or_imported_date": "lookdev variant authored 2026-07-16",
-      "last_cooked_date": "2026-07-16",
-      "package_version": "infinigen_189cc130_realistic_lampfix_linux_2026-07-16",
+      "last_cooked_date": "2026-07-18",
+      "package_version": "full_ledger_local_fab_public_parking_industrial_studio_linux_2026-07-18",
       "cook_artifacts": [
         ".control-tower/runs/infinigen_189cc130_realistic_20260716T140935Z/realistic_lookdev_report.json",
         ".control-tower/runs/cook_infinigen_189cc130_realistic_20260716T1418/logs/cook_package.log",
@@ -525,7 +701,9 @@
         ".control-tower/runs/cook_infinigen_189cc130_realistic_lampfix_20260716T1122/verification_summary.txt",
         ".control-tower/runs/cook_infinigen_189cc130_realistic_lampfix_20260716T1122/verification_summary.json",
         ".control-tower/runs/infinigen_189cc130_realistic_lampfix_20260716T112140/realistic_lampfix_report.json",
-        ".control-tower/runs/cook_infinigen_189cc130_realistic_lampfix_20260716T1122/logs/pak_entries_realistic.txt"
+        ".control-tower/runs/cook_infinigen_189cc130_realistic_lampfix_20260716T1122/logs/pak_entries_realistic.txt",
+        ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.json",
+        ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.txt"
       ],
       "validation": {
         "summary": "Lamp-fix cooked map variant for visible mid-low room lighting. The pass keeps the edited single-room layout, disables prior scene lights, moves the warm table-lamp PointLight to the center of the shade at 1450 lumens, disables lamp mesh self-shadowing so the imported opaque shade does not block its own light, adds a 520-lumen no-shadow lampshade glow light, raises the low cool SkyLight to 0.16 and soft window fill to 260 lumens, uses brighter neutral fixed lookdev post process, keeps neutral materials, and keeps the monitor non-emissive black. Cook/package validation passed on 2026-07-16; runtime visual validation should be repeated on this lamp-fix package.",
@@ -586,18 +764,20 @@
         "Lamp-fix focused Linux cook/package completed on 2026-07-16 and verified the new map/material entries in archive and staged paks. This is not a full-ledger recook.",
         "Runtime screenshots showed the neutral package was still too dark and the lamp illuminated mostly one direction; this package centers the lamp light, disables lamp self-shadowing, adds a no-shadow shade glow, and raises fixed exposure/fill.",
         "Default launcher settings disable the camera flashlight so the authored practical lights can be inspected directly. Use -- --enable-flashlight only for flashlight interaction checks.",
-        "Recommended live command: spear live infinigen_189cc130_realistic --default"
+        "Recommended live command: spear live infinigen_189cc130_realistic --default",
+        "Included in the 2026-07-18 full-ledger local Linux package; see active_package for current pak metadata."
       ],
       "package_artifact": {
-        "package_version": "infinigen_189cc130_realistic_lampfix_linux_2026-07-16",
-        "run_id": "cook_infinigen_189cc130_realistic_lampfix_20260716T1122",
-        "finished_at": "2026-07-16T15:23:46Z",
+        "package_version": "full_ledger_local_fab_public_parking_industrial_studio_linux_2026-07-18",
+        "run_id": "fab_public_parking_industrial_studio_cook_20260718T015741Z",
+        "finished_at": "2026-07-18T02:11:30Z",
         "uat_exit_status": 0,
         "verify_exit_status": 0,
         "archive_pak": "cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
         "staged_pak": "cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
-        "sha256": "d36ad75400ff19f0ff7d40634dbd15127bca1505550ef371606d9c841193af3a",
-        "size_bytes": 4040511343,
+        "sha256": "19bfd7e93c83032890888ec7fbfa9cd51a72cb1114feee78bf4f12f885c2e89b",
+        "size_bytes": 4740691081,
+        "entry_count": 17471,
         "required_entries": [
           "SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic.umap",
           "SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic.uexp",
@@ -606,7 +786,7 @@
           "SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Materials/M_189cc130_Realistic_Warm_Wood.uasset",
           "SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Materials/M_NonEmissive_Black_OffScreen.uasset"
         ],
-        "verification_artifact": ".control-tower/runs/cook_infinigen_189cc130_realistic_lampfix_20260716T1122/verification_summary.txt",
+        "verification_artifact": ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.json",
         "pak_entries_artifact": ".control-tower/runs/cook_infinigen_189cc130_realistic_lampfix_20260716T1122/logs/pak_entries_realistic.txt"
       }
     }

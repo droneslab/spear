@@ -1,0 +1,9 @@
+{
+  "alias": "industrial_studio",
+  "error": "AssertionError()",
+  "executable": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim.sh",
+  "finished_at": 1784340172.3455052,
+  "map_path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Maps/Modern_Industrial_Studio_Interior_3D_Model",
+  "started_at": 1784340170.3065193,
+  "status": "failed"
+}

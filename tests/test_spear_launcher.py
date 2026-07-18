@@ -11,9 +11,9 @@ import unittest
 ROOT_DIR = os.path.realpath(os.path.join(os.path.dirname(__file__), ".."))
 LAUNCHER = os.path.join(ROOT_DIR, "tools", "spear-run")
 LEDGER = os.path.join(ROOT_DIR, "docs", "environment_ledger.json")
-ACTIVE_PACKAGE_VERSION = "full_ledger_plus_infinigen_189cc130_table_lamp_repositioned_screen_off_linux_2026-07-13"
-ACTIVE_PACKAGE_RUN_ID = "infinigen_189cc130_table_lamp_only_20260714T002136Z"
-ACTIVE_PACKAGE_SHA256 = "4b9dc32d6c02ddad8093695f629f0428b0a1595822efbd8ecaac895ad94d53fa"
+ACTIVE_PACKAGE_VERSION = "full_ledger_local_fab_public_parking_industrial_studio_linux_2026-07-18"
+ACTIVE_PACKAGE_RUN_ID = "fab_public_parking_industrial_studio_cook_20260718T015741Z"
+ACTIVE_PACKAGE_SHA256 = "19bfd7e93c83032890888ec7fbfa9cd51a72cb1114feee78bf4f12f885c2e89b"
 
 
 def load_launcher_module():
@@ -64,14 +64,16 @@ class SpearLauncherTests(unittest.TestCase):
             {
                 "package_version": ACTIVE_PACKAGE_VERSION,
                 "run_id": ACTIVE_PACKAGE_RUN_ID,
-                "finished_at": "2026-07-14T00:59:41Z",
+                "finished_at": "2026-07-18T02:11:30Z",
                 "uat_exit_status": 0,
                 "verify_exit_status": 0,
-                "ledger_target_count": 5,
+                "ledger_target_count": 10,
                 "coverage_summary": (
-                    "Full-ledger Linux package cooked on 2026-07-13 with the "
-                    "non-licensed SPEAR/Infinigen environments, plus the edited "
-                    "infinigen_189cc130 table-lamp screen-off map."
+                    "Full runnable ledger Linux package cooked on 2026-07-18 with "
+                    "all 10 scoped map entries present, including local licensed Fab "
+                    "public_parking and industrial_studio maps. Archive and staged "
+                    "paks match; generated paks, staged builds, and inventories "
+                    "remain local-only licensed evidence."
                 ),
                 "archive_pak": (
                     "cpp/unreal_projects/SpearSim/Standalone-Development/Linux/"
@@ -82,23 +84,34 @@ class SpearLauncherTests(unittest.TestCase):
                     "SpearSim/Content/Paks/SpearSim-Linux.pak"
                 ),
                 "sha256": ACTIVE_PACKAGE_SHA256,
-                "size_bytes": 5259388196,
+                "size_bytes": 4740691081,
+                "entry_count": 17471,
                 "verification_artifact": (
-                    ".control-tower/runs/infinigen_189cc130_table_lamp_only_20260714T002136Z/"
-                    "verification_summary.txt"
+                    ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/"
+                    "verification_summary.json"
+                ),
+                "coverage_artifact": (
+                    ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/"
+                    "coverage_table.md"
                 ),
                 "validation_caveat": (
-                    "This package predates the source-tree pruning. Recook after the "
-                    "purge before using package coverage as clean sharing evidence."
+                    "Launcher-style live readiness passed for public_parking and "
+                    "industrial_studio only. Visual quality, navigation, collision, "
+                    "and image-capture validation remain pending; public_parking "
+                    "simple collision remains a caveat."
                 ),
-                "source_tree_scene_dirs": [
+                "target_aliases": [
                     "apartment_0000",
-                    "cafeteria_500sqft_v2",
-                    "infinigen_189cc130",
-                    "infinigen_1dcacf23",
                     "infinigen_indoors_0000",
+                    "cafeteria_500sqft_v2",
+                    "cafeteria_500sqft_v2_flashlight_validation_dark",
+                    "infinigen_1dcacf23",
+                    "infinigen_189cc130",
+                    "shopping_mall_scene",
+                    "public_parking",
+                    "industrial_studio",
+                    "infinigen_189cc130_realistic",
                 ],
-                "source_tree_runnable_count": 7,
             },
         )
         aliases = [env["alias"] for env in ledger["environments"]]
@@ -113,6 +126,8 @@ class SpearLauncherTests(unittest.TestCase):
                 "infinigen_1dcacf23",
                 "infinigen_189cc130",
                 "shopping_mall_scene",
+                "public_parking",
+                "industrial_studio",
                 "infinigen_189cc130_realistic",
             },
         )
@@ -122,6 +137,16 @@ class SpearLauncherTests(unittest.TestCase):
             if env["package_version"] == ledger["active_package"]["package_version"]
         ]
         self.assertEqual(len(packaged_envs), ledger["active_package"]["ledger_target_count"])
+        for env in packaged_envs:
+            package_artifact = env.get("package_artifact")
+            if package_artifact is None:
+                continue
+            for package_field in ("package_version", "sha256", "size_bytes", "entry_count"):
+                self.assertEqual(
+                    package_artifact[package_field],
+                    ledger["active_package"][package_field],
+                    f"{env['alias']} package_artifact {package_field} is stale",
+                )
         for alias in [
             "apartment_0000",
             "cafeteria_500sqft_v2",
@@ -130,6 +155,8 @@ class SpearLauncherTests(unittest.TestCase):
             "infinigen_1dcacf23",
             "infinigen_189cc130",
             "shopping_mall_scene",
+            "public_parking",
+            "industrial_studio",
             "infinigen_189cc130_realistic",
         ]:
             self.assertIn(alias, aliases)
@@ -164,7 +191,7 @@ class SpearLauncherTests(unittest.TestCase):
                 self.assertIsNotNone(env["local_umap_path"])
                 self.assertIsNotNone(env["package_version"])
                 if env["package_version"] == ACTIVE_PACKAGE_VERSION:
-                    self.assertEqual(env["last_cooked_date"], "2026-07-13")
+                    self.assertEqual(env["last_cooked_date"], "2026-07-18")
                     self.assertIn(
                         ledger["active_package"]["verification_artifact"],
                         env["cook_artifacts"],
@@ -186,6 +213,8 @@ class SpearLauncherTests(unittest.TestCase):
                 "infinigen_1dcacf23",
                 "infinigen_189cc130",
                 "shopping_mall_scene",
+                "public_parking",
+                "industrial_studio",
                 "infinigen_189cc130_realistic",
             },
         )
@@ -197,6 +226,22 @@ class SpearLauncherTests(unittest.TestCase):
         self.assertIn(
             "shopping_mall_scene\tneeds-runtime-visual-validation\t"
             "/Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL",
+            result.stdout,
+        )
+
+    def test_env_list_includes_new_local_fab_aliases(self):
+        result = run_launcher("env", "list")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(
+            "public_parking\tneeds-runtime-visual-validation\t"
+            "/Game/Fab/Public_Parking_3D_Model/Maps/Public_Parking_3D_Model",
+            result.stdout,
+        )
+        self.assertIn(
+            "industrial_studio\tneeds-runtime-visual-validation\t"
+            "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Maps/"
+            "Modern_Industrial_Studio_Interior_3D_Model",
             result.stdout,
         )
 
@@ -283,6 +328,29 @@ class SpearLauncherTests(unittest.TestCase):
             result.stdout,
         )
         self.assertNotIn("--map shopping_mall_scene", result.stdout)
+
+    def test_live_public_parking_uses_map_path(self):
+        result = run_launcher("live", "public_parking", "--dry-run")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("examples/flashlight/run.py", result.stdout)
+        self.assertIn(
+            "--map-path /Game/Fab/Public_Parking_3D_Model/Maps/Public_Parking_3D_Model",
+            result.stdout,
+        )
+        self.assertNotIn("--map public_parking", result.stdout)
+
+    def test_live_industrial_studio_uses_map_path(self):
+        result = run_launcher("live", "industrial_studio", "--dry-run")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("examples/flashlight/run.py", result.stdout)
+        self.assertIn(
+            "--map-path /Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Maps/"
+            "Modern_Industrial_Studio_Interior_3D_Model",
+            result.stdout,
+        )
+        self.assertNotIn("--map industrial_studio", result.stdout)
 
     def test_live_infinigen_1dcacf23_realistic_2x_uses_map_path(self):
         result = run_launcher("live", "infinigen_1dcacf23", "--setting", "realistic-2x", "--dry-run")

@@ -1,0 +1,626 @@
+{
+  "errors": [],
+  "success": true,
+  "targets": [
+    {
+      "actor_count": 5,
+      "actor_count_by_class": {
+        "DirectionalLight": 1,
+        "PlayerStart": 1,
+        "PointLight": 1,
+        "SkyLight": 1,
+        "StaticMeshActor": 1
+      },
+      "asset_class": "StaticMesh",
+      "asset_path": "/Game/Fab/Public_Parking_3D_Model/parking_new",
+      "bundle_assets": [
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Public_Parking_3D_Model/Concrete02.Concrete02"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Public_Parking_3D_Model/Concrete12.Concrete12"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Public_Parking_3D_Model/Concrete19.Concrete19"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Public_Parking_3D_Model/Concrete20.Concrete20"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Public_Parking_3D_Model/Concrete22.Concrete22"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Public_Parking_3D_Model/Concrete22_001.Concrete22_001"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Public_Parking_3D_Model/KB3D_CBP_SteelGalvanGray_001.KB3D_CBP_SteelGalvanGray_001"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Public_Parking_3D_Model/KB3D_CBP_SteelOld_001.KB3D_CBP_SteelOld_001"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Public_Parking_3D_Model/KB3D_CBP_SteelPanelGray_001.KB3D_CBP_SteelPanelGray_001"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Public_Parking_3D_Model/KB3D_CBP_SteelPanelShiny_001.KB3D_CBP_SteelPanelShiny_001"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Public_Parking_3D_Model/Material_006.Material_006"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Public_Parking_3D_Model/Metal01.Metal01"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Public_Parking_3D_Model/Metal01_001.Metal01_001"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Public_Parking_3D_Model/Metal01_002.Metal01_002"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Public_Parking_3D_Model/Metal02.Metal02"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Public_Parking_3D_Model/Metal03.Metal03"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Public_Parking_3D_Model/Metal03_001.Metal03_001"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Public_Parking_3D_Model/Metal28.Metal28"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Public_Parking_3D_Model/Metal28_001.Metal28_001"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Public_Parking_3D_Model/Roads.Roads"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Public_Parking_3D_Model/Signs.Signs"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Public_Parking_3D_Model/Surface_4.Surface_4"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Public_Parking_3D_Model/concrete_red.concrete_red"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Public_Parking_3D_Model/concrete_white_2_003.concrete_white_2_003"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Public_Parking_3D_Model/metal_surface_black_004.metal_surface_black_004"
+        },
+        {
+          "class": "StaticMesh",
+          "path": "/Game/Fab/Public_Parking_3D_Model/parking_new.parking_new"
+        }
+      ],
+      "collision": {
+        "component_collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+        "physics_asset": null,
+        "risk": "static_mesh_has_no_simple_collision",
+        "simple_collision_count": 0
+      },
+      "light_count": 3,
+      "light_labels": [
+        "Setup_DirectionalLight",
+        "Setup_SkyLight",
+        "Setup_Fill_PointLight"
+      ],
+      "local_umap": "cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/Maps/Public_Parking_3D_Model.umap",
+      "map_path": "/Game/Fab/Public_Parking_3D_Model/Maps/Public_Parking_3D_Model",
+      "name": "Public_Parking_3D_Model",
+      "placed_actor_class": "StaticMeshActor",
+      "player_start_count": 1,
+      "player_start_transform": {
+        "location": {
+          "x": -2635.602,
+          "y": -147.006,
+          "z": 386.712
+        },
+        "rotation": {
+          "pitch": 0.0,
+          "roll": 0.0,
+          "yaw": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "preexisting_map_preserved": true,
+      "primary_actor_label": "Fab_Primary_StaticMesh_parking_new",
+      "primary_actor_transform": {
+        "location": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 2.076
+        },
+        "rotation": {
+          "pitch": 0.0,
+          "roll": 0.0,
+          "yaw": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "primary_bounds": {
+        "dimensions": {
+          "x": 4741.065,
+          "y": 6232.993,
+          "z": 533.424
+        },
+        "extent": {
+          "x": 2370.532,
+          "y": 3116.496,
+          "z": 266.712
+        },
+        "max": {
+          "x": 2234.93,
+          "y": 2969.49,
+          "z": 533.424
+        },
+        "min": {
+          "x": -2506.134,
+          "y": -3263.502,
+          "z": 0.0
+        },
+        "origin": {
+          "x": -135.602,
+          "y": -147.006,
+          "z": 266.712
+        }
+      },
+      "saved": false,
+      "scale_risk": "none_observed",
+      "spawned_lights": [
+        {
+          "class": "DirectionalLight",
+          "label": "Setup_DirectionalLight",
+          "transform": {
+            "location": {
+              "x": -1693.85,
+              "y": -1705.254,
+              "z": 1533.424
+            },
+            "rotation": {
+              "pitch": -50.0,
+              "roll": -0.0,
+              "yaw": 45.0
+            },
+            "scale": {
+              "x": 2.5,
+              "y": 2.5,
+              "z": 2.5
+            }
+          }
+        },
+        {
+          "class": "SkyLight",
+          "label": "Setup_SkyLight",
+          "transform": {
+            "location": {
+              "x": -135.602,
+              "y": -147.006,
+              "z": 1033.424
+            },
+            "rotation": {
+              "pitch": 0.0,
+              "roll": 0.0,
+              "yaw": 0.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            }
+          }
+        },
+        {
+          "class": "PointLight",
+          "label": "Setup_Fill_PointLight",
+          "transform": {
+            "location": {
+              "x": -135.602,
+              "y": -147.006,
+              "z": 453.41
+            },
+            "rotation": {
+              "pitch": 0.0,
+              "roll": 0.0,
+              "yaw": 0.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            }
+          }
+        }
+      ],
+      "validated_loaded": true
+    },
+    {
+      "actor_count": 5,
+      "actor_count_by_class": {
+        "DirectionalLight": 1,
+        "PlayerStart": 1,
+        "PointLight": 1,
+        "SkeletalMeshActor": 1,
+        "SkyLight": 1
+      },
+      "asset_class": "SkeletalMesh",
+      "asset_path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/detailing_studio_final",
+      "bundle_assets": [
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/123_002.123_002"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chip_Seal_wirkdfrn.Chip_Seal_wirkdfrn"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Door_20.Chocofur_Door_20"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Door_20_001.Chocofur_Door_20_001"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Door_20_002.Chocofur_Door_20_002"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Door_20_003.Chocofur_Door_20_003"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Door_20_004.Chocofur_Door_20_004"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Flowers_38.Chocofur_Flowers_38"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Flowers_38_001.Chocofur_Flowers_38_001"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Flowers_38_002.Chocofur_Flowers_38_002"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Flowers_38_003.Chocofur_Flowers_38_003"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Flowers_38_004.Chocofur_Flowers_38_004"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Light_22.Chocofur_Light_22"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Light_22_001.Chocofur_Light_22_001"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Light_22_002.Chocofur_Light_22_002"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Light_22_003.Chocofur_Light_22_003"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Light_22_004.Chocofur_Light_22_004"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Light_22_005.Chocofur_Light_22_005"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Light_22_006.Chocofur_Light_22_006"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Light_26.Chocofur_Light_26"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Light_26_001.Chocofur_Light_26_001"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Light_26_002.Chocofur_Light_26_002"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Light_26_003.Chocofur_Light_26_003"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Rug_10_000.Chocofur_Rug_10_000"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Leather04.Leather04"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Material_001.Material_001"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Material_002.Material_002"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Material_003.Material_003"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Material_004.Material_004"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Material_005.Material_005"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Material_006.Material_006"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Material_007.Material_007"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Metal03.Metal03"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Painting_03.Painting_03"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Scratched_Metal_vdekdjec.Scratched_Metal_vdekdjec"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Scratches03.Scratches03"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Steel_Gray_whgjbcdl.Steel_Gray_whgjbcdl"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Stucco_Facade_vlwiccl.Stucco_Facade_vlwiccl"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Tarp_vdbgefy.Tarp_vdbgefy"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Tech_Metal.Tech_Metal"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Wood_07.Wood_07"
+        },
+        {
+          "class": "SkeletalMesh",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/detailing_studio_final.detailing_studio_final"
+        },
+        {
+          "class": "AnimSequence",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/detailing_studio_final_Anim.detailing_studio_final_Anim"
+        },
+        {
+          "class": "PhysicsAsset",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/detailing_studio_final_PhysicsAsset.detailing_studio_final_PhysicsAsset"
+        },
+        {
+          "class": "Skeleton",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/detailing_studio_final_Skeleton.detailing_studio_final_Skeleton"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/wood_fine_23.wood_fine_23"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/wood_fine_23_001.wood_fine_23_001"
+        },
+        {
+          "class": "MaterialInstanceConstant",
+          "path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/wood_fine_7.wood_fine_7"
+        }
+      ],
+      "collision": {
+        "component_collision_enabled": "<CollisionEnabled.QUERY_AND_PHYSICS: 3>",
+        "physics_asset": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/detailing_studio_final_PhysicsAsset.detailing_studio_final_PhysicsAsset",
+        "risk": "none_observed",
+        "simple_collision_count": null
+      },
+      "light_count": 3,
+      "light_labels": [
+        "Setup_DirectionalLight",
+        "Setup_SkyLight",
+        "Setup_Fill_PointLight"
+      ],
+      "local_umap": "cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Maps/Modern_Industrial_Studio_Interior_3D_Model.umap",
+      "map_path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Maps/Modern_Industrial_Studio_Interior_3D_Model",
+      "name": "Modern_Industrial_Studio_Interior_3D_Model",
+      "placed_actor_class": "SkeletalMeshActor",
+      "player_start_count": 1,
+      "player_start_transform": {
+        "location": {
+          "x": -2796.246,
+          "y": -388.989,
+          "z": 5948.667
+        },
+        "rotation": {
+          "pitch": 0.0,
+          "roll": 0.0,
+          "yaw": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "preexisting_map_preserved": true,
+      "primary_actor_label": "Fab_Primary_SkeletalMesh_detailing_studio_final",
+      "primary_actor_transform": {
+        "location": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 3292.513
+        },
+        "rotation": {
+          "pitch": 0.0,
+          "roll": 0.0,
+          "yaw": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "primary_bounds": {
+        "dimensions": {
+          "x": 14297.377,
+          "y": 10640.681,
+          "z": 10697.334
+        },
+        "extent": {
+          "x": 7148.688,
+          "y": 5320.341,
+          "z": 5348.667
+        },
+        "max": {
+          "x": 6852.443,
+          "y": 4931.352,
+          "z": 10697.334
+        },
+        "min": {
+          "x": -7444.934,
+          "y": -5709.33,
+          "z": 0.0
+        },
+        "origin": {
+          "x": -296.246,
+          "y": -388.989,
+          "z": 5348.667
+        }
+      },
+      "saved": false,
+      "scale_risk": "none_observed",
+      "spawned_lights": [
+        {
+          "class": "DirectionalLight",
+          "label": "Setup_DirectionalLight",
+          "transform": {
+            "location": {
+              "x": -3870.59,
+              "y": -3963.333,
+              "z": 11697.334
+            },
+            "rotation": {
+              "pitch": -50.0,
+              "roll": -0.0,
+              "yaw": 45.0
+            },
+            "scale": {
+              "x": 2.5,
+              "y": 2.5,
+              "z": 2.5
+            }
+          }
+        },
+        {
+          "class": "SkyLight",
+          "label": "Setup_SkyLight",
+          "transform": {
+            "location": {
+              "x": -296.246,
+              "y": -388.989,
+              "z": 11197.334
+            },
+            "rotation": {
+              "pitch": 0.0,
+              "roll": 0.0,
+              "yaw": 0.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            }
+          }
+        },
+        {
+          "class": "PointLight",
+          "label": "Setup_Fill_PointLight",
+          "transform": {
+            "location": {
+              "x": -296.246,
+              "y": -388.989,
+              "z": 5848.667
+            },
+            "rotation": {
+              "pitch": 0.0,
+              "roll": 0.0,
+              "yaw": 0.0
+            },
+            "scale": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            }
+          }
+        }
+      ],
+      "validated_loaded": true
+    }
+  ]
+}

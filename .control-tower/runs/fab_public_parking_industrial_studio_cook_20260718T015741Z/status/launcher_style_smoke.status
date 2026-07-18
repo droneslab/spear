@@ -1,0 +1,10 @@
+run_id=fab_public_parking_industrial_studio_cook_20260718T015741Z
+status=success
+public_parking_exit_status=0
+industrial_studio_exit_status=0
+tmux_session=fab_fab_smoke_015741
+tmux_window=live_smoke
+attach_command=tmux attach -t fab_fab_smoke_015741
+finished_at=2026-07-18T02:10:48Z
+public_log=/home/yashturkar/Workspace/spear/.control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/logs/launcher_style_smoke_public_parking.log
+industrial_log=/home/yashturkar/Workspace/spear/.control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/logs/launcher_style_smoke_industrial_studio.log

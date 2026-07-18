@@ -1,0 +1,8 @@
+alias=industrial_studio
+raw_exit_status=124
+normalized_exit_status=0
+ready_marker=yes
+fatal_marker=no
+result=ready_then_timeout
+finished_at=2026-07-18T02:10:48Z
+log=/home/yashturkar/Workspace/spear/.control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/logs/launcher_style_smoke_industrial_studio.log

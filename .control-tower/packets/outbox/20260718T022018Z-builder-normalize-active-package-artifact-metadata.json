@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "e4d782fd-ce31-424c-be16-12987d45a9da",
+  "trace_id": "7517479b-500f-4283-9ee0-701d92279461",
+  "parent_packet_id": "inspector-27d644fc-3aea-4123-a1b2-ce3da66d1ce2-result",
+  "created_at": "2026-07-18T02:20:18Z",
+  "from_agent": "tower",
+  "to_agent": "builder",
+  "task_type": "implementation",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Normalize active package artifact metadata",
+  "objective": "Resolve Inspector's non-blocking ledger consistency finding by normalizing current package_artifact metadata for environments whose package_version equals the new active package, and add a guard test.",
+  "instructions": [
+    "Read Inspector ResultPacket .control-tower/packets/inbox/inspector-27d644fc-3aea-4123-a1b2-ce3da66d1ce2-result.json.",
+    "In docs/environment_ledger.json, resolve the mismatch where apartment_0000, infinigen_1dcacf23, infinigen_189cc130, shopping_mall_scene, and infinigen_189cc130_realistic have top-level package_version full_ledger_local_fab_public_parking_industrial_studio_linux_2026-07-18 but nested package_artifact blocks still describe older package versions/hashes.",
+    "Preferred fix: for every environment whose top-level package_version equals active_package.package_version and has a package_artifact, make package_artifact reflect the active package metadata while preserving any environment-specific required_entries/pak_entries_artifact/runtime caveats that still make sense. Do not erase important historical notes/cook_artifacts.",
+    "Add or update tests/test_spear_launcher.py to assert that any environment with package_version equal to active_package.package_version and a package_artifact has package_artifact package_version, sha256, size_bytes, and entry_count matching active_package.",
+    "Re-run JSON validation, tests.test_spear_launcher, and live dry-runs for public_parking and industrial_studio."
+  ],
+  "constraints": [
+    "Do not stage, commit, or touch licensed payloads/generated paks."
+  ],
+  "inputs": {
+    "files": [
+      "docs/environment_ledger.json",
+      "tests/test_spear_launcher.py"
+    ],
+    "artifacts": [
+      "Inspector approved the 2026-07-18 local Fab full-ledger active package handoff with caveats: active archive/staged paks match sha256 19bfd7e93c83032890888ec7fbfa9cd51a72cb1114feee78bf4f12f885c2e89b, size 4740691081, entry_count 17471, target_count 10.",
+      "public_parking and industrial_studio launcher dry-runs resolve with --map-path and readiness smoke evidence is documented, but visual quality, navigation, collision, and image-capture validation remain pending.",
+      "Ledger consistency follow-up: several non-Fab environment package_artifact blocks still describe older packages while top-level package_version now points at the 2026-07-18 active package."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/inspector-27d644fc-3aea-4123-a1b2-ce3da66d1ce2-result.json",
+      ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.json"
+    ]
+  },
+  "expected_outputs": [
+    "Ledger/test cleanup with validation results and git/ignore summary."
+  ],
+  "definition_of_done": [
+    "Inspector's mismatch is resolved or explicitly documented with a stronger field name/semantics; tests guard the intended semantics; validations pass."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/inspector-27d644fc-3aea-4123-a1b2-ce3da66d1ce2-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/inspector-27d644fc-3aea-4123-a1b2-ce3da66d1ce2-result.json",
+    "seed_result_agent": "inspector",
+    "seed_result_status": "success"
+  }
+}

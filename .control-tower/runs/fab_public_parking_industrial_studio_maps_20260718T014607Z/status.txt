@@ -1,0 +1,9 @@
+started_at=2026-07-18T01:51:21Z
+repo_dir=/home/yashturkar/Workspace/spear
+run_dir=/home/yashturkar/Workspace/spear/.control-tower/runs/fab_public_parking_industrial_studio_maps_20260718T014607Z
+tmux_session=fab_maps_20260718T014607Z
+tmux_window=editor
+attach_command=tmux attach -t fab_maps_20260718T014607Z
+command=cd /home/yashturkar/Workspace/spear && source /home/yashturkar/miniconda3/etc/profile.d/conda.sh && conda activate spear-env && python tools/run_editor_script.py --unreal-engine-dir /home/yashturkar/Linux_Unreal_Engine_5.5.4 --launch-mode full --render-offscreen --script /home/yashturkar/Workspace/spear/.control-tower/runs/fab_public_parking_industrial_studio_maps_20260718T014607Z/scripts/create_fab_maps.py --report /home/yashturkar/Workspace/spear/.control-tower/runs/fab_public_parking_industrial_studio_maps_20260718T014607Z/validation_report.json
+exit_status=0
+finished_at=2026-07-18T01:51:47Z

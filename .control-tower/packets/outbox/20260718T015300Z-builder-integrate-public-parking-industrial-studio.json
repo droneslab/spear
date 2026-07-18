@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "8889e710-e811-432d-9f65-dbba3fd69c5d",
+  "trace_id": "7517479b-500f-4283-9ee0-701d92279461",
+  "parent_packet_id": "experimenter-070ae8e0-3395-4558-bd6b-ba573f3ab54b-result",
+  "created_at": "2026-07-18T01:53:10Z",
+  "from_agent": "tower",
+  "to_agent": "builder",
+  "task_type": "implementation",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Integrate public parking and industrial studio launcher environments",
+  "objective": "Add SPEAR launcher/env integration for the two newly created local Fab maps, with durable ledger entries and focused tests.",
+  "instructions": [
+    "Use the Experimenter-created map paths: /Game/Fab/Public_Parking_3D_Model/Maps/Public_Parking_3D_Model and /Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Maps/Modern_Industrial_Studio_Interior_3D_Model.",
+    "Add sensible environment aliases for public parking and industrial studio following existing docs/environment_ledger.json conventions. Prefer predictable aliases that make spear env list and spear live <alias> ergonomic.",
+    "Preserve local-only/licensed-Fab caveats: do not track asset payloads, .umap files, paks, staged build output, or Saved/Standalone artifacts.",
+    "Update tests so these env aliases are covered by launcher/dry-run behavior and ledger JSON remains valid."
+  ],
+  "constraints": [
+    "Do not modify or relocate the ignored Fab asset payloads.",
+    "Keep edits scoped to tracked launcher/ledger/test files unless a small supporting change is required.",
+    "Do not commit; Git-master owns Git operations."
+  ],
+  "inputs": {
+    "files": [
+      "docs/environment_ledger.json",
+      "tests/test_spear_launcher.py",
+      "/home/yashturkar/Workspace/spear/.control-tower/runs/fab_public_parking_industrial_studio_maps_20260718T014607Z/scripts/create_fab_maps.py",
+      "/home/yashturkar/Workspace/spear/.control-tower/runs/fab_public_parking_industrial_studio_maps_20260718T014607Z/run_create_fab_maps.sh",
+      "/home/yashturkar/Workspace/spear/.control-tower/runs/fab_public_parking_industrial_studio_maps_20260718T014607Z/logs/editor_create_validate.log",
+      "/home/yashturkar/Workspace/spear/.control-tower/runs/fab_public_parking_industrial_studio_maps_20260718T014607Z/status.txt",
+      "/home/yashturkar/Workspace/spear/.control-tower/runs/fab_public_parking_industrial_studio_maps_20260718T014607Z/exit_status.txt",
+      "/home/yashturkar/Workspace/spear/.control-tower/runs/fab_public_parking_industrial_studio_maps_20260718T014607Z/validation_report.json",
+      "/home/yashturkar/Workspace/spear/.control-tower/runs/fab_public_parking_industrial_studio_maps_20260718T014607Z",
+      "/home/yashturkar/Workspace/spear/.control-tower/runs/fab_public_parking_industrial_studio_maps_20260718T014607Z/manifest.json",
+      "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/Maps/Public_Parking_3D_Model.umap",
+      "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Maps/Modern_Industrial_Studio_Interior_3D_Model.umap"
+    ],
+    "artifacts": [
+      "Local ignored Fab maps were created on 2026-07-18: /Game/Fab/Public_Parking_3D_Model/Maps/Public_Parking_3D_Model and /Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Maps/Modern_Industrial_Studio_Interior_3D_Model."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/experimenter-070ae8e0-3395-4558-bd6b-ba573f3ab54b-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "Tracked code/docs/test changes needed for spear env/list/live integration.",
+    "Validation commands and results, including JSON parse and focused launcher tests."
+  ],
+  "definition_of_done": [
+    "Both new aliases appear in env list and resolve to the correct /Game/Fab/... map paths in dry-run validation.",
+    "No ignored local asset or cooked package artifacts are staged or made trackable."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/experimenter-070ae8e0-3395-4558-bd6b-ba573f3ab54b-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/experimenter-070ae8e0-3395-4558-bd6b-ba573f3ab54b-result.json",
+    "seed_result_agent": "experimenter",
+    "seed_result_status": "success"
+  }
+}

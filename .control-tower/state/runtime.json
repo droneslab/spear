@@ -1,15 +1,15 @@
 {
   "git_branch": "main",
-  "last_sync_time": "2026-07-18T01:41:24Z",
+  "last_sync_time": "2026-07-18T02:32:43Z",
   "last_tower_session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
   "last_imported_session_id": "019f707c-be3b-7161-8d30-a7f83f1ab439",
   "session_import_cutoff": "2026-05-22T12:38:47Z",
   "last_agent_sessions": {
-    "scribe": "019f71fa-f21f-75f2-b367-65a470b81ab3",
-    "builder": "019f72e1-62ac-7e42-878d-a0c0e6ee2afe",
-    "git-master": "019f71ff-8913-7bc2-8042-f9ee65f5f6e4",
-    "inspector": "019f71e9-a327-7ff1-be26-b72b63af7f0d",
+    "scribe": "019f730b-7b91-7021-a91f-d952cd1f5894",
+    "builder": "019f7306-53bc-7cd0-86e2-50cde0dd6d8a",
+    "git-master": "019f730f-f39d-7c73-a507-07367b2dea45",
+    "inspector": "019f7309-a12b-75e1-b008-41208cbe4ec9",
     "scout": "019f72c0-36bf-7d20-affb-0697315bf788",
-    "experimenter": "019f72dc-2810-7a61-9dd6-84e3818d2d7e"
+    "experimenter": "019f72f0-2375-7180-bc38-eb4bb5fa650c"
   }
 }

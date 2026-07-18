@@ -1,0 +1,121 @@
+preflight_start_utc=2026-07-18T02:00:39Z
+repo=/home/yashturkar/Workspace/spear
+ue_dir=/home/yashturkar/Linux_Unreal_Engine_5.5.4
+run_dir=/home/yashturkar/Workspace/spear/.control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z
+tmux_session=fab_fab_cook_015741
+tmux_window=cook_verify
+attach_command=tmux attach -t fab_fab_cook_015741
+
+## map scope
+/Game/SPEAR/Scenes/apartment_0000/Maps/apartment_0000
+/Game/SPEAR/Scenes/infinigen_indoors_0000/Maps/infinigen_indoors_0000
+/Game/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2
+/Game/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2_flashlight_validation_dark
+/Game/SPEAR/Scenes/infinigen_1dcacf23/Maps/infinigen_1dcacf23
+/Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130
+/Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL
+/Game/Fab/Public_Parking_3D_Model/Maps/Public_Parking_3D_Model
+/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Maps/Modern_Industrial_Studio_Interior_3D_Model
+/Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic
+
+## source map files
+exists	19441	cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/Maps/Public_Parking_3D_Model.umap
+exists	20072	cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Maps/Modern_Industrial_Studio_Interior_3D_Model.umap
+exists	14803841	cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Maps/SHOPPING_MALL.umap
+exists	121	cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/apartment_0000/Maps/apartment_0000.umap
+exists	137	cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_indoors_0000/Maps/infinigen_indoors_0000.umap
+exists	133	cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2.umap
+exists	160	cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2_flashlight_validation_dark.umap
+exists	129	cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_1dcacf23/Maps/infinigen_1dcacf23.umap
+exists	129	cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130.umap
+exists	139	cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic.umap
+
+## launcher dry-run checks
+{
+  "alias": "public_parking",
+  "display_name": "Public Parking 3D Model",
+  "unreal_map_path": "/Game/Fab/Public_Parking_3D_Model/Maps/Public_Parking_3D_Model",
+  "local_umap_path": "cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/Maps/Public_Parking_3D_Model.umap",
+  "category": "local-licensed-fab",
+  "status": "needs-runtime-visual-validation",
+  "source": "Local licensed Fab Public Parking 3D Model content under Content/Fab/Public_Parking_3D_Model. Source assets and map payloads are intentionally ignored and must remain uncommitted.",
+  "created_or_imported_date": "local map created and load-validated 2026-07-18",
+  "last_cooked_date": null,
+  "package_version": "local_fab_public_parking_created_not_cooked_2026-07-18",
+  "cook_artifacts": [
+    ".control-tower/runs/fab_public_parking_industrial_studio_maps_20260718T014607Z/validation_report.json",
+    ".control-tower/runs/fab_public_parking_industrial_studio_maps_20260718T014607Z/logs/editor_create_validate.log"
+  ],
+  "validation": {
+    "summary": "Local Fab public parking map created from primary StaticMesh /Game/Fab/Public_Parking_3D_Model/parking_new, with Setup_PlayerStart, Setup_DirectionalLight, Setup_SkyLight, and Setup_Fill_PointLight added. Editor load validation succeeded on 2026-07-18.",
+    "runtime_visual_validation": "needs-validation",
+    "local_content_guard": "cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/ is ignored so licensed .uasset, .umap, and media payloads are not staged by broad git add.",
+    "asset_counts": {
+      "validated_actor_count": 5,
+      "static_mesh_actors": 1,
+      "player_starts": 1,
+      "directional_lights": 1,
+      "sky_lights": 1,
+      "point_lights": 1
+    }
+  },
+  "recommended_settings": {
+    "live": "default",
+    "map_argument_preference": "--map-path"
+  },
+  "notes": [
+    "Use map-path launcher semantics because flashlight scripts do not expose a public --map alias for this licensed local Fab scene.",
+    "Do not move, import, rename, delete, modify, stage, or commit files under cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/.",
+    "This map has not been cooked into a distributable package; keep any future generated paks, staged builds, and inventories local-only.",
+    "Experimenter reported simple_collision_count=0 for parking_new despite component collision being enabled; add or verify collision separately if walking, physics, or navmesh collision matters.",
+    "Recommended dry run: spear live public_parking --dry-run"
+  ]
+}
+{
+  "alias": "industrial_studio",
+  "display_name": "Modern Industrial Studio Interior 3D Model",
+  "unreal_map_path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Maps/Modern_Industrial_Studio_Interior_3D_Model",
+  "local_umap_path": "cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Maps/Modern_Industrial_Studio_Interior_3D_Model.umap",
+  "category": "local-licensed-fab",
+  "status": "needs-runtime-visual-validation",
+  "source": "Local licensed Fab Modern Industrial Studio Interior 3D Model content under Content/Fab/Modern_Industrial_Studio_Interior_3D_Model. Source assets and map payloads are intentionally ignored and must remain uncommitted.",
+  "created_or_imported_date": "local map created and load-validated 2026-07-18",
+  "last_cooked_date": null,
+  "package_version": "local_fab_industrial_studio_created_not_cooked_2026-07-18",
+  "cook_artifacts": [
+    ".control-tower/runs/fab_public_parking_industrial_studio_maps_20260718T014607Z/validation_report.json",
+    ".control-tower/runs/fab_public_parking_industrial_studio_maps_20260718T014607Z/logs/editor_create_validate.log"
+  ],
+  "validation": {
+    "summary": "Local Fab industrial studio map created from primary SkeletalMesh /Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/detailing_studio_final, with Setup_PlayerStart, Setup_DirectionalLight, Setup_SkyLight, and Setup_Fill_PointLight added. Editor load validation succeeded on 2026-07-18.",
+    "runtime_visual_validation": "needs-validation",
+    "local_content_guard": "cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/ is ignored so licensed .uasset, .umap, and media payloads are not staged by broad git add.",
+    "asset_counts": {
+      "validated_actor_count": 5,
+      "skeletal_mesh_actors": 1,
+      "player_starts": 1,
+      "directional_lights": 1,
+      "sky_lights": 1,
+      "point_lights": 1
+    }
+  },
+  "recommended_settings": {
+    "live": "default",
+    "map_argument_preference": "--map-path"
+  },
+  "notes": [
+    "Use map-path launcher semantics because flashlight scripts do not expose a public --map alias for this licensed local Fab scene.",
+    "Do not move, import, rename, delete, modify, stage, or commit files under cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/.",
+    "This map has not been cooked into a distributable package; keep any future generated paks, staged builds, and inventories local-only.",
+    "Experimenter reported component collision enabled and a physics asset present for detailing_studio_final.",
+    "Recommended dry run: spear live industrial_studio --dry-run"
+  ]
+}
+VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/nvidia_icd.json bash -lc 'cd /home/yashturkar/Workspace/spear && source /home/yashturkar/miniconda3/etc/profile.d/conda.sh && conda activate spear-env && exec python examples/flashlight/run.py --map-path /Game/Fab/Public_Parking_3D_Model/Maps/Public_Parking_3D_Model --movement-speed 600 --enable-auto-exposure --disable-flashlight'
+VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/nvidia_icd.json bash -lc 'cd /home/yashturkar/Workspace/spear && source /home/yashturkar/miniconda3/etc/profile.d/conda.sh && conda activate spear-env && exec python examples/flashlight/run.py --map-path /Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Maps/Modern_Industrial_Studio_Interior_3D_Model --movement-speed 600 --enable-auto-exposure --disable-flashlight'
+python tools/run_uat.py --unreal-engine-dir /home/yashturkar/Linux_Unreal_Engine_5.5.4 --clean-archive-dir --cook-maps /Game/Fab/Public_Parking_3D_Model/Maps/Public_Parking_3D_Model /Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Maps/Modern_Industrial_Studio_Interior_3D_Model -clean -cook -stage -package -archive -pak -skipbuild
+
+## active pak state before cook
+4742170278	32830db4390d33e80565d3b787f2b6d6709d70f30b843a9fe9d684ee9d233b1a	2026-07-17 17:18:50.120627942 -0400	cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak
+4742170278	32830db4390d33e80565d3b787f2b6d6709d70f30b843a9fe9d684ee9d233b1a	2026-07-17 17:18:50.120627942 -0400	cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak
+preflight_end_utc=2026-07-18T02:01:04Z

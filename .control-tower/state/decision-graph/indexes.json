@@ -1,6 +1,23 @@
 {
   "active_decisions": [],
   "inferred_decisions": [
+    "dec_inferred_c2d8b069-8e27-4b0f-bc8b-71fb1cc87f61_0_final-fab-integration-repo-status-main-at-64d257e6-ahead-origin-main-by-1-no-staged-changes-14-modified-tracked-files-81-untracked-files-fab-licensed-generated-asset-directories-are-ignored-and-untracked",
+    "dec_inferred_scribe-5dc662bb-77d1-4639-8041-7b4de921f951-result_0_durable-docs-now-record-active-package-full-ledger-local-fab-public-parking-industrial-studio-linux-2026-07-18-with-sha256-19bfd7e93c83032890888ec7fbfa9cd51a72cb1114feee78bf4f12f885c2e89b-size-4740691081-entry-count-17471-and-10-scoped-aliases",
+    "dec_inferred_scribe-5dc662bb-77d1-4639-8041-7b4de921f951-result_1_public-parking-and-industrial-studio-are-documented-as-local-licensed-fab-aliases-that-resolve-through-map-path-and-have-launcher-style-readiness-only-visual-navigation-collision-image-capture-validation-remains-pending",
+    "dec_inferred_scribe-5dc662bb-77d1-4639-8041-7b4de921f951-result_2_generated-paks-staged-builds-inventories-and-package-evidence-containing-local-fab-aliases-are-local-only-licensed-evidence-not-clean-public-shareable-evidence",
+    "dec_inferred_inspector-008c87af-70d0-4c9c-b6df-80fc770b2f52-result_0_inspector-approved-the-package-artifact-normalization-cleanup-active-package-artifact-metadata-now-matches-active-package-for-package-version-sha256-size-bytes-and-entry-count-across-all-active-package-environments-with-nested-package-artifact-blocks",
+    "dec_inferred_builder-e4d782fd-ce31-424c-be16-12987d45a9da-result_0_active-package-artifact-metadata-in-docs-environment-ledger-json-is-now-normalized-for-all-environments-whose-package-version-is-full-ledger-local-fab-public-parking-industrial-studio-linux-2026-07-18",
+    "dec_inferred_builder-e4d782fd-ce31-424c-be16-12987d45a9da-result_1_tests-test-spear-launcher-py-now-guards-active-package-artifact-package-version-sha256-size-bytes-and-entry-count-against-active-package-for-active-environments",
+    "dec_inferred_inspector-27d644fc-3aea-4123-a1b2-ce3da66d1ce2-result_0_inspector-approved-the-2026-07-18-local-fab-full-ledger-active-package-handoff-with-caveats-active-archive-staged-paks-match-sha256-19bfd7e93c83032890888ec7fbfa9cd51a72cb1114feee78bf4f12f885c2e89b-size-4740691081-entry-count-17471-target-count-10",
+    "dec_inferred_inspector-27d644fc-3aea-4123-a1b2-ce3da66d1ce2-result_1_public-parking-and-industrial-studio-launcher-dry-runs-resolve-with-map-path-and-readiness-smoke-evidence-is-documented-but-visual-quality-navigation-collision-and-image-capture-validation-remain-pending",
+    "dec_inferred_inspector-27d644fc-3aea-4123-a1b2-ce3da66d1ce2-result_2_ledger-consistency-follow-up-several-non-fab-environment-package-artifact-blocks-still-describe-older-packages-while-top-level-package-version-now-points-at-the-2026-07-18-active-package",
+    "dec_inferred_builder-08b0e521-8990-4402-a2de-7e6eb0739963-result_0_2026-07-18-full-ledger-local-linux-package-version-full-ledger-local-fab-public-parking-industrial-studio-linux-2026-07-18-is-now-the-ledger-active-package-archive-staged-paks-match-sha256-19bfd7e93c83032890888ec7fbfa9cd51a72cb1114feee78bf4f12f885c2e89b-size-4740691081-entry-count-17471",
+    "dec_inferred_builder-08b0e521-8990-4402-a2de-7e6eb0739963-result_1_public-parking-and-industrial-studio-launcher-style-live-readiness-passed-but-visual-quality-navigation-collision-and-image-capture-validation-remain-pending-public-parking-simple-collision-remains-unresolved",
+    "dec_inferred_experimenter-a47ddebe-7c84-4e40-96c2-0e8cfe290cd4-result_0_2026-07-18-local-full-ledger-fab-linux-cook-succeeded-for-public-parking-and-industrial-studio-active-archive-staged-paks-match-at-sha256-19bfd7e93c83032890888ec7fbfa9cd51a72cb1114feee78bf4f12f885c2e89b-size-4740691081-bytes-with-all-10-scoped-map-entries-present",
+    "dec_inferred_experimenter-a47ddebe-7c84-4e40-96c2-0e8cfe290cd4-result_1_launcher-style-runtime-smoke-reached-live-mode-readiness-for-public-parking-and-industrial-studio-visual-collision-validation-remains-pending",
+    "dec_inferred_builder-8889e710-e811-432d-9f65-dbba3fd69c5d-result_0_spear-launcher-ledger-aliases-added-for-local-ignored-fab-maps-public-parking-and-industrial-studio",
+    "dec_inferred_experimenter-070ae8e0-3395-4558-bd6b-ba573f3ab54b-result_0_local-ignored-fab-maps-were-created-on-2026-07-18-game-fab-public-parking-3d-model-maps-public-parking-3d-model-and-game-fab-modern-industrial-studio-interior-3d-model-maps-modern-industrial-studio-interior-3d-model",
+    "dec_inferred_a9b6c8e1-ff05-4f34-9d8b-cc4d7f39f4d2_0_local-commit-64d257e633ef1a51fc86b9ab25b32692fe9a4588-records-the-shopping-mall-scene-local-fab-guardrails-and-tower-run-state-without-pushing-or-committing-ignored-licensed-assets-paks",
     "dec_inferred_f61ee100-4c7e-468d-89d5-49a516a9a1f6_0_local-licensed-fab-payload-directories-public-parking-3d-model-and-modern-industrial-studio-interior-3d-model-are-intentionally-ignored-in-gitignore-and-should-not-be-staged",
     "dec_inferred_9ddfc8ac-abcf-4ecc-84a5-cb8ad5d069ff_0_external-world-store-symlink-dataspace-infinigen-worlds-infinigen-worlds-resolves-to-mnt-share-local-eph-infinigen-worlds-but-the-requested-shopping-mall-scene-public-parking-modern-industrial-studio-payload-directories-were-not-found-there-on-2026-07-18",
     "dec_inferred_9ddfc8ac-abcf-4ecc-84a5-cb8ad5d069ff_1_public-parking-3d-model-and-modern-industrial-studio-interior-3d-model-are-present-under-spearsim-content-fab-as-untracked-local-directories-and-currently-need-gitignore-directory-rules-for-licensed-uasset-payload-coverage",
@@ -268,18 +285,18 @@
   ],
   "current_tasks": [],
   "recent_commits": [
+    "commit:64d257e633ef1a51fc86b9ab25b32692fe9a4588",
     "commit:a1606fa80a7a379a0fc82ef58886a84cafc5fccd",
     "commit:1588453dab4dd7ae29f12656831c5ba072fb1f58",
     "commit:33bf5067492648ec6b2847dd50f31d30010c6898",
-    "commit:da39f08bee94951461d1f980694ed6313d287c63",
-    "commit:530bfe1c5c56cd5d7a74c9fb03efa8cd5314e278"
+    "commit:da39f08bee94951461d1f980694ed6313d287c63"
   ],
   "unexplained_commits": [
+    "commit:64d257e633ef1a51fc86b9ab25b32692fe9a4588",
     "commit:a1606fa80a7a379a0fc82ef58886a84cafc5fccd",
     "commit:1588453dab4dd7ae29f12656831c5ba072fb1f58",
     "commit:33bf5067492648ec6b2847dd50f31d30010c6898",
-    "commit:da39f08bee94951461d1f980694ed6313d287c63",
-    "commit:530bfe1c5c56cd5d7a74c9fb03efa8cd5314e278"
+    "commit:da39f08bee94951461d1f980694ed6313d287c63"
   ],
   "session_links": {
     "session:tower-session": [
@@ -591,9 +608,26 @@
       "packet:a72e3433-6dcc-4549-b05a-72d718484b97",
       "packet:ea39186b-43be-4f1e-8c69-12085aad5a39",
       "packet:2dfec149-53d3-4c64-86f1-d11b63aedbce",
-      "packet:a843d963-e7da-4914-910e-1c856829e5e2"
+      "packet:a843d963-e7da-4914-910e-1c856829e5e2",
+      "packet:628c44f6-d3b5-4ef5-a515-3f260ff43976",
+      "packet:f98bf0e5-3bc3-49ac-a8e9-1b9d99f46358",
+      "packet:0423fe91-ffc4-4964-ac02-c2b3df27d5ce",
+      "packet:070ae8e0-3395-4558-bd6b-ba573f3ab54b",
+      "packet:8889e710-e811-432d-9f65-dbba3fd69c5d",
+      "packet:a47ddebe-7c84-4e40-96c2-0e8cfe290cd4",
+      "packet:a35d68c6-e017-4fd0-9f29-0210bed9575f",
+      "packet:08b0e521-8990-4402-a2de-7e6eb0739963",
+      "packet:27d644fc-3aea-4123-a1b2-ce3da66d1ce2",
+      "packet:f806d86c-c370-4b52-be4e-59765cb5bfd0",
+      "packet:e4d782fd-ce31-424c-be16-12987d45a9da",
+      "packet:e3e95510-8732-4441-bac8-0990881f7e50",
+      "packet:008c87af-70d0-4c9c-b6df-80fc770b2f52",
+      "packet:2f01bbd3-6fbf-4007-845f-1c865536fe6b",
+      "packet:5dc662bb-77d1-4639-8041-7b4de921f951",
+      "packet:b7d8fd0b-85aa-407c-88ad-255d675cdc90",
+      "packet:2525eb67-a5b1-43cc-a6d7-bbfd50c320c1"
     ]
   },
-  "last_graph_sync": "2026-07-18T01:41:24Z",
+  "last_graph_sync": "2026-07-18T02:32:49Z",
   "current_branch": "main"
 }

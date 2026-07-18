@@ -1,0 +1,388 @@
+[SPEAR | spear_ext.cpp] Client::Client(...)
+[SPEAR | spear_ext.cpp] Client::terminate()
+[SPEAR | spear_ext.cpp] Client::~Client()
+- Existing per-process limit (soft=1048576, hard=1048576) is enough for us (need only 1048576)
+Increasing per-process limit of core file size to infinity.
+LogCore: Display: UTS: The Unreal Trace Server binary is not available ('../../../Engine/Binaries/Linux/UnrealTraceServer')
+LogTrace: Initializing trace...
+LogTrace: Finished trace initialization.
+LogCsvProfiler: Display: Metadata set : platform="Linux"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.5-CL-40574608"
+LogCsvProfiler: Display: Metadata set : engineversion="5.5.4-40574608+++UE5+Release-5.5"
+LogCsvProfiler: Display: Metadata set : os="Ubuntu 22.04.5 LTS 6.8.0-124-generic"
+LogCsvProfiler: Display: Metadata set : cpu="AuthenticAMD|AMD Ryzen 9 5900XT 16-Core Processor"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : commandline="" -resx=512 -resy=512 -windowed -nosound -stdout -fullstdoutlogoutput -nologtimes -renderoffscreen -sp-config-file=/home/yashturkar/Workspace/spear/tmp/config.yaml""
+LogCsvProfiler: Display: Metadata set : loginid="090fc2c48f5245709f82bb49bf21b763-000003e8"
+LogCsvProfiler: Display: Metadata set : llm="0"
+LogPakFile: Initializing PakPlatformFile
+LogPakFile: Display: Found Pak file ../../../SpearSim/Content/Paks/SpearSim-Linux.pak attempting to mount.
+LogPakFile: Display: Mounting pak file ../../../SpearSim/Content/Paks/SpearSim-Linux.pak.
+LogPakFile: Display: Mounted Pak file '../../../SpearSim/Content/Paks/SpearSim-Linux.pak', mount point: '../../../'
+LogStats: Stats thread started at 0.072026
+LogIris: FNetObjectFactoryRegistry::UnregisterFactory is unregistering factory: None name: NetActorFactory id: 0
+LogIris: FNetObjectFactoryRegistry::UnregisterFactory is unregistering factory: None name: NetSubObjectFactory id: 1
+LogICUInternationalization: OS requested locale 'c' is not supported. Using the OS requested language of 'en-US-POSIX' as the locale.
+LogICUInternationalization: ICU TimeZone Detection - Raw Offset: -5:00, Platform Override: ''
+LogInit: Session CrashGUID >====================================================
+         Session CrashGUID >   UECC-Linux-E8E6AE6AD7C6460287701426A4E1EEFB
+         Session CrashGUID >====================================================
+LogAssetRegistry: Premade AssetRegistry loaded from '../../../SpearSim/AssetRegistry.bin'
+LogConfig: No local boot hotfix file found at: [../../../SpearSim/Saved/PersistentDownloadDir/HotfixForNextBoot.txt]
+LogPluginManager: Mounting Engine plugin Paper2D
+LogPluginManager: Mounting Engine plugin AISupport
+LogPluginManager: Mounting Engine plugin EnvironmentQueryEditor
+LogPluginManager: Mounting Engine plugin ACLPlugin
+LogPluginManager: Mounting Engine plugin AnimationData
+LogPluginManager: Mounting Engine plugin ControlRig
+LogPluginManager: Mounting Engine plugin ControlRigModules
+LogPluginManager: Mounting Engine plugin ControlRigSpline
+LogPluginManager: Mounting Engine plugin DeformerGraph
+LogPluginManager: Mounting Engine plugin IKRig
+LogPluginManager: Mounting Engine plugin LiveLink
+LogPluginManager: Mounting Engine plugin CameraShakePreviewer
+LogPluginManager: Mounting Engine plugin EngineCameras
+LogPluginManager: Mounting Engine plugin GameplayCameras
+LogPluginManager: Mounting Engine plugin ChaosCloth
+LogPluginManager: Mounting Engine plugin ChaosClothAsset
+LogPluginManager: Mounting Engine plugin ChaosVD
+LogPluginManager: Mounting Engine plugin OpenColorIO
+LogPluginManager: Mounting Engine plugin OodleNetwork
+LogPluginManager: Mounting Engine plugin AnimationSharing
+LogPluginManager: Mounting Engine plugin ConcertMain
+LogPluginManager: Mounting Engine plugin ConcertSyncClient
+LogPluginManager: Mounting Engine plugin ConcertSyncCore
+LogPluginManager: Mounting Engine plugin ConcertSharedSlate
+LogPluginManager: Mounting Engine plugin DumpGPUServices
+LogPluginManager: Mounting Engine plugin PluginUtils
+LogPluginManager: Mounting Engine plugin RenderDocPlugin
+LogPluginManager: Mounting Engine plugin UObjectPlugin
+LogPluginManager: Mounting Engine plugin AssetManagerEditor
+LogPluginManager: Mounting Engine plugin BlueprintHeaderView
+LogPluginManager: Mounting Engine plugin ColorGrading
+LogPluginManager: Mounting Engine plugin ConsoleVariables
+LogPluginManager: Mounting Engine plugin ContentBrowserAssetDataSource
+LogPluginManager: Mounting Engine plugin DataValidation
+LogPluginManager: Mounting Engine plugin EditorScriptingUtilities
+LogPluginManager: Mounting Engine plugin FacialAnimation
+LogPluginManager: Mounting Engine plugin GeometryMode
+LogPluginManager: Mounting Engine plugin ModelingToolsEditorMode
+LogPluginManager: Mounting Engine plugin LightMixer
+LogPluginManager: Mounting Engine plugin ObjectMixer
+LogPluginManager: Mounting Engine plugin ProxyLODPlugin
+LogPluginManager: Mounting Engine plugin SequencerAnimTools
+LogPluginManager: Mounting Engine plugin SpeedTreeImporter
+LogPluginManager: Mounting Engine plugin UMGWidgetPreview
+LogPluginManager: Mounting Engine plugin UVEditor
+LogPluginManager: Mounting Engine plugin EnhancedInput
+LogPluginManager: Mounting Engine plugin DatasmithContent
+LogPluginManager: Mounting Engine plugin GLTFExporter
+LogPluginManager: Mounting Engine plugin VariantManager
+LogPluginManager: Mounting Engine plugin VariantManagerContent
+LogPluginManager: Mounting Engine plugin SkeletalMeshModelingTools
+LogPluginManager: Mounting Engine plugin AutomationUtils
+LogPluginManager: Mounting Engine plugin BackChannel
+LogPluginManager: Mounting Engine plugin ChaosCaching
+LogPluginManager: Mounting Engine plugin ChaosEditor
+LogPluginManager: Mounting Engine plugin ChaosNiagara
+LogPluginManager: Mounting Engine plugin ChaosSolverPlugin
+LogPluginManager: Mounting Engine plugin ChaosUserDataPT
+LogPluginManager: Mounting Engine plugin ChaosVehiclesPlugin
+LogPluginManager: Mounting Engine plugin CharacterAI
+LogPluginManager: Mounting Engine plugin HoldoutComposite
+LogPluginManager: Mounting Engine plugin Dataflow
+LogPluginManager: Mounting Engine plugin EditorDataStorage
+LogPluginManager: Mounting Engine plugin Fracture
+LogPluginManager: Mounting Engine plugin FullBodyIK
+LogPluginManager: Mounting Engine plugin GeometryCollectionPlugin
+LogPluginManager: Mounting Engine plugin LocalizableMessage
+LogPluginManager: Mounting Engine plugin MeshModelingToolsetExp
+LogPluginManager: Mounting Engine plugin NFORDenoise
+LogPluginManager: Mounting Engine plugin PlanarCut
+LogPluginManager: Mounting Engine plugin PlatformCrypto
+LogPluginManager: Mounting Engine plugin PythonScriptPlugin
+LogPluginManager: Mounting Engine plugin StudioTelemetry
+LogPluginManager: Mounting Engine plugin ToolPresets
+LogPluginManager: Mounting Engine plugin Niagara
+LogPluginManager: Mounting Engine plugin NiagaraSimCaching
+LogPluginManager: Mounting Engine plugin AlembicImporter
+LogPluginManager: Mounting Engine plugin InterchangeAssets
+LogPluginManager: Mounting Engine plugin InterchangeEditor
+LogPluginManager: Mounting Engine plugin Interchange
+LogPluginManager: Mounting Engine plugin AvfMedia
+LogPluginManager: Mounting Engine plugin ImgMedia
+LogPluginManager: Mounting Engine plugin MediaCompositing
+LogPluginManager: Mounting Engine plugin MediaPlate
+LogPluginManager: Mounting Engine plugin WebMMedia
+LogPluginManager: Mounting Engine plugin WmfMedia
+LogPluginManager: Mounting Engine plugin MeshPainting
+LogPluginManager: Mounting Engine plugin TcpMessaging
+LogPluginManager: Mounting Engine plugin UdpMessaging
+LogPluginManager: Mounting Engine plugin ActorSequence
+LogPluginManager: Mounting Engine plugin LevelSequenceEditor
+LogPluginManager: Mounting Engine plugin MoviePipelineMaskRenderPass
+LogPluginManager: Mounting Engine plugin MovieRenderPipeline
+LogPluginManager: Mounting Engine plugin SequencerScripting
+LogPluginManager: Mounting Engine plugin TemplateSequence
+LogPluginManager: Mounting Engine plugin NNEDenoiser
+LogPluginManager: Mounting Engine plugin NNERuntimeORT
+LogPluginManager: Mounting Engine plugin OnlineBase
+LogPluginManager: Mounting Engine plugin OnlineServices
+LogPluginManager: Mounting Engine plugin OnlineSubsystem
+LogPluginManager: Mounting Engine plugin OnlineSubsystemNull
+LogPluginManager: Mounting Engine plugin OnlineSubsystemUtils
+LogPluginManager: Mounting Engine plugin PCG
+LogPluginManager: Mounting Engine plugin LauncherChunkInstaller
+LogPluginManager: Mounting Engine plugin ActorLayerUtilities
+LogPluginManager: Mounting Engine plugin AndroidFileServer
+LogPluginManager: Mounting Engine plugin AndroidPermission
+LogPluginManager: Mounting Engine plugin AppleImageUtils
+LogPluginManager: Mounting Engine plugin ArchVisCharacter
+LogPluginManager: Mounting Engine plugin AssetTags
+LogPluginManager: Mounting Engine plugin AudioCapture
+LogPluginManager: Mounting Engine plugin AudioSynesthesia
+LogPluginManager: Mounting Engine plugin AudioWidgets
+LogPluginManager: Mounting Engine plugin CableComponent
+LogPluginManager: Mounting Engine plugin ChunkDownloader
+LogPluginManager: Mounting Engine plugin ComputeFramework
+LogPluginManager: Mounting Engine plugin CustomMeshComponent
+LogPluginManager: Mounting Engine plugin SQLiteCore
+LogPluginManager: Mounting Engine plugin ExampleDeviceProfileSelector
+LogPluginManager: Mounting Engine plugin GeometryCache
+LogPluginManager: Mounting Engine plugin GeometryProcessing
+LogPluginManager: Mounting Engine plugin GooglePAD
+LogPluginManager: Mounting Engine plugin HDRIBackdrop
+LogPluginManager: Mounting Engine plugin HairStrands
+LogPluginManager: Mounting Engine plugin InputDebugging
+LogPluginManager: Mounting Engine plugin LinuxDeviceProfileSelector
+LogPluginManager: Mounting Engine plugin LocationServicesBPLibrary
+LogPluginManager: Mounting Engine plugin MeshModelingToolset
+LogPluginManager: Mounting Engine plugin Metasound
+LogPluginManager: Mounting Engine plugin MobilePatchingUtils
+LogPluginManager: Mounting Engine plugin MsQuic
+LogPluginManager: Mounting Engine plugin ProceduralMeshComponent
+LogPluginManager: Mounting Engine plugin PropertyAccessEditor
+LogPluginManager: Mounting Engine plugin ResonanceAudio
+LogPluginManager: Mounting Engine plugin RigVM
+LogPluginManager: Mounting Engine plugin SignificanceManager
+LogPluginManager: Mounting Engine plugin SoundFields
+LogPluginManager: Mounting Engine plugin StateTree
+LogPluginManager: Mounting Engine plugin Synthesis
+LogPluginManager: Mounting Engine plugin USDCore
+LogPluginManager: Mounting Engine plugin WaveTable
+LogPluginManager: Mounting Engine plugin WebMMoviePlayer
+LogPluginManager: Mounting Engine plugin InterchangeTests
+LogPluginManager: Mounting Engine plugin TraceUtilities
+LogPluginManager: Mounting Engine plugin Takes
+LogPluginManager: Mounting Engine plugin WorldMetrics
+LogPluginManager: Mounting Project plugin SpContent
+LogPluginManager: Mounting Project plugin SpCore
+LogPluginManager: Mounting Project plugin SpModuleRules
+LogPluginManager: Mounting Project plugin SpServices
+LogPluginManager: Mounting Project plugin SpUnrealTypes
+[SPEAR | SpCore.cpp:0034] SpCore::StartupModule()
+[SPEAR | Config.cpp:0041]     Found config file via the -sp-config-file command-line argument...
+[SPEAR | Config.cpp:0030]     Initializing config system from file: /home/yashturkar/Workspace/spear/tmp/config.yaml
+[SPEAR | Yaml.h:0058] Invalid key, keys == ["SP_CORE", "EDITOR_INI_CONFIG_VALUES"], key "EDITOR_INI_CONFIG_VALUES" is invalid.
+Assertion 'false' failed (DEBUG)
+  in file Yaml.h, line 59
+  function: static TValue Yaml::get(const YAML::Node &, const std::vector<std::string> &) [TValue = std::map<std::string, std::map<std::string, std::string>>]
+Press (I)gnore / Ignore (F)orever / Ignore (A)ll / (D)ebug / Debug if available then (T)hrow / Th(r)ow / A(b)ort: 
+[SPEAR | Config.h:0067] Config::get(...)
+[SPEAR | Config.h:0068]     ERROR: Couldn't get value for key: SP_CORE.EDITOR_INI_CONFIG_VALUES
+libc++abi: terminating due to uncaught exception of type ppk::assert::AssertionException: 
+Signal 6 caught.
+Malloc Size=262146 LargeMemoryPoolOffset=262162 
+CommonUnixCrashHandler: Signal=6
+LogCore: === Critical error: ===
+Unhandled Exception: SIGABRT: abort() called
+
+LogCore: Fatal error!
+
+0x00007f706ac969fc libc.so.6!pthread_kill(+0x12c)
+0x00007f706ac42476 libc.so.6!raise(+0x15)
+0x00007f706ac287f3 libc.so.6!abort(+0xd2)
+0x0000000012e2c246 SpearSim!abort_message()
+0x0000000012e1627b SpearSim!demangling_terminate_handler()()
+0x0000000012e16153 SpearSim!std::__terminate(void (*)())()
+0x0000000012e16108 SpearSim!std::terminate()(+0x37)
+0x0000000012dbdf5e SpearSim!std::rethrow_exception(std::exception_ptr)(+0xd)
+0x000000000d2f8cea SpearSim! [/home/yashturkar/Workspace/spear/cpp/unreal_plugins/SpCore/Source/SpCore/Config.h:69]
+0x000000000d2f873e SpearSim!SpCore::initializeIniConfig(FString const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&) const [/home/yashturkar/Workspace/spear/cpp/unreal_plugins/SpCore/Source/SpCore/SpCore.cpp:87]
+0x000000000d2f7866 SpearSim!SpCore::initializeIniConfigs() const [/home/yashturkar/Workspace/spear/cpp/unreal_plugins/SpCore/Source/SpCore/SpCore.cpp:76]
+0x000000000d2f7513 SpearSim!SpCore::StartupModule() [/home/yashturkar/Workspace/spear/cpp/unreal_plugins/SpCore/Source/SpCore/SpCore.cpp:39]
+0x0000000005f6f95d SpearSim!FModuleManager::LoadModuleWithFailureReason(FName, EModuleLoadResult&, ELoadModuleFlags)()
+0x00000000063c07d4 SpearSim!FModuleDescriptor::LoadModulesForPhase(ELoadingPhase::Type, TArray<FModuleDescriptor, TSizedDefaultAllocator<32> > const&, TMap<FName, EModuleLoadResult, FDefaultSetAllocator, TDefaultMapHashableKeyFuncs<FName, EModuleLoadResult, false> >&)()
+0x00000000063d8a94 SpearSim!FPluginManager::TryLoadModulesForPlugin(FPlugin const&, ELoadingPhase::Type) const()
+0x00000000063dade5 SpearSim!FPluginManager::LoadModulesForEnabledPlugins(ELoadingPhase::Type)()
+0x000000000d208de7 SpearSim!FEngineLoop::AppInit()()
+0x000000000d205aac SpearSim!FEngineLoop::PreInitPreStartupScreen(char16_t const*)()
+0x000000000d1f83dc SpearSim!FEngineLoop::PreInit(char16_t const*)()
+0x000000000d200260 SpearSim!GuardedMain(char16_t const*)()
+0x000000000d165da5 SpearSim!CommonUnixMain(int, char**, int (*)(char16_t const*), void (*)())()
+0x00007f706ac29d90 libc.so.6!UnknownFunction(0x29d8f)
+0x00007f706ac29e40 libc.so.6!__libc_start_main(+0x7f)
+0x0000000005be002a SpearSim!_start(+0x29)
+
+Malloc Size=131160 LargeMemoryPoolOffset=393352 
+Malloc Size=131160 LargeMemoryPoolOffset=524536 
+LogHAL: Error: FUnixPlatformProcess::CreateProc: File does not exist (/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Standalone-Development/Linux/Engine/Binaries/Linux/CrashReportClient)
+Engine crash handling finished; re-raising signal 6 for the default handler. Good bye.
+[SPEAR | spear_ext.cpp] Client::Client(...)
+[SPEAR | spear_ext.cpp] Client::terminate()
+[SPEAR | spear_ext.cpp] Client::~Client()
+[SPEAR | instance.py:0032] __init__
+[SPEAR | instance.py:0046]     Creating instance with launch mode: game
+[SPEAR | instance.py:0054]     Game executable: /home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim.sh
+[SPEAR | instance.py:0660]     _request_launch_unreal_instance
+[SPEAR | instance.py:0661]         Requesting to launch Unreal instance...
+[SPEAR | instance.py:0673]         Writing temp config file: /home/yashturkar/Workspace/spear/tmp/config.yaml
+[SPEAR | instance.py:0765]         Attempting to launch executable: /home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Binaries/Linux/SpearSim
+[SPEAR | instance.py:0777]         Launching executable with the following command-line arguments:
+[SPEAR | instance.py:0778]             /home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Binaries/Linux/SpearSim
+[SPEAR | instance.py:0780]                 -resx=512
+[SPEAR | instance.py:0780]                 -resy=512
+[SPEAR | instance.py:0780]                 -windowed
+[SPEAR | instance.py:0780]                 -nosound
+[SPEAR | instance.py:0780]                 -stdout
+[SPEAR | instance.py:0780]                 -fullstdoutlogoutput
+[SPEAR | instance.py:0780]                 -nologtimes
+[SPEAR | instance.py:0780]                 -renderoffscreen
+[SPEAR | instance.py:0780]                 -sp-config-file=/home/yashturkar/Workspace/spear/tmp/config.yaml
+[SPEAR | instance.py:0781]         Launching executable with the following config values:
+SPEAR:
+  ENGINE_SERVICE:
+    PRINT_CALL_DEBUG_INFO: False
+  ENVIRONMENT_VARS:
+    
+  INSTANCE:
+    CLIENT_FORCE_RETURN_ALIGNED_ARRAYS: False
+    CLIENT_INTERNAL_TIMEOUT_SECONDS: 2.0
+    CLIENT_SUPPRESS_DEFAULT_LOGGING: False
+    CLIENT_VERBOSE_ALLOCATIONS: False
+    CLIENT_VERBOSE_EXCEPTIONS: True
+    CLIENT_VERBOSE_RPC_CALLS: False
+    COMMAND_LINE_ARGS:
+      fullstdoutlogoutput: None
+      nologtimes: None
+      nosound: None
+      renderoffscreen: None
+      resx: 512
+      resy: 512
+      stdout: None
+      windowed: None
+    EDITOR_CLIENT_INTERNAL_RECONNECT_LIMIT: 1
+    EDITOR_EXECUTABLE: 
+    EDITOR_LAUNCH_MODE: 
+    EDITOR_UPROJECT: 
+    GAME_EXECUTABLE: /home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim.sh
+    GET_EDITOR_WAIT_FOR_ENGINE_IDLE:
+      MAX_TIME_SECONDS: 1000.0
+      SLEEP_TIME_SECONDS: 1.0
+    GET_EDITOR_WAIT_FOR_WORLD_INITIALIZED:
+      MAX_TIME_SECONDS: 5.0
+      SLEEP_TIME_SECONDS: 1.0
+    GET_EDITOR_WARM_UP:
+      NUM_FRAMES: 1
+      TIME_SECONDS: 5.0
+    GET_GAME_WAIT_FOR_ENGINE_IDLE:
+      MAX_TIME_SECONDS: 1000.0
+      SLEEP_TIME_SECONDS: 1.0
+    GET_GAME_WAIT_FOR_WORLD_INITIALIZED:
+      MAX_TIME_SECONDS: 5.0
+      SLEEP_TIME_SECONDS: 1.0
+    GET_GAME_WARM_UP:
+      NUM_FRAMES: 1
+      TIME_SECONDS: 5.0
+    INITIALIZE_CLIENT_MAX_TIME_SECONDS: 120.0
+    INITIALIZE_CLIENT_SLEEP_TIME_SECONDS: 1.0
+    INITIALIZE_WAIT_FOR_WORLD_INITIALIZED:
+      MAX_TIME_SECONDS: 5.0
+      SLEEP_TIME_SECONDS: 1.0
+    INITIALIZE_WARM_UP:
+      NUM_FRAMES: 1
+      TIME_SECONDS: 5.0
+    REQUEST_EXIT_UNREAL_INSTANCE_SLEEP_TIME_SECONDS: 1.0
+    TEMP_CONFIG_FILE: config.yaml
+    TEMP_DIR: tmp
+  LAUNCH_MODE: game
+  UNREAL_OBJECT:
+    PRINT_CALL_DEBUG_INFO: False
+SP_CORE:
+  CONFIG_EDITOR_INI_STRING: 
+  CONFIG_ENGINE_INI_STRING: 
+  CONFIG_GAME_INI_STRING: 
+  CONFIG_GAME_USER_SETTINGS_INI_STRING: 
+  CONFIG_INPUT_INI_STRING: 
+  MESH_PROXY_COMPONENT_MANAGER:
+    VERBOSE: False
+  OVERRIDE_CONFIG_EDITOR_INI: False
+  OVERRIDE_CONFIG_ENGINE_INI: False
+  OVERRIDE_CONFIG_GAME_INI: False
+  OVERRIDE_CONFIG_GAME_USER_SETTINGS_INI: False
+  OVERRIDE_CONFIG_INPUT_INI: False
+  PROXY_COMPONENT_MANAGER:
+    VERBOSE: False
+  SHARED_MEMORY_INITIAL_UNIQUE_ID: 0
+  WAIT_FOR_KEYBOARD_INPUT_DURING_INITIALIZATION: False
+SP_SERVICES:
+  ENGINE_SERVICE:
+    DOUBLE_BUFFERED_WORK_QUEUES: False
+    PRINT_CALL_DEBUG_INFO: False
+    PRINT_FRAME_DEBUG_INFO: False
+  ENHANCED_INPUT_SERVICE:
+    PRINT_INJECT_DEBUG_INFO: False
+  INITIALIZE_ENGINE_SERVICE:
+    BENCHMARKING: True
+    EDITOR_STARTUP_MAP: 
+    FIXED_DELTA_TIME: 0.033333
+    GAME_DEFAULT_MAP: /Game/Fab/Public_Parking_3D_Model/Maps/Public_Parking_3D_Model
+    GLOBAL_DEFAULT_GAME_MODE: 
+    MOUNT_PAK_FILES: False
+    NAVIGATION_SYSTEM_DEFAULT_OBJECT_STRING: {}
+    OVERRIDE_BENCHMARKING: True
+    OVERRIDE_EDITOR_STARTUP_MAP: False
+    OVERRIDE_FIXED_DELTA_TIME: True
+    OVERRIDE_GAME_DEFAULT_MAP: True
+    OVERRIDE_GLOBAL_DEFAULT_GAME_MODE: False
+    OVERRIDE_NAVIGATION_SYSTEM_DEFAULT_OBJECT: False
+    OVERRIDE_PHYSICS_SETTINGS: False
+    OVERRIDE_RECAST_NAV_MESH_DEFAULT_OBJECT: False
+    PAK_FILES: []
+    PHYSICS_SETTINGS_STRING: {}
+    RECAST_NAV_MESH_DEFAULT_OBJECT_STRING: {}
+  INPUT_SERVICE:
+    PRINT_INJECT_DEBUG_INFO: False
+  RPC_SERVICE:
+    RPC_SERVER_PORT: 30000
+  WORK_QUEUE:
+    PRINT_CALL_DEBUG_INFO: False
+  WORLD_REGISTRY_SERVICE:
+    FORCE_SKYLIGHT_UPDATE: True
+    FORCE_SKYLIGHT_UPDATE_MAX_DURATION_SECONDS: 1.0
+    GAME_PAUSED: True
+    OVERRIDE_GAME_PAUSED: True
+    SPAWN_SP_STABLE_NAME_MANAGER: True
+[SPEAR | instance.py:0798]         Finished requesting to launch Unreal instance.
+[SPEAR | instance.py:0803]     _initialize_client
+[SPEAR | instance.py:0804]         Initializing client...
+[SPEAR | instance.py:0847]         Attempting to connect to server...
+[SPEAR | instance.py:0847]         Attempting to connect to server...
+[SPEAR | instance.py:0841]         ERROR: Unrecognized process status: zombie
+[SPEAR | instance.py:0875]         ERROR: Couldn't connect to RPC server, giving up...
+[SPEAR | instance.py:1064]         _terminate_client
+[SPEAR | instance.py:1065]             Terminating client: None
+[SPEAR | instance.py:1070]             Finished terminating client.
+{
+  "alias": "public_parking",
+  "error": "AssertionError()",
+  "executable": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim.sh",
+  "finished_at": 1784340170.033027,
+  "map_path": "/Game/Fab/Public_Parking_3D_Model/Maps/Public_Parking_3D_Model",
+  "started_at": 1784340167.9878283,
+  "status": "failed"
+}

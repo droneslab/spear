@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "a47ddebe-7c84-4e40-96c2-0e8cfe290cd4",
+  "trace_id": "7517479b-500f-4283-9ee0-701d92279461",
+  "parent_packet_id": "builder-8889e710-e811-432d-9f65-dbba3fd69c5d-result",
+  "created_at": "2026-07-18T01:56:03Z",
+  "from_agent": "tower",
+  "to_agent": "experimenter",
+  "task_type": "runtime-validation",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Cook and verify public parking and industrial studio SPEAR environments",
+  "objective": "Cook/package the newly integrated public_parking and industrial_studio local Fab environments for Linux and verify the active cooked artifacts include both maps without unintentionally dropping existing package coverage.",
+  "instructions": [
+    "Use the aliases public_parking and industrial_studio from docs/environment_ledger.json.",
+    "Cook/package using the repository's established SPEAR/Unreal workflow. Prefer preserving existing runnable ledger coverage when updating active Linux paks; if a focused cook is the only practical safe path, state that explicitly and verify the resulting package scope.",
+    "Verify archive and staged paks include required map entries for /Game/Fab/Public_Parking_3D_Model/Maps/Public_Parking_3D_Model and /Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Maps/Modern_Industrial_Studio_Interior_3D_Model.",
+    "Run dry-run launcher checks before or after cook, and run lightweight runtime smoke/launch validation if practical without blocking indefinitely.",
+    "Record exact commands, tmux session, logs, pak paths, sha256/size, required entries, and any runtime/visual blockers in a run directory."
+  ],
+  "constraints": [
+    "Do not stage, commit, or make generated paks, staged builds, Saved output, or licensed Fab asset payloads trackable.",
+    "Do not delete or move ignored Fab source asset directories.",
+    "If public parking collision remains questionable, report it as a caveat rather than trying to author collision in this cook task."
+  ],
+  "inputs": {
+    "files": [
+      "docs/environment_ledger.json",
+      "tests/test_spear_launcher.py"
+    ],
+    "artifacts": [
+      ".control-tower/packets/inbox/builder-8889e710-e811-432d-9f65-dbba3fd69c5d-result.json",
+      "SPEAR launcher ledger aliases added for local ignored Fab maps: public_parking and industrial_studio."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/builder-8889e710-e811-432d-9f65-dbba3fd69c5d-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "Cook/package verification summary for both new aliases.",
+    "Pak inventory evidence proving both new maps are present.",
+    "Any runtime smoke result or clear blocker."
+  ],
+  "definition_of_done": [
+    "Cook/package command exits successfully or a concrete blocker is reported with logs.",
+    "Both new map entries are verified in active archive/staged pak inventory if cook succeeds.",
+    "No ignored generated artifacts or licensed payloads are staged/made trackable."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/builder-8889e710-e811-432d-9f65-dbba3fd69c5d-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/builder-8889e710-e811-432d-9f65-dbba3fd69c5d-result.json",
+    "seed_result_agent": "builder",
+    "seed_result_status": "success"
+  }
+}

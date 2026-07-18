@@ -1,0 +1,165 @@
+{
+  "all_target_entries_present": true,
+  "archive_and_staged_hash_match": true,
+  "coverage": [
+    {
+      "alias": "apartment_0000",
+      "archive_ok": true,
+      "archive_uexp": true,
+      "archive_umap": true,
+      "ok": true,
+      "required_for_task": false,
+      "staged_ok": true,
+      "staged_uexp": true,
+      "staged_umap": true,
+      "unreal_map_path": "/Game/SPEAR/Scenes/apartment_0000/Maps/apartment_0000"
+    },
+    {
+      "alias": "infinigen_indoors_0000",
+      "archive_ok": true,
+      "archive_uexp": true,
+      "archive_umap": true,
+      "ok": true,
+      "required_for_task": false,
+      "staged_ok": true,
+      "staged_uexp": true,
+      "staged_umap": true,
+      "unreal_map_path": "/Game/SPEAR/Scenes/infinigen_indoors_0000/Maps/infinigen_indoors_0000"
+    },
+    {
+      "alias": "cafeteria_500sqft_v2",
+      "archive_ok": true,
+      "archive_uexp": true,
+      "archive_umap": true,
+      "ok": true,
+      "required_for_task": false,
+      "staged_ok": true,
+      "staged_uexp": true,
+      "staged_umap": true,
+      "unreal_map_path": "/Game/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2"
+    },
+    {
+      "alias": "cafeteria_500sqft_v2_flashlight_validation_dark",
+      "archive_ok": true,
+      "archive_uexp": true,
+      "archive_umap": true,
+      "ok": true,
+      "required_for_task": false,
+      "staged_ok": true,
+      "staged_uexp": true,
+      "staged_umap": true,
+      "unreal_map_path": "/Game/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2_flashlight_validation_dark"
+    },
+    {
+      "alias": "infinigen_1dcacf23",
+      "archive_ok": true,
+      "archive_uexp": true,
+      "archive_umap": true,
+      "ok": true,
+      "required_for_task": false,
+      "staged_ok": true,
+      "staged_uexp": true,
+      "staged_umap": true,
+      "unreal_map_path": "/Game/SPEAR/Scenes/infinigen_1dcacf23/Maps/infinigen_1dcacf23"
+    },
+    {
+      "alias": "infinigen_189cc130",
+      "archive_ok": true,
+      "archive_uexp": true,
+      "archive_umap": true,
+      "ok": true,
+      "required_for_task": false,
+      "staged_ok": true,
+      "staged_uexp": true,
+      "staged_umap": true,
+      "unreal_map_path": "/Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130"
+    },
+    {
+      "alias": "shopping_mall_scene",
+      "archive_ok": true,
+      "archive_uexp": true,
+      "archive_umap": true,
+      "ok": true,
+      "required_for_task": false,
+      "staged_ok": true,
+      "staged_uexp": true,
+      "staged_umap": true,
+      "unreal_map_path": "/Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL"
+    },
+    {
+      "alias": "public_parking",
+      "archive_ok": true,
+      "archive_uexp": true,
+      "archive_umap": true,
+      "ok": true,
+      "required_for_task": true,
+      "staged_ok": true,
+      "staged_uexp": true,
+      "staged_umap": true,
+      "unreal_map_path": "/Game/Fab/Public_Parking_3D_Model/Maps/Public_Parking_3D_Model"
+    },
+    {
+      "alias": "industrial_studio",
+      "archive_ok": true,
+      "archive_uexp": true,
+      "archive_umap": true,
+      "ok": true,
+      "required_for_task": true,
+      "staged_ok": true,
+      "staged_uexp": true,
+      "staged_umap": true,
+      "unreal_map_path": "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Maps/Modern_Industrial_Studio_Interior_3D_Model"
+    },
+    {
+      "alias": "infinigen_189cc130_realistic",
+      "archive_ok": true,
+      "archive_uexp": true,
+      "archive_umap": true,
+      "ok": true,
+      "required_for_task": false,
+      "staged_ok": true,
+      "staged_uexp": true,
+      "staged_umap": true,
+      "unreal_map_path": "/Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic"
+    }
+  ],
+  "coverage_table": "/home/yashturkar/Workspace/spear/.control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/coverage_table.md",
+  "paks": {
+    "archive": {
+      "entry_count": 17471,
+      "exists": true,
+      "path": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+      "sha256": "19bfd7e93c83032890888ec7fbfa9cd51a72cb1114feee78bf4f12f885c2e89b",
+      "size_bytes": 4740691081,
+      "unrealpak_list_exit": 0
+    },
+    "staged": {
+      "entry_count": 17471,
+      "exists": true,
+      "path": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+      "sha256": "19bfd7e93c83032890888ec7fbfa9cd51a72cb1114feee78bf4f12f885c2e89b",
+      "size_bytes": 4740691081,
+      "unrealpak_list_exit": 0
+    }
+  },
+  "relevant_inventory_entries": "/home/yashturkar/Workspace/spear/.control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/manifests/pak_inventory_required_and_coverage_entries.tsv",
+  "required_new_aliases": [
+    "industrial_studio",
+    "public_parking"
+  ],
+  "required_new_entries_present": true,
+  "status": "success",
+  "target_aliases": [
+    "apartment_0000",
+    "infinigen_indoors_0000",
+    "cafeteria_500sqft_v2",
+    "cafeteria_500sqft_v2_flashlight_validation_dark",
+    "infinigen_1dcacf23",
+    "infinigen_189cc130",
+    "shopping_mall_scene",
+    "public_parking",
+    "industrial_studio",
+    "infinigen_189cc130_realistic"
+  ],
+  "target_count": 10
+}

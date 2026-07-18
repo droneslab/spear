@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "008c87af-70d0-4c9c-b6df-80fc770b2f52",
+  "trace_id": "7517479b-500f-4283-9ee0-701d92279461",
+  "parent_packet_id": "builder-e4d782fd-ce31-424c-be16-12987d45a9da-result",
+  "created_at": "2026-07-18T02:23:53Z",
+  "from_agent": "tower",
+  "to_agent": "inspector",
+  "task_type": "review",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Review normalized active package metadata cleanup",
+  "objective": "Review Builder's cleanup for active package_artifact consistency after the Fab environment integration.",
+  "instructions": [
+    "Review docs/environment_ledger.json and tests/test_spear_launcher.py after the package_artifact normalization cleanup.",
+    "Confirm Inspector's previous mismatch finding is resolved: any environment with package_version equal to active_package.package_version and package_artifact must have package_artifact package_version, sha256, size_bytes, and entry_count matching active_package.",
+    "Re-run or spot-check JSON validation, tests.test_spear_launcher, and public_parking/industrial_studio live dry-runs.",
+    "Confirm ignored licensed/generated paths remain ignored and unstaged. Do not commit or stage anything."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      "docs/environment_ledger.json",
+      "tests/test_spear_launcher.py"
+    ],
+    "artifacts": [
+      "Active package_artifact metadata in docs/environment_ledger.json is now normalized for all environments whose package_version is full_ledger_local_fab_public_parking_industrial_studio_linux_2026-07-18.",
+      "tests/test_spear_launcher.py now guards active package_artifact package_version, sha256, size_bytes, and entry_count against active_package for active environments."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/builder-e4d782fd-ce31-424c-be16-12987d45a9da-result.json",
+      ".control-tower/packets/inbox/inspector-27d644fc-3aea-4123-a1b2-ce3da66d1ce2-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "Final review findings and approval/blocker status."
+  ],
+  "definition_of_done": [
+    "Reports whether cleanup is approved for handoff and lists remaining caveats only if still relevant."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/builder-e4d782fd-ce31-424c-be16-12987d45a9da-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/builder-e4d782fd-ce31-424c-be16-12987d45a9da-result.json",
+    "seed_result_agent": "builder",
+    "seed_result_status": "success"
+  }
+}

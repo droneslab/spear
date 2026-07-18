@@ -1,0 +1,1 @@
+python tools/run_uat.py --unreal-engine-dir /home/yashturkar/Linux_Unreal_Engine_5.5.4 --clean-archive-dir --cook-maps /Game/Fab/Public_Parking_3D_Model/Maps/Public_Parking_3D_Model /Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Maps/Modern_Industrial_Studio_Interior_3D_Model -clean -cook -stage -package -archive -pak -skipbuild

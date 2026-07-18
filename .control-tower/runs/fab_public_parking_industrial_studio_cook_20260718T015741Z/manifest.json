@@ -1,0 +1,13 @@
+{
+  "run_id": "fab_public_parking_industrial_studio_cook_20260718T015741Z",
+  "created_at": "2026-07-18T01:57:41Z",
+  "objective": "Cook/package the full runnable environment ledger for Linux with public_parking and industrial_studio included, then verify archive and staged paks contain all scoped map entries.",
+  "tmux_session": "fab_fab_cook_015741",
+  "tmux_window": "cook_verify",
+  "attach_command": "tmux attach -t fab_fab_cook_015741",
+  "runner": ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/run_full_ledger_fab_cook_verify.sh",
+  "verification_script": ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verify_paks.py",
+  "smoke_script": ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/smoke_launch.py",
+  "package_scope": "full runnable ledger map list present in docs/environment_ledger.json at launch time, explicitly enumerated in manifests/cook_maps.txt",
+  "local_only_license_note": "Generated paks, staged builds, and pak inventories can contain ignored licensed Fab asset payloads and must remain local-only."
+}

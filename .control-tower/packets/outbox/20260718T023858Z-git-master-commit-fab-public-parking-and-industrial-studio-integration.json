@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "604426ea-cb52-4b11-923c-2e669315c38d",
+  "trace_id": "31954359-9548-42ba-b0ae-3dba72de48e0",
+  "parent_packet_id": null,
+  "created_at": "2026-07-18T02:38:58Z",
+  "from_agent": "tower",
+  "to_agent": "git-master",
+  "task_type": "git",
+  "priority": "normal",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Commit Fab public parking and industrial studio integration",
+  "objective": "Create a Git commit for the current Fab public_parking and industrial_studio integration state, including docs, tests, Tower packet/memory/run evidence, and ledger updates that belong to this workflow. The commit message must explicitly note that public_parking and industrial_studio still need work/validation for visual fidelity. Do not push.",
+  "instructions": [
+    "Review git status and staged boundaries before committing.",
+    "Stage the current intended workflow artifacts: docs/environment_ledger.json, docs/world_ledger.md, tests/test_spear_launcher.py, relevant .control-tower state/memory/packet/run evidence for this Fab integration workflow.",
+    "Do not stage ignored licensed Fab source payloads, generated Unreal paks/staged builds, Binaries, Intermediate, Saved, or Standalone-Development outputs.",
+    "Create exactly one commit. Use a concise subject and a body that states public_parking and industrial_studio still need visual-fidelity work/validation.",
+    "Do not push."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [],
+    "artifacts": [],
+    "references": []
+  },
+  "expected_outputs": [
+    "A ResultPacket with commit hash, staged/committed scope, message summary, post-commit status, and any remaining risks."
+  ],
+  "definition_of_done": [],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

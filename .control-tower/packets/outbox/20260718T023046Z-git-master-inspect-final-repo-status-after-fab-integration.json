@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "b7d8fd0b-85aa-407c-88ad-255d675cdc90",
+  "trace_id": "bec476c9-df33-4767-999b-304a28f44a8b",
+  "parent_packet_id": null,
+  "created_at": "2026-07-18T02:30:46Z",
+  "from_agent": "tower",
+  "to_agent": "git-master",
+  "task_type": "git",
+  "priority": "normal",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Inspect final repo status after Fab integration",
+  "objective": "Inspect repository status after the Fab public_parking and industrial_studio integration workflow. Report branch/head, staged state, dirty tracked/untracked groups, ignored licensed/generated asset coverage, last commit, and whether any commit/push occurred. Do not stage, commit, push, reset, or modify files.",
+  "instructions": [
+    "Inspect status only; do not stage, commit, push, reset, or edit files."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [],
+    "artifacts": [],
+    "references": []
+  },
+  "expected_outputs": [
+    "A ResultPacket with concise repo status, dirty file groups, staged state, last commit, ignored licensed/generated asset confirmation, and remaining Git risks."
+  ],
+  "definition_of_done": [],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

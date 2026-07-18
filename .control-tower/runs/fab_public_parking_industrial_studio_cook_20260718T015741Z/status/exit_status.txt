@@ -1,0 +1,7 @@
+uat_exit_status=0
+cook_end_utc=2026-07-18T02:02:40Z
+verify_exit_status=0
+verify_end_utc=2026-07-18T02:02:47Z
+smoke_public_parking_exit_status=1
+smoke_industrial_studio_exit_status=1
+finished_at=2026-07-18T02:02:52Z

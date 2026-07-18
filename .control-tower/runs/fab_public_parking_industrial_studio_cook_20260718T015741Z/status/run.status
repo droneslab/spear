@@ -1,0 +1,14 @@
+run_id=fab_public_parking_industrial_studio_cook_20260718T015741Z
+status=success
+updated_at=2026-07-18T02:02:52Z
+tmux_session=fab_fab_cook_015741
+tmux_window=cook_verify
+attach_command=tmux attach -t fab_fab_cook_015741
+preflight_log=/home/yashturkar/Workspace/spear/.control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/logs/preflight.log
+cook_log=/home/yashturkar/Workspace/spear/.control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/logs/cook_uat.log
+verify_log=/home/yashturkar/Workspace/spear/.control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/logs/verify_paks.log
+verification_summary=/home/yashturkar/Workspace/spear/.control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.txt
+verification_summary_json=/home/yashturkar/Workspace/spear/.control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.json
+coverage_table=/home/yashturkar/Workspace/spear/.control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/coverage_table.md
+archive_pak=/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak
+staged_pak=/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak

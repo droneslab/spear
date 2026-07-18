@@ -1,0 +1,9 @@
+{
+  "alias": "public_parking",
+  "error": "AssertionError()",
+  "executable": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim.sh",
+  "finished_at": 1784340170.033027,
+  "map_path": "/Game/Fab/Public_Parking_3D_Model/Maps/Public_Parking_3D_Model",
+  "started_at": 1784340167.9878283,
+  "status": "failed"
+}

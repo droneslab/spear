@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "08b0e521-8990-4402-a2de-7e6eb0739963",
+  "trace_id": "7517479b-500f-4283-9ee0-701d92279461",
+  "parent_packet_id": "experimenter-a47ddebe-7c84-4e40-96c2-0e8cfe290cd4-result",
+  "created_at": "2026-07-18T02:12:40Z",
+  "from_agent": "tower",
+  "to_agent": "builder",
+  "task_type": "implementation",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Update Fab cook ledger metadata",
+  "objective": "Update SPEAR environment ledger and launcher tests after the successful full-ledger Fab cook for public_parking and industrial_studio.",
+  "instructions": [
+    "Read the Experimenter ResultPacket and verification summary at .control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.json.",
+    "Update docs/environment_ledger.json in the existing schema/style so public_parking and industrial_studio record the successful 2026-07-18 local Linux cook/package evidence, active archive/staged pak metadata, and runtime readiness smoke caveats.",
+    "The active archive and staged Linux paks match sha256 19bfd7e93c83032890888ec7fbfa9cd51a72cb1114feee78bf4f12f885c2e89b, size 4740691081 bytes, entry_count 17471, with all 10 scoped map entries present.",
+    "Keep status honest: launcher-style live readiness passed for both new maps, but visual quality/navigation/collision/image-capture validation remains pending; public_parking simple collision remains a caveat.",
+    "Update tests/test_spear_launcher.py only if needed to match ledger schema or alias expectations."
+  ],
+  "constraints": [
+    "Do not add licensed Fab payloads, generated paks, staged builds, or local-only pak inventories to tracked product files."
+  ],
+  "inputs": {
+    "files": [
+      "docs/environment_ledger.json",
+      "tests/test_spear_launcher.py",
+      "cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+      "cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+      "cpp/unreal_projects/SpearSim/Standalone-Development/",
+      "cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/",
+      ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/manifest.json",
+      ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/run_full_ledger_fab_cook_verify.sh",
+      ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verify_paks.py",
+      ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/smoke_launch.py",
+      ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/run_launcher_style_smoke.sh",
+      ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/logs/",
+      ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/manifests/",
+      ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/status/",
+      ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/coverage_table.md",
+      ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.txt",
+      ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.json"
+    ],
+    "artifacts": [
+      "2026-07-18 local full-ledger Fab Linux cook succeeded for public_parking and industrial_studio. Active archive/staged paks match at sha256 19bfd7e93c83032890888ec7fbfa9cd51a72cb1114feee78bf4f12f885c2e89b, size 4740691081 bytes, with all 10 scoped map entries present.",
+      "Launcher-style runtime smoke reached live-mode readiness for public_parking and industrial_studio; visual/collision validation remains pending."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/experimenter-a47ddebe-7c84-4e40-96c2-0e8cfe290cd4-result.json",
+      ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.json"
+    ]
+  },
+  "expected_outputs": [
+    "Updated docs/environment_ledger.json and tests/test_spear_launcher.py if needed."
+  ],
+  "definition_of_done": [
+    "python -m json.tool docs/environment_ledger.json passes; python -m unittest tests.test_spear_launcher passes; tools/spear-run env show and live --dry-run work for public_parking and industrial_studio; git status/ignore risk summarized."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/experimenter-a47ddebe-7c84-4e40-96c2-0e8cfe290cd4-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/experimenter-a47ddebe-7c84-4e40-96c2-0e8cfe290cd4-result.json",
+    "seed_result_agent": "experimenter",
+    "seed_result_status": "success"
+  }
+}
