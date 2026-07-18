@@ -1,0 +1,20 @@
+status=pass
+generated_at_utc=2026-07-17T15:10:51Z
+store_link=/home/yashturkar/Dataspace/infinigen-worlds/infinigen-worlds
+store_realpath=/mnt/share/local/eph/infinigen-worlds
+mount=/mnt/share/local /dev/sda1 ext4   rw,relatime 15.5T 16.3T  4.1G
+df=/dev/sda1        17T  4.2G   16T   1% /mnt/share/local
+write_probe_ok=True
+public_umap_count=7
+active_package_source_tree_runnable_count=7
+public_maps:
+  - apartment_0000: exists=True symlink=True readable=True realpath=/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/apartment_0000/Maps/apartment_0000.umap under_store=True
+  - infinigen_indoors_0000: exists=True symlink=True readable=True realpath=/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/infinigen_indoors_0000/Maps/infinigen_indoors_0000.umap under_store=True
+  - cafeteria_500sqft_v2: exists=True symlink=True readable=True realpath=/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2.umap under_store=True
+  - cafeteria_500sqft_v2_flashlight_validation_dark: exists=True symlink=True readable=True realpath=/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2_flashlight_validation_dark.umap under_store=True
+  - infinigen_1dcacf23: exists=True symlink=True readable=True realpath=/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/infinigen_1dcacf23/Maps/infinigen_1dcacf23.umap under_store=True
+  - infinigen_189cc130: exists=True symlink=True readable=True realpath=/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130.umap under_store=True
+  - infinigen_189cc130_realistic: exists=True symlink=True readable=True realpath=/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic.umap under_store=True
+private_dirs:
+  - CollegeCafeteria: exists=True symlink=True readable=True ignored=True realpath=/mnt/share/local/eph/infinigen-worlds/Content/CollegeCafeteria entries_maxdepth1=5
+  - JapaneseOffice: exists=True symlink=True readable=True ignored=True realpath=/mnt/share/local/eph/infinigen-worlds/Content/JapaneseOffice entries_maxdepth1=5

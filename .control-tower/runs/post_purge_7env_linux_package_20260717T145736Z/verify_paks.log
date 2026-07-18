@@ -1,0 +1,161 @@
+{
+  "all_required_entries_present": true,
+  "coverage": [
+    {
+      "alias": "apartment_0000",
+      "archive_ok": true,
+      "archive_uexp": true,
+      "archive_umap": true,
+      "ok": true,
+      "source_ok": true,
+      "source_umap": {
+        "exists": true,
+        "is_symlink": true,
+        "path": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/apartment_0000/Maps/apartment_0000.umap",
+        "realpath": "/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/apartment_0000/Maps/apartment_0000.umap"
+      },
+      "staged_ok": true,
+      "staged_uexp": true,
+      "staged_umap": true,
+      "unreal_map_path": "/Game/SPEAR/Scenes/apartment_0000/Maps/apartment_0000"
+    },
+    {
+      "alias": "infinigen_indoors_0000",
+      "archive_ok": true,
+      "archive_uexp": true,
+      "archive_umap": true,
+      "ok": true,
+      "source_ok": true,
+      "source_umap": {
+        "exists": true,
+        "is_symlink": true,
+        "path": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_indoors_0000/Maps/infinigen_indoors_0000.umap",
+        "realpath": "/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/infinigen_indoors_0000/Maps/infinigen_indoors_0000.umap"
+      },
+      "staged_ok": true,
+      "staged_uexp": true,
+      "staged_umap": true,
+      "unreal_map_path": "/Game/SPEAR/Scenes/infinigen_indoors_0000/Maps/infinigen_indoors_0000"
+    },
+    {
+      "alias": "cafeteria_500sqft_v2",
+      "archive_ok": true,
+      "archive_uexp": true,
+      "archive_umap": true,
+      "ok": true,
+      "source_ok": true,
+      "source_umap": {
+        "exists": true,
+        "is_symlink": true,
+        "path": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2.umap",
+        "realpath": "/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2.umap"
+      },
+      "staged_ok": true,
+      "staged_uexp": true,
+      "staged_umap": true,
+      "unreal_map_path": "/Game/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2"
+    },
+    {
+      "alias": "cafeteria_500sqft_v2_flashlight_validation_dark",
+      "archive_ok": true,
+      "archive_uexp": true,
+      "archive_umap": true,
+      "ok": true,
+      "source_ok": true,
+      "source_umap": {
+        "exists": true,
+        "is_symlink": true,
+        "path": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2_flashlight_validation_dark.umap",
+        "realpath": "/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2_flashlight_validation_dark.umap"
+      },
+      "staged_ok": true,
+      "staged_uexp": true,
+      "staged_umap": true,
+      "unreal_map_path": "/Game/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2_flashlight_validation_dark"
+    },
+    {
+      "alias": "infinigen_1dcacf23",
+      "archive_ok": true,
+      "archive_uexp": true,
+      "archive_umap": true,
+      "ok": true,
+      "source_ok": true,
+      "source_umap": {
+        "exists": true,
+        "is_symlink": true,
+        "path": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_1dcacf23/Maps/infinigen_1dcacf23.umap",
+        "realpath": "/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/infinigen_1dcacf23/Maps/infinigen_1dcacf23.umap"
+      },
+      "staged_ok": true,
+      "staged_uexp": true,
+      "staged_umap": true,
+      "unreal_map_path": "/Game/SPEAR/Scenes/infinigen_1dcacf23/Maps/infinigen_1dcacf23"
+    },
+    {
+      "alias": "infinigen_189cc130",
+      "archive_ok": true,
+      "archive_uexp": true,
+      "archive_umap": true,
+      "ok": true,
+      "source_ok": true,
+      "source_umap": {
+        "exists": true,
+        "is_symlink": true,
+        "path": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130.umap",
+        "realpath": "/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130.umap"
+      },
+      "staged_ok": true,
+      "staged_uexp": true,
+      "staged_umap": true,
+      "unreal_map_path": "/Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130"
+    },
+    {
+      "alias": "infinigen_189cc130_realistic",
+      "archive_ok": true,
+      "archive_uexp": true,
+      "archive_umap": true,
+      "ok": true,
+      "source_ok": true,
+      "source_umap": {
+        "exists": true,
+        "is_symlink": true,
+        "path": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic.umap",
+        "realpath": "/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic.umap"
+      },
+      "staged_ok": true,
+      "staged_uexp": true,
+      "staged_umap": true,
+      "unreal_map_path": "/Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic"
+    }
+  ],
+  "ledger_target_count": 7,
+  "licensed_absence_ok": true,
+  "licensed_patterns_checked": [
+    "CollegeCafeteria",
+    "JapaneseOffice",
+    "college_cafeteria",
+    "japanese_office",
+    "japanese-office"
+  ],
+  "paks": {
+    "archive": {
+      "entry_count": 13507,
+      "exists": true,
+      "licensed_path_hits": [],
+      "path": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+      "sha256": "5c44c2fda2df011a3609a1cd9dd8e2038ed7d5440c92d31f61a5f116a2b5480b",
+      "size_bytes": 3699594708,
+      "unrealpak_list_exit": 0
+    },
+    "staged": {
+      "entry_count": 13507,
+      "exists": true,
+      "licensed_path_hits": [],
+      "path": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+      "sha256": "5c44c2fda2df011a3609a1cd9dd8e2038ed7d5440c92d31f61a5f116a2b5480b",
+      "size_bytes": 3699594708,
+      "unrealpak_list_exit": 0
+    }
+  },
+  "status": "success"
+}

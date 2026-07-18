@@ -1,0 +1,184 @@
+live_smoke_start_utc=2026-07-17T21:23:21Z
+command=python tools/spear-run live shopping_mall_scene --default
+timeout_seconds=90
+display=:1
+license_note=Runtime visual evidence is local-only because it may display licensed Fab Shopping_Mall_Scene content.
+
+[SPEAR | spear_ext.cpp] Client::Client(...)
+[SPEAR | spear_ext.cpp] Client::initialize()
+[SPEAR | spear_ext.cpp] Client::terminate()
+[SPEAR | spear_ext.cpp] Client::~Client()
+[SPEAR | instance.py:0032] __init__
+[SPEAR | instance.py:0046]     Creating instance with launch mode: game
+[SPEAR | instance.py:0054]     Game executable: /home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim.sh
+[SPEAR | instance.py:0660]     _request_launch_unreal_instance
+[SPEAR | instance.py:0661]         Requesting to launch Unreal instance...
+[SPEAR | instance.py:0673]         Writing temp config file: /home/yashturkar/Workspace/spear/tmp/config.yaml
+[SPEAR | instance.py:0765]         Attempting to launch executable: /home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Binaries/Linux/SpearSim
+[SPEAR | instance.py:0777]         Launching executable with the following command-line arguments:
+[SPEAR | instance.py:0778]             /home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Binaries/Linux/SpearSim
+[SPEAR | instance.py:0780]                 -resx=512
+[SPEAR | instance.py:0780]                 -resy=512
+[SPEAR | instance.py:0780]                 -windowed
+[SPEAR | instance.py:0780]                 -nosound
+[SPEAR | instance.py:0780]                 -stdout
+[SPEAR | instance.py:0780]                 -fullstdoutlogoutput
+[SPEAR | instance.py:0780]                 -nologtimes
+[SPEAR | instance.py:0780]                 -sp-config-file=/home/yashturkar/Workspace/spear/tmp/config.yaml
+[SPEAR | instance.py:0781]         Launching executable with the following config values:
+SPEAR:
+  ENGINE_SERVICE:
+    PRINT_CALL_DEBUG_INFO: False
+  ENVIRONMENT_VARS:
+    
+  INSTANCE:
+    CLIENT_FORCE_RETURN_ALIGNED_ARRAYS: False
+    CLIENT_INTERNAL_TIMEOUT_SECONDS: 2.0
+    CLIENT_SUPPRESS_DEFAULT_LOGGING: False
+    CLIENT_VERBOSE_ALLOCATIONS: False
+    CLIENT_VERBOSE_EXCEPTIONS: True
+    CLIENT_VERBOSE_RPC_CALLS: False
+    COMMAND_LINE_ARGS:
+      fullstdoutlogoutput: None
+      nologtimes: None
+      nosound: None
+      resx: 512
+      resy: 512
+      stdout: None
+      windowed: None
+    EDITOR_CLIENT_INTERNAL_RECONNECT_LIMIT: 1
+    EDITOR_EXECUTABLE: 
+    EDITOR_LAUNCH_MODE: 
+    EDITOR_UPROJECT: 
+    GAME_EXECUTABLE: /home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim.sh
+    GET_EDITOR_WAIT_FOR_ENGINE_IDLE:
+      MAX_TIME_SECONDS: 1000.0
+      SLEEP_TIME_SECONDS: 1.0
+    GET_EDITOR_WAIT_FOR_WORLD_INITIALIZED:
+      MAX_TIME_SECONDS: 5.0
+      SLEEP_TIME_SECONDS: 1.0
+    GET_EDITOR_WARM_UP:
+      NUM_FRAMES: 1
+      TIME_SECONDS: 5.0
+    GET_GAME_WAIT_FOR_ENGINE_IDLE:
+      MAX_TIME_SECONDS: 1000.0
+      SLEEP_TIME_SECONDS: 1.0
+    GET_GAME_WAIT_FOR_WORLD_INITIALIZED:
+      MAX_TIME_SECONDS: 5.0
+      SLEEP_TIME_SECONDS: 1.0
+    GET_GAME_WARM_UP:
+      NUM_FRAMES: 1
+      TIME_SECONDS: 5.0
+    INITIALIZE_CLIENT_MAX_TIME_SECONDS: 120.0
+    INITIALIZE_CLIENT_SLEEP_TIME_SECONDS: 1.0
+    INITIALIZE_WAIT_FOR_WORLD_INITIALIZED:
+      MAX_TIME_SECONDS: 5.0
+      SLEEP_TIME_SECONDS: 1.0
+    INITIALIZE_WARM_UP:
+      NUM_FRAMES: 1
+      TIME_SECONDS: 5.0
+    REQUEST_EXIT_UNREAL_INSTANCE_SLEEP_TIME_SECONDS: 1.0
+    TEMP_CONFIG_FILE: config.yaml
+    TEMP_DIR: tmp
+  LAUNCH_MODE: game
+  UNREAL_OBJECT:
+    PRINT_CALL_DEBUG_INFO: False
+SP_CORE:
+  CONFIG_EDITOR_INI_STRING: 
+  CONFIG_ENGINE_INI_STRING: 
+  CONFIG_GAME_INI_STRING: 
+  CONFIG_GAME_USER_SETTINGS_INI_STRING: 
+  CONFIG_INPUT_INI_STRING: 
+  EDITOR_INI_CONFIG_VALUES:
+    
+  ENGINE_INI_CONFIG_VALUES:
+    
+  GAME_INI_CONFIG_VALUES:
+    
+  GAME_USER_SETTINGS_INI_CONFIG_VALUES:
+    
+  INPUT_INI_CONFIG_VALUES:
+    
+  MESH_PROXY_COMPONENT_MANAGER:
+    VERBOSE: False
+  OVERRIDE_CONFIG_EDITOR_INI: False
+  OVERRIDE_CONFIG_ENGINE_INI: False
+  OVERRIDE_CONFIG_GAME_INI: False
+  OVERRIDE_CONFIG_GAME_USER_SETTINGS_INI: False
+  OVERRIDE_CONFIG_INPUT_INI: False
+  PROXY_COMPONENT_MANAGER:
+    VERBOSE: False
+  SHARED_MEMORY_INITIAL_UNIQUE_ID: 0
+  WAIT_FOR_KEYBOARD_INPUT_DURING_INITIALIZATION: False
+SP_SERVICES:
+  ENGINE_SERVICE:
+    DOUBLE_BUFFERED_WORK_QUEUES: False
+    PRINT_CALL_DEBUG_INFO: False
+    PRINT_FRAME_DEBUG_INFO: False
+  ENHANCED_INPUT_SERVICE:
+    PRINT_INJECT_DEBUG_INFO: False
+  INITIALIZE_ENGINE_SERVICE:
+    BENCHMARKING: False
+    EDITOR_STARTUP_MAP: 
+    FIXED_DELTA_TIME: 0.033333
+    GAME_DEFAULT_MAP: /Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL
+    GLOBAL_DEFAULT_GAME_MODE: 
+    MOUNT_PAK_FILES: False
+    NAVIGATION_SYSTEM_DEFAULT_OBJECT_STRING: {}
+    OVERRIDE_BENCHMARKING: True
+    OVERRIDE_EDITOR_STARTUP_MAP: False
+    OVERRIDE_FIXED_DELTA_TIME: True
+    OVERRIDE_GAME_DEFAULT_MAP: True
+    OVERRIDE_GLOBAL_DEFAULT_GAME_MODE: False
+    OVERRIDE_NAVIGATION_SYSTEM_DEFAULT_OBJECT: False
+    OVERRIDE_PHYSICS_SETTINGS: False
+    OVERRIDE_RECAST_NAV_MESH_DEFAULT_OBJECT: False
+    PAK_FILES: []
+    PHYSICS_SETTINGS_STRING: {}
+    RECAST_NAV_MESH_DEFAULT_OBJECT_STRING: {}
+  INPUT_SERVICE:
+    PRINT_INJECT_DEBUG_INFO: False
+  RPC_SERVICE:
+    RPC_SERVER_PORT: 30000
+  WORK_QUEUE:
+    PRINT_CALL_DEBUG_INFO: False
+  WORLD_REGISTRY_SERVICE:
+    FORCE_SKYLIGHT_UPDATE: True
+    FORCE_SKYLIGHT_UPDATE_MAX_DURATION_SECONDS: 1.0
+    GAME_PAUSED: False
+    OVERRIDE_GAME_PAUSED: True
+    SPAWN_SP_STABLE_NAME_MANAGER: True
+[SPEAR | instance.py:0798]         Finished requesting to launch Unreal instance.
+[SPEAR | instance.py:0803]     _initialize_client
+[SPEAR | instance.py:0804]         Initializing client...
+[SPEAR | instance.py:0847]         Attempting to connect to server...
+[SPEAR | instance.py:0873]         Connected to server.
+[SPEAR | instance.py:0888]         ERROR: engine_globals_service.call_sync_on_worker_thread.get_current_process_id returned 1022526 but the PID of the process we just launched is 1260562. The Unreal Editor might be open already, or there might be another SpearSim executable running in the background. Close the Unreal Editor and other SpearSim executables and try launching again.
+[SPEAR | instance.py:1064]         _terminate_client
+[SPEAR | instance.py:1065]             Terminating client: <spear_ext.spear_ext.Client object at 0x74920f550ef0>
+[SPEAR | instance.py:1070]             Finished terminating client.
+[SPEAR | instance.py:1044]     _force_kill_unreal_instance
+[SPEAR | instance.py:1045]         Forcefully killing Unreal instance...
+[SPEAR | instance.py:1057]         Finished forcefully killing Unreal instance.
+Traceback (most recent call last):
+  File "/home/yashturkar/Workspace/spear/examples/flashlight/run.py", line 974, in <module>
+    instance = spear.Instance(config=config)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/yashturkar/Workspace/spear/python/spear/instance.py", line 60, in __init__
+    self._initialize_client()
+  File "/home/yashturkar/Workspace/spear/python/spear/instance.py", line 891, in _initialize_client
+    assert False
+           ^^^^^
+AssertionError
+readiness_observed=0
+Traceback (most recent call last):
+  File "<stdin>", line 7, in <module>
+  File "/home/yashturkar/.local/lib/python3.13/site-packages/PIL/Image.py", line 3715, in open
+    raise UnidentifiedImageError(msg)
+PIL.UnidentifiedImageError: cannot identify image file '/home/yashturkar/Workspace/spear/.control-tower/runs/20260717T211243Z-shopping-mall-cook-smoke/visuals/live_smoke_root.xwd'
+live_exit_status=1
+readiness_observed=0
+readiness_or_map_lines=3
+map_failure_or_fatal_lines=0
+screenshot_xwd=/home/yashturkar/Workspace/spear/.control-tower/runs/20260717T211243Z-shopping-mall-cook-smoke/visuals/live_smoke_root.xwd
+live_smoke_end_utc=2026-07-17T21:23:22Z

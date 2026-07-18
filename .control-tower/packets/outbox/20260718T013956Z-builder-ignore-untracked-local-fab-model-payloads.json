@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "a843d963-e7da-4914-910e-1c856829e5e2",
+  "trace_id": "aa962e91-2713-45cc-ae4e-2e2c010739d6",
+  "parent_packet_id": null,
+  "created_at": "2026-07-18T01:39:56Z",
+  "from_agent": "tower",
+  "to_agent": "builder",
+  "task_type": "implementation",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Ignore untracked local Fab model payloads",
+  "objective": "Add explicit .gitignore coverage for the local licensed Fab directories cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/ and cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/ so Git-master can safely commit current tracked changes without staging those asset payloads.",
+  "instructions": [
+    "Do not move, rename, delete, stage, or modify any files under cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/ or cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/.",
+    "Keep the edit scoped to .gitignore unless a validation-only generated artifact is necessary.",
+    "Validate with git check-ignore -v --no-index for representative .uasset files and directory paths for both Fab dirs.",
+    "Also verify Shopping_Mall_Scene remains ignored and generated paks remain ignored."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      ".gitignore"
+    ],
+    "artifacts": [
+      ".control-tower/runs/20260718T013434Z-fab-asset-ignore-audit/"
+    ],
+    "references": []
+  },
+  "expected_outputs": [
+    "Updated .gitignore with explicit Fab directory rules",
+    "Validation commands/results showing both directories and representative files are ignored",
+    "Any remaining commit blockers"
+  ],
+  "definition_of_done": [
+    "git status no longer lists Public_Parking_3D_Model or Modern_Industrial_Studio_Interior_3D_Model as untracked nonignored dirs"
+  ],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

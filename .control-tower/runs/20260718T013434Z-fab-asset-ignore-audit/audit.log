@@ -1,0 +1,377 @@
+
+===== RUN METADATA =====
+ROOT: /home/yashturkar/Workspace/spear
+RUN_DIR: /home/yashturkar/Workspace/spear/.control-tower/runs/20260718T013434Z-fab-asset-ignore-audit
+START_UTC: 2026-07-18T01:36:31Z
+HOST: spitfire
+USER: yashturkar
+GIT_HEAD: a1606fa80a7a379a0fc82ef58886a84cafc5fccd
+
+===== INPUT FILE SNAPSHOT =====
++ sed -n 1\,220p .gitignore
+__pycache__
+
+.claude/settings.local.json
+.cursor_tmp
+.DS_Store
+.ipynb_checkpoints
+
+cpp/unreal_plugins/*/Binaries
+cpp/unreal_plugins/*/Intermediate
+cpp/unreal_plugins/*/ThirdParty
+
+cpp/unreal_projects/SpearSim/.vs
+cpp/unreal_projects/SpearSim/.vsconfig
+cpp/unreal_projects/SpearSim/.vscode
+cpp/unreal_projects/SpearSim/Backup
+cpp/unreal_projects/SpearSim/Binaries
+cpp/unreal_projects/SpearSim/Build
+cpp/unreal_projects/SpearSim/Content/__ExternalActors__
+cpp/unreal_projects/SpearSim/Content/__ExternalObjects__
+cpp/unreal_projects/SpearSim/Content/Characters
+cpp/unreal_projects/SpearSim/Content/Humoto
+cpp/unreal_projects/SpearSim/Content/CollegeCafeteria/
+cpp/unreal_projects/SpearSim/Content/JapaneseOffice/
+cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/
+cpp/unreal_projects/SpearSim/Content/Kujiale
+cpp/unreal_projects/SpearSim/Content/LevelPrototyping
+cpp/unreal_projects/SpearSim/Content/Megascans
+cpp/unreal_projects/SpearSim/Content/Mixamo
+cpp/unreal_projects/SpearSim/Content/MSPresets
+cpp/unreal_projects/SpearSim/Content/Stanford
+cpp/unreal_projects/SpearSim/Content/StarterContent
+cpp/unreal_projects/SpearSim/Content/ThirdPerson
+cpp/unreal_projects/SpearSim/Content/Vehicles
+cpp/unreal_projects/SpearSim/Content/VehicleTemplate
+cpp/unreal_projects/SpearSim/DerivedDataCache
+cpp/unreal_projects/SpearSim/Intermediate
+cpp/unreal_projects/SpearSim/Makefile
+cpp/unreal_projects/SpearSim/Saved
+cpp/unreal_projects/SpearSim/Standalone-DebugGame
+cpp/unreal_projects/SpearSim/Standalone-Development
+cpp/unreal_projects/SpearSim/Standalone-Shipping
+cpp/unreal_projects/SpearSim/CMakeLists.txt
+cpp/unreal_projects/SpearSim/SpearSim.sln
+cpp/unreal_projects/SpearSim/SpearSim.code-workspace
+cpp/unreal_projects/SpearSim/SpearSim (Mac).xcworkspace
+cpp/unreal_projects/SpearSim/UpgradeLog.htm
+
+examples/*/tmp
+examples/*/user_config.yaml
+
+examples/control_character/character_poses
+examples/control_city_sample/images
+examples/control_cropout_sample/images
+examples/control_editor/screenshot.png
+examples/control_electric_dreams_sample/images
+examples/control_game_animation_sample/images
+examples/control_hillside_sample/images
+examples/control_metahumans_sample/images
+examples/control_stackobot_sample/images
+examples/debug_draw/images
+examples/import_stanford_dataset/csv
+examples/import_stanford_dataset/download
+examples/import_stanford_dataset/gltf
+examples/import_stanford_dataset/pak
+examples/import_stanford_dataset/ply
+examples/import_stanford_dataset/stanford
+examples/mujoco_interop/images
+examples/render_image/image.png
+examples/render_image_async/image.png
+examples/render_image_dataset/camera_poses
+examples/render_image_dataset/images
+examples/render_image_editor/screenshot.png
+examples/render_image_editor_script/image.png
+examples/render_image_hypersim/images
+examples/render_image_multi_view/images
+examples/render_image_multi_view/video.mp4
+
+python_ext/BUILD
+
+tmp
+
+tools/BUILD
+
+tools/run_editor_tasks/user_config.yaml
+
+tools/tmp
+examples/flashlight/flythrough_output*
+examples/flashlight/orbit_spec.json
+examples/flashlight/orbit_collection_output*
+examples/flashlight/japanese_office_actors.json
+
+*.umap
++ python3 -
+schema_version: 1.0.0
+default_package_version: full_ledger_plus_infinigen_189cc130_table_lamp_repositioned_screen_off_linux_2026-07-13
+active_package: full_ledger_plus_infinigen_189cc130_table_lamp_repositioned_screen_off_linux_2026-07-13
+relevant_ledger_entry: shopping_mall_scene /Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Maps/SHOPPING_MALL.umap needs-runtime-visual-validation
+
+===== EXTERNAL WORLD STORE =====
+PATH: /home/yashturkar/Dataspace/infinigen-worlds/infinigen-worlds
++ ls -ld /home/yashturkar/Dataspace/infinigen-worlds/infinigen-worlds
+lrwxrwxrwx 1 yashturkar yashturkar 37 Jul 17 09:53 /home/yashturkar/Dataspace/infinigen-worlds/infinigen-worlds -> /mnt/share/local/eph/infinigen-worlds
+SYMLINK_TARGET: /mnt/share/local/eph/infinigen-worlds
+REALPATH: /mnt/share/local/eph/infinigen-worlds
+RESOLVED_STORE: /mnt/share/local/eph/infinigen-worlds
+MATCHING_ASSET_DIRS_MAXDEPTH_7:
+
+===== PROJECT DIR cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene =====
+PATH: cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene
++ ls -ld cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene
+drwxrwxr-x 8 yashturkar yashturkar 4096 Jul 17 15:19 cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene
+SYMLINK_TARGET: <not-a-symlink>
+REALPATH: /home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene
+FILE_COUNT: 1427
+DIR_COUNT: 13
+TOP_LEVEL_SAMPLE:
+d cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Blueprints
+d cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Blueprints/Animation
+d cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Maps
+d cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials
+d cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/MF
+d cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/MI
+d cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Media
+d cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Meshes
+d cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Meshes/Letters
+d cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Meshes/Numbers
+d cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Meshes/Symbol
+d cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Textures
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Blueprints/BP_ALP_FunctionLibrary.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Blueprints/BP_ALP_MacroLibrary.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Blueprints/BP_Botle_organaizer.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Blueprints/BP_Ceiling_Light03.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Blueprints/BP_Counter_Showcase1.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Blueprints/BP_DoorBack.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Blueprints/BP_LightActorBase.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Blueprints/BP_LightConstructionFunctions.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Blueprints/BP_LightControlComponent.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Blueprints/BP_LightControl_Optimization_DataAsset.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Blueprints/BP_NeonSignCreator_Text.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Blueprints/BP_SeedInterface.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Blueprints/BP_SwitchInterface.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Blueprints/BP_coffee_machine_01.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Blueprints/E_NeonSignMode.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Blueprints/ST_Struct_AudioComponentArray.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Blueprints/ST_Struct_LightAnimation_Optimization.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Blueprints/ST_Struct_SoundSpawnSettings.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Maps/Example_Map.umap
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Maps/SHOPPING_MALL.umap
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Maps/SHOPPING_MALL_BuiltData.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_AD_SCREEN.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_AI_vol5_2_BaseMat.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_AI_vol5_3_BaseMaterial.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_AI_vol5_3_Base_with_opacity.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_AI_vol5_3_Basic_WallBlocker.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_Bakery.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_BaseMat.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_BaseMat_Unlit_Masked.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_BaseMat_normal.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_BaseMat_with_opacity.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_BaseMaterial.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_Base_02.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_Base_with_opacity2.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_Beans.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_BeerBottles.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_BlackInsulated.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_Bulb_01_Base.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_CLOTHESMASTER.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_COG_City_Deco_Bench.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_COLOR.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_Clay.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_Color_11.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_Color_14.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_DECALMASTER.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_Decal_05.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_Decal_06.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_Desk_01_2.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_Dishes.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_EMISSIVEMASTER.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_EdibleOile.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_Emissive.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_GLASSMASTER.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_GlassCustom.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_Glass_01_Mat.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_Glass_02.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_Glass_03.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_Glitch.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_Glossy_Floor.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_Gray.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_HEIGHTMASTER.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_LOGOMASTER.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_Lamps01.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_MAINMASTER.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_MCar01_Glass.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_MCashierMachine.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_MainHall_Metal.uasset
+f cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials/M_Mall_Base.uasset
+SYMLINKS_WITHIN_MAXDEPTH_3:
+UMAPS:
+cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Maps/Example_Map.umap
+cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Maps/SHOPPING_MALL.umap
+FIRST_REPRESENTATIVE_FILE: cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Blueprints/Animation/BP_ComponentAnimator.uasset
+
+===== PROJECT DIR cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model =====
+PATH: cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model
++ ls -ld cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model
+drwxrwxr-x 2 yashturkar yashturkar 4096 Jul 17 15:21 cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model
+SYMLINK_TARGET: <not-a-symlink>
+REALPATH: /home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model
+FILE_COUNT: 26
+DIR_COUNT: 1
+TOP_LEVEL_SAMPLE:
+f cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/Concrete02.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/Concrete12.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/Concrete19.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/Concrete20.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/Concrete22.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/Concrete22_001.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/KB3D_CBP_SteelGalvanGray_001.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/KB3D_CBP_SteelOld_001.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/KB3D_CBP_SteelPanelGray_001.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/KB3D_CBP_SteelPanelShiny_001.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/Material_006.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/Metal01.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/Metal01_001.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/Metal01_002.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/Metal02.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/Metal03.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/Metal03_001.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/Metal28.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/Metal28_001.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/Roads.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/Signs.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/Surface_4.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/concrete_red.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/concrete_white_2_003.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/metal_surface_black_004.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/parking_new.uasset
+SYMLINKS_WITHIN_MAXDEPTH_3:
+UMAPS:
+FIRST_REPRESENTATIVE_FILE: cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/Concrete02.uasset
+
+===== PROJECT DIR cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model =====
+PATH: cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model
++ ls -ld cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model
+drwxrwxr-x 2 yashturkar yashturkar 4096 Jul 17 15:21 cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model
+SYMLINK_TARGET: <not-a-symlink>
+REALPATH: /home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model
+FILE_COUNT: 48
+DIR_COUNT: 1
+TOP_LEVEL_SAMPLE:
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/123_002.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chip_Seal_wirkdfrn.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Door_20.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Door_20_001.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Door_20_002.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Door_20_003.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Door_20_004.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Flowers_38.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Flowers_38_001.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Flowers_38_002.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Flowers_38_003.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Flowers_38_004.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Light_22.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Light_22_001.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Light_22_002.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Light_22_003.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Light_22_004.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Light_22_005.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Light_22_006.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Light_26.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Light_26_001.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Light_26_002.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Light_26_003.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Chocofur_Rug_10_000.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Leather04.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Material_001.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Material_002.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Material_003.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Material_004.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Material_005.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Material_006.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Material_007.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Metal03.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Painting_03.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Scratched_Metal_vdekdjec.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Scratches03.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Steel_Gray_whgjbcdl.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Stucco_Facade_vlwiccl.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Tarp_vdbgefy.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Tech_Metal.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/Wood_07.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/detailing_studio_final.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/detailing_studio_final_Anim.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/detailing_studio_final_PhysicsAsset.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/detailing_studio_final_Skeleton.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/wood_fine_23.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/wood_fine_23_001.uasset
+f cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/wood_fine_7.uasset
+SYMLINKS_WITHIN_MAXDEPTH_3:
+UMAPS:
+FIRST_REPRESENTATIVE_FILE: cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/123_002.uasset
+
+===== CANDIDATE MAP PATHS =====
+
+===== GIT IGNORE CHECKS =====
+CHECK_IGNORE: cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/
+.gitignore:24:cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/	cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/
+TRACKED_COUNT: 0
+CHECK_IGNORE: cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Blueprints/Animation/BP_ComponentAnimator.uasset
+.gitignore:24:cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/	cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Blueprints/Animation/BP_ComponentAnimator.uasset
+TRACKED_COUNT: 0
+CHECK_IGNORE: cpp/unreal_projects/SpearSim/Content/Fab/
+::	cpp/unreal_projects/SpearSim/Content/Fab/
+TRACKED_COUNT: 30
+CHECK_IGNORE: cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/
+::	cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/
+TRACKED_COUNT: 0
+CHECK_IGNORE: cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/Concrete02.uasset
+::	cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/Concrete02.uasset
+TRACKED_COUNT: 0
+CHECK_IGNORE: cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/__audit_probe__.uasset
+::	cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/__audit_probe__.uasset
+TRACKED_COUNT: 0
+CHECK_IGNORE: cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/__audit_probe__.umap
+.gitignore:92:*.umap	cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/__audit_probe__.umap
+TRACKED_COUNT: 0
+CHECK_IGNORE: cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/
+::	cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/
+TRACKED_COUNT: 0
+CHECK_IGNORE: cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/123_002.uasset
+::	cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/123_002.uasset
+TRACKED_COUNT: 0
+CHECK_IGNORE: cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/__audit_probe__.uasset
+::	cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/__audit_probe__.uasset
+TRACKED_COUNT: 0
+CHECK_IGNORE: cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/__audit_probe__.umap
+.gitignore:92:*.umap	cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/__audit_probe__.umap
+TRACKED_COUNT: 0
+CHECK_IGNORE: cpp/unreal_projects/SpearSim/Standalone-Development/
+.gitignore:40:cpp/unreal_projects/SpearSim/Standalone-Development	cpp/unreal_projects/SpearSim/Standalone-Development/
+TRACKED_COUNT: 0
+CHECK_IGNORE: cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak
+.gitignore:40:cpp/unreal_projects/SpearSim/Standalone-Development	cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak
+TRACKED_COUNT: 0
+CHECK_IGNORE: cpp/unreal_projects/SpearSim/Saved/
+.gitignore:38:cpp/unreal_projects/SpearSim/Saved	cpp/unreal_projects/SpearSim/Saved/
+TRACKED_COUNT: 0
+CHECK_IGNORE: cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak
+.gitignore:38:cpp/unreal_projects/SpearSim/Saved	cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak
+TRACKED_COUNT: 0
+CHECK_IGNORE: cpp/unreal_projects/SpearSim/Saved/Cooked/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak
+.gitignore:38:cpp/unreal_projects/SpearSim/Saved	cpp/unreal_projects/SpearSim/Saved/Cooked/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak
+TRACKED_COUNT: 0
+
+===== GIT STATUS LIMITED =====
++ git status --short --ignored -- cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene cpp/unreal_projects/SpearSim/Content/Fab cpp/unreal_projects/SpearSim/Standalone-Development cpp/unreal_projects/SpearSim/Saved .control-tower/runs/20260718T013434Z-fab-asset-ignore-audit
+?? .control-tower/runs/20260718T013434Z-fab-asset-ignore-audit/
+?? cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/
+?? cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/
+!! cpp/unreal_projects/SpearSim/Content/Fab/Abandoned_Room_Interior/Maps/
+!! cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/
+!! cpp/unreal_projects/SpearSim/Saved/
+!! cpp/unreal_projects/SpearSim/Standalone-Development/
+
+===== DONE =====
+END_UTC: 2026-07-18T01:36:31Z

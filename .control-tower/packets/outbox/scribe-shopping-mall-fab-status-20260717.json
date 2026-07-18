@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "c3797376-4cae-4356-9dd1-00d76ca5fd61",
+  "trace_id": "b131e23d-b0c1-4d4d-ac17-2be1de318a3d",
+  "parent_packet_id": "8f73cfc6-22df-4b33-a03f-2acb0e8f2e6f",
+  "created_at": "2026-07-17T21:28:14Z",
+  "from_agent": "tower",
+  "to_agent": "scribe",
+  "task_type": "docs-memory",
+  "priority": "normal",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Record shopping mall Fab integration status",
+  "objective": "Update project memory/docs for the local Fab Shopping_Mall_Scene integration without overstating runtime validation. Capture the alias, ignored payload policy, cook/package success, local-only licensed package caveat, and live-smoke blocker caused by existing UnrealEditor/SpearSim PID 1022526.",
+  "instructions": [
+    "Record that actual content path is cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene and launcher alias is shopping_mall_scene -> /Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL.",
+    "Record that asset payload is ignored/untracked and must not be published or committed; generated paks are local-only licensed Fab evidence.",
+    "Record cook/package success: staged and archived pak sha256 32830db4390d33e80565d3b787f2b6d6709d70f30b843a9fe9d684ee9d233b1a, size 4742170278, inventory includes SHOPPING_MALL map and built data.",
+    "Record runtime smoke as blocked, not passed: existing UnrealEditor/SpearSim PID 1022526 answered RPC; rerun live smoke after closing it."
+  ],
+  "constraints": [
+    "Do not edit product code.",
+    "Do not stage, commit, or remove generated assets."
+  ],
+  "inputs": {
+    "files": [
+      ".gitignore",
+      "docs/environment_ledger.json",
+      "tests/test_spear_launcher.py",
+      "cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+      "cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+      "cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/Manifest_UFSFiles_Linux.txt",
+      "cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/Manifest_NonUFSFiles_Linux.txt",
+      "cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/Manifest_DebugFiles_Linux.txt",
+      ".control-tower/runs/20260717T211243Z-shopping-mall-cook-smoke/verification_summary.md",
+      ".control-tower/runs/20260717T211243Z-shopping-mall-cook-smoke/run_preflight.sh",
+      ".control-tower/runs/20260717T211243Z-shopping-mall-cook-smoke/run_cook_and_verify.sh",
+      ".control-tower/runs/20260717T211243Z-shopping-mall-cook-smoke/run_post_cook_verify_only.sh",
+      ".control-tower/runs/20260717T211243Z-shopping-mall-cook-smoke/run_live_smoke.sh",
+      ".control-tower/runs/20260717T211243Z-shopping-mall-cook-smoke/logs/preflight.log",
+      ".control-tower/runs/20260717T211243Z-shopping-mall-cook-smoke/logs/cook_uat.log",
+      ".control-tower/runs/20260717T211243Z-shopping-mall-cook-smoke/logs/cook_uat.first_attempt_no_conda.log",
+      ".control-tower/runs/20260717T211243Z-shopping-mall-cook-smoke/logs/post_cook_verify_only.log",
+      ".control-tower/runs/20260717T211243Z-shopping-mall-cook-smoke/logs/live_smoke.log",
+      ".control-tower/runs/20260717T211243Z-shopping-mall-cook-smoke/manifests/pre_cook_paks.tsv",
+      ".control-tower/runs/20260717T211243Z-shopping-mall-cook-smoke/manifests/post_cook_paks.tsv",
+      ".control-tower/runs/20260717T211243Z-shopping-mall-cook-smoke/manifests/post_cook_archive_paks.tsv",
+      ".control-tower/runs/20260717T211243Z-shopping-mall-cook-smoke/manifests/SpearSim-Linux.pak.inventory.txt",
+      ".control-tower/runs/20260717T211243Z-shopping-mall-cook-smoke/manifests/pak_inventory_relevant_entries.txt",
+      ".control-tower/runs/20260717T211243Z-shopping-mall-cook-smoke/manifests/pak_inventory_shopping_mall_map_entries.txt",
+      ".control-tower/runs/20260717T211243Z-shopping-mall-cook-smoke/manifests/blocking_existing_spearsim_process.txt",
+      ".control-tower/runs/20260717T211243Z-shopping-mall-cook-smoke/visuals/live_smoke_root.xwd"
+    ],
+    "artifacts": [
+      ".control-tower/runs/20260717T211243Z-shopping-mall-cook-smoke/verification_summary.md",
+      "shopping_mall_scene cook/package succeeded on 2026-07-17 for /Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL; staged/archive pak sha256 32830db4390d33e80565d3b787f2b6d6709d70f30b843a9fe9d684ee9d233b1a, size 4742170278 bytes, local-only licensed Fab evidence.",
+      "shopping_mall_scene runtime smoke was blocked on 2026-07-17 by pre-existing UnrealEditor/SpearSim PID 1022526; rerun live smoke after that process is closed."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/builder-14d019fe-ab94-436c-ac3b-7a082b2d0adf-result.json",
+      ".control-tower/packets/inbox/inspector-0f71f1dc-fe8c-49fa-a360-c01444d72ca7-result.json",
+      ".control-tower/packets/inbox/experimenter-9cd98199-67fa-443d-91b8-4cc8388cbdbb-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "Durable docs/state updated only where appropriate.",
+    "ResultPacket summarizes docs changed and memory-worthy facts."
+  ],
+  "definition_of_done": [
+    "Docs/memory accurately distinguish integration/cook success from blocked runtime smoke."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/experimenter-9cd98199-67fa-443d-91b8-4cc8388cbdbb-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/experimenter-9cd98199-67fa-443d-91b8-4cc8388cbdbb-result.json",
+    "seed_result_agent": "experimenter",
+    "seed_result_status": "blocked"
+  }
+}

@@ -1,0 +1,1 @@
+python tools/spear-run live shopping_mall_scene --default

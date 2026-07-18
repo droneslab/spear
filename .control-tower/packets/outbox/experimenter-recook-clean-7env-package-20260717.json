@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "3149bc73-9e6f-4dc4-993f-a436cd5d8cf1",
+  "trace_id": "8d6959e0-3a1c-4a42-8205-e8fabd9cffe2",
+  "parent_packet_id": null,
+  "created_at": "2026-07-17T14:56:21Z",
+  "from_agent": "tower",
+  "to_agent": "experimenter",
+  "task_type": "process",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Recook clean post-purge 7-environment Linux package",
+  "objective": "Recook and verify a clean Linux package from the post-purge source tree for the 7 public non-licensed environments in docs/environment_ledger.json.",
+  "instructions": [
+    "Use .control-tower/docs/state/current-status.md as current state. The current tracked source is post-purge at a1606fa8 with 7 public non-licensed environments and no tracked .umap/licensed content dirs.",
+    "Do not include removed licensed aliases or private CollegeCafeteria/JapaneseOffice content in the package.",
+    "Build/cook/package the current 7 docs/environment_ledger.json environments with non-null public map paths, verify archive and staged paks contain required .umap/.uexp entries for each, and verify pak listings do not include CollegeCafeteria/JapaneseOffice content paths.",
+    "Record durable run evidence under .control-tower/runs with logs, manifest, pak listings, hashes, and a concise verification summary.",
+    "If package metadata/docs need updates, report exact files that should be updated by Builder/Scribe; do not edit product code or docs unless Experimenter policy already permits run artifacts."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [],
+    "artifacts": [],
+    "references": []
+  },
+  "expected_outputs": [
+    "ResultPacket with UAT/cook/package status, pak coverage table, hashes/sizes, absence/presence checks for licensed content paths, and next follow-up if blocked."
+  ],
+  "definition_of_done": [
+    "All 7 public environments are cooked and verified in both archive and staged paks, or a clear blocker is reported with logs.",
+    "No licensed CollegeCafeteria/JapaneseOffice content paths appear in the new pak listings."
+  ],
+  "memory_context_refs": [
+    ".control-tower/docs/state/current-status.md"
+  ],
+  "doc_context_refs": [
+    "docs/environment_ledger.json"
+  ],
+  "time_budget": {
+    "soft_seconds": 7200,
+    "hard_seconds": 14400
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

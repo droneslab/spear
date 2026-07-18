@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "9cd98199-67fa-443d-91b8-4cc8388cbdbb",
+  "trace_id": "b131e23d-b0c1-4d4d-ac17-2be1de318a3d",
+  "parent_packet_id": "b0ca9768-2f9b-4a68-96ed-1c5da3a35e1d",
+  "created_at": "2026-07-17T21:12:06Z",
+  "from_agent": "tower",
+  "to_agent": "experimenter",
+  "task_type": "validation",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Cook and smoke-test local Fab shopping mall",
+  "objective": "Run Experimenter-managed Unreal validation for the local licensed Fab shopping mall integration: cook/package /Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL, verify pak contents, and perform a startup/visual smoke test via the shopping_mall_scene launcher alias.",
+  "instructions": [
+    "Create a timestamped run directory under .control-tower/runs and run all long-running Unreal commands from a named tmux session/window, preserving scripts, logs, status files, manifests, and verification summaries.",
+    "Preflight: confirm the local content root cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene exists, is ignored, and has zero tracked/non-ignored files; confirm alias shopping_mall_scene resolves to /Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL by launcher dry-run.",
+    "Before cooking, record current archive/staged pak paths, sizes, hashes, and any existing package metadata. Make clear in artifacts that this validation may produce a local licensed package and must not be treated as clean/shareable public package evidence.",
+    "Run a focused Linux cook/stage/package/archive/pak validation for /Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL using the same command shape emitted by python tools/spear-run cook shopping_mall_scene --dry-run, with --clean-archive-dir and -clean -cook -stage -package -archive -pak -skipbuild unless preflight shows a safer equivalent is required.",
+    "After cooking, verify UAT exit status, archive/staged pak existence, size/hash, and pak inventory entries for Shopping_Mall_Scene/Maps/SHOPPING_MALL plus key adjacent built data/dependencies when visible. Also check for absence of old CollegeCafeteria/JapaneseOffice package entries if practical, but do not treat their absence as the main purpose of this local licensed package.",
+    "Run a live startup smoke test through tools/spear-run live shopping_mall_scene --default when feasible. Capture logs and screenshot/visual evidence if available; report whether the scene starts, whether there are obvious map-not-found/load failures, and any visual/spawn/collision issues seen.",
+    "Do not modify, move, delete, import, or stage the Fab asset payload. Do not commit or push. Do not update docs; return findings so Tower can route Builder/Scribe if needed."
+  ],
+  "constraints": [
+    "This is a licensed local Fab asset. Preserve the asset as local-only and do not make any source-control action that would include cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene payload files.",
+    "If cook or runtime validation fails, stop after collecting logs and return a blocked/partial ResultPacket with precise failure evidence and next recommended specialist route."
+  ],
+  "inputs": {
+    "files": [],
+    "artifacts": [
+      ".control-tower/runs/20260717T210123Z-shopping-mall-inspection/inspection_summary.md"
+    ],
+    "references": [
+      ".control-tower/packets/inbox/builder-14d019fe-ab94-436c-ac3b-7a082b2d0adf-result.json",
+      ".control-tower/packets/inbox/inspector-0f71f1dc-fe8c-49fa-a360-c01444d72ca7-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "ResultPacket with run directory, commands, UAT/runtime status, pak hashes/inventory evidence, launcher smoke-test result, and any follow-up Builder/Scribe changes needed."
+  ],
+  "definition_of_done": [
+    "Cook/package validation either succeeds with pak evidence for SHOPPING_MALL, or failure is diagnosed with logs.",
+    "Runtime startup smoke either succeeds with visual/log evidence, or failure is diagnosed with logs.",
+    "Licensed asset payload remains ignored/untracked and no source asset file is modified."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/inspector-0f71f1dc-fe8c-49fa-a360-c01444d72ca7-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/inspector-0f71f1dc-fe8c-49fa-a360-c01444d72ca7-result.json",
+    "seed_result_agent": "inspector",
+    "seed_result_status": "success"
+  }
+}

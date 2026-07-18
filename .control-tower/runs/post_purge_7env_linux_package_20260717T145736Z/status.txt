@@ -1,0 +1,17 @@
+run_id=post_purge_7env_linux_package_20260717T145736Z
+status=success
+tmux_session=post_purge_7env_pkg_145736
+tmux_window=cook
+attach_command=tmux attach -t post_purge_7env_pkg_145736
+uat_exit_status=0
+verify_exit_status=0
+exit_status=0
+finished_at=2026-07-17T15:00:36Z
+cook_log=/home/yashturkar/Workspace/spear/.control-tower/runs/post_purge_7env_linux_package_20260717T145736Z/cook_package.log
+failure_excerpt=/home/yashturkar/Workspace/spear/.control-tower/runs/post_purge_7env_linux_package_20260717T145736Z/failure_excerpt.log
+verify_log=/home/yashturkar/Workspace/spear/.control-tower/runs/post_purge_7env_linux_package_20260717T145736Z/verify_paks.log
+verification_summary=/home/yashturkar/Workspace/spear/.control-tower/runs/post_purge_7env_linux_package_20260717T145736Z/verification_summary.txt
+verification_summary_json=/home/yashturkar/Workspace/spear/.control-tower/runs/post_purge_7env_linux_package_20260717T145736Z/verification_summary.json
+coverage_table=/home/yashturkar/Workspace/spear/.control-tower/runs/post_purge_7env_linux_package_20260717T145736Z/coverage_table.md
+archive_pak_list=/home/yashturkar/Workspace/spear/.control-tower/runs/post_purge_7env_linux_package_20260717T145736Z/archive_pak_list.log
+staged_pak_list=/home/yashturkar/Workspace/spear/.control-tower/runs/post_purge_7env_linux_package_20260717T145736Z/staged_pak_list.log

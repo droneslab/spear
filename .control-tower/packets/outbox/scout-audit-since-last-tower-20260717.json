@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "a463f245-45db-4d9c-9509-3a4596dc38d2",
+  "trace_id": "896b30e0-55e6-4456-86d5-e6036dc078f6",
+  "parent_packet_id": null,
+  "created_at": "2026-07-17T14:32:18Z",
+  "from_agent": "tower",
+  "to_agent": "scout",
+  "task_type": "research",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Audit updates since last Tower session",
+  "objective": "Thoroughly audit what changed in the spear project since the last recorded Tower session and prepare Tower to resume work with accurate memory.",
+  "instructions": [
+    "Start from .control-tower/memory/l0.md, .control-tower/memory/l1.md, .control-tower/docs/state/current-status.md, and the last recorded Tower session id 019f3d8f-2a2c-77f2-8dcc-a470aa31594e.",
+    "Inspect recent ResultPackets, imported session summaries, durable docs, repo state, recent commit history, and relevant run artifacts to identify meaningful updates since Tower last operated.",
+    "Be thorough: cover code/features, tests, docs, assets/worlds, package/cook/runtime validation, Git shape, memory drift, open questions, blockers, and recommended next actions.",
+    "Separate confirmed facts from inferred risks. Include exact file/result/run references where useful.",
+    "Do not modify product code, docs, Git history, branches, remotes, or generated assets."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [],
+    "artifacts": [],
+    "references": []
+  },
+  "expected_outputs": [
+    "A concise but thorough ResultPacket summary of material updates since last Tower use.",
+    "A list of memory/docs entries that should be curated by Scribe or sync-memory.",
+    "A task-ready next-action queue with recommended agent routing."
+  ],
+  "definition_of_done": [
+    "Tower can accurately brief the user on what changed, what remains risky, and what to do next.",
+    "No repository modifications are made by Scout."
+  ],
+  "memory_context_refs": [
+    ".control-tower/memory/l0.md",
+    ".control-tower/memory/l1.md"
+  ],
+  "doc_context_refs": [
+    ".control-tower/docs/state/current-status.md"
+  ],
+  "time_budget": {
+    "soft_seconds": 1800,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

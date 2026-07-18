@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "2dfec149-53d3-4c64-86f1-d11b63aedbce",
+  "trace_id": "09546eac-d8f9-4d97-9899-b8354c2aa32e",
+  "parent_packet_id": null,
+  "created_at": "2026-07-18T01:34:12Z",
+  "from_agent": "tower",
+  "to_agent": "experimenter",
+  "task_type": "validation",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Confirm local Fab asset storage and gitignore coverage",
+  "objective": "Confirm that Shopping_Mall_Scene, Fab Public Parking, and Fab Modern Industrial Studio source payloads reside in the external world store under ~/Dataspace/infinigen-worlds/infinigen-worlds or its resolved target, verify how they are linked/copied into the SPEAR Unreal project if present, and verify that the corresponding licensed Unreal content payloads and generated package artifacts are ignored by Git.",
+  "instructions": [
+    "Do not move, rename, delete, import, edit, stage, or commit any asset files.",
+    "Check ~/Dataspace/infinigen-worlds/infinigen-worlds and its resolved target. Include symlink status and resolved paths.",
+    "Check cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene, cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model, and cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model if present.",
+    "Use git check-ignore or equivalent to prove ignore coverage for representative files and directories; also note if .gitignore lacks a needed rule.",
+    "Report candidate map asset paths for Public Parking and Modern Industrial Studio if .umap files exist."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      ".gitignore",
+      "docs/environment_ledger.json"
+    ],
+    "artifacts": [],
+    "references": []
+  },
+  "expected_outputs": [
+    "External world store symlink/resolved target and asset directory status",
+    "Git ignore coverage for shopping mall, public parking, industrial studio, paks/staged build artifacts",
+    "Candidate Unreal map paths and local .umap paths for the two not-yet-integrated Fab models",
+    "Any blockers before Git-master commits current tracked changes"
+  ],
+  "definition_of_done": [
+    "No assets modified; result packet gives concrete confirmation and risks"
+  ],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

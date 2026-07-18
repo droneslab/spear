@@ -443,6 +443,58 @@
       ]
     },
     {
+      "alias": "shopping_mall_scene",
+      "display_name": "Shopping Mall Scene",
+      "unreal_map_path": "/Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL",
+      "local_umap_path": "cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Maps/SHOPPING_MALL.umap",
+      "category": "local-licensed-fab",
+      "status": "needs-runtime-visual-validation",
+      "source": "Local licensed Fab Shopping Mall Scene content under Content/Shopping_Mall_Scene. Source assets are intentionally ignored and must remain uncommitted.",
+      "created_or_imported_date": "local content inspected 2026-07-17",
+      "last_cooked_date": "2026-07-17",
+      "package_version": "local_fab_shopping_mall_scene_linux_2026-07-17",
+      "cook_artifacts": [
+        ".control-tower/runs/20260717T210123Z-shopping-mall-inspection/inspection_summary.md",
+        ".control-tower/runs/20260717T211243Z-shopping-mall-cook-smoke/verification_summary.md"
+      ],
+      "validation": {
+        "summary": "Local Fab shopping mall payload inspected in place; launcher alias shopping_mall_scene maps to /Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL. Cook/package succeeded on 2026-07-17 with SHOPPING_MALL map and built-data entries present in the generated pak. Runtime smoke is blocked, not passed, because a pre-existing UnrealEditor/SpearSim PID 1022526 answered RPC during live startup.",
+        "runtime_visual_validation": "blocked",
+        "local_content_guard": "cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/ is ignored so licensed .uasset and media payloads are not staged by broad git add."
+      },
+      "package_artifact": {
+        "package_version": "local_fab_shopping_mall_scene_linux_2026-07-17",
+        "run_id": "20260717T211243Z-shopping-mall-cook-smoke",
+        "finished_at": "2026-07-17T21:25:30Z",
+        "uat_exit_status": 0,
+        "verify_exit_status": 0,
+        "archive_pak": "cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+        "staged_pak": "cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+        "sha256": "32830db4390d33e80565d3b787f2b6d6709d70f30b843a9fe9d684ee9d233b1a",
+        "size_bytes": 4742170278,
+        "required_entries": [
+          "SpearSim/Content/Shopping_Mall_Scene/Maps/SHOPPING_MALL.uexp",
+          "SpearSim/Content/Shopping_Mall_Scene/Maps/SHOPPING_MALL.umap",
+          "SpearSim/Content/Shopping_Mall_Scene/Maps/SHOPPING_MALL_BuiltData.uasset",
+          "SpearSim/Content/Shopping_Mall_Scene/Maps/SHOPPING_MALL_BuiltData.ubulk",
+          "SpearSim/Content/Shopping_Mall_Scene/Maps/SHOPPING_MALL_BuiltData.uexp"
+        ],
+        "verification_artifact": ".control-tower/runs/20260717T211243Z-shopping-mall-cook-smoke/verification_summary.md",
+        "caveat": "Local-only licensed Fab package evidence; do not publish or commit generated paks/inventories as clean public evidence."
+      },
+      "recommended_settings": {
+        "live": "default",
+        "map_argument_preference": "--map-path"
+      },
+      "notes": [
+        "Use map-path launcher semantics because flashlight scripts do not expose a public --map alias for this licensed local Fab scene.",
+        "Do not move, import, rename, delete, modify, stage, or commit files under cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/.",
+        "Generated paks and inventory artifacts from the 2026-07-17 cook are local-only licensed Fab evidence and must not be published.",
+        "Runtime smoke must be rerun after closing pre-existing UnrealEditor/SpearSim PID 1022526.",
+        "Recommended dry run: spear live shopping_mall_scene --dry-run"
+      ]
+    },
+    {
       "alias": "infinigen_189cc130_realistic",
       "display_name": "Infinigen 189cc130 realistic",
       "unreal_map_path": "/Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic",

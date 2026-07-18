@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "a72e3433-6dcc-4549-b05a-72d718484b97",
+  "trace_id": "a36e4b2d-b18e-443e-9025-a6652d96ff76",
+  "parent_packet_id": null,
+  "created_at": "2026-07-18T00:23:10Z",
+  "from_agent": "tower",
+  "to_agent": "scout",
+  "task_type": "research",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Verify beacon spotlight cone angle semantics",
+  "objective": "Verify whether examples/flashlight/run.py passes --outer-cone-angle to Unreal as a full cone angle or a half-angle; explain why --outer-cone-angle 30 appears too narrow with camera HFOV 63 and VFOV 49; recommend the correct spear live shopping_mall_scene --beacon command for an approximately 60 degree light field that covers most of the camera.",
+  "instructions": [
+    "User ran: spear live shopping_mall_scene --beacon -- --resx 1345 --resy 1000 --camera-hfov 63 --camera-vfov 49 --outer-cone-angle 30 --inner-cone-angle 24 and provided a screenshot where the beam occupies much less than the camera view.",
+    "Prior Tower answer treated --outer-cone-angle as a half-angle; explicitly validate or correct that."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      "examples/flashlight/run.py",
+      "examples/flashlight/flashlight_profiles.py",
+      "examples/flashlight/flashlight_profiles.json"
+    ],
+    "artifacts": [],
+    "references": []
+  },
+  "expected_outputs": [
+    "Precise owner/semantics of --outer-cone-angle and --inner-cone-angle",
+    "Corrected command line for 63 HFOV / 49 VFOV camera and 60 degree light FOV",
+    "Any recommended code/doc follow-up if current flag naming/help is misleading"
+  ],
+  "definition_of_done": [
+    "Local code paths inspected and result packet contains an actionable answer"
+  ],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

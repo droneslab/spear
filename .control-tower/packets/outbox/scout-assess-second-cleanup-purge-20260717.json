@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "4ec4b7ca-e4b8-44f8-ada6-c5260b0211da",
+  "trace_id": "8d6959e0-3a1c-4a42-8205-e8fabd9cffe2",
+  "parent_packet_id": "experimenter-3149bc73-9e6f-4dc4-993f-a436cd5d8cf1-result",
+  "created_at": "2026-07-17T15:02:54Z",
+  "from_agent": "tower",
+  "to_agent": "scout",
+  "task_type": "research",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Assess need for second public cleanup purge",
+  "objective": "Determine whether Control Tower artifacts, helper scripts, docs, tracked refs, or reachable Git history still expose licensed/removed environment names or content after the a1606fa8 public purge, and decide whether a second targeted purge is needed. This is read-only analysis; do not modify files or Git history.",
+  "instructions": [
+    "Inspect current tracked files, Control Tower memory/docs/run artifacts, helper scripts, launcher metadata, and reachable refs for CollegeCafeteria, JapaneseOffice, college_cafeteria, japanese_office, japanese-office, and removed licensed environment aliases.",
+    "Distinguish harmless local/private symlinks and ignored/generated run artifacts from tracked public-state exposure.",
+    "If Git history still contains licensed content or references reachable from local refs/remotes, characterize the exposure and recommend whether Git-master should prepare a history rewrite plan; do not perform the rewrite."
+  ],
+  "constraints": [
+    "Read-only: no file edits, no commits, no push, no destructive Git operations.",
+    "Use rg/git inspection and report concrete paths/refs with severity."
+  ],
+  "inputs": {
+    "files": [
+      "docs/environment_ledger.json",
+      ".control-tower/docs/state/current-status.md",
+      ".control-tower/memory/l0.md",
+      ".control-tower/memory/l1.md",
+      "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Standalone-Development",
+      "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+      "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux",
+      "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+      "/home/yashturkar/Workspace/spear/.control-tower/runs/post_purge_7env_linux_package_20260717T145736Z",
+      "/home/yashturkar/Workspace/spear/.control-tower/runs/post_purge_7env_linux_package_20260717T145736Z/manifest.json",
+      "/home/yashturkar/Workspace/spear/.control-tower/runs/post_purge_7env_linux_package_20260717T145736Z/runner.sh",
+      "/home/yashturkar/Workspace/spear/.control-tower/runs/post_purge_7env_linux_package_20260717T145736Z/verify_paks.py",
+      "/home/yashturkar/Workspace/spear/.control-tower/runs/post_purge_7env_linux_package_20260717T145736Z/cook_package.log",
+      "/home/yashturkar/Workspace/spear/.control-tower/runs/post_purge_7env_linux_package_20260717T145736Z/status.txt",
+      "/home/yashturkar/Workspace/spear/.control-tower/runs/post_purge_7env_linux_package_20260717T145736Z/exit_status.txt",
+      "/home/yashturkar/Workspace/spear/.control-tower/runs/post_purge_7env_linux_package_20260717T145736Z/verify_paks.log",
+      "/home/yashturkar/Workspace/spear/.control-tower/runs/post_purge_7env_linux_package_20260717T145736Z/archive_pak_list.log",
+      "/home/yashturkar/Workspace/spear/.control-tower/runs/post_purge_7env_linux_package_20260717T145736Z/staged_pak_list.log",
+      "/home/yashturkar/Workspace/spear/.control-tower/runs/post_purge_7env_linux_package_20260717T145736Z/coverage_table.md",
+      "/home/yashturkar/Workspace/spear/.control-tower/runs/post_purge_7env_linux_package_20260717T145736Z/verification_summary.txt",
+      "/home/yashturkar/Workspace/spear/.control-tower/runs/post_purge_7env_linux_package_20260717T145736Z/verification_summary.json"
+    ],
+    "artifacts": [
+      "On 2026-07-17, Experimenter recooked the post-purge 7-public-environment Linux package from source HEAD a1606fa8. UAT and verification succeeded; archive and staged paks both sha256 5c44c2fda2df011a3609a1cd9dd8e2038ed7d5440c92d31f61a5f116a2b5480b, size 3699594708 bytes, and contained no CollegeCafeteria/JapaneseOffice paths."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/experimenter-3149bc73-9e6f-4dc4-993f-a436cd5d8cf1-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "Decision: second targeted purge needed / not needed / conditional.",
+    "List of remaining exposures by category: tracked current tree, untracked local artifacts, Control Tower artifacts, Git history/refs, active package outputs.",
+    "Recommended next action and whether Git-master authorization is needed."
+  ],
+  "definition_of_done": [
+    "Current tree and reachable history/reference exposure are assessed enough for Tower to decide next handoff."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/experimenter-3149bc73-9e6f-4dc4-993f-a436cd5d8cf1-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/experimenter-3149bc73-9e6f-4dc4-993f-a436cd5d8cf1-result.json",
+    "seed_result_agent": "experimenter",
+    "seed_result_status": "success"
+  }
+}

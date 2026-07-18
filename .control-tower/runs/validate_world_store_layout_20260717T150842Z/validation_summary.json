@@ -1,0 +1,347 @@
+{
+  "active_package_source_consistency": {
+    "count_matches_expected": true,
+    "expected_public_umap_count": 7,
+    "ledger_local_umap_count": 7,
+    "ledger_source_tree_runnable_count": 7,
+    "ledger_source_tree_scene_dirs": [
+      "apartment_0000",
+      "cafeteria_500sqft_v2",
+      "infinigen_189cc130",
+      "infinigen_1dcacf23",
+      "infinigen_indoors_0000"
+    ]
+  },
+  "df": {
+    "cmd": [
+      "df",
+      "-h",
+      "/home/yashturkar/Dataspace/infinigen-worlds/infinigen-worlds"
+    ],
+    "exit": 0,
+    "stderr": "",
+    "stdout": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda1        17T  4.2G   16T   1% /mnt/share/local"
+  },
+  "failures": [],
+  "generated_at_utc": "2026-07-17T15:10:51Z",
+  "id": {
+    "cmd": [
+      "id"
+    ],
+    "exit": 0,
+    "stderr": "",
+    "stdout": "uid=1000(yashturkar) gid=1000(yashturkar) groups=1000(yashturkar),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),122(lpadmin),135(lxd),136(sambashare),999(ollama)"
+  },
+  "mount": {
+    "cmd": [
+      "findmnt",
+      "-T",
+      "/home/yashturkar/Dataspace/infinigen-worlds/infinigen-worlds",
+      "-o",
+      "TARGET,SOURCE,FSTYPE,OPTIONS,AVAIL,SIZE,USED",
+      "-n"
+    ],
+    "exit": 0,
+    "stderr": "",
+    "stdout": "/mnt/share/local /dev/sda1 ext4   rw,relatime 15.5T 16.3T  4.1G"
+  },
+  "package_sources": [
+    {
+      "active_package_scene_dir_listed": true,
+      "alias": "apartment_0000",
+      "exists": true,
+      "is_symlink": true,
+      "scene_dir": "apartment_0000"
+    },
+    {
+      "active_package_scene_dir_listed": true,
+      "alias": "infinigen_indoors_0000",
+      "exists": true,
+      "is_symlink": true,
+      "scene_dir": "infinigen_indoors_0000"
+    },
+    {
+      "active_package_scene_dir_listed": true,
+      "alias": "cafeteria_500sqft_v2",
+      "exists": true,
+      "is_symlink": true,
+      "scene_dir": "cafeteria_500sqft_v2"
+    },
+    {
+      "active_package_scene_dir_listed": true,
+      "alias": "cafeteria_500sqft_v2_flashlight_validation_dark",
+      "exists": true,
+      "is_symlink": true,
+      "scene_dir": "cafeteria_500sqft_v2"
+    },
+    {
+      "active_package_scene_dir_listed": true,
+      "alias": "infinigen_1dcacf23",
+      "exists": true,
+      "is_symlink": true,
+      "scene_dir": "infinigen_1dcacf23"
+    },
+    {
+      "active_package_scene_dir_listed": true,
+      "alias": "infinigen_189cc130",
+      "exists": true,
+      "is_symlink": true,
+      "scene_dir": "infinigen_189cc130"
+    },
+    {
+      "active_package_scene_dir_listed": true,
+      "alias": "infinigen_189cc130_realistic",
+      "exists": true,
+      "is_symlink": true,
+      "scene_dir": "infinigen_189cc130"
+    }
+  ],
+  "private_dirs": [
+    {
+      "basic_count": {
+        "dirs_maxdepth1": 5,
+        "entries_maxdepth1": 5,
+        "error": null,
+        "files_maxdepth1": 0
+      },
+      "executable": true,
+      "exists_follow": true,
+      "gid": 1000,
+      "git_ignore": {
+        "check_ignore_output": ".git/info/exclude:9:cpp/unreal_projects/SpearSim/Content/CollegeCafeteria\tcpp/unreal_projects/SpearSim/Content/CollegeCafeteria",
+        "exit": 0,
+        "ignored": true,
+        "relative_path": "cpp/unreal_projects/SpearSim/Content/CollegeCafeteria",
+        "stderr": ""
+      },
+      "is_symlink": true,
+      "lexists": true,
+      "link_target": "/home/yashturkar/Dataspace/infinigen-worlds/infinigen-worlds/Content/CollegeCafeteria",
+      "lstat_mode": "lrwxrwxrwx",
+      "path": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/CollegeCafeteria",
+      "readable": true,
+      "realpath": "/mnt/share/local/eph/infinigen-worlds/Content/CollegeCafeteria",
+      "realpath_under_store": true,
+      "uid": 1000,
+      "writable": true
+    },
+    {
+      "basic_count": {
+        "dirs_maxdepth1": 5,
+        "entries_maxdepth1": 5,
+        "error": null,
+        "files_maxdepth1": 0
+      },
+      "executable": true,
+      "exists_follow": true,
+      "gid": 1000,
+      "git_ignore": {
+        "check_ignore_output": ".git/info/exclude:10:cpp/unreal_projects/SpearSim/Content/JapaneseOffice\tcpp/unreal_projects/SpearSim/Content/JapaneseOffice",
+        "exit": 0,
+        "ignored": true,
+        "relative_path": "cpp/unreal_projects/SpearSim/Content/JapaneseOffice",
+        "stderr": ""
+      },
+      "is_symlink": true,
+      "lexists": true,
+      "link_target": "/home/yashturkar/Dataspace/infinigen-worlds/infinigen-worlds/Content/JapaneseOffice",
+      "lstat_mode": "lrwxrwxrwx",
+      "path": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/JapaneseOffice",
+      "readable": true,
+      "realpath": "/mnt/share/local/eph/infinigen-worlds/Content/JapaneseOffice",
+      "realpath_under_store": true,
+      "uid": 1000,
+      "writable": true
+    }
+  ],
+  "public_maps": [
+    {
+      "alias": "apartment_0000",
+      "category": "bundled",
+      "executable": false,
+      "exists_follow": true,
+      "gid": 1000,
+      "is_symlink": true,
+      "lexists": true,
+      "link_target": "/home/yashturkar/Dataspace/infinigen-worlds/infinigen-worlds/Content/SPEAR/Scenes/apartment_0000/Maps/apartment_0000.umap",
+      "local_umap_path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/apartment_0000/Maps/apartment_0000.umap",
+      "lstat_mode": "lrwxrwxrwx",
+      "parent_realpath": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/apartment_0000/Maps",
+      "path": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/apartment_0000/Maps/apartment_0000.umap",
+      "readable": true,
+      "realpath": "/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/apartment_0000/Maps/apartment_0000.umap",
+      "realpath_under_store": true,
+      "status": "usable",
+      "uid": 1000,
+      "writable": true
+    },
+    {
+      "alias": "infinigen_indoors_0000",
+      "category": "infinigen-import",
+      "executable": false,
+      "exists_follow": true,
+      "gid": 1000,
+      "is_symlink": true,
+      "lexists": true,
+      "link_target": "/home/yashturkar/Dataspace/infinigen-worlds/infinigen-worlds/Content/SPEAR/Scenes/infinigen_indoors_0000/Maps/infinigen_indoors_0000.umap",
+      "local_umap_path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_indoors_0000/Maps/infinigen_indoors_0000.umap",
+      "lstat_mode": "lrwxrwxrwx",
+      "parent_realpath": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_indoors_0000/Maps",
+      "path": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_indoors_0000/Maps/infinigen_indoors_0000.umap",
+      "readable": true,
+      "realpath": "/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/infinigen_indoors_0000/Maps/infinigen_indoors_0000.umap",
+      "realpath_under_store": true,
+      "status": "runnable",
+      "uid": 1000,
+      "writable": true
+    },
+    {
+      "alias": "cafeteria_500sqft_v2",
+      "category": "active-illumination",
+      "executable": false,
+      "exists_follow": true,
+      "gid": 1000,
+      "is_symlink": true,
+      "lexists": true,
+      "link_target": "/home/yashturkar/Dataspace/infinigen-worlds/infinigen-worlds/Content/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2.umap",
+      "local_umap_path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2.umap",
+      "lstat_mode": "lrwxrwxrwx",
+      "parent_realpath": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/cafeteria_500sqft_v2/Maps",
+      "path": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2.umap",
+      "readable": true,
+      "realpath": "/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2.umap",
+      "realpath_under_store": true,
+      "status": "preferred-needs-live-validation",
+      "uid": 1000,
+      "writable": true
+    },
+    {
+      "alias": "cafeteria_500sqft_v2_flashlight_validation_dark",
+      "category": "active-illumination",
+      "executable": false,
+      "exists_follow": true,
+      "gid": 1000,
+      "is_symlink": true,
+      "lexists": true,
+      "link_target": "/home/yashturkar/Dataspace/infinigen-worlds/infinigen-worlds/Content/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2_flashlight_validation_dark.umap",
+      "local_umap_path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2_flashlight_validation_dark.umap",
+      "lstat_mode": "lrwxrwxrwx",
+      "parent_realpath": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/cafeteria_500sqft_v2/Maps",
+      "path": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2_flashlight_validation_dark.umap",
+      "readable": true,
+      "realpath": "/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2_flashlight_validation_dark.umap",
+      "realpath_under_store": true,
+      "status": "preferred-orbit-validation",
+      "uid": 1000,
+      "writable": true
+    },
+    {
+      "alias": "infinigen_1dcacf23",
+      "category": "active-illumination",
+      "executable": false,
+      "exists_follow": true,
+      "gid": 1000,
+      "is_symlink": true,
+      "lexists": true,
+      "link_target": "/home/yashturkar/Dataspace/infinigen-worlds/infinigen-worlds/Content/SPEAR/Scenes/infinigen_1dcacf23/Maps/infinigen_1dcacf23.umap",
+      "local_umap_path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_1dcacf23/Maps/infinigen_1dcacf23.umap",
+      "lstat_mode": "lrwxrwxrwx",
+      "parent_realpath": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_1dcacf23/Maps",
+      "path": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_1dcacf23/Maps/infinigen_1dcacf23.umap",
+      "readable": true,
+      "realpath": "/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/infinigen_1dcacf23/Maps/infinigen_1dcacf23.umap",
+      "realpath_under_store": true,
+      "status": "needs-runtime-visual-validation",
+      "uid": 1000,
+      "writable": true
+    },
+    {
+      "alias": "infinigen_189cc130",
+      "category": "infinigen-import",
+      "executable": false,
+      "exists_follow": true,
+      "gid": 1000,
+      "is_symlink": true,
+      "lexists": true,
+      "link_target": "/home/yashturkar/Dataspace/infinigen-worlds/infinigen-worlds/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130.umap",
+      "local_umap_path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130.umap",
+      "lstat_mode": "lrwxrwxrwx",
+      "parent_realpath": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps",
+      "path": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130.umap",
+      "readable": true,
+      "realpath": "/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130.umap",
+      "realpath_under_store": true,
+      "status": "needs-runtime-visual-validation",
+      "uid": 1000,
+      "writable": true
+    },
+    {
+      "alias": "infinigen_189cc130_realistic",
+      "category": "infinigen-lookdev-variant",
+      "executable": false,
+      "exists_follow": true,
+      "gid": 1000,
+      "is_symlink": true,
+      "lexists": true,
+      "link_target": "/home/yashturkar/Dataspace/infinigen-worlds/infinigen-worlds/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic.umap",
+      "local_umap_path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic.umap",
+      "lstat_mode": "lrwxrwxrwx",
+      "parent_realpath": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps",
+      "path": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic.umap",
+      "readable": true,
+      "realpath": "/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic.umap",
+      "realpath_under_store": true,
+      "status": "needs-runtime-visual-validation",
+      "uid": 1000,
+      "writable": true
+    }
+  ],
+  "reproducibility": {
+    "another_user_can_reproduce": true,
+    "private_dirs_are_local_ignored": true,
+    "required_layout": "Provide an equivalent symlink at /home/yashturkar/Dataspace/infinigen-worlds/infinigen-worlds resolving to the external world-store tree, currently /mnt/share/local/eph/infinigen-worlds. The project scene .umap symlinks should resolve under that tree."
+  },
+  "status": "pass",
+  "store": {
+    "basic_count": {
+      "dirs_maxdepth1": 1,
+      "entries_maxdepth1": 2,
+      "error": null,
+      "files_maxdepth1": 1
+    },
+    "executable": true,
+    "exists_follow": true,
+    "expected_external_prefix": "/mnt/share/local/eph/infinigen-worlds",
+    "gid": 1000,
+    "is_symlink": true,
+    "lexists": true,
+    "link_target": "/mnt/share/local/eph/infinigen-worlds",
+    "lstat_mode": "lrwxrwxrwx",
+    "path": "/home/yashturkar/Dataspace/infinigen-worlds/infinigen-worlds",
+    "readable": true,
+    "realpath": "/mnt/share/local/eph/infinigen-worlds",
+    "realpath_under_expected_prefix": true,
+    "uid": 1000,
+    "writable": true
+  },
+  "store_ls": {
+    "cmd": [
+      "ls",
+      "-ld",
+      "/home/yashturkar/Dataspace/infinigen-worlds/infinigen-worlds",
+      "/home/yashturkar/Dataspace/infinigen-worlds",
+      "/home/yashturkar/Dataspace"
+    ],
+    "exit": 0,
+    "stderr": "",
+    "stdout": "drwxrwxr-x 3 yashturkar yashturkar 4096 Jul 11 21:30 /home/yashturkar/Dataspace\ndrwxrwxr-x 2 yashturkar yashturkar 4096 Jul 17 09:53 /home/yashturkar/Dataspace/infinigen-worlds\nlrwxrwxrwx 1 yashturkar yashturkar   37 Jul 17 09:53 /home/yashturkar/Dataspace/infinigen-worlds/infinigen-worlds -> /mnt/share/local/eph/infinigen-worlds"
+  },
+  "warnings": [],
+  "workspace": "/home/yashturkar/Workspace/spear",
+  "write_probe": {
+    "attempted": true,
+    "error": null,
+    "ok": true,
+    "path": "/mnt/share/local/eph/infinigen-worlds/.codex-world-store-probe-psq84_c_"
+  }
+}

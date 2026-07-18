@@ -1,0 +1,6 @@
+live_exit_status=1
+readiness_observed=0
+readiness_or_map_lines=3
+map_failure_or_fatal_lines=0
+screenshot_xwd=/home/yashturkar/Workspace/spear/.control-tower/runs/20260717T211243Z-shopping-mall-cook-smoke/visuals/live_smoke_root.xwd
+live_smoke_end_utc=2026-07-17T21:23:22Z

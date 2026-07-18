@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "628c44f6-d3b5-4ef5-a515-3f260ff43976",
+  "trace_id": "f6de666f-41e6-4f31-ae9c-918ebb96bae8",
+  "parent_packet_id": null,
+  "created_at": "2026-07-18T01:41:51Z",
+  "from_agent": "tower",
+  "to_agent": "git-master",
+  "task_type": "git",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Check in current Tower and shopping mall changes",
+  "objective": "Create a local Git commit for the current accumulated nonignored changes, including Control Tower operational artifacts, the shopping_mall_scene integration state, launcher tests/ledger changes, and .gitignore guardrails for local Fab payloads, while excluding ignored licensed asset payloads and generated package artifacts.",
+  "instructions": [
+    "The user explicitly authorized a check-in/commit: 'send git-master to check-in the changes we have made including tower stuff'.",
+    "Do not push.",
+    "Before staging, inspect git status and summarize risky paths. Block rather than commit if staging would include actual licensed source asset payloads under Shopping_Mall_Scene, Public_Parking_3D_Model, Modern_Industrial_Studio_Interior_3D_Model, Saved, Standalone-Development, or generated paks.",
+    "Stage intended nonignored tracked and untracked changes, including .control-tower operational files/run artifacts if safe, .gitignore, docs/environment_ledger.json, tests/test_spear_launcher.py, and cpp/unreal_projects/SpearSim/Config/DefaultEditor.ini.",
+    "Do not stage ignored files with -f unless explicitly required for already-versioned Control Tower metadata; never force-add ignored Unreal asset payloads or paks.",
+    "Run lightweight validation before commit if practical: python -m json.tool docs/environment_ledger.json and python -m unittest tests.test_spear_launcher.",
+    "Use a concise commit message reflecting the current work, e.g. 'Add local Fab environment guardrails'."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      ".gitignore",
+      "docs/environment_ledger.json",
+      "tests/test_spear_launcher.py"
+    ],
+    "artifacts": [
+      ".control-tower/packets/inbox/builder-a843d963-e7da-4914-910e-1c856829e5e2-result.json",
+      ".control-tower/packets/inbox/experimenter-2dfec149-53d3-4c64-86f1-d11b63aedbce-result.json"
+    ],
+    "references": []
+  },
+  "expected_outputs": [
+    "Commit hash and subject if committed",
+    "Validation commands/results",
+    "Confirmation no ignored licensed assets or paks were staged",
+    "Post-commit git status summary"
+  ],
+  "definition_of_done": [
+    "A local commit exists or result packet clearly explains a safety blocker"
+  ],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

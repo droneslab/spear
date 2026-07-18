@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "post_purge_7env_linux_package_20260717T145736Z",
+  "task_packet_id": "3149bc73-9e6f-4dc4-993f-a436cd5d8cf1",
+  "trace_id": "8d6959e0-3a1c-4a42-8205-e8fabd9cffe2",
+  "parent_packet_id": null,
+  "started_at": "2026-07-17T14:57:36Z",
+  "repo": "/home/yashturkar/Workspace/spear",
+  "source_head": "a1606fa80a7a379a0fc82ef58886a84cafc5fccd",
+  "tmux_session": "post_purge_7env_pkg_145736",
+  "tmux_window": "cook",
+  "attach_command": "tmux attach -t post_purge_7env_pkg_145736",
+  "unreal_engine_dir": "/home/yashturkar/Linux_Unreal_Engine_5.5.4",
+  "conda_env": "spear-env",
+  "archive_pak": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+  "staged_pak": "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+  "maps": [
+    "/Game/SPEAR/Scenes/apartment_0000/Maps/apartment_0000",
+    "/Game/SPEAR/Scenes/infinigen_indoors_0000/Maps/infinigen_indoors_0000",
+    "/Game/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2",
+    "/Game/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2_flashlight_validation_dark",
+    "/Game/SPEAR/Scenes/infinigen_1dcacf23/Maps/infinigen_1dcacf23",
+    "/Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130",
+    "/Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic"
+  ],
+  "command": "source /home/yashturkar/miniconda3/etc/profile.d/conda.sh && conda activate spear-env && python tools/run_uat.py --unreal-engine-dir /home/yashturkar/Linux_Unreal_Engine_5.5.4 --clean-archive-dir --skip-cook-default-maps --cook-maps /Game/SPEAR/Scenes/apartment_0000/Maps/apartment_0000 /Game/SPEAR/Scenes/infinigen_indoors_0000/Maps/infinigen_indoors_0000 /Game/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2 /Game/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2_flashlight_validation_dark /Game/SPEAR/Scenes/infinigen_1dcacf23/Maps/infinigen_1dcacf23 /Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130 /Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic -clean -cook -stage -package -archive -pak -skipbuild"
+}

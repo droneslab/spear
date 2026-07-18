@@ -1,0 +1,1 @@
+VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/nvidia_icd.json bash -lc 'cd /home/yashturkar/Workspace/spear && source /home/yashturkar/miniconda3/etc/profile.d/conda.sh && conda activate spear-env && exec python examples/flashlight/run.py --map-path /Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL --movement-speed 600 --enable-auto-exposure --disable-flashlight'

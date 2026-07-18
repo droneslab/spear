@@ -1,0 +1,4 @@
+uat_exit_status=0
+uat_finished_at=2026-07-17T15:00:31Z
+verify_exit_status=0
+finished_at=2026-07-17T15:00:36Z

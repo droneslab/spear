@@ -1,0 +1,1 @@
+python tools/run_uat.py --unreal-engine-dir /home/yashturkar/Linux_Unreal_Engine_5.5.4 --clean-archive-dir --cook-maps /Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL -clean -cook -stage -package -archive -pak -skipbuild

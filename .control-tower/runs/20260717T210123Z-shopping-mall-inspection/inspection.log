@@ -1,0 +1,599 @@
+
+===== run_context =====
+2026-07-17T21:03:22Z
+root=/home/yashturkar/Workspace/spear
+target=cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene
+run_dir=/home/yashturkar/Workspace/spear/.control-tower/runs/20260717T210123Z-shopping-mall-inspection
+
+===== target_realpath_and_symlink_status =====
+drwxrwxr-x 8 yashturkar yashturkar 4096 Jul 17 15:19 cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene
+/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene
+target_is_symlink=no
+
+===== top_level_layout =====
+Blueprints
+Blueprints/Animation
+Maps
+Materials
+Materials/MF
+Materials/MI
+Media
+Meshes
+Meshes/Letters
+Meshes/Numbers
+Meshes/Symbol
+Textures
+
+===== asset_counts_by_extension =====
+mp4 1
+uasset 1424
+umap 2
+
+===== total_files_and_size =====
+file_count=1427
+5.9G	cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene
+
+===== largest_files_top_20 =====
+   881218360 cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Maps/SHOPPING_MALL_BuiltData.uasset
+   112380971 cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Textures/T_Ground048_4K_NormalGL.uasset
+   109469590 cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Textures/T_OfficeCeiling001_4K_NormalGL.uasset
+   102970351 cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Textures/T_Wood030_4K_NormalGL.uasset
+   100874176 cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Textures/T_Bricks061_4K_NormalGL.uasset
+    99626078 cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Textures/t_Wood049_4K_NormalGL.uasset
+    98364653 cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Textures/T_Wood052_4K_NormalGL.uasset
+    97712303 cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Textures/T_Concrete008_4K_NormalGL.uasset
+    94880409 cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Textures/T_Metal045B_4K_NormalGL.uasset
+    92112634 cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Textures/T_jacaranda_tree_branches_nor_gl_4k.uasset
+    89774996 cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Textures/T_Tiles040_4K_NormalGL.uasset
+    89675886 cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Textures/T_Metal032_4K_NormalGL.uasset
+    75706077 cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Textures/T_jacaranda_tree_branches_diff_4k.uasset
+    52503195 cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Textures/T_Marble024_4K_NormalGL.uasset
+    46632272 cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Textures/T_OfficeCeiling004_4K_NormalGL.uasset
+    44047694 cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Textures/T_Kitchen_SmallProps_Normal.uasset
+    42569062 cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Textures/T_Ground048_4K_Color.uasset
+    40764229 cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Textures/T_OfficeCeiling001_4K_Roughness.uasset
+    35626035 cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Textures/T_Trimsheet03_VAR04_NormalGL.uasset
+    35375474 cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Textures/T_Trimsheet03_VAR02_NormalGL.uasset
+
+===== candidate_umaps =====
+    14803841 cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Maps/SHOPPING_MALL.umap
+      639736 cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Maps/Example_Map.umap
+
+===== candidate_map_package_paths =====
+/Game/Shopping_Mall_Scene/Maps/Example_Map
+/Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL
+
+===== asset_references_from_umaps_strings =====
+
+--- cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Maps/Example_Map.umap ---
+/Game/Shopping_Mall_Scene/Maps/Example_Map
+/Game/Shopping_Mall_Scene/Maps/Example_Map.Example_Map
+/Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL
+/Game/Shopping_Mall_Scene/Meshes/SM_AIRFRYER
+/Game/Shopping_Mall_Scene/Meshes/SM_ATM
+/Game/Shopping_Mall_Scene/Meshes/SM_Armchair_01
+/Game/Shopping_Mall_Scene/Meshes/SM_Armchairs_003
+/Game/Shopping_Mall_Scene/Meshes/SM_BEAM3X12
+/Game/Shopping_Mall_Scene/Meshes/SM_BEAM3X15
+/Game/Shopping_Mall_Scene/Meshes/SM_BEAM3X3
+/Game/Shopping_Mall_Scene/Meshes/SM_BEAMBENDED
+/Game/Shopping_Mall_Scene/Meshes/SM_Baguette_01
+/Game/Shopping_Mall_Scene/Meshes/SM_Bakery_desk
+/Game/Shopping_Mall_Scene/Meshes/SM_Bench_001
+/Game/Shopping_Mall_Scene/Meshes/SM_Bench_02
+/Game/Shopping_Mall_Scene/Meshes/SM_Bread_02
+/Game/Shopping_Mall_Scene/Meshes/SM_Bread_03
+/Game/Shopping_Mall_Scene/Meshes/SM_Bread_05_Half_A
+/Game/Shopping_Mall_Scene/Meshes/SM_CHAIR
+/Game/Shopping_Mall_Scene/Meshes/SM_CLOHTESPILE_02
+/Game/Shopping_Mall_Scene/Meshes/SM_CLOHTESPILE_03
+/Game/Shopping_Mall_Scene/Meshes/SM_CLOHTESPILE_04
+/Game/Shopping_Mall_Scene/Meshes/SM_CLOHTESPILE_05
+/Game/Shopping_Mall_Scene/Meshes/SM_CLOTHESPILE_01
+/Game/Shopping_Mall_Scene/Meshes/SM_CLOTHESSTANDINGRACK_01
+/Game/Shopping_Mall_Scene/Meshes/SM_CLOTHESWALLRACK_01
+/Game/Shopping_Mall_Scene/Meshes/SM_CLOTHESWALLRACK_02
+/Game/Shopping_Mall_Scene/Meshes/SM_COFFEMAKER
+/Game/Shopping_Mall_Scene/Meshes/SM_COFFEMAKER_02
+/Game/Shopping_Mall_Scene/Meshes/SM_COFFESHOPBAR
+/Game/Shopping_Mall_Scene/Meshes/SM_COFFESHOPBARCORNER
+/Game/Shopping_Mall_Scene/Meshes/SM_COLUMN
+/Game/Shopping_Mall_Scene/Meshes/SM_COLUMNNONLOADBEARING
+/Game/Shopping_Mall_Scene/Meshes/SM_COMPUTERSCREEN
+/Game/Shopping_Mall_Scene/Meshes/SM_COUCH
+/Game/Shopping_Mall_Scene/Meshes/SM_COUCHDOUBLE
+/Game/Shopping_Mall_Scene/Meshes/SM_CUSTOMERSERVICEDESK
+/Game/Shopping_Mall_Scene/Meshes/SM_CUSTOMERSERVICEDESKROUNDED
+/Game/Shopping_Mall_Scene/Meshes/SM_CUSTOMERSERVICEDESKROUNDED02
+/Game/Shopping_Mall_Scene/Meshes/SM_Cabinet_B_001
+/Game/Shopping_Mall_Scene/Meshes/SM_Cake01
+/Game/Shopping_Mall_Scene/Meshes/SM_Cake02
+/Game/Shopping_Mall_Scene/Meshes/SM_Cake03
+/Game/Shopping_Mall_Scene/Meshes/SM_Cake04
+/Game/Shopping_Mall_Scene/Meshes/SM_Cash_Register
+/Game/Shopping_Mall_Scene/Meshes/SM_CashierMachine
+/Game/Shopping_Mall_Scene/Meshes/SM_Ceiling_01
+/Game/Shopping_Mall_Scene/Meshes/SM_Ceiling_Light03
+/Game/Shopping_Mall_Scene/Meshes/SM_Ceilling_01
+/Game/Shopping_Mall_Scene/Meshes/SM_Cloche_Glass
+/Game/Shopping_Mall_Scene/Meshes/SM_Clothe_Wooden_Base
+/Game/Shopping_Mall_Scene/Meshes/SM_Clothes_hanger
+/Game/Shopping_Mall_Scene/Meshes/SM_Coffee_Beans
+/Game/Shopping_Mall_Scene/Meshes/SM_Column_01
+/Game/Shopping_Mall_Scene/Meshes/SM_Corner_01
+/Game/Shopping_Mall_Scene/Meshes/SM_Cosmetics_Small
+/Game/Shopping_Mall_Scene/Meshes/SM_Cosmetics_display_02
+/Game/Shopping_Mall_Scene/Meshes/SM_Counter
+/Game/Shopping_Mall_Scene/Meshes/SM_Cup
+/Game/Shopping_Mall_Scene/Meshes/SM_DESKCHAIR
+/Game/Shopping_Mall_Scene/Meshes/SM_DISPLAYMANEQUIN
+/Game/Shopping_Mall_Scene/Meshes/SM_DISPLAYMANEQUIN_VAR02
+/Game/Shopping_Mall_Scene/Meshes/SM_DISPLAYSCREEN
+/Game/Shopping_Mall_Scene/Meshes/SM_DISPLAYSCREENWALL
+/Game/Shopping_Mall_Scene/Meshes/SM_DISPLAYSHELF
+/Game/Shopping_Mall_Scene/Meshes/SM_DISPLAYSTANCIRCULAR
+/Game/Shopping_Mall_Scene/Meshes/SM_DISPLAYSTAND
+/Game/Shopping_Mall_Scene/Meshes/SM_DISPLAYSTAND02
+/Game/Shopping_Mall_Scene/Meshes/SM_DISPLAYSTAND03
+/Game/Shopping_Mall_Scene/Meshes/SM_DISPLAYSTANDROUNDED
+/Game/Shopping_Mall_Scene/Meshes/SM_DISPLAYWALL
+/Game/Shopping_Mall_Scene/Meshes/SM_DISPLAYWALL_DOUBLESHELVES
+/Game/Shopping_Mall_Scene/Meshes/SM_DISPLAYWALL_NOTOPBOTTOMSHELVES
+/Game/Shopping_Mall_Scene/Meshes/SM_Desk_001
+/Game/Shopping_Mall_Scene/Meshes/SM_Dessert_Fork
+/Game/Shopping_Mall_Scene/Meshes/SM_Display_B
+/Game/Shopping_Mall_Scene/Meshes/SM_Display_Table_01
+/Game/Shopping_Mall_Scene/Meshes/SM_Display_wall_01
+/Game/Shopping_Mall_Scene/Meshes/SM_Display_wall_02
+/Game/Shopping_Mall_Scene/Meshes/SM_DoorMain
+/Game/Shopping_Mall_Scene/Meshes/SM_Door_01
+/Game/Shopping_Mall_Scene/Meshes/SM_ELECTRICESCALATOR_01
+/Game/Shopping_Mall_Scene/Meshes/SM_ELEVATORBASE
+/Game/Shopping_Mall_Scene/Meshes/SM_ELEVATORBASERAILING
+/Game/Shopping_Mall_Scene/Meshes/SM_ELEVATORCABIN
+/Game/Shopping_Mall_Scene/Meshes/SM_ESCALATORSLAB
+/Game/Shopping_Mall_Scene/Meshes/SM_Electronics_Holder
+/Game/Shopping_Mall_Scene/Meshes/SM_Exchange
+/Game/Shopping_Mall_Scene/Meshes/SM_FITTINGCABIN
+/Game/Shopping_Mall_Scene/Meshes/SM_Floor_01
+/Game/Shopping_Mall_Scene/Meshes/SM_Floor_shop_01
+/Game/Shopping_Mall_Scene/Meshes/SM_Frame_01
+/Game/Shopping_Mall_Scene/Meshes/SM_FryingOil_Small_Stacked
+/Game/Shopping_Mall_Scene/Meshes/SM_GREENPOT_ROUNDED
+/Game/Shopping_Mall_Scene/Meshes/SM_Glass_Jar
+/Game/Shopping_Mall_Scene/Meshes/SM_Glass_Jar_lid
+/Game/Shopping_Mall_Scene/Meshes/SM_IPAD
+/Game/Shopping_Mall_Scene/Meshes/SM_IPAD02
+/Game/Shopping_Mall_Scene/Meshes/SM_InfoBlock
+/Game/Shopping_Mall_Scene/Meshes/SM_KeyBoard
+/Game/Shopping_Mall_Scene/Meshes/SM_LAPTOP
+/Game/Shopping_Mall_Scene/Meshes/SM_LAPTOP_FORSELL
+/Game/Shopping_Mall_Scene/Meshes/SM_LAUNDRYMACHINE
+/Game/Shopping_Mall_Scene/Meshes/SM_LIGHTCANTILIVER
+/Game/Shopping_Mall_Scene/Meshes/SM_LIGHTCEILING_01
+/Game/Shopping_Mall_Scene/Meshes/SM_LIGHTSHAFT02
+/Game/Shopping_Mall_Scene/Meshes/SM_LOBBYCEILING3X3
+/Game/Shopping_Mall_Scene/Meshes/SM_LOBBYCEILINGBENDED
+/Game/Shopping_Mall_Scene/Meshes/SM_LOBBYCEILINGBENDEDLEDCORNER
+/Game/Shopping_Mall_Scene/Meshes/SM_LOBBYCEILINGLED
+/Game/Shopping_Mall_Scene/Meshes/SM_Lamp_004
+/Game/Shopping_Mall_Scene/Meshes/SM_Lightbox_Frame
+/Game/Shopping_Mall_Scene/Meshes/SM_MALLENTRANCE
+/Game/Shopping_Mall_Scene/Meshes/SM_MERGED_Floor
+/Game/Shopping_Mall_Scene/Meshes/SM_MICROWAVE_01
+/Game/Shopping_Mall_Scene/Meshes/SM_Mall_1_Cup_B_00
+/Game/Shopping_Mall_Scene/Meshes/SM_Mall_1_bowl_01
+/Game/Shopping_Mall_Scene/Meshes/SM_Mall_1_cup_01_01
+/Game/Shopping_Mall_Scene/Meshes/SM_Mall_1_cup_04_002
+/Game/Shopping_Mall_Scene/Meshes/SM_Mall_1_laptop_01
+
+--- cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Maps/SHOPPING_MALL.umap ---
+/Game/Shopping_Mall_Scene/Blueprints/Animation/BP_IntensityAnimator
+/Game/Shopping_Mall_Scene/Blueprints/Animation/BP_LightControl_AnimDefault
+/Game/Shopping_Mall_Scene/Blueprints/BP_Botle_organaizer
+/Game/Shopping_Mall_Scene/Blueprints/BP_Ceiling_Light03
+/Game/Shopping_Mall_Scene/Blueprints/BP_Counter_Showcase1
+/Game/Shopping_Mall_Scene/Blueprints/BP_DoorBack
+/Game/Shopping_Mall_Scene/Blueprints/BP_LightActorBase
+/Game/Shopping_Mall_Scene/Blueprints/BP_LightControlComponent
+/Game/Shopping_Mall_Scene/Blueprints/BP_NeonSignCreator_Text
+/Game/Shopping_Mall_Scene/Blueprints/BP_coffee_machine_01
+/Game/Shopping_Mall_Scene/Blueprints/E_NeonSignMode
+/Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL
+/Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL.SHOPPING_MALL
+/Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL.SHOPPING_MALL_C
+/Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL_BuiltData
+/Game/Shopping_Mall_Scene/Materials/MI/MI_BARK
+/Game/Shopping_Mall_Scene/Materials/MI/MI_BRICKWALL01
+/Game/Shopping_Mall_Scene/Materials/MI/MI_BRICKWALL02
+/Game/Shopping_Mall_Scene/Materials/MI/MI_BlackInsulated
+/Game/Shopping_Mall_Scene/Materials/MI/MI_CLOTHESSHOP_AD_01
+/Game/Shopping_Mall_Scene/Materials/MI/MI_CLOTHESSHOP_AD_02
+/Game/Shopping_Mall_Scene/Materials/MI/MI_CLOTHESSHOP_AD_03
+/Game/Shopping_Mall_Scene/Materials/MI/MI_CLOTHESSHOP_AD_04
+/Game/Shopping_Mall_Scene/Materials/MI/MI_CLOTHESSHOP_AD_05
+/Game/Shopping_Mall_Scene/Materials/MI/MI_CLOTHES_VAR01
+/Game/Shopping_Mall_Scene/Materials/MI/MI_CLOTHES_VAR02
+/Game/Shopping_Mall_Scene/Materials/MI/MI_COLOR_BLACK
+/Game/Shopping_Mall_Scene/Materials/MI/MI_COLOR_BLACK_02
+/Game/Shopping_Mall_Scene/Materials/MI/MI_COLOR_BLUE
+/Game/Shopping_Mall_Scene/Materials/MI/MI_COLOR_GREEN
+/Game/Shopping_Mall_Scene/Materials/MI/MI_COLOR_ORANGE
+/Game/Shopping_Mall_Scene/Materials/MI/MI_COLOR_RED
+/Game/Shopping_Mall_Scene/Materials/MI/MI_COLOR_RED_VAR02
+/Game/Shopping_Mall_Scene/Materials/MI/MI_COLOR_SILVER
+/Game/Shopping_Mall_Scene/Materials/MI/MI_COLOR_WHITE
+/Game/Shopping_Mall_Scene/Materials/MI/MI_CONCRETE_BLACK
+/Game/Shopping_Mall_Scene/Materials/MI/MI_CONCRETE_BLUE
+/Game/Shopping_Mall_Scene/Materials/MI/MI_CONCRETE_DIMBLUE
+/Game/Shopping_Mall_Scene/Materials/MI/MI_CONCRETE_RED
+/Game/Shopping_Mall_Scene/Materials/MI/MI_CONCRETE_VAR01
+/Game/Shopping_Mall_Scene/Materials/MI/MI_CONCRETE_YELLOW
+/Game/Shopping_Mall_Scene/Materials/MI/MI_Ceiling_Light03
+/Game/Shopping_Mall_Scene/Materials/MI/MI_DG_01
+/Game/Shopping_Mall_Scene/Materials/MI/MI_DG_02
+/Game/Shopping_Mall_Scene/Materials/MI/MI_DG_03
+/Game/Shopping_Mall_Scene/Materials/MI/MI_DG_04
+/Game/Shopping_Mall_Scene/Materials/MI/MI_DG_05
+/Game/Shopping_Mall_Scene/Materials/MI/MI_DG_06
+/Game/Shopping_Mall_Scene/Materials/MI/MI_EMISSIVE01
+/Game/Shopping_Mall_Scene/Materials/MI/MI_EMISSIVE02
+/Game/Shopping_Mall_Scene/Materials/MI/MI_EMISSIVE03
+/Game/Shopping_Mall_Scene/Materials/MI/MI_EMISSIVE04
+/Game/Shopping_Mall_Scene/Materials/MI/MI_EMISSIVE05
+/Game/Shopping_Mall_Scene/Materials/MI/MI_EMISSIVE06
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO01
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO02
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO03
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO04
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO05
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO06
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO07
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO08
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO09
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO10
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO11
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO12
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO13
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO14
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO15
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO16
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO17
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO18
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO19
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO20
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO21
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO22
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO23
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO24
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO25
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO26
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO27
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO28
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO29
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO30
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO31
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO32
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO33
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO34
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO35
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO36
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO37
+/Game/Shopping_Mall_Scene/Materials/MI/MI_LOGO38
+/Game/Shopping_Mall_Scene/Materials/MI/MI_MARBLE01
+/Game/Shopping_Mall_Scene/Materials/MI/MI_MARBLE02
+/Game/Shopping_Mall_Scene/Materials/MI/MI_MARBLE03
+/Game/Shopping_Mall_Scene/Materials/MI/MI_METAL01
+/Game/Shopping_Mall_Scene/Materials/MI/MI_METAL02
+/Game/Shopping_Mall_Scene/Materials/MI/MI_METAL04
+/Game/Shopping_Mall_Scene/Materials/MI/MI_METAL06
+/Game/Shopping_Mall_Scene/Materials/MI/MI_METALFLOOR01
+/Game/Shopping_Mall_Scene/Materials/MI/MI_METALFLOOR02
+/Game/Shopping_Mall_Scene/Materials/MI/MI_METALFLOOR04
+/Game/Shopping_Mall_Scene/Materials/MI/MI_METALSHEET
+/Game/Shopping_Mall_Scene/Materials/MI/MI_NeonTube_Inner
+/Game/Shopping_Mall_Scene/Materials/MI/MI_NeonTube_Inner_Flicker
+/Game/Shopping_Mall_Scene/Materials/MI/MI_NeonTube_Outer
+/Game/Shopping_Mall_Scene/Materials/MI/MI_OFFICEBUILDINGCEILING
+/Game/Shopping_Mall_Scene/Materials/MI/MI_OFFICEBUILDINGCEILING_VAR02
+/Game/Shopping_Mall_Scene/Materials/MI/MI_OVEN
+/Game/Shopping_Mall_Scene/Materials/MI/MI_SHOESBOX
+/Game/Shopping_Mall_Scene/Materials/MI/MI_SHOESBOX_VAR01
+/Game/Shopping_Mall_Scene/Materials/MI/MI_SHOESBOX_VAR02
+/Game/Shopping_Mall_Scene/Materials/MI/MI_SHOESBOX_VAR03
+/Game/Shopping_Mall_Scene/Materials/MI/MI_SHOESBOX_VAR04
+/Game/Shopping_Mall_Scene/Materials/MI/MI_SOFASET_VAR02
+/Game/Shopping_Mall_Scene/Materials/MI/MI_SOFASET_VAR03
+/Game/Shopping_Mall_Scene/Materials/MI/MI_SOFASET_VAR05
+/Game/Shopping_Mall_Scene/Materials/MI/MI_SOFASET_VAR06
+/Game/Shopping_Mall_Scene/Materials/MI/MI_SOFASET_VAR08
+/Game/Shopping_Mall_Scene/Materials/MI/MI_SOFASET_VAR09
+
+===== git_tracking_under_target =====
+tracked_count=0
+
+===== git_status_under_target =====
+?? cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/
+!! cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Maps/Example_Map.umap
+!! cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Maps/SHOPPING_MALL.umap
+
+===== git_check_ignore_target_samples =====
+
+===== repo_ignore_context =====
+.gitignore:9:cpp/unreal_plugins/*/Intermediate
+.gitignore:18:cpp/unreal_projects/SpearSim/Content/__ExternalActors__
+.gitignore:19:cpp/unreal_projects/SpearSim/Content/__ExternalObjects__
+.gitignore:20:cpp/unreal_projects/SpearSim/Content/Characters
+.gitignore:21:cpp/unreal_projects/SpearSim/Content/Humoto
+.gitignore:22:cpp/unreal_projects/SpearSim/Content/CollegeCafeteria/
+.gitignore:23:cpp/unreal_projects/SpearSim/Content/JapaneseOffice/
+.gitignore:24:cpp/unreal_projects/SpearSim/Content/Kujiale
+.gitignore:25:cpp/unreal_projects/SpearSim/Content/LevelPrototyping
+.gitignore:26:cpp/unreal_projects/SpearSim/Content/Megascans
+.gitignore:27:cpp/unreal_projects/SpearSim/Content/Mixamo
+.gitignore:28:cpp/unreal_projects/SpearSim/Content/MSPresets
+.gitignore:29:cpp/unreal_projects/SpearSim/Content/Stanford
+.gitignore:30:cpp/unreal_projects/SpearSim/Content/StarterContent
+.gitignore:31:cpp/unreal_projects/SpearSim/Content/ThirdPerson
+.gitignore:32:cpp/unreal_projects/SpearSim/Content/Vehicles
+.gitignore:33:cpp/unreal_projects/SpearSim/Content/VehicleTemplate
+.gitignore:34:cpp/unreal_projects/SpearSim/DerivedDataCache
+.gitignore:35:cpp/unreal_projects/SpearSim/Intermediate
+.gitignore:37:cpp/unreal_projects/SpearSim/Saved
+
+===== environment_ledger_context =====
+12:    "archive_pak": "cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+13:    "staged_pak": "cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+32:      "local_umap_path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/apartment_0000/Maps/apartment_0000.umap",
+35:      "source": "Bundled SPEAR scene with materials/textures under Content/SPEAR/Scenes/apartment_0000",
+72:        "archive_pak": "cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+73:        "staged_pak": "cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+83:      "local_umap_path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_indoors_0000/Maps/infinigen_indoors_0000.umap",
+113:      "local_umap_path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2.umap",
+145:        "Cook/package succeeded into Standalone-Development and Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak.",
+153:      "local_umap_path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2_flashlight_validation_dark.umap",
+186:      "local_umap_path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_1dcacf23/Maps/infinigen_1dcacf23.umap",
+215:        "archive_pak": "cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+216:        "staged_pak": "cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+220:          "SpearSim/Content/SPEAR/Scenes/infinigen_1dcacf23/Maps/infinigen_1dcacf23.umap",
+221:          "SpearSim/Content/SPEAR/Scenes/infinigen_1dcacf23/Maps/infinigen_1dcacf23.uexp"
+294:      "local_umap_path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130.umap",
+332:        "archive_pak": "cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+333:        "staged_pak": "cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+337:          "SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130.umap",
+338:          "SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130.uexp",
+339:          "SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Materials/M_NonEmissive_Black_OffScreen.uasset"
+449:      "local_umap_path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic.umap",
+545:        "archive_pak": "cpp/unreal_projects/SpearSim/Standalone-Development/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+546:        "staged_pak": "cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak",
+550:          "SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic.umap",
+551:          "SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic.uexp",
+552:          "SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Materials/M_189cc130_Realistic_Neutral_Plaster.uasset",
+553:          "SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Materials/M_189cc130_Realistic_Muted_Floor.uasset",
+554:          "SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Materials/M_189cc130_Realistic_Warm_Wood.uasset",
+555:          "SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Materials/M_NonEmissive_Black_OffScreen.uasset"
+
+===== launcher_context_readonly =====
+4:docs/agents.style_guide.md:36:- In C++ files, organize includes in groups separated by blank lines, in this order: (1) self-header (.cpp only, first), (2) C standard library (`<stdint.h>`), (3) C++ standard library (`<array>`, `<chrono>`, `<memory>`), (4) Unreal Engine headers (`<Components/...>`, `<RHI...>`), (5) SPEAR headers (`"SpCore/..."`, `"SpServices/..."`), (6) local module headers (`"SpUnrealTypes/..."`), (7) generated header (`"*.generated.h"`, header files only, very last). Sort alphabetically by full include path (case-insensitive) within each group. Inline comments on includes listing non-obvious symbol names should be sorted alphabetically. Whether to add a comment depends solely on how non-obvious the symbol is (e.g., `<utility>` needs `// std::move` because that mapping is non-obvious; `<string>` does not need `// std::string`). See the **Include Comment Alignment** section below for the column-alignment rule.
+5:docs/agents.style_guide.md:48:- For C++ map/set operations, prefer `Std::containsKey` over `.contains()`, `Std::insert` over `[]` assignment, and `Std::remove` over `.erase()`. These wrappers include assertions that catch common bugs (e.g., `Std::insert` asserts the key does not already exist, `Std::remove` asserts the key exists). Following this convention avoids the `[]` operator, which silently inserts a default value if the key is missing. Use `.at()` for lookups.
+6:docs/agents.style_guide.md:97:#include <map>
+7:docs/agents.style_guide.md:123:In the C++ standard library group, the longest commented include is `#include <concepts>` (19 characters), so `//` starts at 0-indexed column 20. `<ranges>` and `<utility>` are shorter and padded with spaces to align. `<map>`, `<string>`, and `<vector>` have no comments and are not padded.
+8:docs/world_ledger.md:6:[`docs/environment_ledger.json`](environment_ledger.json). This markdown ledger
+9:docs/world_ledger.md:7:is retained as a human-readable history, but launchers and automation should use
+10:docs/world_ledger.md:8:the JSON ledger for environment aliases, runnable map paths, cook evidence,
+12:docs/world_ledger.md:30:This ledger tracks SPEAR worlds and generated Infinigen scene sources that are
+13:docs/world_ledger.md:32:illumination data collection, not just whether a map asset exists.
+14:docs/world_ledger.md:34:| World | Runtime map path | Local SPEAR path | Source / provenance | Date | Status | Notes |
+15:docs/world_ledger.md:36:| SPEAR apartment | `/Game/SPEAR/Scenes/apartment_0000/Maps/apartment_0000` | `cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/apartment_0000/Maps/apartment_0000.umap` | Bundled SPEAR scene with materials/textures under `Content/SPEAR/Scenes/apartment_0000` | pre-existing | Usable | Textured apartment scene from upstream SPEAR; good reference for packaged self-contained worlds. |
+16:docs/world_ledger.md:37:| Infinigen indoors 0000 | `/Game/SPEAR/Scenes/infinigen_indoors_0000/Maps/infinigen_indoors_0000` | `cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_indoors_0000/Maps/infinigen_indoors_0000.umap` | `/home/yashturkar/Workspace/infinigen/outputs/indoors_gpu/coarse`; FBX at `/home/yashturkar/Workspace/infinigen/outputs/spear_export/export_scene.blend/export_scene.fbx` | validated 2026-06-25 | Runnable | First validated Infinigen indoor import; user confirmed cooked map runs through the flashlight example. |
+17:docs/world_ledger.md:38:| Cafeteria 500 sqft v2 | `/Game/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2` | `cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2.umap` | `/home/yashturkar/Workspace/infinigen/outputs/cafeteria_500sqft_v2/coarse/scene.blend`; generator `/home/yashturkar/Workspace/infinigen/outputs/cafeteria_500sqft_v2/scripts/create_cafeteria_500sqft_v2.py`; light script `/home/yashturkar/Workspace/infinigen/outputs/cafeteria_500sqft_v2/scripts/add_unreal_lights_and_validate.py`; FBX `/home/yashturkar/Workspace/infinigen/outputs/cafeteria_500sqft_v2/spear_export_r256/export_scene.blend/export_scene.fbx`; run logs `.control-tower/runs/cafeteria_500sqft_v2_20260701T150830Z` and `.control-tower/runs/cook_cafeteria_vulkan_sm6_hwrt_20260708T180416Z` | generated/imported/cooked 2026-07-01; VULKAN_SM6 package verified 2026-07-08 | Preferred replacement for v1; SM6/RT-ready at package-artifact level; needs live runtime validation | Imported with materials/textures and auto-generated collision enabled; validation report says map exists with 235 mesh assets, 235 static mesh actors, 8 light actors, 7 light components, and six post-import Unreal RectLight fixture actors. Cook/package succeeded into `Standalone-Development` and `Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak`. The 2026-07-08 clean Linux cook/package was approved as VULKAN_SM6 and not SM5-only, with `Engine/GlobalShaderCache-VULKAN_SM6.bin` present and no checked VULKAN_SM5 signatures. Omit `--disable-scene-lights` to see cafeteria fixtures; include it only for flashlight-only validation. |
+18:docs/world_ledger.md:39:| Infinigen 1dcacf23 | `/Game/SPEAR/Scenes/infinigen_1dcacf23/Maps/infinigen_1dcacf23` | `cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_1dcacf23/Maps/infinigen_1dcacf23.umap` | `/home/yashturkar/Workspace/infinigen/outputs/1dcacf23/fine/scene.blend`; FBX `/home/yashturkar/Workspace/infinigen/outputs/1dcacf23/spear_export_r1024/export_scene.blend/export_scene.fbx`; run logs `.control-tower/runs/infinigen_1dcacf23_import_20260712T024357Z`, `.control-tower/runs/infinigen_1dcacf23_user_edit_cook_20260713T010326Z`, and `.control-tower/runs/infinigen_1dcacf23_disable_ceiling_fix_spawn_20260713T011115Z` | imported/cooked 2026-07-12 UTC; spawn/light fix recooked 2026-07-13 UTC | Needs runtime visual validation | Original Infinigen fine blend imported into SPEAR with materials/textures and auto-generated collision, then cleaned to remove the stray origin-side structure. Cleanup removed 16 extra room-shell actors and 40 origin-side artifact actors; final bounds verification reports 51 static mesh actors and zero remaining origin-side static meshes with `max_y > -500`. The map was initially lit in Unreal with two warm table-lamp PointLights, four warm ceiling RectLights, a low-angle sun DirectionalLight for window/door daylight, a SkyAtmosphere actor for the atmosphere sun path, and a low ambient SkyLight. The latest fix moved `Setup_PlayerStart` from `(350, 1450, 120)` to `(325, -1425, 120)`, directly disabled all four generated `Infinigen1dcacf23_Ceiling_RectLight_*` actors, and hid the four ceiling fixture mesh actors. The active full-ledger Linux package contains `infinigen_1dcacf23.umap` and `.uexp`, with sha256 `e7b0b2e707e72531fad9c8bd824f85f4a7455ff371fe7a1bf3714a315fb2877a` and size `4183760227` bytes. Launch with `spear live infinigen_1dcacf23 --beacon`; add `-- --scene-light-intensity-scale 0` for flashlight-only inspection. |
+19:docs/world_ledger.md:40:| Infinigen 189cc130 | `/Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130` | `cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130.umap` | `/home/yashturkar/Workspace/infinigen/outputs/189cc130/fine/scene.blend1`; FBX `/home/yashturkar/Workspace/infinigen/outputs/189cc130/spear_export_r1024/export_scene.blend/export_scene.fbx`; import logs `.control-tower/runs/infinigen_189cc130_import_20260713T235505Z`; table-lamp-only logs `.control-tower/runs/infinigen_189cc130_table_lamp_only_20260714T002136Z` | exported/imported 2026-07-13; user-edited table-lamp-only/screen-off/lamp-repositioned version cooked 2026-07-13 | Needs runtime visual validation | User edited the Unreal map down to the desired single room; this pass preserved that edit and did not reimport. The only intended default runtime light is `Infinigen189cc130_TableLamp_650lm_PointLight`, set to 650 lumens, 2700 K, inverse-square falloff, indirect bounce enabled, dynamic shadows enabled, and `CastRaytracedShadow=ENABLED`; it was moved to `(376.31, -1233.11, 119.769)`, on the lamp side farthest from the monitor. `Setup_DirectionalLight` and `Setup_SkyLight` are disabled. The monitor actor `Infinigen_MonitorFactory_1148210__spawn_asset_4488226_` has no LightComponent, `emissive_light_source=false`, and both material slots use `M_NonEmissive_Black_OffScreen`. `Setup_PlayerStart` is at `(300, -1000, 120)`, yaw `-74.114`, facing the lamp. The last full Linux package predates the source-tree pruning, so recook before using package coverage as clean evidence. Launch with `spear live infinigen_189cc130 --default` for no camera flashlight, or `spear live infinigen_189cc130 --beacon` to spawn the camera flashlight. |
+20:docs/world_ledger.md:41:| Infinigen 189cc130 realistic | `/Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic` | `cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic.umap` | Duplicated from the edited `infinigen_189cc130` map by `editor/lookdev/apply_infinigen_189cc130_realistic.py`; `apartment_0000` used as tone/material reference only | lookdev variant authored, lamp-fixed, and cooked 2026-07-16 | Needs lamp-fix runtime visual validation | Lamp-fix cooked lookdev variant that preserves the table-lamp validation map, then adds `Infinigen189cc130_Realistic_TableLamp_PointLight`, `Infinigen189cc130_Realistic_Lampshade_Glow_PointLight`, `Infinigen189cc130_Realistic_Ambient_SkyLight`, `Infinigen189cc130_Realistic_WindowFill_RectLight`, and `Infinigen189cc130_Realistic_PostProcess`. Runtime feedback showed the neutral package was still too dark and the lamp illuminated mostly one direction; this package moves the lamp light to the shade center, disables lamp mesh self-shadowing, raises the authored lamp to 1450 lm at 2850 K, adds a 520 lm no-shadow shade glow, raises the window fill to 260 lm, and uses brighter fixed exposure while preserving neutral color. Focused Linux cook/package validation passed on 2026-07-16 with pak sha256 `d36ad75400ff19f0ff7d40634dbd15127bca1505550ef371606d9c841193af3a`; this was not a full-ledger recook. Recommended launch: `spear live infinigen_189cc130_realistic --default`. |
+22:docs/controlling_with_natural_language.md:7:Our next step is to activate our `spear-env` Anaconda environment and launch Claude Code from this repository's root directory. At this point, we can control the UE application using natural language. For example, we can ask Claude Code,
+23:docs/controlling_with_natural_language.md:16:In the table below, we compare our MCP server to existing MCP servers for interacting with the Unreal Editor, including the official MCP server that ships with Unreal 5.8. We indicate each server's ability to provide visual feedback to an agent in the form of _RGB images_ and _ID images_ that ground rendered images to specific Unreal objects. We also indicate whether each server can execute arbitrary _Python_ code in the editor Python environment, as well as Unreal _console_ commands, given by the agent. Finally, we indicate whether each server can be used to control _play-in-editor_ sessions and _standalone_ Unreal applications. In contrast to all existing MCP servers, our server can control play-in-editor sessions and standalone applications, and can ground the user's text prompt (e.g., "the two chairs I'm looking at") to specific Unreal objects using ID images.
+26:docs/running_our_example_applications.md:27:If you're running on Linux, you may need to set the `SPEAR.ENVIRONMENT_VARS.VK_ICD_FILENAMES` parameter to an appropriate value for your specific hardware setup. This parameter only has an effect on Linux, and is used to force the Vulkan runtime to load a vendor-specific GPU driver by setting the `VK_ICD_FILENAMES` environment variable. This parameter may or may not be necessary, depending on your specific hardware setup. If you have already set the `VK_ICD_FILENAMES` environment variable before interacting with the `spear` Python package, you do not need to specify `SPEAR.ENVIRONMENT_VARS.VK_ICD_FILENAMES`. If you have an NVIDIA GPU, you probably need to set `SPEAR.ENVIRONMENT_VARS.VK_ICD_FILENAMES` to `/usr/share/vulkan/icd.d/nvidia_icd.json`.
+29:docs/running_our_example_applications.md:76:python examples/flashlight/run_programmatic_rerun.py --map-path /Game/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2_flashlight_validation_dark --movement-speed 600 --disable-scene-lights
+31:docs/running_our_example_applications.md:102:the full workflow, including the imported Japanese office map and rendered
+32:docs/running_our_example_applications.md:105:The flashlight example can also launch a cooked map by Unreal content path. For
+33:docs/running_our_example_applications.md:111:  --map-path /Game/SPEAR/Scenes/infinigen_indoors_0000/Maps/infinigen_indoors_0000 \
+34:docs/running_our_example_applications.md:115:A larger validated imported scene is also available at
+35:docs/running_our_example_applications.md:116:`/Game/SPEAR/Scenes/one_bed_apartment/Maps/one_bed_apartment`; it was cooked
+36:docs/running_our_example_applications.md:119:MP4s for quick visual review, but the map still needs interactive inspection of
+37:docs/running_our_example_applications.md:122:A compact validated imported college classroom scene is available at
+38:docs/running_our_example_applications.md:123:`/Game/SPEAR/Scenes/college_classroom/Maps/college_classroom`; it was cooked
+39:docs/running_our_example_applications.md:130:For live cafeteria teleop with very dim scene lights and a profiled realistic
+40:docs/running_our_example_applications.md:135:  --map cafeteria_500sqft_v2 \
+41:docs/running_our_example_applications.md:138:  --scene-light-intensity-scale 0.0005 \
+46:docs/running_our_example_applications.md:170:scene. Runtime intensity is clamped; override the defaults with
+47:docs/running_our_example_applications.md:174:`--intensity-down-key` and `--intensity-up-key` to remap them, and tune
+49:docs/running_our_example_applications.md:181:Re-run from an environment with a working Vulkan/NVIDIA display before treating
+50:docs/running_our_example_applications.md:192:default: fixed exposure, `--scene-light-intensity-scale 0.2`, and the
+51:docs/running_our_example_applications.md:197:disables scene-capture render history for orbit captures by relying on the
+52:docs/running_our_example_applications.md:207:Teleop mode writes an orbit spec JSON containing the map, start camera pose,
+53:docs/running_our_example_applications.md:213:The helper defaults to the cafeteria v2 map path,
+54:docs/running_our_example_applications.md:217:matching helper flags, or with environment variables such as
+59:docs/running_our_example_applications.md:225:active-illumination RGB outputs `scene_on_flashlight_off`,
+60:docs/running_our_example_applications.md:226:`scene_on_flashlight_on`, `scene_off_flashlight_off`, and
+61:docs/running_our_example_applications.md:227:`scene_off_flashlight_on`:
+62:docs/running_our_example_applications.md:233:`--scene-light-intensity-scale` controls scene lights for scene-on renders. The
+63:docs/running_our_example_applications.md:234:default scene-off pass keeps material-color RGB capture active and forces scene
+64:docs/running_our_example_applications.md:235:light scale `0.0`, independent of the configured scene-on scale. Use
+65:docs/running_our_example_applications.md:238:scene-off lighting-only capture entries. Default render mode uses natural
+66:docs/running_our_example_applications.md:243:users to hand-write JSON. `scene_off_flashlight_off` is a no-flashlight-ever
+67:docs/running_our_example_applications.md:245:baked, static, or environment illumination that can remain after runtime scene
+68:docs/running_our_example_applications.md:247:false` so the scene-off setup does not warm up with the saved orbit baseline
+69:docs/running_our_example_applications.md:248:flashlight. Validation scene-off passes hide existing scene light components,
+70:docs/running_our_example_applications.md:250:environment contributors such as sky, fog, reflection capture, and post-process
+71:docs/running_our_example_applications.md:264:For flashlight-only validation where the scene-off baseline must be black, use
+72:docs/running_our_example_applications.md:265:the dark cafeteria validation map:
+73:docs/running_our_example_applications.md:266:`/Game/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2_flashlight_validation_dark`.
+74:docs/running_our_example_applications.md:267:A 2026-07-01 validation run against that map wrote
+75:docs/running_our_example_applications.md:268:`examples/flashlight/orbit_collection_output_validation_dark_map`; all four
+76:docs/running_our_example_applications.md:270:depth frame sets. In that run, `scene_off_flashlight_off` stayed black for all
+77:docs/running_our_example_applications.md:271:frames with median mean luma `0.0`, `scene_off_flashlight_on` showed localized
+78:docs/running_our_example_applications.md:273:scene-on settings remained lit, and saved RGB/depth frames showed no progressive
+79:docs/running_our_example_applications.md:277:validating future maps.
+80:docs/running_our_example_applications.md:281:query legacy `*_INI_CONFIG_VALUES` maps. Users should keep `user_config.yaml`
+82:docs/running_our_example_applications.md:283:fills the missing legacy maps at runtime when needed.
+83:docs/running_our_example_applications.md:293:scene-light state and deterministic capture settings used for that render.
+84:docs/running_our_example_applications.md:298:examples/flashlight/orbit_collection_output/scene_on_flashlight_off/rgb.mp4
+85:docs/running_our_example_applications.md:299:examples/flashlight/orbit_collection_output/scene_on_flashlight_off/depth_meters_viridis.mp4
+86:docs/running_our_example_applications.md:300:examples/flashlight/orbit_collection_output/scene_off_flashlight_off/rgb.mp4
+87:docs/running_our_example_applications.md:301:examples/flashlight/orbit_collection_output/scene_off_flashlight_off/depth_meters_viridis.mp4
+88:docs/running_our_example_applications.md:302:examples/flashlight/orbit_collection_output/scene_off_flashlight_on/rgb.mp4
+89:docs/running_our_example_applications.md:303:examples/flashlight/orbit_collection_output/scene_off_flashlight_on/depth_meters_viridis.mp4
+90:docs/running_our_example_applications.md:304:examples/flashlight/orbit_collection_output/scene_on_flashlight_on/rgb.mp4
+91:docs/running_our_example_applications.md:305:examples/flashlight/orbit_collection_output/scene_on_flashlight_on/depth_meters_viridis.mp4
+94:docs/agents.mcp_usage.md:11:- `get_viewport_data` — renders the current viewport and populates the exec namespace. Call this first to see what's in the scene. No code execution.
+95:docs/agents.mcp_usage.md:64:- **Always call `get_viewport_data` before acting on a new user prompt.** The user can pan, zoom, or switch scenes between turns. Skipping this means stale assumptions about what's visible — including destructive actions (move, rotate, delete) hitting the wrong actors.
+96:docs/agents.mcp_usage.md:65:- **Don't reuse `segmentation_id_descs` indices across calls.** Entry 5 in one call is not necessarily entry 5 in the next — the index is scene-/viewport-specific and volatile. Re-identify actors by `actorStableName` / `actorUnrealName`, or by a fresh handle lookup, each turn.
+101:python/spear/config/default_config.sp_services.yaml:50:    # Override default game map settings.
+102:python/spear/config/default_config.sp_services.yaml:58:    #   GAME_DEFAULT_MAP: "/Game/SPEAR/Scenes/apartment_0000/Maps/apartment_0000.apartment_0000"
+103:python/spear/config/default_config.sp_services.yaml:61:    #   EDITOR_STARTUP_MAP: "/Game/SPEAR/Scenes/apartment_0000/Maps/apartment_0000.apartment_0000"
+109:python/spear/config/default_config.spear.yaml:14:  # be useful to set various graphics driver environment variables. For example, a user can set the VK_ICD_FILENAMES
+110:python/spear/config/default_config.spear.yaml:15:  # environment variable to gain additional control over which Vulkan devices are recognized by Unreal, and
+119:docs/environment_ledger.json:3:  "default_package_version": "full_ledger_plus_infinigen_189cc130_table_lamp_repositioned_screen_off_linux_2026-07-13",
+120:docs/environment_ledger.json:4:  "active_package": {
+121:docs/environment_ledger.json:5:    "package_version": "full_ledger_plus_infinigen_189cc130_table_lamp_repositioned_screen_off_linux_2026-07-13",
+122:docs/environment_ledger.json:11:    "coverage_summary": "Full-ledger Linux package cooked on 2026-07-13 with the non-licensed SPEAR/Infinigen environments, plus the edited infinigen_189cc130 table-lamp screen-off map.",
+123:docs/environment_ledger.json:17:    "validation_caveat": "This package predates the source-tree pruning. Recook after the purge before using package coverage as clean sharing evidence.",
+124:docs/environment_ledger.json:18:    "source_tree_scene_dirs": [
+125:docs/environment_ledger.json:27:  "environments": [
+126:docs/environment_ledger.json:30:      "display_name": "SPEAR apartment",
+127:docs/environment_ledger.json:31:      "unreal_map_path": "/Game/SPEAR/Scenes/apartment_0000/Maps/apartment_0000",
+128:docs/environment_ledger.json:32:      "local_umap_path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/apartment_0000/Maps/apartment_0000.umap",
+129:docs/environment_ledger.json:35:      "source": "Bundled SPEAR scene with materials/textures under Content/SPEAR/Scenes/apartment_0000",
+130:docs/environment_ledger.json:38:      "package_version": "infinigen_189cc130_realistic_lampfix_linux_2026-07-16",
+131:docs/environment_ledger.json:40:        ".control-tower/runs/full_ledger_linux_package_20260710T175718Z/verification_summary.txt",
+132:docs/environment_ledger.json:47:        ".control-tower/runs/cook_infinigen_189cc130_realistic_neutral_20260716T1103/logs/cook_package.log",
+133:docs/environment_ledger.json:50:        ".control-tower/runs/cook_infinigen_189cc130_realistic_lampfix_20260716T1122/logs/cook_package.log",
+134:docs/environment_ledger.json:55:        "summary": "Textured upstream SPEAR apartment scene.",
+135:docs/environment_ledger.json:60:        "map_argument_preference": "--map"
+136:docs/environment_ledger.json:63:        "Good reference for packaged self-contained SPEAR worlds.",
+137:docs/environment_ledger.json:64:        "Included in the focused 2026-07-16 Linux package because run_uat.py cooks default maps alongside requested maps."
+138:docs/environment_ledger.json:66:      "package_artifact": {
+139:docs/environment_ledger.json:67:        "package_version": "infinigen_189cc130_realistic_lampfix_linux_2026-07-16",
+140:docs/environment_ledger.json:82:      "unreal_map_path": "/Game/SPEAR/Scenes/infinigen_indoors_0000/Maps/infinigen_indoors_0000",
+141:docs/environment_ledger.json:83:      "local_umap_path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_indoors_0000/Maps/infinigen_indoors_0000.umap",
+142:docs/environment_ledger.json:86:      "source": "/home/yashturkar/Workspace/infinigen/outputs/indoors_gpu/coarse; FBX at /home/yashturkar/Workspace/infinigen/outputs/spear_export/export_scene.blend/export_scene.fbx",
+143:docs/environment_ledger.json:89:      "package_version": "full_ledger_plus_infinigen_189cc130_table_lamp_repositioned_screen_off_linux_2026-07-13",
+144:docs/environment_ledger.json:91:        ".control-tower/runs/full_ledger_linux_package_20260710T175718Z/verification_summary.txt",
+145:docs/environment_ledger.json:98:        "summary": "First validated Infinigen indoor import; user confirmed cooked map runs through the flashlight example.",
+146:docs/environment_ledger.json:103:        "map_argument_preference": "--map-path"
+147:docs/environment_ledger.json:106:        "Launcher uses --map-path because current flashlight scripts do not expose this alias."
+148:docs/environment_ledger.json:112:      "unreal_map_path": "/Game/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2",
+149:docs/environment_ledger.json:113:      "local_umap_path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2.umap",
+150:docs/environment_ledger.json:116:      "source": "/home/yashturkar/Workspace/infinigen/outputs/cafeteria_500sqft_v2/coarse/scene.blend; generator /home/yashturkar/Workspace/infinigen/outputs/cafeteria_500sqft_v2/scripts/create_cafeteria_500sqft_v2.py; light script /home/yashturkar/Workspace/infinigen/outputs/cafeteria_500sqft_v2/scripts/add_unreal_lights_and_validate.py; FBX /home/yashturkar/Workspace/infinigen/outputs/cafeteria_500sqft_v2/spear_export_r256/export_scene.blend/export_scene.fbx",
+151:docs/environment_ledger.json:117:      "created_or_imported_date": "generated/imported/cooked 2026-07-01; VULKAN_SM6 package verified 2026-07-08",
+152:docs/environment_ledger.json:119:      "package_version": "full_ledger_plus_infinigen_189cc130_table_lamp_repositioned_screen_off_linux_2026-07-13",
+153:docs/environment_ledger.json:122:        ".control-tower/runs/full_ledger_linux_package_20260710T175718Z/verification_summary.txt",
+154:docs/environment_ledger.json:129:        "summary": "Preferred replacement for v1; 2026-07-08 SM6/RT package-artifact approval remains historical; live runtime visual validation still pending.",
+155:docs/environment_ledger.json:141:        "map_argument_preference": "--map",
+156:docs/environment_ledger.json:142:        "scene_lights": "omit --disable-scene-lights to see cafeteria fixtures"
+157:docs/environment_ledger.json:145:        "Cook/package succeeded into Standalone-Development and Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak.",
+158:docs/environment_ledger.json:146:        "The 2026-07-08 clean Linux cook/package was approved as VULKAN_SM6 and not SM5-only."
+159:docs/environment_ledger.json:152:      "unreal_map_path": "/Game/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2_flashlight_validation_dark",
+160:docs/environment_ledger.json:153:      "local_umap_path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2_flashlight_validation_dark.umap",
+161:docs/environment_ledger.json:157:      "created_or_imported_date": "created/cooked/validated 2026-07-01; VULKAN_SM6 package verified 2026-07-08",
+162:docs/environment_ledger.json:159:      "package_version": "full_ledger_plus_infinigen_189cc130_table_lamp_repositioned_screen_off_linux_2026-07-13",
+163:docs/environment_ledger.json:162:        ".control-tower/runs/full_ledger_linux_package_20260710T175718Z/verification_summary.txt",
+164:docs/environment_ledger.json:171:        "scene_off_flashlight_off_median_mean_luma": 0.0
+165:docs/environment_ledger.json:175:        "map_argument_preference": "--map-path"
+166:docs/environment_ledger.json:178:        "The orbit workflow default color-flashlight-only preset uses this map when no map override is provided.",
+167:docs/environment_ledger.json:179:        "Current orbit collection script does not expose this alias through --map, so launcher uses --map-path."
+168:docs/environment_ledger.json:185:      "unreal_map_path": "/Game/SPEAR/Scenes/infinigen_1dcacf23/Maps/infinigen_1dcacf23",
+169:docs/environment_ledger.json:186:      "local_umap_path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_1dcacf23/Maps/infinigen_1dcacf23.umap",
+170:docs/environment_ledger.json:189:      "source": "/home/yashturkar/Workspace/infinigen/outputs/1dcacf23/fine/scene.blend; FBX /home/yashturkar/Workspace/infinigen/outputs/1dcacf23/spear_export_r1024/export_scene.blend/export_scene.fbx; run logs .control-tower/runs/infinigen_1dcacf23_import_20260712T024357Z",
+171:docs/environment_ledger.json:192:      "package_version": "full_ledger_plus_infinigen_189cc130_table_lamp_repositioned_screen_off_linux_2026-07-13",
+172:docs/environment_ledger.json:201:        ".control-tower/runs/infinigen_1dcacf23_import_20260712T024357Z/logs/cook_package.log",
+173:docs/environment_ledger.json:205:        ".control-tower/runs/infinigen_1dcacf23_disable_ceiling_fix_spawn_20260713T011115Z/logs/cook_package.log",
+174:docs/environment_ledger.json:209:      "package_artifact": {
+175:docs/environment_ledger.json:210:        "package_version": "full_ledger_plus_infinigen_189cc130_table_lamp_repositioned_screen_off_linux_2026-07-13",
+176:docs/environment_ledger.json:220:          "SpearSim/Content/SPEAR/Scenes/infinigen_1dcacf23/Maps/infinigen_1dcacf23.umap",
+177:docs/environment_ledger.json:221:          "SpearSim/Content/SPEAR/Scenes/infinigen_1dcacf23/Maps/infinigen_1dcacf23.uexp"
+178:docs/environment_ledger.json:227:        "summary": "Original Infinigen fine blend exported at r1024, imported with materials/textures and auto collision, cleaned to remove the stray origin-side structure, then lit with two warm table-lamp PointLights, four ceiling RectLights, a low-angle sun DirectionalLight, a SkyAtmosphere actor, and a low ambient SkyLight. The latest saved map fix moved Setup_PlayerStart from (350, 1450, 120) to (325, -1425, 120), hid/zeroed all four generated ceiling RectLights, hid the four ceiling fixture mesh actors, and recooked the full Linux package. Live runtime visual validation is still pending.",
+179:docs/environment_ledger.json:273:        "map_argument_preference": "--map-path",
+180:docs/environment_ledger.json:274:        "scene_lights": "two lamp PointLights, four ceiling RectLights, sun DirectionalLight, and low ambient SkyLight are present; use --scene-light-intensity-scale only if runtime inspection is over-bright",
+181:docs/environment_ledger.json:275:        "inspection_live": "realistic-2x with --scene-light-intensity-scale 1.0 --enable-auto-exposure"
+182:docs/environment_ledger.json:278:        "Source is the original /home/yashturkar/Workspace/infinigen/outputs/1dcacf23/fine/scene.blend rather than the malformed 6192b2 FBX import.",
+183:docs/environment_ledger.json:280:        "The Unreal light validation script saved the map and wrote validation_report.json, then Unreal crashed during shutdown with free(): invalid size; saved map state and JSON were verified before cooking.",
+184:docs/environment_ledger.json:281:        "2026-07-12 repair added Infinigen1dcacf23_SkyAtmosphere to satisfy the atmosphere sun warning and recooked the full 21-map Linux package; the post-cleanup package has sha256 63d20bfdcdd5899c17ee288611f72d29499124845f237998abef20406c724f50.",
+185:docs/environment_ledger.json:282:        "Launcher falls back to --map-path because current flashlight scripts do not expose this alias through --map.",
+186:docs/environment_ledger.json:284:        "2026-07-13 recook packaged the user-edited Unreal map with ceiling lights disabled and one table lamp moved; no import, cleanup, or generated-light setup scripts were rerun.",
+187:docs/environment_ledger.json:285:        "Latest map fix corrected the PlayerStart Y sign so live teleop starts inside the room instead of outside the cleaned environment bounds.",
+188:docs/environment_ledger.json:287:        "Active full-ledger Linux package contains infinigen_1dcacf23.umap and .uexp after the spawn/light fix recook; sha256 e7b0b2e707e72531fad9c8bd824f85f4a7455ff371fe7a1bf3714a315fb2877a, size 4183760227 bytes."
+189:docs/environment_ledger.json:293:      "unreal_map_path": "/Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130",
+190:docs/environment_ledger.json:294:      "local_umap_path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130.umap",
+191:docs/environment_ledger.json:297:      "source": "/home/yashturkar/Workspace/infinigen/outputs/189cc130/fine/scene.blend1 (fine backup used because fine/scene.blend was corrupt/not readable by Blender); FBX /home/yashturkar/Workspace/infinigen/outputs/189cc130/spear_export_r1024/export_scene.blend/export_scene.fbx; run logs .control-tower/runs/infinigen_189cc130_import_20260713T235505Z",
+192:docs/environment_ledger.json:300:      "package_version": "full_ledger_plus_infinigen_189cc130_table_lamp_repositioned_screen_off_linux_2026-07-13",
+193:docs/environment_ledger.json:306:        ".control-tower/runs/infinigen_189cc130_import_20260713T235505Z/logs/cook_package.log",
+194:docs/environment_ledger.json:313:        ".control-tower/runs/infinigen_189cc130_table_lamp_only_20260714T002136Z/logs/cook_package.log",
+195:docs/environment_ledger.json:317:        ".control-tower/runs/infinigen_189cc130_table_lamp_only_20260714T002136Z/logs/cook_package_screen_off.log",
+196:docs/environment_ledger.json:321:        ".control-tower/runs/infinigen_189cc130_table_lamp_only_20260714T002136Z/logs/cook_package_lamp_repositioned.log",
+197:docs/environment_ledger.json:326:      "package_artifact": {
+198:docs/environment_ledger.json:327:        "package_version": "full_ledger_plus_infinigen_189cc130_table_lamp_repositioned_screen_off_linux_2026-07-13",
+199:docs/environment_ledger.json:337:          "SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130.umap",
+200:docs/environment_ledger.json:338:          "SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130.uexp",
+201:docs/environment_ledger.json:339:          "SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Materials/M_NonEmissive_Black_OffScreen.uasset"
+202:docs/environment_ledger.json:344:        "summary": "User-edited single-room version was preserved, then lighting was changed to table-lamp-only: Setup_DirectionalLight and Setup_SkyLight are hidden/zeroed/affects_world=false, and one generated movable PointLight at the desk lamp is set to 650 lumens, 2700K, inverse-square falloff, indirect_lighting_intensity 1.0, dynamic shadows, and CastRaytracedShadow=ENABLED. The lamp light was moved from the lamp/monitor midpoint to (376.31, -1233.11, 119.769), 51.18 cm from the monitor origin and on the lamp side farthest from the monitor; source_radius is 4.0 and soft_source_radius is 10.0. The monitor mesh Infinigen_MonitorFactory_1148210__spawn_asset_4488226_ has no LightComponent, emissive_light_source=false, and both material slots assigned to M_NonEmissive_Black_OffScreen. Setup_PlayerStart is at (300, -1000, 120), yaw -74.114, facing the lamp. The 22-map package was recooked successfully and contains the edited map/off-screen material. The ledger launch override disables the camera flashlight by default, so the table lamp is the only intended runtime light source unless passthrough --enable-flashlight is used. Runtime visual validation remains pending.",
+203:docs/environment_ledger.json:407:          "black_material": "/Game/SPEAR/Scenes/infinigen_189cc130/Materials/M_NonEmissive_Black_OffScreen"
+204:docs/environment_ledger.json:412:        "map_argument_preference": "--map-path",
+205:docs/environment_ledger.json:413:        "scene_light_intensity_scale": 1.0,
+206:docs/environment_ledger.json:420:            "--scene-light-intensity-scale",
+207:docs/environment_ledger.json:432:        "User requested fine blend, not coarse. The nominal fine/scene.blend file was unreadable by Blender, so the valid fine/scene.blend1 backup was used via a run-local symlink.",
+208:docs/environment_ledger.json:433:        "Launcher falls back to --map-path because current flashlight scripts do not expose this alias through --map.",
+209:docs/environment_ledger.json:436:        "2026-07-14 user edited the map down to the desired single room; the table-lamp-only pass preserved that edit and did not reimport from FBX/blend.",
+210:docs/environment_ledger.json:441:        "The 2026-07-13 lamp-repositioned full-ledger recook packaged this edited table-lamp-only screen-off map; archived and staged paks both have sha256 4b9dc32d6c02ddad8093695f629f0428b0a1595822efbd8ecaac895ad94d53fa and size 5259388196 bytes.",
+211:docs/environment_ledger.json:442:        "To spawn the camera flashlight for this table-lamp scene, run spear live infinigen_189cc130 --beacon."
+212:docs/environment_ledger.json:448:      "unreal_map_path": "/Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic",
+213:docs/environment_ledger.json:449:      "local_umap_path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic.umap",
+214:docs/environment_ledger.json:452:      "source": "Duplicated from /Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130 by editor/lookdev/apply_infinigen_189cc130_realistic.py; apartment_0000 used only as a tone/material reference.",
+215:docs/environment_ledger.json:455:      "package_version": "infinigen_189cc130_realistic_lampfix_linux_2026-07-16",
+216:docs/environment_ledger.json:458:        ".control-tower/runs/cook_infinigen_189cc130_realistic_20260716T1418/logs/cook_package.log",
+217:docs/environment_ledger.json:463:        ".control-tower/runs/cook_infinigen_189cc130_realistic_brightened_20260716T1429/logs/cook_package.log",
+218:docs/environment_ledger.json:468:        ".control-tower/runs/cook_infinigen_189cc130_realistic_neutral_20260716T1103/logs/cook_package.log",
+219:docs/environment_ledger.json:472:        ".control-tower/runs/cook_infinigen_189cc130_realistic_lampfix_20260716T1122/logs/cook_package.log",
+220:docs/environment_ledger.json:479:        "summary": "Lamp-fix cooked map variant for visible mid-low room lighting. The pass keeps the edited single-room layout, disables prior scene lights, moves the warm table-lamp PointLight to the center of the shade at 1450 lumens, disables lamp mesh self-shadowing so the imported opaque shade does not block its own light, adds a 520-lumen no-shadow lampshade glow light, raises the low cool SkyLight to 0.16 and soft window fill to 260 lumens, uses brighter neutral fixed lookdev post process, keeps neutral materials, and keeps the monitor non-emissive black. Cook/package validation passed on 2026-07-16; runtime visual validation should be repeated on this lamp-fix package.",
+221:docs/environment_ledger.json:521:        "map_argument_preference": "--map-path",
+222:docs/environment_ledger.json:522:        "scene_light_intensity_scale": 1.0,
+223:docs/environment_ledger.json:533:        "This variant intentionally preserves the existing infinigen_189cc130 table-lamp validation map and writes a separate map asset.",
+224:docs/environment_ledger.json:534:        "Lamp-fix focused Linux cook/package completed on 2026-07-16 and verified the new map/material entries in archive and staged paks. This is not a full-ledger recook.",
+225:docs/environment_ledger.json:535:        "Runtime screenshots showed the neutral package was still too dark and the lamp illuminated mostly one direction; this package centers the lamp light, disables lamp self-shadowing, adds a no-shadow shade glow, and raises fixed exposure/fill.",
+226:docs/environment_ledger.json:536:        "Default launcher settings disable the camera flashlight so the authored practical lights can be inspected directly. Use -- --enable-flashlight only for flashlight interaction checks.",
+227:docs/environment_ledger.json:539:      "package_artifact": {
+228:docs/environment_ledger.json:540:        "package_version": "infinigen_189cc130_realistic_lampfix_linux_2026-07-16",
+229:docs/environment_ledger.json:550:          "SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic.umap",
+230:docs/environment_ledger.json:551:          "SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic.uexp",
+231:docs/environment_ledger.json:552:          "SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Materials/M_189cc130_Realistic_Neutral_Plaster.uasset",
+232:docs/environment_ledger.json:553:          "SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Materials/M_189cc130_Realistic_Muted_Floor.uasset",
+233:docs/environment_ledger.json:554:          "SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Materials/M_189cc130_Realistic_Warm_Wood.uasset",
+234:docs/environment_ledger.json:555:          "SpearSim/Content/SPEAR/Scenes/infinigen_189cc130/Materials/M_NonEmissive_Black_OffScreen.uasset"
+235:docs/getting_started.md:5:We will assume that you are developing on a version of Windows, macOS, or Linux that is compatible with Unreal Engine 5.5. We will also assume that you're using Anaconda Python to manage your Python environment, and that you have Git and CMake installed.
+236:docs/getting_started.md:45:- You will need to run our build steps from within the Anaconda environment where the `spear` package is installed.
+237:docs/getting_started.md:47:There are multiple possible ways to satisfy these requirements. One possibility is to use the _Developer PowerShell for VS 2022_ profile in the _Terminal_ application to run our build steps. This profile will be installed to the _Terminal_ application when you install Visual Studio. Additionally, you can configure your profile to access your Anaconda environment by opening an _Anaconda PowerShell Prompt_ with administrator privileges (located in your Start Menu after you install Anaconda) and executing the following commands.
+238:docs/getting_started.md:61:Confusingly, there is also a legacy application on Windows called _Windows PowerShell_ (blue icon) that provides a similar command-line interface to _Terminal_ (black icon). We have found that _Windows PowerShell_ can make the build environment appear as 32-bit instead of 64-bit, which can cause subtle problems for several of our build steps. So our recommended setup is to use an appropriately configured _Developer PowerShell for VS 2022_ profile in the _Terminal_ application (black icon) specifically. With this nuance in mind, we provide a command-line tool to check that your terminal is correctly configured.
+239:docs/getting_started.md:73:# create environment
+242:docs/getting_started.md:98:# create environment
+244:docs/getting_started.md:111:The Unreal Editor has its own Python environment, so you will need to install the `spear` Python package into the Unreal Editor's Python environment in a separate step. We provide a command-line tool for this purpose.
+245:docs/getting_started.md:114:# install the spear Python package into the Unreal Editor Python environment
+251:docs/getting_started.md:195:## Launch the `SpearSim` executable and navigate around a specific scene
+252:docs/getting_started.md:197:You can immediately start navigating around our default `apartment_0000` scene using the keyboard and mouse by double-clicking on the `SpearSim` executable you built in the previous section.
+253:docs/getting_started.md:199:By default, we also package the `{Advanced_Lighting, MinimalDefault, StarterMap, ThirdPersonMap, VehicleExampleMap, VehicleOffroadExampleMap}` debug scenes that ship with the Unreal Engine with our executable, as well our own debug scenes `{debug_0000, debug_0001}`. If you did not specify `--build-config Shipping` above, then you can open these (and other) scenes directly from inside the `SpearSim` executable by pressing the tilde key `~` to open the Unreal console and typing `Open MapName`, where `MapName` is the name of a map with no path (e.g., `ThirdPersonMap`).
+254:docs/getting_started.md:201:If you have a compatible PAK file containing another scene, it is possible to open that scene, but you must first mount the PAK file by typing `SpMountPak path/to/pak`. If you no longer need a PAK file mounted, you can unmount it by typing `SpUnmountPak path/to/pak` in the Unreal console. Note that the availability of Unreal console commands is determined by the loaded map, and our `SpMountPak` and `SpUnmountPak` commands are not available in the Unreal Engine debug scenes.
+255:docs/getting_started.md:203:Alternatively, you can open a specific scene with the following command-line tool, which also works for `--build-config Shipping` builds.
+256:docs/getting_started.md:206:python tools/run_executable.py --map logical/path/to/map
+257:docs/getting_started.md:209:When using this command-line tool, the logical path to the `--map` should be specified as a full path, e.g.,
+258:docs/getting_started.md:212:/Game/SPEAR/Scenes/apartment_0000/Maps/apartment_0000
+259:docs/getting_started.md:213:/Game/SPEAR/Scenes/debug_0000/Maps/debug_0000
+260:docs/getting_started.md:214:/Game/SPEAR/Scenes/debug_0001/Maps/debug_0001
+261:docs/getting_started.md:215:/Game/StarterContent/Maps/Advanced_Lighting
+262:docs/getting_started.md:216:/Game/StarterContent/Maps/Minimal_Default
+263:docs/getting_started.md:217:/Game/StarterContent/Maps/StarterMap
+264:docs/getting_started.md:218:/Game/ThirdPerson/Maps/ThirdPersonMap
+265:docs/getting_started.md:219:/Game/VehicleTemplate/Maps/VehicleExampleMap
+266:docs/getting_started.md:220:/Game/VehicleTemplate/Maps/VehicleOffroadExampleMap
+267:docs/getting_started.md:233:  - `--pak-files` is a list of PAK files to load during startup. It is necessary to specify an additional PAK file if you specify a `--map` that isn't packaged with our `SpearSim` executable.
+
+===== complete =====
+2026-07-17T21:03:22Z

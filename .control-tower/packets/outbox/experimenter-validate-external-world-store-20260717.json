@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "5d862802-0bf5-422b-b243-7ad0c78deabc",
+  "trace_id": "8d6959e0-3a1c-4a42-8205-e8fabd9cffe2",
+  "parent_packet_id": "scout-4ec4b7ca-second-purge-assessment-result",
+  "created_at": "2026-07-17T15:08:22Z",
+  "from_agent": "tower",
+  "to_agent": "experimenter",
+  "task_type": "validation",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Validate external world-store symlink and mount layout",
+  "objective": "Revalidate the external Infinigen/SPEAR world-store layout used by this workspace: confirm ~/Dataspace/infinigen-worlds/infinigen-worlds resolves to the mounted drive target, current project scene symlinks resolve and are readable, expected 7 public .umap sources exist, private licensed symlinks remain ignored/local, and there are no obvious permission or stale-mount issues. Do not modify product files.",
+  "instructions": [
+    "Inspect symlink chain for /home/yashturkar/Dataspace/infinigen-worlds/infinigen-worlds and its realpath, filesystem/mount information for the target, disk availability, ownership, and read/write capability using non-destructive probes.",
+    "Validate each docs/environment_ledger.json public local_umap_path exists, is a symlink where expected, resolves under the external store, and is readable.",
+    "Validate local private dirs cpp/unreal_projects/SpearSim/Content/CollegeCafeteria and JapaneseOffice are symlinks to external storage and ignored by Git; do not inspect or copy asset contents beyond basic path/count/readability checks.",
+    "Report whether another user could reproduce the layout by placing the world-store tree at the external path or equivalent symlink target."
+  ],
+  "constraints": [
+    "Read-only with respect to product/source files; do not cook, import, move, delete, or rewrite assets.",
+    "No Git commits or Git history changes."
+  ],
+  "inputs": {
+    "files": [
+      "docs/environment_ledger.json",
+      ".gitignore"
+    ],
+    "artifacts": [
+      "Second-purge assessment is conditional: no licensed content dirs or .umap files remain tracked, active post-purge paks are clean, and reachable object paths do not expose cpp/unreal_projects/SpearSim/Content/CollegeCafeteria or JapaneseOffice, but current tracked references and reachable history still expose removed environment names in docs/tests/.gitignore, Control Tower artifacts, and deleted helper scripts.",
+      "Git-master authorization is needed only if Tower adopts a strict zero-reference public cleanup standard; otherwise no history rewrite is needed for licensed content removal."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/scout-4ec4b7ca-e4b8-44f8-ada6-c5260b0211da-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "Pass/fail/partial status for external store root, mount, public map symlinks, private symlinks, git-ignore safety, and active package source consistency.",
+    "Concrete paths, realpaths, counts, disk/mount summary, and blockers if any."
+  ],
+  "definition_of_done": [
+    "Tower can confidently report whether the external world-store layout is currently valid and ready for the next task."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/scout-4ec4b7ca-e4b8-44f8-ada6-c5260b0211da-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/scout-4ec4b7ca-e4b8-44f8-ada6-c5260b0211da-result.json",
+    "seed_result_agent": "scout",
+    "seed_result_status": "success"
+  }
+}

@@ -1,0 +1,5 @@
+[2026.07.17-21.20.58:843][  0]LogPakFile: Display: "SpearSim/Content/Shopping_Mall_Scene/Maps/SHOPPING_MALL.uexp" offset: 614802182, size: 531078 bytes, sha1: 5F610EFAFC82D1A1A02490B78F7619D6DEE7B4F4, compression: Zlib.
+[2026.07.17-21.20.58:843][  0]LogPakFile: Display: "SpearSim/Content/Shopping_Mall_Scene/Maps/SHOPPING_MALL.umap" offset: 615333717, size: 230997 bytes, sha1: 6501B9116056C89BD6F394305198ABD7FE1FC043, compression: Zlib.
+[2026.07.17-21.20.58:843][  0]LogPakFile: Display: "SpearSim/Content/Shopping_Mall_Scene/Maps/SHOPPING_MALL_BuiltData.uasset" offset: 615565219, size: 41279 bytes, sha1: 3B0758BFABE3B082845689E7156F9F9739F81B0A, compression: Zlib.
+[2026.07.17-21.20.58:843][  0]LogPakFile: Display: "SpearSim/Content/Shopping_Mall_Scene/Maps/SHOPPING_MALL_BuiltData.ubulk" offset: 615606667, size: 294902841 bytes, sha1: 515BA426AB7623555F8C89613F8740FF173A0E6E, compression: Zlib.
+[2026.07.17-21.20.58:843][  0]LogPakFile: Display: "SpearSim/Content/Shopping_Mall_Scene/Maps/SHOPPING_MALL_BuiltData.uexp" offset: 910731661, size: 52816140 bytes, sha1: 2C46E16517872DF2B132EE72EBA08758E67A56F2, compression: Zlib.

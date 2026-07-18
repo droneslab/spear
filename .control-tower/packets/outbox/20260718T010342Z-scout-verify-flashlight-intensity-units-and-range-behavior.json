@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "ea39186b-43be-4f1e-8c69-12085aad5a39",
+  "trace_id": "ed5077d1-c405-44c9-bf01-83c27f47d85e",
+  "parent_packet_id": null,
+  "created_at": "2026-07-18T01:03:42Z",
+  "from_agent": "tower",
+  "to_agent": "scout",
+  "task_type": "research",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Verify flashlight intensity units and range behavior",
+  "objective": "Determine what units the live beacon/flashlight intensity is set in, why increasing intensity may not increase visible range, and what flags/settings control physically faithful range behavior for spear live shopping_mall_scene --beacon. Inspect local code, profile defaults, Unreal light API docs if needed, and report an actionable tuning recommendation without editing files.",
+  "instructions": [
+    "User asks: What units do we set the light intensity in? Even when I make it brighter its range doesn't increase; that doesn't seem faithful to real-world lights.",
+    "Verify whether examples/flashlight/run.py passes --intensity directly to USpotLightComponent.SetIntensity, whether the light uses inverse squared falloff, how attenuation radius limits range, and what live beacon profile defaults are."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      "examples/flashlight/run.py",
+      "examples/flashlight/flashlight_profiles.py",
+      "examples/flashlight/flashlight_profiles.json",
+      "tools/spear-run"
+    ],
+    "artifacts": [],
+    "references": []
+  },
+  "expected_outputs": [
+    "Intensity unit semantics and local code owner",
+    "Explanation of why brightness and range are decoupled or clamped",
+    "Recommended command flags for more physically faithful shopping_mall_scene beacon behavior",
+    "Recommended code/doc follow-up if current flags are misleading"
+  ],
+  "definition_of_done": [
+    "Result packet gives concise, actionable answer with file references"
+  ],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

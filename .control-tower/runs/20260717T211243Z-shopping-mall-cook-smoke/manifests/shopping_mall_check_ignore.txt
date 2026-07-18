@@ -1,0 +1,3 @@
+.gitignore:24:cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/	cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Maps/SHOPPING_MALL.umap
+.gitignore:24:cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/	cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Maps/SHOPPING_MALL_BuiltData.uasset
+.gitignore:24:cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/	cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/Materials

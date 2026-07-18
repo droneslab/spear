@@ -1,0 +1,11 @@
+verify_only_start_utc=2026-07-17T21:20:45Z
+license_note=Produced pak evidence is local-only because it may include licensed Fab Shopping_Mall_Scene content.
+
+## pak state
+4742170278	32830db4390d33e80565d3b787f2b6d6709d70f30b843a9fe9d684ee9d233b1a	2026-07-17 17:18:50.120627942 -0400	cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak
+
+shopping_mall_inventory_entries=3733
+shopping_mall_map_inventory_entries=0
+builtdata_or_adjacent_inventory_entries=17
+old_collegecafeteria_or_japaneseoffice_inventory_entries=0
+verify_only_end_utc=2026-07-17T21:20:59Z

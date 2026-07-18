@@ -11269,6 +11269,1556 @@
       "evidence_refs": [
         "/home/yashturkar/Workspace/spear/.control-tower/memory/l2/transcripts/019f3dfa-7541-72e1-8e57-2a11658858a7.md"
       ]
+    },
+    {
+      "id": "edge:commit-session:a1606fa80a7a379a0fc82ef58886a84cafc5fccd:019f6dfd-5aa0-7e11-a991-5321bc1e3409",
+      "type": "caused_by",
+      "from": "commit:a1606fa80a7a379a0fc82ef58886a84cafc5fccd",
+      "to": "session:019f6dfd-5aa0-7e11-a991-5321bc1e3409",
+      "created_at": "2026-07-16T22:57:30-04:00",
+      "evidence_refs": [
+        "/home/yashturkar/Workspace/spear/.control-tower/memory/l2/transcripts/019f6dfd-5aa0-7e11-a991-5321bc1e3409.md"
+      ]
+    },
+    {
+      "id": "edge:commit-session:1b51f92df31324002d6a459717bf21c21c6e0e34:019f3dfa-7541-72e1-8e57-2a11658858a7",
+      "type": "caused_by",
+      "from": "commit:1b51f92df31324002d6a459717bf21c21c6e0e34",
+      "to": "session:019f3dfa-7541-72e1-8e57-2a11658858a7",
+      "created_at": "2026-07-07T15:11:33-04:00",
+      "evidence_refs": [
+        "/home/yashturkar/Workspace/spear/.control-tower/memory/l2/transcripts/019f3dfa-7541-72e1-8e57-2a11658858a7.md"
+      ]
+    },
+    {
+      "id": "edge:commit-session:a20092bdfe2ff8eb2cf65e45ab0bd1b7c884e95c:019f3dfa-7541-72e1-8e57-2a11658858a7",
+      "type": "caused_by",
+      "from": "commit:a20092bdfe2ff8eb2cf65e45ab0bd1b7c884e95c",
+      "to": "session:019f3dfa-7541-72e1-8e57-2a11658858a7",
+      "created_at": "2026-07-07T15:10:18-04:00",
+      "evidence_refs": [
+        "/home/yashturkar/Workspace/spear/.control-tower/memory/l2/transcripts/019f3dfa-7541-72e1-8e57-2a11658858a7.md"
+      ]
+    },
+    {
+      "id": "edge:commit-session:afc1b296daab9072ba329185303e0945c1fc84df:019e4fd3-34b5-77e3-a73b-7f22a56e8557",
+      "type": "caused_by",
+      "from": "commit:afc1b296daab9072ba329185303e0945c1fc84df",
+      "to": "session:019e4fd3-34b5-77e3-a73b-7f22a56e8557",
+      "created_at": "2026-05-22T09:16:46-04:00",
+      "evidence_refs": [
+        "/home/yashturkar/Workspace/spear/.control-tower/memory/l2/transcripts/019e4fd3-34b5-77e3-a73b-7f22a56e8557.md"
+      ]
+    },
+    {
+      "id": "edge:commit-session:64691605bdbb243a9d3e9bee0541989be61b490f:019e4fd1-94f2-7882-b59b-02df10be2d91",
+      "type": "caused_by",
+      "from": "commit:64691605bdbb243a9d3e9bee0541989be61b490f",
+      "to": "session:019e4fd1-94f2-7882-b59b-02df10be2d91",
+      "created_at": "2026-05-22T09:13:31-04:00",
+      "evidence_refs": [
+        "/home/yashturkar/Workspace/spear/.control-tower/memory/l2/transcripts/019e4fd1-94f2-7882-b59b-02df10be2d91.md"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:scout-audit-since-last-tower-20260717-result:control-tower-packets-inbox-scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result-json",
+      "type": "references",
+      "from": "packet:scout-audit-since-last-tower-20260717-result",
+      "to": "artifact:.control-tower/packets/inbox/scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result.json",
+      "created_at": "2026-07-17T15:35:00Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scout-audit-since-last-tower-20260717-result_0_since-tower-session-019f3d8f-main-was-rewritten-and-origin-main-force-updated-to-a1606fa8-to-purge-licensed-collegecafeteria-japaneseoffice-public-content-dirs-stop-tracking-umap-files-and-remove-public-launcher-docs-aliases-for-those-environments:control-tower-packets-inbox-scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result-json",
+      "type": "references",
+      "from": "dec_inferred_scout-audit-since-last-tower-20260717-result_0_since-tower-session-019f3d8f-main-was-rewritten-and-origin-main-force-updated-to-a1606fa8-to-purge-licensed-collegecafeteria-japaneseoffice-public-content-dirs-stop-tracking-umap-files-and-remove-public-launcher-docs-aliases-for-those-environments",
+      "to": "artifact:.control-tower/packets/inbox/scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result.json",
+      "created_at": "2026-07-17T14:36:19Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scout-audit-since-last-tower-20260717-result_0_since-tower-session-019f3d8f-main-was-rewritten-and-origin-main-force-updated-to-a1606fa8-to-purge-licensed-collegecafeteria-japaneseoffice-public-content-dirs-stop-tracking-umap-files-and-remove-public-launcher-docs-aliases-for-those-environments:packet-scout-audit-since-last-tower-20260717-result",
+      "type": "references",
+      "from": "dec_inferred_scout-audit-since-last-tower-20260717-result_0_since-tower-session-019f3d8f-main-was-rewritten-and-origin-main-force-updated-to-a1606fa8-to-purge-licensed-collegecafeteria-japaneseoffice-public-content-dirs-stop-tracking-umap-files-and-remove-public-launcher-docs-aliases-for-those-environments",
+      "to": "packet:scout-audit-since-last-tower-20260717-result",
+      "created_at": "2026-07-17T14:36:19Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scout-audit-since-last-tower-20260717-result_1_the-public-environment-ledger-now-has-7-non-licensed-environments-apartment-0000-infinigen-indoors-0000-cafeteria-500sqft-v2-cafeteria-500sqft-v2-flashlight-validation-dark-infinigen-1dcacf23-infinigen-189cc130-and-infinigen-189cc130-realistic:control-tower-packets-inbox-scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result-json",
+      "type": "references",
+      "from": "dec_inferred_scout-audit-since-last-tower-20260717-result_1_the-public-environment-ledger-now-has-7-non-licensed-environments-apartment-0000-infinigen-indoors-0000-cafeteria-500sqft-v2-cafeteria-500sqft-v2-flashlight-validation-dark-infinigen-1dcacf23-infinigen-189cc130-and-infinigen-189cc130-realistic",
+      "to": "artifact:.control-tower/packets/inbox/scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result.json",
+      "created_at": "2026-07-17T14:36:19Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scout-audit-since-last-tower-20260717-result_1_the-public-environment-ledger-now-has-7-non-licensed-environments-apartment-0000-infinigen-indoors-0000-cafeteria-500sqft-v2-cafeteria-500sqft-v2-flashlight-validation-dark-infinigen-1dcacf23-infinigen-189cc130-and-infinigen-189cc130-realistic:packet-scout-audit-since-last-tower-20260717-result",
+      "type": "references",
+      "from": "dec_inferred_scout-audit-since-last-tower-20260717-result_1_the-public-environment-ledger-now-has-7-non-licensed-environments-apartment-0000-infinigen-indoors-0000-cafeteria-500sqft-v2-cafeteria-500sqft-v2-flashlight-validation-dark-infinigen-1dcacf23-infinigen-189cc130-and-infinigen-189cc130-realistic",
+      "to": "packet:scout-audit-since-last-tower-20260717-result",
+      "created_at": "2026-07-17T14:36:19Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scout-audit-since-last-tower-20260717-result_2_tools-spear-run-now-supports-spear-live-env-default-for-normal-no-flashlight-launch-and-beacon-for-realistic-flashlight-launch-setting-is-deprecated-compatibility:control-tower-packets-inbox-scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result-json",
+      "type": "references",
+      "from": "dec_inferred_scout-audit-since-last-tower-20260717-result_2_tools-spear-run-now-supports-spear-live-env-default-for-normal-no-flashlight-launch-and-beacon-for-realistic-flashlight-launch-setting-is-deprecated-compatibility",
+      "to": "artifact:.control-tower/packets/inbox/scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result.json",
+      "created_at": "2026-07-17T14:36:19Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scout-audit-since-last-tower-20260717-result_2_tools-spear-run-now-supports-spear-live-env-default-for-normal-no-flashlight-launch-and-beacon-for-realistic-flashlight-launch-setting-is-deprecated-compatibility:packet-scout-audit-since-last-tower-20260717-result",
+      "type": "references",
+      "from": "dec_inferred_scout-audit-since-last-tower-20260717-result_2_tools-spear-run-now-supports-spear-live-env-default-for-normal-no-flashlight-launch-and-beacon-for-realistic-flashlight-launch-setting-is-deprecated-compatibility",
+      "to": "packet:scout-audit-since-last-tower-20260717-result",
+      "created_at": "2026-07-17T14:36:19Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scout-audit-since-last-tower-20260717-result_3_active-package-metadata-is-full-ledger-plus-infinigen-189cc130-table-lamp-repositioned-screen-off-linux-2026-07-13-but-it-predates-source-tree-pruning-recook-before-sharing-package-coverage-as-clean-evidence:control-tower-packets-inbox-scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result-json",
+      "type": "references",
+      "from": "dec_inferred_scout-audit-since-last-tower-20260717-result_3_active-package-metadata-is-full-ledger-plus-infinigen-189cc130-table-lamp-repositioned-screen-off-linux-2026-07-13-but-it-predates-source-tree-pruning-recook-before-sharing-package-coverage-as-clean-evidence",
+      "to": "artifact:.control-tower/packets/inbox/scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result.json",
+      "created_at": "2026-07-17T14:36:19Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scout-audit-since-last-tower-20260717-result_3_active-package-metadata-is-full-ledger-plus-infinigen-189cc130-table-lamp-repositioned-screen-off-linux-2026-07-13-but-it-predates-source-tree-pruning-recook-before-sharing-package-coverage-as-clean-evidence:packet-scout-audit-since-last-tower-20260717-result",
+      "type": "references",
+      "from": "dec_inferred_scout-audit-since-last-tower-20260717-result_3_active-package-metadata-is-full-ledger-plus-infinigen-189cc130-table-lamp-repositioned-screen-off-linux-2026-07-13-but-it-predates-source-tree-pruning-recook-before-sharing-package-coverage-as-clean-evidence",
+      "to": "packet:scout-audit-since-last-tower-20260717-result",
+      "created_at": "2026-07-17T14:36:19Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scout-audit-since-last-tower-20260717-result_4_transcript-019f6dfd-records-external-world-store-at-dataspace-infinigen-worlds-infinigen-worlds-mnt-share-local-eph-infinigen-worlds-with-local-umap-symlinks-and-private-licensed-dirs-stored-outside-tracked-git:control-tower-packets-inbox-scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result-json",
+      "type": "references",
+      "from": "dec_inferred_scout-audit-since-last-tower-20260717-result_4_transcript-019f6dfd-records-external-world-store-at-dataspace-infinigen-worlds-infinigen-worlds-mnt-share-local-eph-infinigen-worlds-with-local-umap-symlinks-and-private-licensed-dirs-stored-outside-tracked-git",
+      "to": "artifact:.control-tower/packets/inbox/scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result.json",
+      "created_at": "2026-07-17T14:36:19Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scout-audit-since-last-tower-20260717-result_4_transcript-019f6dfd-records-external-world-store-at-dataspace-infinigen-worlds-infinigen-worlds-mnt-share-local-eph-infinigen-worlds-with-local-umap-symlinks-and-private-licensed-dirs-stored-outside-tracked-git:packet-scout-audit-since-last-tower-20260717-result",
+      "type": "references",
+      "from": "dec_inferred_scout-audit-since-last-tower-20260717-result_4_transcript-019f6dfd-records-external-world-store-at-dataspace-infinigen-worlds-infinigen-worlds-mnt-share-local-eph-infinigen-worlds-with-local-umap-symlinks-and-private-licensed-dirs-stored-outside-tracked-git",
+      "to": "packet:scout-audit-since-last-tower-20260717-result",
+      "created_at": "2026-07-17T14:36:19Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scout-audit-since-last-tower-20260717-result_5_remaining-cleanup-question-reachable-tracked-control-tower-run-artifacts-and-old-helper-script-history-still-contain-case-insensitive-college-japanese-office-references-decide-whether-these-references-are-acceptable-or-require-a-second-purge:control-tower-packets-inbox-scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result-json",
+      "type": "references",
+      "from": "dec_inferred_scout-audit-since-last-tower-20260717-result_5_remaining-cleanup-question-reachable-tracked-control-tower-run-artifacts-and-old-helper-script-history-still-contain-case-insensitive-college-japanese-office-references-decide-whether-these-references-are-acceptable-or-require-a-second-purge",
+      "to": "artifact:.control-tower/packets/inbox/scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result.json",
+      "created_at": "2026-07-17T14:36:19Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scout-audit-since-last-tower-20260717-result_5_remaining-cleanup-question-reachable-tracked-control-tower-run-artifacts-and-old-helper-script-history-still-contain-case-insensitive-college-japanese-office-references-decide-whether-these-references-are-acceptable-or-require-a-second-purge:packet-scout-audit-since-last-tower-20260717-result",
+      "type": "references",
+      "from": "dec_inferred_scout-audit-since-last-tower-20260717-result_5_remaining-cleanup-question-reachable-tracked-control-tower-run-artifacts-and-old-helper-script-history-still-contain-case-insensitive-college-japanese-office-references-decide-whether-these-references-are-acceptable-or-require-a-second-purge",
+      "to": "packet:scout-audit-since-last-tower-20260717-result",
+      "created_at": "2026-07-17T14:36:19Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:a463f245-45db-4d9c-9509-3a4596dc38d2:control-tower-packets-outbox-scout-audit-since-last-tower-20260717-json",
+      "type": "references",
+      "from": "packet:a463f245-45db-4d9c-9509-3a4596dc38d2",
+      "to": "artifact:.control-tower/packets/outbox/scout-audit-since-last-tower-20260717.json",
+      "created_at": "2026-07-17T14:32:18Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scout-audit-since-last-tower-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:a463f245-45db-4d9c-9509-3a4596dc38d2:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:a463f245-45db-4d9c-9509-3a4596dc38d2",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-17T14:32:18Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scout-audit-since-last-tower-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:scribe-curate-tower-memory-post-purge-20260717-result:control-tower-packets-inbox-scribe-e8ad1eed-136d-4fc2-9350-20af4a8717f6-result-json",
+      "type": "references",
+      "from": "packet:scribe-curate-tower-memory-post-purge-20260717-result",
+      "to": "artifact:.control-tower/packets/inbox/scribe-e8ad1eed-136d-4fc2-9350-20af4a8717f6-result.json",
+      "created_at": "2026-07-17T15:56:00Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-e8ad1eed-136d-4fc2-9350-20af4a8717f6-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scribe-curate-tower-memory-post-purge-20260717-result_0_tower-memory-now-records-post-purge-source-state-local-main-local-origin-main-at-a1606fa8-public-ledger-reduced-to-7-non-licensed-environments-and-no-tracked-umap-or-licensed-collegecafeteria-japaneseoffice-content-dirs:control-tower-packets-inbox-scribe-e8ad1eed-136d-4fc2-9350-20af4a8717f6-result-json",
+      "type": "references",
+      "from": "dec_inferred_scribe-curate-tower-memory-post-purge-20260717-result_0_tower-memory-now-records-post-purge-source-state-local-main-local-origin-main-at-a1606fa8-public-ledger-reduced-to-7-non-licensed-environments-and-no-tracked-umap-or-licensed-collegecafeteria-japaneseoffice-content-dirs",
+      "to": "artifact:.control-tower/packets/inbox/scribe-e8ad1eed-136d-4fc2-9350-20af4a8717f6-result.json",
+      "created_at": "2026-07-17T14:40:29Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-e8ad1eed-136d-4fc2-9350-20af4a8717f6-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scribe-curate-tower-memory-post-purge-20260717-result_0_tower-memory-now-records-post-purge-source-state-local-main-local-origin-main-at-a1606fa8-public-ledger-reduced-to-7-non-licensed-environments-and-no-tracked-umap-or-licensed-collegecafeteria-japaneseoffice-content-dirs:packet-scribe-curate-tower-memory-post-purge-20260717-result",
+      "type": "references",
+      "from": "dec_inferred_scribe-curate-tower-memory-post-purge-20260717-result_0_tower-memory-now-records-post-purge-source-state-local-main-local-origin-main-at-a1606fa8-public-ledger-reduced-to-7-non-licensed-environments-and-no-tracked-umap-or-licensed-collegecafeteria-japaneseoffice-content-dirs",
+      "to": "packet:scribe-curate-tower-memory-post-purge-20260717-result",
+      "created_at": "2026-07-17T14:40:29Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-e8ad1eed-136d-4fc2-9350-20af4a8717f6-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scribe-curate-tower-memory-post-purge-20260717-result_1_current-public-live-launcher-guidance-is-spear-live-env-default-for-normal-no-flashlight-launch-and-beacon-for-realistic-flashlight-launch-setting-is-deprecated-compatibility:control-tower-packets-inbox-scribe-e8ad1eed-136d-4fc2-9350-20af4a8717f6-result-json",
+      "type": "references",
+      "from": "dec_inferred_scribe-curate-tower-memory-post-purge-20260717-result_1_current-public-live-launcher-guidance-is-spear-live-env-default-for-normal-no-flashlight-launch-and-beacon-for-realistic-flashlight-launch-setting-is-deprecated-compatibility",
+      "to": "artifact:.control-tower/packets/inbox/scribe-e8ad1eed-136d-4fc2-9350-20af4a8717f6-result.json",
+      "created_at": "2026-07-17T14:40:29Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-e8ad1eed-136d-4fc2-9350-20af4a8717f6-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scribe-curate-tower-memory-post-purge-20260717-result_1_current-public-live-launcher-guidance-is-spear-live-env-default-for-normal-no-flashlight-launch-and-beacon-for-realistic-flashlight-launch-setting-is-deprecated-compatibility:packet-scribe-curate-tower-memory-post-purge-20260717-result",
+      "type": "references",
+      "from": "dec_inferred_scribe-curate-tower-memory-post-purge-20260717-result_1_current-public-live-launcher-guidance-is-spear-live-env-default-for-normal-no-flashlight-launch-and-beacon-for-realistic-flashlight-launch-setting-is-deprecated-compatibility",
+      "to": "packet:scribe-curate-tower-memory-post-purge-20260717-result",
+      "created_at": "2026-07-17T14:40:29Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-e8ad1eed-136d-4fc2-9350-20af4a8717f6-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scribe-curate-tower-memory-post-purge-20260717-result_2_active-package-metadata-predates-source-tree-pruning-recook-and-verify-the-current-7-public-ledger-maps-before-using-package-coverage-as-clean-sharing-evidence:control-tower-packets-inbox-scribe-e8ad1eed-136d-4fc2-9350-20af4a8717f6-result-json",
+      "type": "references",
+      "from": "dec_inferred_scribe-curate-tower-memory-post-purge-20260717-result_2_active-package-metadata-predates-source-tree-pruning-recook-and-verify-the-current-7-public-ledger-maps-before-using-package-coverage-as-clean-sharing-evidence",
+      "to": "artifact:.control-tower/packets/inbox/scribe-e8ad1eed-136d-4fc2-9350-20af4a8717f6-result.json",
+      "created_at": "2026-07-17T14:40:29Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-e8ad1eed-136d-4fc2-9350-20af4a8717f6-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scribe-curate-tower-memory-post-purge-20260717-result_2_active-package-metadata-predates-source-tree-pruning-recook-and-verify-the-current-7-public-ledger-maps-before-using-package-coverage-as-clean-sharing-evidence:packet-scribe-curate-tower-memory-post-purge-20260717-result",
+      "type": "references",
+      "from": "dec_inferred_scribe-curate-tower-memory-post-purge-20260717-result_2_active-package-metadata-predates-source-tree-pruning-recook-and-verify-the-current-7-public-ledger-maps-before-using-package-coverage-as-clean-sharing-evidence",
+      "to": "packet:scribe-curate-tower-memory-post-purge-20260717-result",
+      "created_at": "2026-07-17T14:40:29Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-e8ad1eed-136d-4fc2-9350-20af4a8717f6-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scribe-curate-tower-memory-post-purge-20260717-result_3_transcript-confirmed-external-world-store-is-dataspace-infinigen-worlds-infinigen-worlds-mnt-share-local-eph-infinigen-worlds-with-local-umap-symlinks-and-private-licensed-dirs-outside-tracked-git-revalidate-before-advising-others-to-use-it:control-tower-packets-inbox-scribe-e8ad1eed-136d-4fc2-9350-20af4a8717f6-result-json",
+      "type": "references",
+      "from": "dec_inferred_scribe-curate-tower-memory-post-purge-20260717-result_3_transcript-confirmed-external-world-store-is-dataspace-infinigen-worlds-infinigen-worlds-mnt-share-local-eph-infinigen-worlds-with-local-umap-symlinks-and-private-licensed-dirs-outside-tracked-git-revalidate-before-advising-others-to-use-it",
+      "to": "artifact:.control-tower/packets/inbox/scribe-e8ad1eed-136d-4fc2-9350-20af4a8717f6-result.json",
+      "created_at": "2026-07-17T14:40:29Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-e8ad1eed-136d-4fc2-9350-20af4a8717f6-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scribe-curate-tower-memory-post-purge-20260717-result_3_transcript-confirmed-external-world-store-is-dataspace-infinigen-worlds-infinigen-worlds-mnt-share-local-eph-infinigen-worlds-with-local-umap-symlinks-and-private-licensed-dirs-outside-tracked-git-revalidate-before-advising-others-to-use-it:packet-scribe-curate-tower-memory-post-purge-20260717-result",
+      "type": "references",
+      "from": "dec_inferred_scribe-curate-tower-memory-post-purge-20260717-result_3_transcript-confirmed-external-world-store-is-dataspace-infinigen-worlds-infinigen-worlds-mnt-share-local-eph-infinigen-worlds-with-local-umap-symlinks-and-private-licensed-dirs-outside-tracked-git-revalidate-before-advising-others-to-use-it",
+      "to": "packet:scribe-curate-tower-memory-post-purge-20260717-result",
+      "created_at": "2026-07-17T14:40:29Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-e8ad1eed-136d-4fc2-9350-20af4a8717f6-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scribe-curate-tower-memory-post-purge-20260717-result_4_open-cleanup-question-remains-whether-control-tower-run-artifacts-and-old-helper-script-history-with-college-japanese-office-references-require-a-second-purge:control-tower-packets-inbox-scribe-e8ad1eed-136d-4fc2-9350-20af4a8717f6-result-json",
+      "type": "references",
+      "from": "dec_inferred_scribe-curate-tower-memory-post-purge-20260717-result_4_open-cleanup-question-remains-whether-control-tower-run-artifacts-and-old-helper-script-history-with-college-japanese-office-references-require-a-second-purge",
+      "to": "artifact:.control-tower/packets/inbox/scribe-e8ad1eed-136d-4fc2-9350-20af4a8717f6-result.json",
+      "created_at": "2026-07-17T14:40:29Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-e8ad1eed-136d-4fc2-9350-20af4a8717f6-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scribe-curate-tower-memory-post-purge-20260717-result_4_open-cleanup-question-remains-whether-control-tower-run-artifacts-and-old-helper-script-history-with-college-japanese-office-references-require-a-second-purge:packet-scribe-curate-tower-memory-post-purge-20260717-result",
+      "type": "references",
+      "from": "dec_inferred_scribe-curate-tower-memory-post-purge-20260717-result_4_open-cleanup-question-remains-whether-control-tower-run-artifacts-and-old-helper-script-history-with-college-japanese-office-references-require-a-second-purge",
+      "to": "packet:scribe-curate-tower-memory-post-purge-20260717-result",
+      "created_at": "2026-07-17T14:40:29Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-e8ad1eed-136d-4fc2-9350-20af4a8717f6-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:e8ad1eed-136d-4fc2-9350-20af4a8717f6:control-tower-packets-outbox-scribe-curate-post-tower-audit-20260717-json",
+      "type": "references",
+      "from": "packet:e8ad1eed-136d-4fc2-9350-20af4a8717f6",
+      "to": "artifact:.control-tower/packets/outbox/scribe-curate-post-tower-audit-20260717.json",
+      "created_at": "2026-07-17T14:36:49Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-curate-post-tower-audit-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:e8ad1eed-136d-4fc2-9350-20af4a8717f6:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:e8ad1eed-136d-4fc2-9350-20af4a8717f6",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-17T14:36:49Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-curate-post-tower-audit-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:scribe-repair-l0-l1-post-sync-20260717-result:control-tower-packets-inbox-scribe-c03f5faa-9600-415e-a607-60e895e2220e-result-json",
+      "type": "references",
+      "from": "packet:scribe-repair-l0-l1-post-sync-20260717-result",
+      "to": "artifact:.control-tower/packets/inbox/scribe-c03f5faa-9600-415e-a607-60e895e2220e-result.json",
+      "created_at": "2026-07-17T14:42:42Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-c03f5faa-9600-415e-a607-60e895e2220e-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scribe-repair-l0-l1-post-sync-20260717-result_0_l0-l1-now-lead-with-post-purge-source-state-at-a1606fa8-local-main-local-origin-main-aligned-7-public-non-licensed-ledger-environments-no-tracked-umap-files-and-no-tracked-collegecafeteria-japaneseoffice-content-dirs:control-tower-packets-inbox-scribe-c03f5faa-9600-415e-a607-60e895e2220e-result-json",
+      "type": "references",
+      "from": "dec_inferred_scribe-repair-l0-l1-post-sync-20260717-result_0_l0-l1-now-lead-with-post-purge-source-state-at-a1606fa8-local-main-local-origin-main-aligned-7-public-non-licensed-ledger-environments-no-tracked-umap-files-and-no-tracked-collegecafeteria-japaneseoffice-content-dirs",
+      "to": "artifact:.control-tower/packets/inbox/scribe-c03f5faa-9600-415e-a607-60e895e2220e-result.json",
+      "created_at": "2026-07-17T14:43:03Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-c03f5faa-9600-415e-a607-60e895e2220e-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scribe-repair-l0-l1-post-sync-20260717-result_0_l0-l1-now-lead-with-post-purge-source-state-at-a1606fa8-local-main-local-origin-main-aligned-7-public-non-licensed-ledger-environments-no-tracked-umap-files-and-no-tracked-collegecafeteria-japaneseoffice-content-dirs:packet-scribe-repair-l0-l1-post-sync-20260717-result",
+      "type": "references",
+      "from": "dec_inferred_scribe-repair-l0-l1-post-sync-20260717-result_0_l0-l1-now-lead-with-post-purge-source-state-at-a1606fa8-local-main-local-origin-main-aligned-7-public-non-licensed-ledger-environments-no-tracked-umap-files-and-no-tracked-collegecafeteria-japaneseoffice-content-dirs",
+      "to": "packet:scribe-repair-l0-l1-post-sync-20260717-result",
+      "created_at": "2026-07-17T14:43:03Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-c03f5faa-9600-415e-a607-60e895e2220e-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scribe-repair-l0-l1-post-sync-20260717-result_1_current-public-live-launcher-guidance-remains-spear-live-env-default-for-normal-no-flashlight-launch-and-beacon-for-realistic-flashlight-launch-setting-is-deprecated-compatibility:control-tower-packets-inbox-scribe-c03f5faa-9600-415e-a607-60e895e2220e-result-json",
+      "type": "references",
+      "from": "dec_inferred_scribe-repair-l0-l1-post-sync-20260717-result_1_current-public-live-launcher-guidance-remains-spear-live-env-default-for-normal-no-flashlight-launch-and-beacon-for-realistic-flashlight-launch-setting-is-deprecated-compatibility",
+      "to": "artifact:.control-tower/packets/inbox/scribe-c03f5faa-9600-415e-a607-60e895e2220e-result.json",
+      "created_at": "2026-07-17T14:43:03Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-c03f5faa-9600-415e-a607-60e895e2220e-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scribe-repair-l0-l1-post-sync-20260717-result_1_current-public-live-launcher-guidance-remains-spear-live-env-default-for-normal-no-flashlight-launch-and-beacon-for-realistic-flashlight-launch-setting-is-deprecated-compatibility:packet-scribe-repair-l0-l1-post-sync-20260717-result",
+      "type": "references",
+      "from": "dec_inferred_scribe-repair-l0-l1-post-sync-20260717-result_1_current-public-live-launcher-guidance-remains-spear-live-env-default-for-normal-no-flashlight-launch-and-beacon-for-realistic-flashlight-launch-setting-is-deprecated-compatibility",
+      "to": "packet:scribe-repair-l0-l1-post-sync-20260717-result",
+      "created_at": "2026-07-17T14:43:03Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-c03f5faa-9600-415e-a607-60e895e2220e-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scribe-repair-l0-l1-post-sync-20260717-result_2_package-metadata-still-predates-source-tree-pruning-recook-and-verify-the-7-public-ledger-maps-before-treating-package-coverage-or-pak-contents-as-clean-sharing-evidence:control-tower-packets-inbox-scribe-c03f5faa-9600-415e-a607-60e895e2220e-result-json",
+      "type": "references",
+      "from": "dec_inferred_scribe-repair-l0-l1-post-sync-20260717-result_2_package-metadata-still-predates-source-tree-pruning-recook-and-verify-the-7-public-ledger-maps-before-treating-package-coverage-or-pak-contents-as-clean-sharing-evidence",
+      "to": "artifact:.control-tower/packets/inbox/scribe-c03f5faa-9600-415e-a607-60e895e2220e-result.json",
+      "created_at": "2026-07-17T14:43:03Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-c03f5faa-9600-415e-a607-60e895e2220e-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scribe-repair-l0-l1-post-sync-20260717-result_2_package-metadata-still-predates-source-tree-pruning-recook-and-verify-the-7-public-ledger-maps-before-treating-package-coverage-or-pak-contents-as-clean-sharing-evidence:packet-scribe-repair-l0-l1-post-sync-20260717-result",
+      "type": "references",
+      "from": "dec_inferred_scribe-repair-l0-l1-post-sync-20260717-result_2_package-metadata-still-predates-source-tree-pruning-recook-and-verify-the-7-public-ledger-maps-before-treating-package-coverage-or-pak-contents-as-clean-sharing-evidence",
+      "to": "packet:scribe-repair-l0-l1-post-sync-20260717-result",
+      "created_at": "2026-07-17T14:43:03Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-c03f5faa-9600-415e-a607-60e895e2220e-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scribe-repair-l0-l1-post-sync-20260717-result_3_external-world-store-layout-remains-transcript-confirmed-only-at-dataspace-infinigen-worlds-infinigen-worlds-mnt-share-local-eph-infinigen-worlds-and-should-be-revalidated-before-advising-others-to-rely-on-it:control-tower-packets-inbox-scribe-c03f5faa-9600-415e-a607-60e895e2220e-result-json",
+      "type": "references",
+      "from": "dec_inferred_scribe-repair-l0-l1-post-sync-20260717-result_3_external-world-store-layout-remains-transcript-confirmed-only-at-dataspace-infinigen-worlds-infinigen-worlds-mnt-share-local-eph-infinigen-worlds-and-should-be-revalidated-before-advising-others-to-rely-on-it",
+      "to": "artifact:.control-tower/packets/inbox/scribe-c03f5faa-9600-415e-a607-60e895e2220e-result.json",
+      "created_at": "2026-07-17T14:43:03Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-c03f5faa-9600-415e-a607-60e895e2220e-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scribe-repair-l0-l1-post-sync-20260717-result_3_external-world-store-layout-remains-transcript-confirmed-only-at-dataspace-infinigen-worlds-infinigen-worlds-mnt-share-local-eph-infinigen-worlds-and-should-be-revalidated-before-advising-others-to-rely-on-it:packet-scribe-repair-l0-l1-post-sync-20260717-result",
+      "type": "references",
+      "from": "dec_inferred_scribe-repair-l0-l1-post-sync-20260717-result_3_external-world-store-layout-remains-transcript-confirmed-only-at-dataspace-infinigen-worlds-infinigen-worlds-mnt-share-local-eph-infinigen-worlds-and-should-be-revalidated-before-advising-others-to-rely-on-it",
+      "to": "packet:scribe-repair-l0-l1-post-sync-20260717-result",
+      "created_at": "2026-07-17T14:43:03Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-c03f5faa-9600-415e-a607-60e895e2220e-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scribe-repair-l0-l1-post-sync-20260717-result_4_open-cleanup-question-remains-whether-control-tower-run-artifacts-and-old-helper-script-history-with-college-japanese-office-references-require-a-second-targeted-purge:control-tower-packets-inbox-scribe-c03f5faa-9600-415e-a607-60e895e2220e-result-json",
+      "type": "references",
+      "from": "dec_inferred_scribe-repair-l0-l1-post-sync-20260717-result_4_open-cleanup-question-remains-whether-control-tower-run-artifacts-and-old-helper-script-history-with-college-japanese-office-references-require-a-second-targeted-purge",
+      "to": "artifact:.control-tower/packets/inbox/scribe-c03f5faa-9600-415e-a607-60e895e2220e-result.json",
+      "created_at": "2026-07-17T14:43:03Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-c03f5faa-9600-415e-a607-60e895e2220e-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scribe-repair-l0-l1-post-sync-20260717-result_4_open-cleanup-question-remains-whether-control-tower-run-artifacts-and-old-helper-script-history-with-college-japanese-office-references-require-a-second-targeted-purge:packet-scribe-repair-l0-l1-post-sync-20260717-result",
+      "type": "references",
+      "from": "dec_inferred_scribe-repair-l0-l1-post-sync-20260717-result_4_open-cleanup-question-remains-whether-control-tower-run-artifacts-and-old-helper-script-history-with-college-japanese-office-references-require-a-second-targeted-purge",
+      "to": "packet:scribe-repair-l0-l1-post-sync-20260717-result",
+      "created_at": "2026-07-17T14:43:03Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-c03f5faa-9600-415e-a607-60e895e2220e-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:c03f5faa-9600-415e-a607-60e895e2220e:control-tower-packets-outbox-scribe-repair-l0-l1-after-sync-20260717-json",
+      "type": "references",
+      "from": "packet:c03f5faa-9600-415e-a607-60e895e2220e",
+      "to": "artifact:.control-tower/packets/outbox/scribe-repair-l0-l1-after-sync-20260717.json",
+      "created_at": "2026-07-17T14:41:24Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-repair-l0-l1-after-sync-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:c03f5faa-9600-415e-a607-60e895e2220e:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:c03f5faa-9600-415e-a607-60e895e2220e",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-17T14:41:24Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-repair-l0-l1-after-sync-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:scribe-final-repair-l0-l1-post-sync-20260717-result:control-tower-packets-inbox-scribe-50de1daa-1d6c-40ad-9b03-7eeae9450e90-result-json",
+      "type": "references",
+      "from": "packet:scribe-final-repair-l0-l1-post-sync-20260717-result",
+      "to": "artifact:.control-tower/packets/inbox/scribe-50de1daa-1d6c-40ad-9b03-7eeae9450e90-result.json",
+      "created_at": "2026-07-17T14:45:29Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-50de1daa-1d6c-40ad-9b03-7eeae9450e90-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scribe-final-repair-l0-l1-post-sync-20260717-result_0_l0-l1-now-lead-with-post-purge-source-state-at-a1606fa8-local-main-local-origin-main-aligned-7-public-non-licensed-ledger-environments-no-tracked-umap-files-and-no-tracked-collegecafeteria-japaneseoffice-content-dirs:control-tower-packets-inbox-scribe-50de1daa-1d6c-40ad-9b03-7eeae9450e90-result-json",
+      "type": "references",
+      "from": "dec_inferred_scribe-final-repair-l0-l1-post-sync-20260717-result_0_l0-l1-now-lead-with-post-purge-source-state-at-a1606fa8-local-main-local-origin-main-aligned-7-public-non-licensed-ledger-environments-no-tracked-umap-files-and-no-tracked-collegecafeteria-japaneseoffice-content-dirs",
+      "to": "artifact:.control-tower/packets/inbox/scribe-50de1daa-1d6c-40ad-9b03-7eeae9450e90-result.json",
+      "created_at": "2026-07-17T14:45:51Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-50de1daa-1d6c-40ad-9b03-7eeae9450e90-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scribe-final-repair-l0-l1-post-sync-20260717-result_0_l0-l1-now-lead-with-post-purge-source-state-at-a1606fa8-local-main-local-origin-main-aligned-7-public-non-licensed-ledger-environments-no-tracked-umap-files-and-no-tracked-collegecafeteria-japaneseoffice-content-dirs:packet-scribe-final-repair-l0-l1-post-sync-20260717-result",
+      "type": "references",
+      "from": "dec_inferred_scribe-final-repair-l0-l1-post-sync-20260717-result_0_l0-l1-now-lead-with-post-purge-source-state-at-a1606fa8-local-main-local-origin-main-aligned-7-public-non-licensed-ledger-environments-no-tracked-umap-files-and-no-tracked-collegecafeteria-japaneseoffice-content-dirs",
+      "to": "packet:scribe-final-repair-l0-l1-post-sync-20260717-result",
+      "created_at": "2026-07-17T14:45:51Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-50de1daa-1d6c-40ad-9b03-7eeae9450e90-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scribe-final-repair-l0-l1-post-sync-20260717-result_1_current-public-live-launcher-guidance-remains-spear-live-env-default-for-normal-no-flashlight-launch-and-beacon-for-realistic-flashlight-launch-setting-is-deprecated-compatibility:control-tower-packets-inbox-scribe-50de1daa-1d6c-40ad-9b03-7eeae9450e90-result-json",
+      "type": "references",
+      "from": "dec_inferred_scribe-final-repair-l0-l1-post-sync-20260717-result_1_current-public-live-launcher-guidance-remains-spear-live-env-default-for-normal-no-flashlight-launch-and-beacon-for-realistic-flashlight-launch-setting-is-deprecated-compatibility",
+      "to": "artifact:.control-tower/packets/inbox/scribe-50de1daa-1d6c-40ad-9b03-7eeae9450e90-result.json",
+      "created_at": "2026-07-17T14:45:51Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-50de1daa-1d6c-40ad-9b03-7eeae9450e90-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scribe-final-repair-l0-l1-post-sync-20260717-result_1_current-public-live-launcher-guidance-remains-spear-live-env-default-for-normal-no-flashlight-launch-and-beacon-for-realistic-flashlight-launch-setting-is-deprecated-compatibility:packet-scribe-final-repair-l0-l1-post-sync-20260717-result",
+      "type": "references",
+      "from": "dec_inferred_scribe-final-repair-l0-l1-post-sync-20260717-result_1_current-public-live-launcher-guidance-remains-spear-live-env-default-for-normal-no-flashlight-launch-and-beacon-for-realistic-flashlight-launch-setting-is-deprecated-compatibility",
+      "to": "packet:scribe-final-repair-l0-l1-post-sync-20260717-result",
+      "created_at": "2026-07-17T14:45:51Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-50de1daa-1d6c-40ad-9b03-7eeae9450e90-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scribe-final-repair-l0-l1-post-sync-20260717-result_2_package-metadata-still-predates-source-tree-pruning-recook-and-verify-the-7-public-ledger-maps-before-treating-package-coverage-or-pak-contents-as-clean-sharing-evidence:control-tower-packets-inbox-scribe-50de1daa-1d6c-40ad-9b03-7eeae9450e90-result-json",
+      "type": "references",
+      "from": "dec_inferred_scribe-final-repair-l0-l1-post-sync-20260717-result_2_package-metadata-still-predates-source-tree-pruning-recook-and-verify-the-7-public-ledger-maps-before-treating-package-coverage-or-pak-contents-as-clean-sharing-evidence",
+      "to": "artifact:.control-tower/packets/inbox/scribe-50de1daa-1d6c-40ad-9b03-7eeae9450e90-result.json",
+      "created_at": "2026-07-17T14:45:51Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-50de1daa-1d6c-40ad-9b03-7eeae9450e90-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scribe-final-repair-l0-l1-post-sync-20260717-result_2_package-metadata-still-predates-source-tree-pruning-recook-and-verify-the-7-public-ledger-maps-before-treating-package-coverage-or-pak-contents-as-clean-sharing-evidence:packet-scribe-final-repair-l0-l1-post-sync-20260717-result",
+      "type": "references",
+      "from": "dec_inferred_scribe-final-repair-l0-l1-post-sync-20260717-result_2_package-metadata-still-predates-source-tree-pruning-recook-and-verify-the-7-public-ledger-maps-before-treating-package-coverage-or-pak-contents-as-clean-sharing-evidence",
+      "to": "packet:scribe-final-repair-l0-l1-post-sync-20260717-result",
+      "created_at": "2026-07-17T14:45:51Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-50de1daa-1d6c-40ad-9b03-7eeae9450e90-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scribe-final-repair-l0-l1-post-sync-20260717-result_3_external-world-store-layout-remains-transcript-confirmed-only-at-dataspace-infinigen-worlds-infinigen-worlds-mnt-share-local-eph-infinigen-worlds-and-should-be-revalidated-before-advising-others-to-rely-on-it:control-tower-packets-inbox-scribe-50de1daa-1d6c-40ad-9b03-7eeae9450e90-result-json",
+      "type": "references",
+      "from": "dec_inferred_scribe-final-repair-l0-l1-post-sync-20260717-result_3_external-world-store-layout-remains-transcript-confirmed-only-at-dataspace-infinigen-worlds-infinigen-worlds-mnt-share-local-eph-infinigen-worlds-and-should-be-revalidated-before-advising-others-to-rely-on-it",
+      "to": "artifact:.control-tower/packets/inbox/scribe-50de1daa-1d6c-40ad-9b03-7eeae9450e90-result.json",
+      "created_at": "2026-07-17T14:45:51Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-50de1daa-1d6c-40ad-9b03-7eeae9450e90-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scribe-final-repair-l0-l1-post-sync-20260717-result_3_external-world-store-layout-remains-transcript-confirmed-only-at-dataspace-infinigen-worlds-infinigen-worlds-mnt-share-local-eph-infinigen-worlds-and-should-be-revalidated-before-advising-others-to-rely-on-it:packet-scribe-final-repair-l0-l1-post-sync-20260717-result",
+      "type": "references",
+      "from": "dec_inferred_scribe-final-repair-l0-l1-post-sync-20260717-result_3_external-world-store-layout-remains-transcript-confirmed-only-at-dataspace-infinigen-worlds-infinigen-worlds-mnt-share-local-eph-infinigen-worlds-and-should-be-revalidated-before-advising-others-to-rely-on-it",
+      "to": "packet:scribe-final-repair-l0-l1-post-sync-20260717-result",
+      "created_at": "2026-07-17T14:45:51Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-50de1daa-1d6c-40ad-9b03-7eeae9450e90-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scribe-final-repair-l0-l1-post-sync-20260717-result_4_open-cleanup-question-remains-whether-control-tower-run-artifacts-and-old-helper-script-history-with-college-japanese-office-references-require-a-second-targeted-purge:control-tower-packets-inbox-scribe-50de1daa-1d6c-40ad-9b03-7eeae9450e90-result-json",
+      "type": "references",
+      "from": "dec_inferred_scribe-final-repair-l0-l1-post-sync-20260717-result_4_open-cleanup-question-remains-whether-control-tower-run-artifacts-and-old-helper-script-history-with-college-japanese-office-references-require-a-second-targeted-purge",
+      "to": "artifact:.control-tower/packets/inbox/scribe-50de1daa-1d6c-40ad-9b03-7eeae9450e90-result.json",
+      "created_at": "2026-07-17T14:45:51Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-50de1daa-1d6c-40ad-9b03-7eeae9450e90-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scribe-final-repair-l0-l1-post-sync-20260717-result_4_open-cleanup-question-remains-whether-control-tower-run-artifacts-and-old-helper-script-history-with-college-japanese-office-references-require-a-second-targeted-purge:packet-scribe-final-repair-l0-l1-post-sync-20260717-result",
+      "type": "references",
+      "from": "dec_inferred_scribe-final-repair-l0-l1-post-sync-20260717-result_4_open-cleanup-question-remains-whether-control-tower-run-artifacts-and-old-helper-script-history-with-college-japanese-office-references-require-a-second-targeted-purge",
+      "to": "packet:scribe-final-repair-l0-l1-post-sync-20260717-result",
+      "created_at": "2026-07-17T14:45:51Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-50de1daa-1d6c-40ad-9b03-7eeae9450e90-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:50de1daa-1d6c-40ad-9b03-7eeae9450e90:control-tower-packets-outbox-scribe-final-repair-l0-l1-20260717-json",
+      "type": "references",
+      "from": "packet:50de1daa-1d6c-40ad-9b03-7eeae9450e90",
+      "to": "artifact:.control-tower/packets/outbox/scribe-final-repair-l0-l1-20260717.json",
+      "created_at": "2026-07-17T14:43:57Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-final-repair-l0-l1-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:50de1daa-1d6c-40ad-9b03-7eeae9450e90:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:50de1daa-1d6c-40ad-9b03-7eeae9450e90",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-17T14:43:57Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-final-repair-l0-l1-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:experimenter-3149bc73-9e6f-4dc4-993f-a436cd5d8cf1-result:control-tower-packets-inbox-experimenter-3149bc73-9e6f-4dc4-993f-a436cd5d8cf1-result-json",
+      "type": "references",
+      "from": "packet:experimenter-3149bc73-9e6f-4dc4-993f-a436cd5d8cf1-result",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-3149bc73-9e6f-4dc4-993f-a436cd5d8cf1-result.json",
+      "created_at": "2026-07-17T15:01:29Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-3149bc73-9e6f-4dc4-993f-a436cd5d8cf1-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_experimenter-3149bc73-9e6f-4dc4-993f-a436cd5d8cf1-result_0_on-2026-07-17-experimenter-recooked-the-post-purge-7-public-environment-linux-package-from-source-head-a1606fa8-uat-and-verification-succeeded-archive-and-staged-paks-both-sha256-5c44c2fda2df011a3609a1cd9dd8e2038ed7d5440c92d31f61a5f116a2b5480b-size-3699594708-bytes-and-contained-no-collegecafeteria-japaneseoffice-paths:control-tower-packets-inbox-experimenter-3149bc73-9e6f-4dc4-993f-a436cd5d8cf1-result-json",
+      "type": "references",
+      "from": "dec_inferred_experimenter-3149bc73-9e6f-4dc4-993f-a436cd5d8cf1-result_0_on-2026-07-17-experimenter-recooked-the-post-purge-7-public-environment-linux-package-from-source-head-a1606fa8-uat-and-verification-succeeded-archive-and-staged-paks-both-sha256-5c44c2fda2df011a3609a1cd9dd8e2038ed7d5440c92d31f61a5f116a2b5480b-size-3699594708-bytes-and-contained-no-collegecafeteria-japaneseoffice-paths",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-3149bc73-9e6f-4dc4-993f-a436cd5d8cf1-result.json",
+      "created_at": "2026-07-17T15:02:24Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-3149bc73-9e6f-4dc4-993f-a436cd5d8cf1-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_experimenter-3149bc73-9e6f-4dc4-993f-a436cd5d8cf1-result_0_on-2026-07-17-experimenter-recooked-the-post-purge-7-public-environment-linux-package-from-source-head-a1606fa8-uat-and-verification-succeeded-archive-and-staged-paks-both-sha256-5c44c2fda2df011a3609a1cd9dd8e2038ed7d5440c92d31f61a5f116a2b5480b-size-3699594708-bytes-and-contained-no-collegecafeteria-japaneseoffice-paths:packet-experimenter-3149bc73-9e6f-4dc4-993f-a436cd5d8cf1-result",
+      "type": "references",
+      "from": "dec_inferred_experimenter-3149bc73-9e6f-4dc4-993f-a436cd5d8cf1-result_0_on-2026-07-17-experimenter-recooked-the-post-purge-7-public-environment-linux-package-from-source-head-a1606fa8-uat-and-verification-succeeded-archive-and-staged-paks-both-sha256-5c44c2fda2df011a3609a1cd9dd8e2038ed7d5440c92d31f61a5f116a2b5480b-size-3699594708-bytes-and-contained-no-collegecafeteria-japaneseoffice-paths",
+      "to": "packet:experimenter-3149bc73-9e6f-4dc4-993f-a436cd5d8cf1-result",
+      "created_at": "2026-07-17T15:02:24Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-3149bc73-9e6f-4dc4-993f-a436cd5d8cf1-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:3149bc73-9e6f-4dc4-993f-a436cd5d8cf1:control-tower-packets-outbox-experimenter-recook-clean-7env-package-20260717-json",
+      "type": "references",
+      "from": "packet:3149bc73-9e6f-4dc4-993f-a436cd5d8cf1",
+      "to": "artifact:.control-tower/packets/outbox/experimenter-recook-clean-7env-package-20260717.json",
+      "created_at": "2026-07-17T14:56:21Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/experimenter-recook-clean-7env-package-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:3149bc73-9e6f-4dc4-993f-a436cd5d8cf1:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:3149bc73-9e6f-4dc4-993f-a436cd5d8cf1",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-17T14:56:21Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/experimenter-recook-clean-7env-package-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:scout-4ec4b7ca-second-purge-assessment-result:control-tower-packets-inbox-scout-4ec4b7ca-e4b8-44f8-ada6-c5260b0211da-result-json",
+      "type": "references",
+      "from": "packet:scout-4ec4b7ca-second-purge-assessment-result",
+      "to": "artifact:.control-tower/packets/inbox/scout-4ec4b7ca-e4b8-44f8-ada6-c5260b0211da-result.json",
+      "created_at": "2026-07-17T15:34:00Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-4ec4b7ca-e4b8-44f8-ada6-c5260b0211da-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scout-4ec4b7ca-second-purge-assessment-result_0_second-purge-assessment-is-conditional-no-licensed-content-dirs-or-umap-files-remain-tracked-active-post-purge-paks-are-clean-and-reachable-object-paths-do-not-expose-cpp-unreal-projects-spearsim-content-collegecafeteria-or-japaneseoffice-but-current-tracked-references-and-reachable-history-still-expose-removed-environment-names-in-docs-tests-gitignore-control-tower-artifacts-and-deleted-helper-scripts:control-tower-packets-inbox-scout-4ec4b7ca-e4b8-44f8-ada6-c5260b0211da-result-json",
+      "type": "references",
+      "from": "dec_inferred_scout-4ec4b7ca-second-purge-assessment-result_0_second-purge-assessment-is-conditional-no-licensed-content-dirs-or-umap-files-remain-tracked-active-post-purge-paks-are-clean-and-reachable-object-paths-do-not-expose-cpp-unreal-projects-spearsim-content-collegecafeteria-or-japaneseoffice-but-current-tracked-references-and-reachable-history-still-expose-removed-environment-names-in-docs-tests-gitignore-control-tower-artifacts-and-deleted-helper-scripts",
+      "to": "artifact:.control-tower/packets/inbox/scout-4ec4b7ca-e4b8-44f8-ada6-c5260b0211da-result.json",
+      "created_at": "2026-07-17T15:07:54Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-4ec4b7ca-e4b8-44f8-ada6-c5260b0211da-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scout-4ec4b7ca-second-purge-assessment-result_0_second-purge-assessment-is-conditional-no-licensed-content-dirs-or-umap-files-remain-tracked-active-post-purge-paks-are-clean-and-reachable-object-paths-do-not-expose-cpp-unreal-projects-spearsim-content-collegecafeteria-or-japaneseoffice-but-current-tracked-references-and-reachable-history-still-expose-removed-environment-names-in-docs-tests-gitignore-control-tower-artifacts-and-deleted-helper-scripts:packet-scout-4ec4b7ca-second-purge-assessment-result",
+      "type": "references",
+      "from": "dec_inferred_scout-4ec4b7ca-second-purge-assessment-result_0_second-purge-assessment-is-conditional-no-licensed-content-dirs-or-umap-files-remain-tracked-active-post-purge-paks-are-clean-and-reachable-object-paths-do-not-expose-cpp-unreal-projects-spearsim-content-collegecafeteria-or-japaneseoffice-but-current-tracked-references-and-reachable-history-still-expose-removed-environment-names-in-docs-tests-gitignore-control-tower-artifacts-and-deleted-helper-scripts",
+      "to": "packet:scout-4ec4b7ca-second-purge-assessment-result",
+      "created_at": "2026-07-17T15:07:54Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-4ec4b7ca-e4b8-44f8-ada6-c5260b0211da-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scout-4ec4b7ca-second-purge-assessment-result_1_git-master-authorization-is-needed-only-if-tower-adopts-a-strict-zero-reference-public-cleanup-standard-otherwise-no-history-rewrite-is-needed-for-licensed-content-removal:control-tower-packets-inbox-scout-4ec4b7ca-e4b8-44f8-ada6-c5260b0211da-result-json",
+      "type": "references",
+      "from": "dec_inferred_scout-4ec4b7ca-second-purge-assessment-result_1_git-master-authorization-is-needed-only-if-tower-adopts-a-strict-zero-reference-public-cleanup-standard-otherwise-no-history-rewrite-is-needed-for-licensed-content-removal",
+      "to": "artifact:.control-tower/packets/inbox/scout-4ec4b7ca-e4b8-44f8-ada6-c5260b0211da-result.json",
+      "created_at": "2026-07-17T15:07:54Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-4ec4b7ca-e4b8-44f8-ada6-c5260b0211da-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scout-4ec4b7ca-second-purge-assessment-result_1_git-master-authorization-is-needed-only-if-tower-adopts-a-strict-zero-reference-public-cleanup-standard-otherwise-no-history-rewrite-is-needed-for-licensed-content-removal:packet-scout-4ec4b7ca-second-purge-assessment-result",
+      "type": "references",
+      "from": "dec_inferred_scout-4ec4b7ca-second-purge-assessment-result_1_git-master-authorization-is-needed-only-if-tower-adopts-a-strict-zero-reference-public-cleanup-standard-otherwise-no-history-rewrite-is-needed-for-licensed-content-removal",
+      "to": "packet:scout-4ec4b7ca-second-purge-assessment-result",
+      "created_at": "2026-07-17T15:07:54Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-4ec4b7ca-e4b8-44f8-ada6-c5260b0211da-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:4ec4b7ca-e4b8-44f8-ada6-c5260b0211da:control-tower-packets-outbox-scout-assess-second-cleanup-purge-20260717-json",
+      "type": "references",
+      "from": "packet:4ec4b7ca-e4b8-44f8-ada6-c5260b0211da",
+      "to": "artifact:.control-tower/packets/outbox/scout-assess-second-cleanup-purge-20260717.json",
+      "created_at": "2026-07-17T15:02:54Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scout-assess-second-cleanup-purge-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:4ec4b7ca-e4b8-44f8-ada6-c5260b0211da:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:4ec4b7ca-e4b8-44f8-ada6-c5260b0211da",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-17T15:02:54Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scout-assess-second-cleanup-purge-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:experimenter-validate-world-store-layout-20260717T151200Z:control-tower-packets-inbox-experimenter-5d862802-0bf5-422b-b243-7ad0c78deabc-result-json",
+      "type": "references",
+      "from": "packet:experimenter-validate-world-store-layout-20260717T151200Z",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-5d862802-0bf5-422b-b243-7ad0c78deabc-result.json",
+      "created_at": "2026-07-17T15:12:00Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-5d862802-0bf5-422b-b243-7ad0c78deabc-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_experimenter-validate-world-store-layout-20260717T151200Z_0_external-world-store-layout-validated-successfully-on-2026-07-17-home-yashturkar-dataspace-infinigen-worlds-infinigen-worlds-mnt-share-local-eph-infinigen-worlds-on-mnt-share-local-ext4-all-7-public-ledger-umap-symlinks-readable-under-the-store-private-collegecafeteria-japaneseoffice-symlinks-ignored-locally-via-git-info-exclude:control-tower-packets-inbox-experimenter-5d862802-0bf5-422b-b243-7ad0c78deabc-result-json",
+      "type": "references",
+      "from": "dec_inferred_experimenter-validate-world-store-layout-20260717T151200Z_0_external-world-store-layout-validated-successfully-on-2026-07-17-home-yashturkar-dataspace-infinigen-worlds-infinigen-worlds-mnt-share-local-eph-infinigen-worlds-on-mnt-share-local-ext4-all-7-public-ledger-umap-symlinks-readable-under-the-store-private-collegecafeteria-japaneseoffice-symlinks-ignored-locally-via-git-info-exclude",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-5d862802-0bf5-422b-b243-7ad0c78deabc-result.json",
+      "created_at": "2026-07-17T15:13:08Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-5d862802-0bf5-422b-b243-7ad0c78deabc-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_experimenter-validate-world-store-layout-20260717T151200Z_0_external-world-store-layout-validated-successfully-on-2026-07-17-home-yashturkar-dataspace-infinigen-worlds-infinigen-worlds-mnt-share-local-eph-infinigen-worlds-on-mnt-share-local-ext4-all-7-public-ledger-umap-symlinks-readable-under-the-store-private-collegecafeteria-japaneseoffice-symlinks-ignored-locally-via-git-info-exclude:packet-experimenter-validate-world-store-layout-20260717t151200z",
+      "type": "references",
+      "from": "dec_inferred_experimenter-validate-world-store-layout-20260717T151200Z_0_external-world-store-layout-validated-successfully-on-2026-07-17-home-yashturkar-dataspace-infinigen-worlds-infinigen-worlds-mnt-share-local-eph-infinigen-worlds-on-mnt-share-local-ext4-all-7-public-ledger-umap-symlinks-readable-under-the-store-private-collegecafeteria-japaneseoffice-symlinks-ignored-locally-via-git-info-exclude",
+      "to": "packet:experimenter-validate-world-store-layout-20260717T151200Z",
+      "created_at": "2026-07-17T15:13:08Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-5d862802-0bf5-422b-b243-7ad0c78deabc-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:5d862802-0bf5-422b-b243-7ad0c78deabc:control-tower-packets-outbox-experimenter-validate-external-world-store-20260717-json",
+      "type": "references",
+      "from": "packet:5d862802-0bf5-422b-b243-7ad0c78deabc",
+      "to": "artifact:.control-tower/packets/outbox/experimenter-validate-external-world-store-20260717.json",
+      "created_at": "2026-07-17T15:08:22Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/experimenter-validate-external-world-store-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:5d862802-0bf5-422b-b243-7ad0c78deabc:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:5d862802-0bf5-422b-b243-7ad0c78deabc",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-17T15:08:22Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/experimenter-validate-external-world-store-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:abd896a4-fe9e-4f71-b344-56ce30135fb3:control-tower-packets-inbox-experimenter-175d4ba7-7134-4ee7-94f6-449ff88707c9-result-json",
+      "type": "references",
+      "from": "packet:abd896a4-fe9e-4f71-b344-56ce30135fb3",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-175d4ba7-7134-4ee7-94f6-449ff88707c9-result.json",
+      "created_at": "2026-07-17T21:04:16Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-175d4ba7-7134-4ee7-94f6-449ff88707c9-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_abd896a4-fe9e-4f71-b344-56ce30135fb3_0_fab-shopping-mall-local-content-is-at-cpp-unreal-projects-spearsim-content-shopping-mall-scene-primary-candidate-map-is-game-shopping-mall-scene-maps-shopping-mall:control-tower-packets-inbox-experimenter-175d4ba7-7134-4ee7-94f6-449ff88707c9-result-json",
+      "type": "references",
+      "from": "dec_inferred_abd896a4-fe9e-4f71-b344-56ce30135fb3_0_fab-shopping-mall-local-content-is-at-cpp-unreal-projects-spearsim-content-shopping-mall-scene-primary-candidate-map-is-game-shopping-mall-scene-maps-shopping-mall",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-175d4ba7-7134-4ee7-94f6-449ff88707c9-result.json",
+      "created_at": "2026-07-17T21:05:43Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-175d4ba7-7134-4ee7-94f6-449ff88707c9-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_abd896a4-fe9e-4f71-b344-56ce30135fb3_0_fab-shopping-mall-local-content-is-at-cpp-unreal-projects-spearsim-content-shopping-mall-scene-primary-candidate-map-is-game-shopping-mall-scene-maps-shopping-mall:packet-abd896a4-fe9e-4f71-b344-56ce30135fb3",
+      "type": "references",
+      "from": "dec_inferred_abd896a4-fe9e-4f71-b344-56ce30135fb3_0_fab-shopping-mall-local-content-is-at-cpp-unreal-projects-spearsim-content-shopping-mall-scene-primary-candidate-map-is-game-shopping-mall-scene-maps-shopping-mall",
+      "to": "packet:abd896a4-fe9e-4f71-b344-56ce30135fb3",
+      "created_at": "2026-07-17T21:05:43Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-175d4ba7-7134-4ee7-94f6-449ff88707c9-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_abd896a4-fe9e-4f71-b344-56ce30135fb3_1_shopping-mall-scene-currently-has-0-tracked-files-1425-untracked-non-ignored-files-and-2-ignored-umap-files-due-to-gitignore-umap-add-a-directory-ignore-before-any-staging:control-tower-packets-inbox-experimenter-175d4ba7-7134-4ee7-94f6-449ff88707c9-result-json",
+      "type": "references",
+      "from": "dec_inferred_abd896a4-fe9e-4f71-b344-56ce30135fb3_1_shopping-mall-scene-currently-has-0-tracked-files-1425-untracked-non-ignored-files-and-2-ignored-umap-files-due-to-gitignore-umap-add-a-directory-ignore-before-any-staging",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-175d4ba7-7134-4ee7-94f6-449ff88707c9-result.json",
+      "created_at": "2026-07-17T21:05:43Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-175d4ba7-7134-4ee7-94f6-449ff88707c9-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_abd896a4-fe9e-4f71-b344-56ce30135fb3_1_shopping-mall-scene-currently-has-0-tracked-files-1425-untracked-non-ignored-files-and-2-ignored-umap-files-due-to-gitignore-umap-add-a-directory-ignore-before-any-staging:packet-abd896a4-fe9e-4f71-b344-56ce30135fb3",
+      "type": "references",
+      "from": "dec_inferred_abd896a4-fe9e-4f71-b344-56ce30135fb3_1_shopping-mall-scene-currently-has-0-tracked-files-1425-untracked-non-ignored-files-and-2-ignored-umap-files-due-to-gitignore-umap-add-a-directory-ignore-before-any-staging",
+      "to": "packet:abd896a4-fe9e-4f71-b344-56ce30135fb3",
+      "created_at": "2026-07-17T21:05:43Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-175d4ba7-7134-4ee7-94f6-449ff88707c9-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_abd896a4-fe9e-4f71-b344-56ce30135fb3_2_recommended-local-launcher-route-is-ledger-alias-shopping-mall-scene-with-map-path-game-shopping-mall-scene-maps-shopping-mall-then-experimenter-cook-runtime-validation:control-tower-packets-inbox-experimenter-175d4ba7-7134-4ee7-94f6-449ff88707c9-result-json",
+      "type": "references",
+      "from": "dec_inferred_abd896a4-fe9e-4f71-b344-56ce30135fb3_2_recommended-local-launcher-route-is-ledger-alias-shopping-mall-scene-with-map-path-game-shopping-mall-scene-maps-shopping-mall-then-experimenter-cook-runtime-validation",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-175d4ba7-7134-4ee7-94f6-449ff88707c9-result.json",
+      "created_at": "2026-07-17T21:05:43Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-175d4ba7-7134-4ee7-94f6-449ff88707c9-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_abd896a4-fe9e-4f71-b344-56ce30135fb3_2_recommended-local-launcher-route-is-ledger-alias-shopping-mall-scene-with-map-path-game-shopping-mall-scene-maps-shopping-mall-then-experimenter-cook-runtime-validation:packet-abd896a4-fe9e-4f71-b344-56ce30135fb3",
+      "type": "references",
+      "from": "dec_inferred_abd896a4-fe9e-4f71-b344-56ce30135fb3_2_recommended-local-launcher-route-is-ledger-alias-shopping-mall-scene-with-map-path-game-shopping-mall-scene-maps-shopping-mall-then-experimenter-cook-runtime-validation",
+      "to": "packet:abd896a4-fe9e-4f71-b344-56ce30135fb3",
+      "created_at": "2026-07-17T21:05:43Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-175d4ba7-7134-4ee7-94f6-449ff88707c9-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:175d4ba7-7134-4ee7-94f6-449ff88707c9:control-tower-packets-outbox-experimenter-inspect-shopping-mall-fab-20260717-json",
+      "type": "references",
+      "from": "packet:175d4ba7-7134-4ee7-94f6-449ff88707c9",
+      "to": "artifact:.control-tower/packets/outbox/experimenter-inspect-shopping-mall-fab-20260717.json",
+      "created_at": "2026-07-17T21:01:05Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/experimenter-inspect-shopping-mall-fab-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:175d4ba7-7134-4ee7-94f6-449ff88707c9:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:175d4ba7-7134-4ee7-94f6-449ff88707c9",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-17T21:01:05Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/experimenter-inspect-shopping-mall-fab-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:53de1774-b863-4111-8b58-651470f10b4a:control-tower-packets-inbox-builder-14d019fe-ab94-436c-ac3b-7a082b2d0adf-result-json",
+      "type": "references",
+      "from": "packet:53de1774-b863-4111-8b58-651470f10b4a",
+      "to": "artifact:.control-tower/packets/inbox/builder-14d019fe-ab94-436c-ac3b-7a082b2d0adf-result.json",
+      "created_at": "2026-07-17T21:08:24Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-14d019fe-ab94-436c-ac3b-7a082b2d0adf-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_53de1774-b863-4111-8b58-651470f10b4a_0_shopping-mall-scene-is-a-local-licensed-fab-ledger-alias-for-game-shopping-mall-scene-maps-shopping-mall-and-should-use-map-path-semantics:control-tower-packets-inbox-builder-14d019fe-ab94-436c-ac3b-7a082b2d0adf-result-json",
+      "type": "references",
+      "from": "dec_inferred_53de1774-b863-4111-8b58-651470f10b4a_0_shopping-mall-scene-is-a-local-licensed-fab-ledger-alias-for-game-shopping-mall-scene-maps-shopping-mall-and-should-use-map-path-semantics",
+      "to": "artifact:.control-tower/packets/inbox/builder-14d019fe-ab94-436c-ac3b-7a082b2d0adf-result.json",
+      "created_at": "2026-07-17T21:08:49Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-14d019fe-ab94-436c-ac3b-7a082b2d0adf-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_53de1774-b863-4111-8b58-651470f10b4a_0_shopping-mall-scene-is-a-local-licensed-fab-ledger-alias-for-game-shopping-mall-scene-maps-shopping-mall-and-should-use-map-path-semantics:packet-53de1774-b863-4111-8b58-651470f10b4a",
+      "type": "references",
+      "from": "dec_inferred_53de1774-b863-4111-8b58-651470f10b4a_0_shopping-mall-scene-is-a-local-licensed-fab-ledger-alias-for-game-shopping-mall-scene-maps-shopping-mall-and-should-use-map-path-semantics",
+      "to": "packet:53de1774-b863-4111-8b58-651470f10b4a",
+      "created_at": "2026-07-17T21:08:49Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-14d019fe-ab94-436c-ac3b-7a082b2d0adf-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_53de1774-b863-4111-8b58-651470f10b4a_1_cpp-unreal-projects-spearsim-content-shopping-mall-scene-is-intentionally-ignored-to-prevent-licensed-fab-payload-staging:control-tower-packets-inbox-builder-14d019fe-ab94-436c-ac3b-7a082b2d0adf-result-json",
+      "type": "references",
+      "from": "dec_inferred_53de1774-b863-4111-8b58-651470f10b4a_1_cpp-unreal-projects-spearsim-content-shopping-mall-scene-is-intentionally-ignored-to-prevent-licensed-fab-payload-staging",
+      "to": "artifact:.control-tower/packets/inbox/builder-14d019fe-ab94-436c-ac3b-7a082b2d0adf-result.json",
+      "created_at": "2026-07-17T21:08:49Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-14d019fe-ab94-436c-ac3b-7a082b2d0adf-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_53de1774-b863-4111-8b58-651470f10b4a_1_cpp-unreal-projects-spearsim-content-shopping-mall-scene-is-intentionally-ignored-to-prevent-licensed-fab-payload-staging:packet-53de1774-b863-4111-8b58-651470f10b4a",
+      "type": "references",
+      "from": "dec_inferred_53de1774-b863-4111-8b58-651470f10b4a_1_cpp-unreal-projects-spearsim-content-shopping-mall-scene-is-intentionally-ignored-to-prevent-licensed-fab-payload-staging",
+      "to": "packet:53de1774-b863-4111-8b58-651470f10b4a",
+      "created_at": "2026-07-17T21:08:49Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-14d019fe-ab94-436c-ac3b-7a082b2d0adf-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:14d019fe-ab94-436c-ac3b-7a082b2d0adf:control-tower-packets-outbox-builder-integrate-shopping-mall-fab-20260717-json",
+      "type": "references",
+      "from": "packet:14d019fe-ab94-436c-ac3b-7a082b2d0adf",
+      "to": "artifact:.control-tower/packets/outbox/builder-integrate-shopping-mall-fab-20260717.json",
+      "created_at": "2026-07-17T21:06:41Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/builder-integrate-shopping-mall-fab-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:14d019fe-ab94-436c-ac3b-7a082b2d0adf:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:14d019fe-ab94-436c-ac3b-7a082b2d0adf",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-17T21:06:41Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/builder-integrate-shopping-mall-fab-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:b0ca9768-2f9b-4a68-96ed-1c5da3a35e1d:control-tower-packets-inbox-inspector-0f71f1dc-fe8c-49fa-a360-c01444d72ca7-result-json",
+      "type": "references",
+      "from": "packet:b0ca9768-2f9b-4a68-96ed-1c5da3a35e1d",
+      "to": "artifact:.control-tower/packets/inbox/inspector-0f71f1dc-fe8c-49fa-a360-c01444d72ca7-result.json",
+      "created_at": "2026-07-17T21:10:25Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-0f71f1dc-fe8c-49fa-a360-c01444d72ca7-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:0f71f1dc-fe8c-49fa-a360-c01444d72ca7:control-tower-packets-outbox-inspector-review-shopping-mall-integration-20260717-json",
+      "type": "references",
+      "from": "packet:0f71f1dc-fe8c-49fa-a360-c01444d72ca7",
+      "to": "artifact:.control-tower/packets/outbox/inspector-review-shopping-mall-integration-20260717.json",
+      "created_at": "2026-07-17T21:09:20Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/inspector-review-shopping-mall-integration-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:0f71f1dc-fe8c-49fa-a360-c01444d72ca7:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:0f71f1dc-fe8c-49fa-a360-c01444d72ca7",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-17T21:09:20Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/inspector-review-shopping-mall-integration-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:00782820-ebf6-4340-afe9-a34c292f596e:control-tower-packets-outbox-scribe-docs-followup-builder-20260717t210856z-json",
+      "type": "references",
+      "from": "packet:00782820-ebf6-4340-afe9-a34c292f596e",
+      "to": "artifact:.control-tower/packets/outbox/scribe-docs-followup-builder-20260717T210856Z.json",
+      "created_at": "2026-07-17T21:08:56Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-builder-20260717T210856Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:00782820-ebf6-4340-afe9-a34c292f596e:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:00782820-ebf6-4340-afe9-a34c292f596e",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-17T21:08:56Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-builder-20260717T210856Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:8f73cfc6-22df-4b33-a03f-2acb0e8f2e6f:control-tower-packets-inbox-experimenter-9cd98199-67fa-443d-91b8-4cc8388cbdbb-result-json",
+      "type": "references",
+      "from": "packet:8f73cfc6-22df-4b33-a03f-2acb0e8f2e6f",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-9cd98199-67fa-443d-91b8-4cc8388cbdbb-result.json",
+      "created_at": "2026-07-17T21:25:30Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-9cd98199-67fa-443d-91b8-4cc8388cbdbb-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_8f73cfc6-22df-4b33-a03f-2acb0e8f2e6f_0_shopping-mall-scene-cook-package-succeeded-on-2026-07-17-for-game-shopping-mall-scene-maps-shopping-mall-staged-archive-pak-sha256-32830db4390d33e80565d3b787f2b6d6709d70f30b843a9fe9d684ee9d233b1a-size-4742170278-bytes-local-only-licensed-fab-evidence:control-tower-packets-inbox-experimenter-9cd98199-67fa-443d-91b8-4cc8388cbdbb-result-json",
+      "type": "references",
+      "from": "dec_inferred_8f73cfc6-22df-4b33-a03f-2acb0e8f2e6f_0_shopping-mall-scene-cook-package-succeeded-on-2026-07-17-for-game-shopping-mall-scene-maps-shopping-mall-staged-archive-pak-sha256-32830db4390d33e80565d3b787f2b6d6709d70f30b843a9fe9d684ee9d233b1a-size-4742170278-bytes-local-only-licensed-fab-evidence",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-9cd98199-67fa-443d-91b8-4cc8388cbdbb-result.json",
+      "created_at": "2026-07-17T21:27:42Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-9cd98199-67fa-443d-91b8-4cc8388cbdbb-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_8f73cfc6-22df-4b33-a03f-2acb0e8f2e6f_0_shopping-mall-scene-cook-package-succeeded-on-2026-07-17-for-game-shopping-mall-scene-maps-shopping-mall-staged-archive-pak-sha256-32830db4390d33e80565d3b787f2b6d6709d70f30b843a9fe9d684ee9d233b1a-size-4742170278-bytes-local-only-licensed-fab-evidence:packet-8f73cfc6-22df-4b33-a03f-2acb0e8f2e6f",
+      "type": "references",
+      "from": "dec_inferred_8f73cfc6-22df-4b33-a03f-2acb0e8f2e6f_0_shopping-mall-scene-cook-package-succeeded-on-2026-07-17-for-game-shopping-mall-scene-maps-shopping-mall-staged-archive-pak-sha256-32830db4390d33e80565d3b787f2b6d6709d70f30b843a9fe9d684ee9d233b1a-size-4742170278-bytes-local-only-licensed-fab-evidence",
+      "to": "packet:8f73cfc6-22df-4b33-a03f-2acb0e8f2e6f",
+      "created_at": "2026-07-17T21:27:42Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-9cd98199-67fa-443d-91b8-4cc8388cbdbb-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_8f73cfc6-22df-4b33-a03f-2acb0e8f2e6f_1_shopping-mall-scene-runtime-smoke-was-blocked-on-2026-07-17-by-pre-existing-unrealeditor-spearsim-pid-1022526-rerun-live-smoke-after-that-process-is-closed:control-tower-packets-inbox-experimenter-9cd98199-67fa-443d-91b8-4cc8388cbdbb-result-json",
+      "type": "references",
+      "from": "dec_inferred_8f73cfc6-22df-4b33-a03f-2acb0e8f2e6f_1_shopping-mall-scene-runtime-smoke-was-blocked-on-2026-07-17-by-pre-existing-unrealeditor-spearsim-pid-1022526-rerun-live-smoke-after-that-process-is-closed",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-9cd98199-67fa-443d-91b8-4cc8388cbdbb-result.json",
+      "created_at": "2026-07-17T21:27:42Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-9cd98199-67fa-443d-91b8-4cc8388cbdbb-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_8f73cfc6-22df-4b33-a03f-2acb0e8f2e6f_1_shopping-mall-scene-runtime-smoke-was-blocked-on-2026-07-17-by-pre-existing-unrealeditor-spearsim-pid-1022526-rerun-live-smoke-after-that-process-is-closed:packet-8f73cfc6-22df-4b33-a03f-2acb0e8f2e6f",
+      "type": "references",
+      "from": "dec_inferred_8f73cfc6-22df-4b33-a03f-2acb0e8f2e6f_1_shopping-mall-scene-runtime-smoke-was-blocked-on-2026-07-17-by-pre-existing-unrealeditor-spearsim-pid-1022526-rerun-live-smoke-after-that-process-is-closed",
+      "to": "packet:8f73cfc6-22df-4b33-a03f-2acb0e8f2e6f",
+      "created_at": "2026-07-17T21:27:42Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-9cd98199-67fa-443d-91b8-4cc8388cbdbb-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:9cd98199-67fa-443d-91b8-4cc8388cbdbb:control-tower-packets-outbox-experimenter-validate-shopping-mall-fab-20260717-json",
+      "type": "references",
+      "from": "packet:9cd98199-67fa-443d-91b8-4cc8388cbdbb",
+      "to": "artifact:.control-tower/packets/outbox/experimenter-validate-shopping-mall-fab-20260717.json",
+      "created_at": "2026-07-17T21:12:06Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/experimenter-validate-shopping-mall-fab-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:9cd98199-67fa-443d-91b8-4cc8388cbdbb:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:9cd98199-67fa-443d-91b8-4cc8388cbdbb",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-17T21:12:06Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/experimenter-validate-shopping-mall-fab-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:ab726c94-9b62-412d-a556-34c11f11d09c:control-tower-packets-outbox-scribe-docs-followup-inspector-20260717t211124z-json",
+      "type": "references",
+      "from": "packet:ab726c94-9b62-412d-a556-34c11f11d09c",
+      "to": "artifact:.control-tower/packets/outbox/scribe-docs-followup-inspector-20260717T211124Z.json",
+      "created_at": "2026-07-17T21:11:24Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-inspector-20260717T211124Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:ab726c94-9b62-412d-a556-34c11f11d09c:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:ab726c94-9b62-412d-a556-34c11f11d09c",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-17T21:11:24Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-inspector-20260717T211124Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:scribe-shopping-mall-fab-status-20260717-result:control-tower-packets-inbox-scribe-c3797376-4cae-4356-9dd1-00d76ca5fd61-result-json",
+      "type": "references",
+      "from": "packet:scribe-shopping-mall-fab-status-20260717-result",
+      "to": "artifact:.control-tower/packets/inbox/scribe-c3797376-4cae-4356-9dd1-00d76ca5fd61-result.json",
+      "created_at": "2026-07-17T21:32:10Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-c3797376-4cae-4356-9dd1-00d76ca5fd61-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scribe-shopping-mall-fab-status-20260717-result_0_shopping-mall-scene-actual-content-path-is-cpp-unreal-projects-spearsim-content-shopping-mall-scene-and-launcher-alias-maps-to-game-shopping-mall-scene-maps-shopping-mall-with-map-path-semantics:control-tower-packets-inbox-scribe-c3797376-4cae-4356-9dd1-00d76ca5fd61-result-json",
+      "type": "references",
+      "from": "dec_inferred_scribe-shopping-mall-fab-status-20260717-result_0_shopping-mall-scene-actual-content-path-is-cpp-unreal-projects-spearsim-content-shopping-mall-scene-and-launcher-alias-maps-to-game-shopping-mall-scene-maps-shopping-mall-with-map-path-semantics",
+      "to": "artifact:.control-tower/packets/inbox/scribe-c3797376-4cae-4356-9dd1-00d76ca5fd61-result.json",
+      "created_at": "2026-07-17T21:32:36Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-c3797376-4cae-4356-9dd1-00d76ca5fd61-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scribe-shopping-mall-fab-status-20260717-result_0_shopping-mall-scene-actual-content-path-is-cpp-unreal-projects-spearsim-content-shopping-mall-scene-and-launcher-alias-maps-to-game-shopping-mall-scene-maps-shopping-mall-with-map-path-semantics:packet-scribe-shopping-mall-fab-status-20260717-result",
+      "type": "references",
+      "from": "dec_inferred_scribe-shopping-mall-fab-status-20260717-result_0_shopping-mall-scene-actual-content-path-is-cpp-unreal-projects-spearsim-content-shopping-mall-scene-and-launcher-alias-maps-to-game-shopping-mall-scene-maps-shopping-mall-with-map-path-semantics",
+      "to": "packet:scribe-shopping-mall-fab-status-20260717-result",
+      "created_at": "2026-07-17T21:32:36Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-c3797376-4cae-4356-9dd1-00d76ca5fd61-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scribe-shopping-mall-fab-status-20260717-result_1_shopping-mall-scene-payload-remains-ignored-untracked-and-must-not-be-staged-committed-published-renamed-moved-or-deleted-by-broad-cleanup:control-tower-packets-inbox-scribe-c3797376-4cae-4356-9dd1-00d76ca5fd61-result-json",
+      "type": "references",
+      "from": "dec_inferred_scribe-shopping-mall-fab-status-20260717-result_1_shopping-mall-scene-payload-remains-ignored-untracked-and-must-not-be-staged-committed-published-renamed-moved-or-deleted-by-broad-cleanup",
+      "to": "artifact:.control-tower/packets/inbox/scribe-c3797376-4cae-4356-9dd1-00d76ca5fd61-result.json",
+      "created_at": "2026-07-17T21:32:36Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-c3797376-4cae-4356-9dd1-00d76ca5fd61-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scribe-shopping-mall-fab-status-20260717-result_1_shopping-mall-scene-payload-remains-ignored-untracked-and-must-not-be-staged-committed-published-renamed-moved-or-deleted-by-broad-cleanup:packet-scribe-shopping-mall-fab-status-20260717-result",
+      "type": "references",
+      "from": "dec_inferred_scribe-shopping-mall-fab-status-20260717-result_1_shopping-mall-scene-payload-remains-ignored-untracked-and-must-not-be-staged-committed-published-renamed-moved-or-deleted-by-broad-cleanup",
+      "to": "packet:scribe-shopping-mall-fab-status-20260717-result",
+      "created_at": "2026-07-17T21:32:36Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-c3797376-4cae-4356-9dd1-00d76ca5fd61-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scribe-shopping-mall-fab-status-20260717-result_2_shopping-mall-scene-cook-package-succeeded-on-2026-07-17-staged-archive-pak-sha256-32830db4390d33e80565d3b787f2b6d6709d70f30b843a9fe9d684ee9d233b1a-size-4742170278-bytes-and-inventory-includes-shopping-mall-map-plus-built-data:control-tower-packets-inbox-scribe-c3797376-4cae-4356-9dd1-00d76ca5fd61-result-json",
+      "type": "references",
+      "from": "dec_inferred_scribe-shopping-mall-fab-status-20260717-result_2_shopping-mall-scene-cook-package-succeeded-on-2026-07-17-staged-archive-pak-sha256-32830db4390d33e80565d3b787f2b6d6709d70f30b843a9fe9d684ee9d233b1a-size-4742170278-bytes-and-inventory-includes-shopping-mall-map-plus-built-data",
+      "to": "artifact:.control-tower/packets/inbox/scribe-c3797376-4cae-4356-9dd1-00d76ca5fd61-result.json",
+      "created_at": "2026-07-17T21:32:36Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-c3797376-4cae-4356-9dd1-00d76ca5fd61-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scribe-shopping-mall-fab-status-20260717-result_2_shopping-mall-scene-cook-package-succeeded-on-2026-07-17-staged-archive-pak-sha256-32830db4390d33e80565d3b787f2b6d6709d70f30b843a9fe9d684ee9d233b1a-size-4742170278-bytes-and-inventory-includes-shopping-mall-map-plus-built-data:packet-scribe-shopping-mall-fab-status-20260717-result",
+      "type": "references",
+      "from": "dec_inferred_scribe-shopping-mall-fab-status-20260717-result_2_shopping-mall-scene-cook-package-succeeded-on-2026-07-17-staged-archive-pak-sha256-32830db4390d33e80565d3b787f2b6d6709d70f30b843a9fe9d684ee9d233b1a-size-4742170278-bytes-and-inventory-includes-shopping-mall-map-plus-built-data",
+      "to": "packet:scribe-shopping-mall-fab-status-20260717-result",
+      "created_at": "2026-07-17T21:32:36Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-c3797376-4cae-4356-9dd1-00d76ca5fd61-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scribe-shopping-mall-fab-status-20260717-result_3_shopping-mall-scene-runtime-smoke-is-blocked-not-passed-by-pre-existing-unrealeditor-spearsim-pid-1022526-rerun-live-smoke-after-closing-it:control-tower-packets-inbox-scribe-c3797376-4cae-4356-9dd1-00d76ca5fd61-result-json",
+      "type": "references",
+      "from": "dec_inferred_scribe-shopping-mall-fab-status-20260717-result_3_shopping-mall-scene-runtime-smoke-is-blocked-not-passed-by-pre-existing-unrealeditor-spearsim-pid-1022526-rerun-live-smoke-after-closing-it",
+      "to": "artifact:.control-tower/packets/inbox/scribe-c3797376-4cae-4356-9dd1-00d76ca5fd61-result.json",
+      "created_at": "2026-07-17T21:32:36Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-c3797376-4cae-4356-9dd1-00d76ca5fd61-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scribe-shopping-mall-fab-status-20260717-result_3_shopping-mall-scene-runtime-smoke-is-blocked-not-passed-by-pre-existing-unrealeditor-spearsim-pid-1022526-rerun-live-smoke-after-closing-it:packet-scribe-shopping-mall-fab-status-20260717-result",
+      "type": "references",
+      "from": "dec_inferred_scribe-shopping-mall-fab-status-20260717-result_3_shopping-mall-scene-runtime-smoke-is-blocked-not-passed-by-pre-existing-unrealeditor-spearsim-pid-1022526-rerun-live-smoke-after-closing-it",
+      "to": "packet:scribe-shopping-mall-fab-status-20260717-result",
+      "created_at": "2026-07-17T21:32:36Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-c3797376-4cae-4356-9dd1-00d76ca5fd61-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scribe-shopping-mall-fab-status-20260717-result_4_generated-paks-and-inventories-from-the-2026-07-17-shopping-mall-scene-cook-are-local-only-licensed-fab-evidence-and-must-not-be-published-as-clean-public-package-evidence:control-tower-packets-inbox-scribe-c3797376-4cae-4356-9dd1-00d76ca5fd61-result-json",
+      "type": "references",
+      "from": "dec_inferred_scribe-shopping-mall-fab-status-20260717-result_4_generated-paks-and-inventories-from-the-2026-07-17-shopping-mall-scene-cook-are-local-only-licensed-fab-evidence-and-must-not-be-published-as-clean-public-package-evidence",
+      "to": "artifact:.control-tower/packets/inbox/scribe-c3797376-4cae-4356-9dd1-00d76ca5fd61-result.json",
+      "created_at": "2026-07-17T21:32:36Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-c3797376-4cae-4356-9dd1-00d76ca5fd61-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scribe-shopping-mall-fab-status-20260717-result_4_generated-paks-and-inventories-from-the-2026-07-17-shopping-mall-scene-cook-are-local-only-licensed-fab-evidence-and-must-not-be-published-as-clean-public-package-evidence:packet-scribe-shopping-mall-fab-status-20260717-result",
+      "type": "references",
+      "from": "dec_inferred_scribe-shopping-mall-fab-status-20260717-result_4_generated-paks-and-inventories-from-the-2026-07-17-shopping-mall-scene-cook-are-local-only-licensed-fab-evidence-and-must-not-be-published-as-clean-public-package-evidence",
+      "to": "packet:scribe-shopping-mall-fab-status-20260717-result",
+      "created_at": "2026-07-17T21:32:36Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-c3797376-4cae-4356-9dd1-00d76ca5fd61-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:c3797376-4cae-4356-9dd1-00d76ca5fd61:control-tower-packets-outbox-scribe-shopping-mall-fab-status-20260717-json",
+      "type": "references",
+      "from": "packet:c3797376-4cae-4356-9dd1-00d76ca5fd61",
+      "to": "artifact:.control-tower/packets/outbox/scribe-shopping-mall-fab-status-20260717.json",
+      "created_at": "2026-07-17T21:28:14Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-shopping-mall-fab-status-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:c3797376-4cae-4356-9dd1-00d76ca5fd61:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:c3797376-4cae-4356-9dd1-00d76ca5fd61",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-17T21:28:14Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-shopping-mall-fab-status-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:git-master-result-7978c644-fefa-4ad0-9b34-5b890fcb6883:control-tower-packets-inbox-git-master-7978c644-fefa-4ad0-9b34-5b890fcb6883-result-json",
+      "type": "references",
+      "from": "packet:git-master-result-7978c644-fefa-4ad0-9b34-5b890fcb6883",
+      "to": "artifact:.control-tower/packets/inbox/git-master-7978c644-fefa-4ad0-9b34-5b890fcb6883-result.json",
+      "created_at": "2026-07-17T21:34:01Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/git-master-7978c644-fefa-4ad0-9b34-5b890fcb6883-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:7978c644-fefa-4ad0-9b34-5b890fcb6883:control-tower-packets-outbox-git-master-status-shopping-mall-20260717-json",
+      "type": "references",
+      "from": "packet:7978c644-fefa-4ad0-9b34-5b890fcb6883",
+      "to": "artifact:.control-tower/packets/outbox/git-master-status-shopping-mall-20260717.json",
+      "created_at": "2026-07-17T21:33:16Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/git-master-status-shopping-mall-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:7978c644-fefa-4ad0-9b34-5b890fcb6883:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:7978c644-fefa-4ad0-9b34-5b890fcb6883",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-17T21:33:16Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/git-master-status-shopping-mall-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:scout-e55ea615-beacon-fov-ownership-result:control-tower-packets-inbox-scout-e55ea615-43f2-441c-8016-55beb1a25e6d-result-json",
+      "type": "references",
+      "from": "packet:scout-e55ea615-beacon-fov-ownership-result",
+      "to": "artifact:.control-tower/packets/inbox/scout-e55ea615-43f2-441c-8016-55beb1a25e6d-result.json",
+      "created_at": "2026-07-18T00:18:00Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-e55ea615-43f2-441c-8016-55beb1a25e6d-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scout-e55ea615-beacon-fov-ownership-result_0_beacon-ownership-tools-spear-run-expands-beacon-to-realistic-live-flashlight-args-and-examples-flashlight-run-py-spawns-debug-cameraflashlight-from-examples-flashlight-flashlight-profiles-json:control-tower-packets-inbox-scout-e55ea615-43f2-441c-8016-55beb1a25e6d-result-json",
+      "type": "references",
+      "from": "dec_inferred_scout-e55ea615-beacon-fov-ownership-result_0_beacon-ownership-tools-spear-run-expands-beacon-to-realistic-live-flashlight-args-and-examples-flashlight-run-py-spawns-debug-cameraflashlight-from-examples-flashlight-flashlight-profiles-json",
+      "to": "artifact:.control-tower/packets/inbox/scout-e55ea615-43f2-441c-8016-55beb1a25e6d-result.json",
+      "created_at": "2026-07-18T00:09:38Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-e55ea615-43f2-441c-8016-55beb1a25e6d-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scout-e55ea615-beacon-fov-ownership-result_0_beacon-ownership-tools-spear-run-expands-beacon-to-realistic-live-flashlight-args-and-examples-flashlight-run-py-spawns-debug-cameraflashlight-from-examples-flashlight-flashlight-profiles-json:packet-scout-e55ea615-beacon-fov-ownership-result",
+      "type": "references",
+      "from": "dec_inferred_scout-e55ea615-beacon-fov-ownership-result_0_beacon-ownership-tools-spear-run-expands-beacon-to-realistic-live-flashlight-args-and-examples-flashlight-run-py-spawns-debug-cameraflashlight-from-examples-flashlight-flashlight-profiles-json",
+      "to": "packet:scout-e55ea615-beacon-fov-ownership-result",
+      "created_at": "2026-07-18T00:09:38Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-e55ea615-43f2-441c-8016-55beb1a25e6d-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scout-e55ea615-beacon-fov-ownership-result_1_camera-fov-ownership-live-viewport-fov-is-controlled-by-examples-flashlight-run-py-camera-hfov-camera-vfov-and-playercameramanager-sensor-fovangle-is-applied-centrally-in-python-spear-services-rendering-service-py-from-viewport-desc-fov-degrees:control-tower-packets-inbox-scout-e55ea615-43f2-441c-8016-55beb1a25e6d-result-json",
+      "type": "references",
+      "from": "dec_inferred_scout-e55ea615-beacon-fov-ownership-result_1_camera-fov-ownership-live-viewport-fov-is-controlled-by-examples-flashlight-run-py-camera-hfov-camera-vfov-and-playercameramanager-sensor-fovangle-is-applied-centrally-in-python-spear-services-rendering-service-py-from-viewport-desc-fov-degrees",
+      "to": "artifact:.control-tower/packets/inbox/scout-e55ea615-43f2-441c-8016-55beb1a25e6d-result.json",
+      "created_at": "2026-07-18T00:09:38Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-e55ea615-43f2-441c-8016-55beb1a25e6d-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scout-e55ea615-beacon-fov-ownership-result_1_camera-fov-ownership-live-viewport-fov-is-controlled-by-examples-flashlight-run-py-camera-hfov-camera-vfov-and-playercameramanager-sensor-fovangle-is-applied-centrally-in-python-spear-services-rendering-service-py-from-viewport-desc-fov-degrees:packet-scout-e55ea615-beacon-fov-ownership-result",
+      "type": "references",
+      "from": "dec_inferred_scout-e55ea615-beacon-fov-ownership-result_1_camera-fov-ownership-live-viewport-fov-is-controlled-by-examples-flashlight-run-py-camera-hfov-camera-vfov-and-playercameramanager-sensor-fovangle-is-applied-centrally-in-python-spear-services-rendering-service-py-from-viewport-desc-fov-degrees",
+      "to": "packet:scout-e55ea615-beacon-fov-ownership-result",
+      "created_at": "2026-07-18T00:09:38Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-e55ea615-43f2-441c-8016-55beb1a25e6d-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scout-e55ea615-beacon-fov-ownership-result_2_orbit-fov-ownership-examples-flashlight-run-orbit-collection-py-fov-degrees-default-is-80-0-and-saved-orbit-spec-fov-degrees-is-used-unless-the-cli-flag-is-explicitly-supplied:control-tower-packets-inbox-scout-e55ea615-43f2-441c-8016-55beb1a25e6d-result-json",
+      "type": "references",
+      "from": "dec_inferred_scout-e55ea615-beacon-fov-ownership-result_2_orbit-fov-ownership-examples-flashlight-run-orbit-collection-py-fov-degrees-default-is-80-0-and-saved-orbit-spec-fov-degrees-is-used-unless-the-cli-flag-is-explicitly-supplied",
+      "to": "artifact:.control-tower/packets/inbox/scout-e55ea615-43f2-441c-8016-55beb1a25e6d-result.json",
+      "created_at": "2026-07-18T00:09:38Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-e55ea615-43f2-441c-8016-55beb1a25e6d-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scout-e55ea615-beacon-fov-ownership-result_2_orbit-fov-ownership-examples-flashlight-run-orbit-collection-py-fov-degrees-default-is-80-0-and-saved-orbit-spec-fov-degrees-is-used-unless-the-cli-flag-is-explicitly-supplied:packet-scout-e55ea615-beacon-fov-ownership-result",
+      "type": "references",
+      "from": "dec_inferred_scout-e55ea615-beacon-fov-ownership-result_2_orbit-fov-ownership-examples-flashlight-run-orbit-collection-py-fov-degrees-default-is-80-0-and-saved-orbit-spec-fov-degrees-is-used-unless-the-cli-flag-is-explicitly-supplied",
+      "to": "packet:scout-e55ea615-beacon-fov-ownership-result",
+      "created_at": "2026-07-18T00:09:38Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-e55ea615-43f2-441c-8016-55beb1a25e6d-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:e55ea615-43f2-441c-8016-55beb1a25e6d:control-tower-packets-outbox-scout-beacon-fov-ownership-20260717-json",
+      "type": "references",
+      "from": "packet:e55ea615-43f2-441c-8016-55beb1a25e6d",
+      "to": "artifact:.control-tower/packets/outbox/scout-beacon-fov-ownership-20260717.json",
+      "created_at": "2026-07-18T00:05:23Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scout-beacon-fov-ownership-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:e55ea615-43f2-441c-8016-55beb1a25e6d:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:e55ea615-43f2-441c-8016-55beb1a25e6d",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T00:05:23Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scout-beacon-fov-ownership-20260717.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:aa37a2b3-c3bf-46a3-9113-d9fa515f5aa5:control-tower-packets-outbox-scribe-docs-followup-git-master-20260717t213439z-json",
+      "type": "references",
+      "from": "packet:aa37a2b3-c3bf-46a3-9113-d9fa515f5aa5",
+      "to": "artifact:.control-tower/packets/outbox/scribe-docs-followup-git-master-20260717T213439Z.json",
+      "created_at": "2026-07-17T21:34:39Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-git-master-20260717T213439Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:aa37a2b3-c3bf-46a3-9113-d9fa515f5aa5:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:aa37a2b3-c3bf-46a3-9113-d9fa515f5aa5",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-17T21:34:39Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-git-master-20260717T213439Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:a72e3433-6dcc-4549-b05a-72d718484b97-result:control-tower-packets-inbox-scout-a72e3433-6dcc-4549-b05a-72d718484b97-result-json",
+      "type": "references",
+      "from": "packet:a72e3433-6dcc-4549-b05a-72d718484b97-result",
+      "to": "artifact:.control-tower/packets/inbox/scout-a72e3433-6dcc-4549-b05a-72d718484b97-result.json",
+      "created_at": "2026-07-18T00:32:00Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-a72e3433-6dcc-4549-b05a-72d718484b97-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_a72e3433-6dcc-4549-b05a-72d718484b97-result_0_spear-flashlight-inner-cone-angle-and-outer-cone-angle-are-passed-unchanged-to-unreal-uspotlightcomponent-and-should-be-treated-as-half-angles-angular-radii-in-degrees-full-cone-fov-is-approximately-2x-the-cli-value:control-tower-packets-inbox-scout-a72e3433-6dcc-4549-b05a-72d718484b97-result-json",
+      "type": "references",
+      "from": "dec_inferred_a72e3433-6dcc-4549-b05a-72d718484b97-result_0_spear-flashlight-inner-cone-angle-and-outer-cone-angle-are-passed-unchanged-to-unreal-uspotlightcomponent-and-should-be-treated-as-half-angles-angular-radii-in-degrees-full-cone-fov-is-approximately-2x-the-cli-value",
+      "to": "artifact:.control-tower/packets/inbox/scout-a72e3433-6dcc-4549-b05a-72d718484b97-result.json",
+      "created_at": "2026-07-18T00:25:52Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-a72e3433-6dcc-4549-b05a-72d718484b97-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_a72e3433-6dcc-4549-b05a-72d718484b97-result_0_spear-flashlight-inner-cone-angle-and-outer-cone-angle-are-passed-unchanged-to-unreal-uspotlightcomponent-and-should-be-treated-as-half-angles-angular-radii-in-degrees-full-cone-fov-is-approximately-2x-the-cli-value:packet-a72e3433-6dcc-4549-b05a-72d718484b97-result",
+      "type": "references",
+      "from": "dec_inferred_a72e3433-6dcc-4549-b05a-72d718484b97-result_0_spear-flashlight-inner-cone-angle-and-outer-cone-angle-are-passed-unchanged-to-unreal-uspotlightcomponent-and-should-be-treated-as-half-angles-angular-radii-in-degrees-full-cone-fov-is-approximately-2x-the-cli-value",
+      "to": "packet:a72e3433-6dcc-4549-b05a-72d718484b97-result",
+      "created_at": "2026-07-18T00:25:52Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-a72e3433-6dcc-4549-b05a-72d718484b97-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:a72e3433-6dcc-4549-b05a-72d718484b97:control-tower-packets-outbox-20260718t002310z-scout-verify-beacon-spotlight-cone-angle-semantics-json",
+      "type": "references",
+      "from": "packet:a72e3433-6dcc-4549-b05a-72d718484b97",
+      "to": "artifact:.control-tower/packets/outbox/20260718T002310Z-scout-verify-beacon-spotlight-cone-angle-semantics.json",
+      "created_at": "2026-07-18T00:23:10Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T002310Z-scout-verify-beacon-spotlight-cone-angle-semantics.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:a72e3433-6dcc-4549-b05a-72d718484b97:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:a72e3433-6dcc-4549-b05a-72d718484b97",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T00:23:10Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T002310Z-scout-verify-beacon-spotlight-cone-angle-semantics.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:c08d0ad6-b04b-445a-80dd-47a1a5bded48:control-tower-packets-inbox-scout-ea39186b-43be-4f1e-8c69-12085aad5a39-result-json",
+      "type": "references",
+      "from": "packet:c08d0ad6-b04b-445a-80dd-47a1a5bded48",
+      "to": "artifact:.control-tower/packets/inbox/scout-ea39186b-43be-4f1e-8c69-12085aad5a39-result.json",
+      "created_at": "2026-07-18T01:18:00Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-ea39186b-43be-4f1e-8c69-12085aad5a39-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_c08d0ad6-b04b-445a-80dd-47a1a5bded48_0_live-beacon-flashlight-intensity-is-passed-directly-to-uspotlightcomponent-setintensity-realistic-profiles-enable-inverse-square-falloff-and-use-800-1600-lumen-style-values-but-range-is-clamped-by-attenuation-radius-600-ue-units-so-brighter-intensity-alone-does-not-extend-visible-range:control-tower-packets-inbox-scout-ea39186b-43be-4f1e-8c69-12085aad5a39-result-json",
+      "type": "references",
+      "from": "dec_inferred_c08d0ad6-b04b-445a-80dd-47a1a5bded48_0_live-beacon-flashlight-intensity-is-passed-directly-to-uspotlightcomponent-setintensity-realistic-profiles-enable-inverse-square-falloff-and-use-800-1600-lumen-style-values-but-range-is-clamped-by-attenuation-radius-600-ue-units-so-brighter-intensity-alone-does-not-extend-visible-range",
+      "to": "artifact:.control-tower/packets/inbox/scout-ea39186b-43be-4f1e-8c69-12085aad5a39-result.json",
+      "created_at": "2026-07-18T01:06:09Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-ea39186b-43be-4f1e-8c69-12085aad5a39-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_c08d0ad6-b04b-445a-80dd-47a1a5bded48_0_live-beacon-flashlight-intensity-is-passed-directly-to-uspotlightcomponent-setintensity-realistic-profiles-enable-inverse-square-falloff-and-use-800-1600-lumen-style-values-but-range-is-clamped-by-attenuation-radius-600-ue-units-so-brighter-intensity-alone-does-not-extend-visible-range:packet-c08d0ad6-b04b-445a-80dd-47a1a5bded48",
+      "type": "references",
+      "from": "dec_inferred_c08d0ad6-b04b-445a-80dd-47a1a5bded48_0_live-beacon-flashlight-intensity-is-passed-directly-to-uspotlightcomponent-setintensity-realistic-profiles-enable-inverse-square-falloff-and-use-800-1600-lumen-style-values-but-range-is-clamped-by-attenuation-radius-600-ue-units-so-brighter-intensity-alone-does-not-extend-visible-range",
+      "to": "packet:c08d0ad6-b04b-445a-80dd-47a1a5bded48",
+      "created_at": "2026-07-18T01:06:09Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-ea39186b-43be-4f1e-8c69-12085aad5a39-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:ea39186b-43be-4f1e-8c69-12085aad5a39:control-tower-packets-outbox-20260718t010342z-scout-verify-flashlight-intensity-units-and-range-behavior-json",
+      "type": "references",
+      "from": "packet:ea39186b-43be-4f1e-8c69-12085aad5a39",
+      "to": "artifact:.control-tower/packets/outbox/20260718T010342Z-scout-verify-flashlight-intensity-units-and-range-behavior.json",
+      "created_at": "2026-07-18T01:03:42Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T010342Z-scout-verify-flashlight-intensity-units-and-range-behavior.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:ea39186b-43be-4f1e-8c69-12085aad5a39:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:ea39186b-43be-4f1e-8c69-12085aad5a39",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T01:03:42Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T010342Z-scout-verify-flashlight-intensity-units-and-range-behavior.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:9ddfc8ac-abcf-4ecc-84a5-cb8ad5d069ff:control-tower-packets-inbox-experimenter-2dfec149-53d3-4c64-86f1-d11b63aedbce-result-json",
+      "type": "references",
+      "from": "packet:9ddfc8ac-abcf-4ecc-84a5-cb8ad5d069ff",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-2dfec149-53d3-4c64-86f1-d11b63aedbce-result.json",
+      "created_at": "2026-07-18T01:38:24Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-2dfec149-53d3-4c64-86f1-d11b63aedbce-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_9ddfc8ac-abcf-4ecc-84a5-cb8ad5d069ff_0_external-world-store-symlink-dataspace-infinigen-worlds-infinigen-worlds-resolves-to-mnt-share-local-eph-infinigen-worlds-but-the-requested-shopping-mall-scene-public-parking-modern-industrial-studio-payload-directories-were-not-found-there-on-2026-07-18:control-tower-packets-inbox-experimenter-2dfec149-53d3-4c64-86f1-d11b63aedbce-result-json",
+      "type": "references",
+      "from": "dec_inferred_9ddfc8ac-abcf-4ecc-84a5-cb8ad5d069ff_0_external-world-store-symlink-dataspace-infinigen-worlds-infinigen-worlds-resolves-to-mnt-share-local-eph-infinigen-worlds-but-the-requested-shopping-mall-scene-public-parking-modern-industrial-studio-payload-directories-were-not-found-there-on-2026-07-18",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-2dfec149-53d3-4c64-86f1-d11b63aedbce-result.json",
+      "created_at": "2026-07-18T01:39:26Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-2dfec149-53d3-4c64-86f1-d11b63aedbce-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_9ddfc8ac-abcf-4ecc-84a5-cb8ad5d069ff_0_external-world-store-symlink-dataspace-infinigen-worlds-infinigen-worlds-resolves-to-mnt-share-local-eph-infinigen-worlds-but-the-requested-shopping-mall-scene-public-parking-modern-industrial-studio-payload-directories-were-not-found-there-on-2026-07-18:packet-9ddfc8ac-abcf-4ecc-84a5-cb8ad5d069ff",
+      "type": "references",
+      "from": "dec_inferred_9ddfc8ac-abcf-4ecc-84a5-cb8ad5d069ff_0_external-world-store-symlink-dataspace-infinigen-worlds-infinigen-worlds-resolves-to-mnt-share-local-eph-infinigen-worlds-but-the-requested-shopping-mall-scene-public-parking-modern-industrial-studio-payload-directories-were-not-found-there-on-2026-07-18",
+      "to": "packet:9ddfc8ac-abcf-4ecc-84a5-cb8ad5d069ff",
+      "created_at": "2026-07-18T01:39:26Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-2dfec149-53d3-4c64-86f1-d11b63aedbce-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_9ddfc8ac-abcf-4ecc-84a5-cb8ad5d069ff_1_public-parking-3d-model-and-modern-industrial-studio-interior-3d-model-are-present-under-spearsim-content-fab-as-untracked-local-directories-and-currently-need-gitignore-directory-rules-for-licensed-uasset-payload-coverage:control-tower-packets-inbox-experimenter-2dfec149-53d3-4c64-86f1-d11b63aedbce-result-json",
+      "type": "references",
+      "from": "dec_inferred_9ddfc8ac-abcf-4ecc-84a5-cb8ad5d069ff_1_public-parking-3d-model-and-modern-industrial-studio-interior-3d-model-are-present-under-spearsim-content-fab-as-untracked-local-directories-and-currently-need-gitignore-directory-rules-for-licensed-uasset-payload-coverage",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-2dfec149-53d3-4c64-86f1-d11b63aedbce-result.json",
+      "created_at": "2026-07-18T01:39:26Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-2dfec149-53d3-4c64-86f1-d11b63aedbce-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_9ddfc8ac-abcf-4ecc-84a5-cb8ad5d069ff_1_public-parking-3d-model-and-modern-industrial-studio-interior-3d-model-are-present-under-spearsim-content-fab-as-untracked-local-directories-and-currently-need-gitignore-directory-rules-for-licensed-uasset-payload-coverage:packet-9ddfc8ac-abcf-4ecc-84a5-cb8ad5d069ff",
+      "type": "references",
+      "from": "dec_inferred_9ddfc8ac-abcf-4ecc-84a5-cb8ad5d069ff_1_public-parking-3d-model-and-modern-industrial-studio-interior-3d-model-are-present-under-spearsim-content-fab-as-untracked-local-directories-and-currently-need-gitignore-directory-rules-for-licensed-uasset-payload-coverage",
+      "to": "packet:9ddfc8ac-abcf-4ecc-84a5-cb8ad5d069ff",
+      "created_at": "2026-07-18T01:39:26Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-2dfec149-53d3-4c64-86f1-d11b63aedbce-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:2dfec149-53d3-4c64-86f1-d11b63aedbce:control-tower-packets-outbox-20260718t013412z-experimenter-confirm-local-fab-asset-storage-and-gitignore-coverage-json",
+      "type": "references",
+      "from": "packet:2dfec149-53d3-4c64-86f1-d11b63aedbce",
+      "to": "artifact:.control-tower/packets/outbox/20260718T013412Z-experimenter-confirm-local-fab-asset-storage-and-gitignore-coverage.json",
+      "created_at": "2026-07-18T01:34:12Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T013412Z-experimenter-confirm-local-fab-asset-storage-and-gitignore-coverage.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:2dfec149-53d3-4c64-86f1-d11b63aedbce:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:2dfec149-53d3-4c64-86f1-d11b63aedbce",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T01:34:12Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T013412Z-experimenter-confirm-local-fab-asset-storage-and-gitignore-coverage.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:f61ee100-4c7e-468d-89d5-49a516a9a1f6:control-tower-packets-inbox-builder-a843d963-e7da-4914-910e-1c856829e5e2-result-json",
+      "type": "references",
+      "from": "packet:f61ee100-4c7e-468d-89d5-49a516a9a1f6",
+      "to": "artifact:.control-tower/packets/inbox/builder-a843d963-e7da-4914-910e-1c856829e5e2-result.json",
+      "created_at": "2026-07-18T01:40:54Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-a843d963-e7da-4914-910e-1c856829e5e2-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_f61ee100-4c7e-468d-89d5-49a516a9a1f6_0_local-licensed-fab-payload-directories-public-parking-3d-model-and-modern-industrial-studio-interior-3d-model-are-intentionally-ignored-in-gitignore-and-should-not-be-staged:control-tower-packets-inbox-builder-a843d963-e7da-4914-910e-1c856829e5e2-result-json",
+      "type": "references",
+      "from": "dec_inferred_f61ee100-4c7e-468d-89d5-49a516a9a1f6_0_local-licensed-fab-payload-directories-public-parking-3d-model-and-modern-industrial-studio-interior-3d-model-are-intentionally-ignored-in-gitignore-and-should-not-be-staged",
+      "to": "artifact:.control-tower/packets/inbox/builder-a843d963-e7da-4914-910e-1c856829e5e2-result.json",
+      "created_at": "2026-07-18T01:41:17Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-a843d963-e7da-4914-910e-1c856829e5e2-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_f61ee100-4c7e-468d-89d5-49a516a9a1f6_0_local-licensed-fab-payload-directories-public-parking-3d-model-and-modern-industrial-studio-interior-3d-model-are-intentionally-ignored-in-gitignore-and-should-not-be-staged:packet-f61ee100-4c7e-468d-89d5-49a516a9a1f6",
+      "type": "references",
+      "from": "dec_inferred_f61ee100-4c7e-468d-89d5-49a516a9a1f6_0_local-licensed-fab-payload-directories-public-parking-3d-model-and-modern-industrial-studio-interior-3d-model-are-intentionally-ignored-in-gitignore-and-should-not-be-staged",
+      "to": "packet:f61ee100-4c7e-468d-89d5-49a516a9a1f6",
+      "created_at": "2026-07-18T01:41:17Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-a843d963-e7da-4914-910e-1c856829e5e2-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:a843d963-e7da-4914-910e-1c856829e5e2:control-tower-packets-outbox-20260718t013956z-builder-ignore-untracked-local-fab-model-payloads-json",
+      "type": "references",
+      "from": "packet:a843d963-e7da-4914-910e-1c856829e5e2",
+      "to": "artifact:.control-tower/packets/outbox/20260718T013956Z-builder-ignore-untracked-local-fab-model-payloads.json",
+      "created_at": "2026-07-18T01:39:56Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T013956Z-builder-ignore-untracked-local-fab-model-payloads.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:a843d963-e7da-4914-910e-1c856829e5e2:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:a843d963-e7da-4914-910e-1c856829e5e2",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T01:39:56Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T013956Z-builder-ignore-untracked-local-fab-model-payloads.json"
+      ]
     }
   ]
 }

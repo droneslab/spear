@@ -1,0 +1,14 @@
+post_cook_verification_start_utc=2026-07-17T21:18:58Z
+
+## post-cook pak state
+4742170278	32830db4390d33e80565d3b787f2b6d6709d70f30b843a9fe9d684ee9d233b1a	2026-07-17 17:18:50.120627942 -0400	cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/SpearSim/Content/Paks/SpearSim-Linux.pak
+
+## post-cook package metadata
+12512	838066c2f379297cd4947e049f9f66456497507034c57fe9f31f7fd77f0fcbdc	2024-10-10 01:09:34.000000000 -0400	cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/Engine/Binaries/ThirdParty/Vulkan/Linux/VkLayer_api_dump.json
+26715	f2cee93641202203a0cb36c28eff9e754610e846afcfb8fad99e5866966ae1a6	2024-10-10 01:09:34.000000000 -0400	cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/Engine/Binaries/ThirdParty/Vulkan/Linux/VkLayer_gfxreconstruct.json
+68438	aa75eeb02b9612536e19cabac4c5de75c66550597ad0e11f2275ec7c00ea8259	2024-10-10 01:09:34.000000000 -0400	cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/Engine/Binaries/ThirdParty/Vulkan/Linux/VkLayer_khronos_profiles.json
+1860	3a0e7e6b7a495ed58212299c90488739d4e277b5a7b836c7838f9fa4d6b97ec3	2024-10-10 01:09:34.000000000 -0400	cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/Engine/Binaries/ThirdParty/Vulkan/Linux/VkLayer_khronos_synchronization2.json
+95951	c91b346b9d776022d048f0c18b154511eb814d53683213fc02aa494393b8cc1b	2024-10-10 01:09:34.000000000 -0400	cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/Engine/Binaries/ThirdParty/Vulkan/Linux/VkLayer_khronos_validation.json
+491	1ed053e40a2ba0ecdfbd6f2ae66a49b7884779491e0716954351b09d0ded3834	2026-07-17 17:18:52.825671792 -0400	cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/Manifest_DebugFiles_Linux.txt
+3175	68c4d933e7fbf9502798dd2f18ade5737aa36a0456352bd5a8e1a771e553870e	2026-07-17 17:18:52.244662377 -0400	cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/Manifest_NonUFSFiles_Linux.txt
+1929900	72366e6ca868a3503ef6ae6e3fc3408a83f6fb3d0cac6325f04dbd89ccce57e0	2026-07-17 17:18:52.304663349 -0400	cpp/unreal_projects/SpearSim/Saved/StagedBuilds/Linux/Manifest_UFSFiles_Linux.txt

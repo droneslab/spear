@@ -112,6 +112,7 @@ class SpearLauncherTests(unittest.TestCase):
                 "cafeteria_500sqft_v2_flashlight_validation_dark",
                 "infinigen_1dcacf23",
                 "infinigen_189cc130",
+                "shopping_mall_scene",
                 "infinigen_189cc130_realistic",
             },
         )
@@ -128,6 +129,7 @@ class SpearLauncherTests(unittest.TestCase):
             "infinigen_indoors_0000",
             "infinigen_1dcacf23",
             "infinigen_189cc130",
+            "shopping_mall_scene",
             "infinigen_189cc130_realistic",
         ]:
             self.assertIn(alias, aliases)
@@ -183,8 +185,19 @@ class SpearLauncherTests(unittest.TestCase):
                 "cafeteria_500sqft_v2_flashlight_validation_dark",
                 "infinigen_1dcacf23",
                 "infinigen_189cc130",
+                "shopping_mall_scene",
                 "infinigen_189cc130_realistic",
             },
+        )
+
+    def test_env_list_includes_shopping_mall_scene(self):
+        result = run_launcher("env", "list")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(
+            "shopping_mall_scene\tneeds-runtime-visual-validation\t"
+            "/Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL",
+            result.stdout,
         )
 
     def test_env_show_cafeteria_500sqft_v2_json(self):
@@ -259,6 +272,17 @@ class SpearLauncherTests(unittest.TestCase):
             result.stdout,
         )
         self.assertNotIn("--map infinigen_indoors_0000", result.stdout)
+
+    def test_live_shopping_mall_scene_uses_map_path(self):
+        result = run_launcher("live", "shopping_mall_scene", "--dry-run")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("examples/flashlight/run.py", result.stdout)
+        self.assertIn(
+            "--map-path /Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL",
+            result.stdout,
+        )
+        self.assertNotIn("--map shopping_mall_scene", result.stdout)
 
     def test_live_infinigen_1dcacf23_realistic_2x_uses_map_path(self):
         result = run_launcher("live", "infinigen_1dcacf23", "--setting", "realistic-2x", "--dry-run")

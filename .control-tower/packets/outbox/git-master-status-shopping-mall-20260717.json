@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "7978c644-fefa-4ad0-9b34-5b890fcb6883",
+  "trace_id": "0b073c04-c976-4867-8040-0e29e6479615",
+  "parent_packet_id": null,
+  "created_at": "2026-07-17T21:33:16Z",
+  "from_agent": "tower",
+  "to_agent": "git-master",
+  "task_type": "git-status",
+  "priority": "normal",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Report read-only repo status after shopping mall integration",
+  "objective": "Inspect branch, HEAD, worktree changes, staged changes, and relevant ignored/untracked asset status after the shopping_mall_scene integration. Do not stage, commit, push, reset, or clean anything. Return a concise repo status suitable for Tower final reporting.",
+  "instructions": [
+    "Report branch name, HEAD commit, upstream/tracking divergence if available locally, staged changes, modified tracked files, untracked Control Tower artifacts, and whether Shopping_Mall_Scene payload is ignored/untracked.",
+    "Call out that no commit/push/staging is authorized or performed.",
+    "Include generated pak files status only as filesystem artifacts if visible; do not attempt cleanup."
+  ],
+  "constraints": [
+    "Read-only Git inspection only.",
+    "Do not stage, commit, push, reset, checkout, or clean."
+  ],
+  "inputs": {
+    "files": [],
+    "artifacts": [],
+    "references": []
+  },
+  "expected_outputs": [
+    "Concise ResultPacket with repo status and risks."
+  ],
+  "definition_of_done": [
+    "Tower can report repo status accurately without direct Git operations."
+  ],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

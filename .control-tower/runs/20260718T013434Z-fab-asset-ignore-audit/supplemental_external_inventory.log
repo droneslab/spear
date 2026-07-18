@@ -1,0 +1,50 @@
+
+===== SUPPLEMENTAL METADATA =====
+START_UTC: 2026-07-18T01:37:33Z
+EXT: /home/yashturkar/Dataspace/infinigen-worlds/infinigen-worlds
+RESOLVED: /mnt/share/local/eph/infinigen-worlds
+
+===== RESOLVED STORE TOP LEVEL =====
+d /mnt/share/local/eph/infinigen-worlds/Content
+d /mnt/share/local/eph/infinigen-worlds/Content/CollegeCafeteria
+d /mnt/share/local/eph/infinigen-worlds/Content/JapaneseOffice
+d /mnt/share/local/eph/infinigen-worlds/Content/SPEAR
+f /mnt/share/local/eph/infinigen-worlds/README.md
+
+===== BROAD DIR NAME MATCHES =====
+
+===== BROAD FILE NAME MATCHES =====
+/mnt/share/local/eph/infinigen-worlds/Content/CollegeCafeteria/meshes/SM_TableSmallMetal.uasset
+/mnt/share/local/eph/infinigen-worlds/Content/JapaneseOffice/Materials/Furniture/MtI_FabricSofa.uasset
+/mnt/share/local/eph/infinigen-worlds/Content/JapaneseOffice/Materials/Furniture/MtI_FabricSofa_Cushion.uasset
+/mnt/share/local/eph/infinigen-worlds/Content/JapaneseOffice/Meshes/Furniture/SM_FabricSofa.uasset
+/mnt/share/local/eph/infinigen-worlds/Content/JapaneseOffice/Textures/Furniture/Tex_FabricSofa_C.uasset
+/mnt/share/local/eph/infinigen-worlds/Content/JapaneseOffice/Textures/Furniture/Tex_FabricSofa_Cushion_C.uasset
+/mnt/share/local/eph/infinigen-worlds/Content/JapaneseOffice/Textures/Furniture/Tex_FabricSofa_Cushion_M.uasset
+/mnt/share/local/eph/infinigen-worlds/Content/JapaneseOffice/Textures/Furniture/Tex_FabricSofa_Cushion_N.uasset
+/mnt/share/local/eph/infinigen-worlds/Content/JapaneseOffice/Textures/Furniture/Tex_FabricSofa_M.uasset
+/mnt/share/local/eph/infinigen-worlds/Content/JapaneseOffice/Textures/Furniture/Tex_FabricSofa_N.uasset
+/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/apartment_0000/Materials/Materials/M_Fabric.uasset
+/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/apartment_0000/Materials/Textures/T_Fabric_Linen_ao_2k.uasset
+/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/apartment_0000/Materials/Textures/T_Fabric_Linen_n_2k.uasset
+/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/apartment_0000/Materials/Textures/T_Fabric_Stripes_Beige_2k.uasset
+/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/apartment_0000/Materials/Textures/T_Fabric_Stripes_Beige_n_2k.uasset
+/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/apartment_0000/Meshes/Clutter/Carpet/SM_Small_Carpet.uasset
+/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/infinigen_189cc130/Materials/M_189cc130_Realistic_Fabric_Grey.uasset
+/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/infinigen_189cc130/Meshes/shader_fine_knit_fabric_021_deepcopy.uasset
+/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/infinigen_189cc130/Meshes/shader_fine_knit_fabric_022_deepcopy.uasset
+/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/infinigen_189cc130/Meshes/shader_fine_knit_fabric_023_deepcopy.uasset
+/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/infinigen_189cc130/Meshes/shader_fine_knit_fabric_023_deepcopy_001.uasset
+/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/infinigen_189cc130/Meshes/shader_sofa_fabric_009_deepcopy.uasset
+/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/infinigen_1dcacf23/Meshes/shader_coarse_knit_fabric_deepcopy.uasset
+/mnt/share/local/eph/infinigen-worlds/Content/SPEAR/Scenes/infinigen_indoors_0000/Meshes/shader_sofa_fabric_001_deepcopy.uasset
+
+===== EXACT EXPECTED BASENAMES ANY DEPTH =====
+NAME: Shopping_Mall_Scene
+NAME: Fab Public Parking
+NAME: Fab Modern Industrial Studio
+NAME: Public_Parking_3D_Model
+NAME: Modern_Industrial_Studio_Interior_3D_Model
+
+===== DONE =====
+END_UTC: 2026-07-18T01:37:33Z

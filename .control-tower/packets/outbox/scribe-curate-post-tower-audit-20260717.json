@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "e8ad1eed-136d-4fc2-9350-20af4a8717f6",
+  "trace_id": "896b30e0-55e6-4456-86d5-e6036dc078f6",
+  "parent_packet_id": "scout-audit-since-last-tower-20260717-result",
+  "created_at": "2026-07-17T14:36:49Z",
+  "from_agent": "tower",
+  "to_agent": "scribe",
+  "task_type": "docs",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Curate Tower memory after post-Tower audit",
+  "objective": "Update operational Tower memory and state docs from Scout's audit so the project is ready for the next task.",
+  "instructions": [
+    "Use Scout result scout-audit-since-last-tower-20260717-result as the primary source.",
+    "Update .control-tower/memory/l0.md, .control-tower/memory/l1.md, .control-tower/docs/state/current-status.md, .control-tower/docs/state/known-risks.md, .control-tower/docs/state/open-questions.md, and task ledgers as needed.",
+    "Record confirmed post-purge state: main/origin at a1606fa8, public ledger reduced to 7 non-licensed environments, no tracked .umap/licensed content dirs, default/beacon launcher modes, external world-store transcript facts, remaining cleanup question around Control Tower run artifacts/helper-script history, and recook-before-sharing caveat.",
+    "Remove or supersede stale memory that says local main diverges from origin/main or that the current next action is only cafeteria live validation, unless still relevant as historical context.",
+    "Do not edit product code. Do not perform Git operations. Do not invent facts beyond Scout's result and existing durable docs."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      "docs/environment_ledger.json: now lists 7 non-licensed environments and active package full_ledger_plus_infinigen_189cc130_table_lamp_repositioned_screen_off_linux_2026-07-13 with a caveat to recook after source-tree pruning before sharing.",
+      "docs/world_ledger.md: now shows concise commands using --default/--beacon and omits CollegeCafeteria/JapaneseOffice public rows.",
+      "docs/running_our_example_applications.md: updated during purge/default-beacon work per git history.",
+      ".gitignore: now ignores *.umap and licensed CollegeCafeteria/JapaneseOffice content dirs per transcript/git history.",
+      "tools/spear-run and tests/test_spear_launcher.py: changed since Tower to support --default/--beacon live modes and current public alias set.",
+      "examples/flashlight/run.py, run_orbit_collection.py, run_programmatic_rerun.py, render_flythrough.py: changed across runtime/FOV/licensed-reference cleanup commits per git history.",
+      ".control-tower/memory/l0.md, .control-tower/memory/l1.md, .control-tower/state/session-index.json, .control-tower/state/decision-graph/*, .control-tower/logs/black-box.jsonl: modified by latest sync/import activity.",
+      "Imported L2 session/transcript files for 019f6b2d, 019f6b3e, 019f6b89, 019f6c50, 019f6cbe, 019f6dfd, and 019f707c are present as untracked files after sync.",
+      "Transcript 019f6dfd records creation of safety bundle ../spear-before-license-purge.bundle and a dedicated SSH key ~/.ssh/spear_github_20260717_ed25519 for the purge push; Scout did not inspect paths outside the allowed audit scope.",
+      "Transcript 019f6dfd records external world-store setup at /mnt/share/local/eph/infinigen-worlds via ~/Dataspace/infinigen-worlds/infinigen-worlds symlink, with 5038 files and resolving local world symlinks; Scout did not independently inspect that external path."
+    ],
+    "artifacts": [
+      "Since Tower session 019f3d8f, main was rewritten and origin/main force-updated to a1606fa8 to purge licensed CollegeCafeteria/JapaneseOffice public content dirs, stop tracking .umap files, and remove public launcher/docs aliases for those environments.",
+      "The public environment ledger now has 7 non-licensed environments: apartment_0000, infinigen_indoors_0000, cafeteria_500sqft_v2, cafeteria_500sqft_v2_flashlight_validation_dark, infinigen_1dcacf23, infinigen_189cc130, and infinigen_189cc130_realistic.",
+      "tools/spear-run now supports spear live ENV --default for normal no-flashlight launch and --beacon for realistic flashlight launch; --setting is deprecated compatibility.",
+      "Active package metadata is full_ledger_plus_infinigen_189cc130_table_lamp_repositioned_screen_off_linux_2026-07-13 but it predates source-tree pruning; recook before sharing package coverage as clean evidence.",
+      "Transcript 019f6dfd records external world store at ~/Dataspace/infinigen-worlds/infinigen-worlds -> /mnt/share/local/eph/infinigen-worlds with local .umap symlinks and private licensed dirs stored outside tracked Git.",
+      "Remaining cleanup question: reachable/tracked Control Tower run artifacts and old helper-script history still contain case-insensitive college/japanese-office references; decide whether these references are acceptable or require a second purge."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "ResultPacket summarizing memory/state docs updated and any remaining ambiguity."
+  ],
+  "definition_of_done": [
+    "Future Tower can answer the next-best action accurately without relying on stale pre-purge state.",
+    "Operational memory clearly distinguishes source purge status from cooked-package shareability."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/scout-a463f245-45db-4d9c-9509-3a4596dc38d2-result.json",
+    "seed_result_agent": "scout",
+    "seed_result_status": "success"
+  }
+}

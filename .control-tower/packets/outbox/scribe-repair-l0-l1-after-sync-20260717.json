@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "c03f5faa-9600-415e-a607-60e895e2220e",
+  "trace_id": "896b30e0-55e6-4456-86d5-e6036dc078f6",
+  "parent_packet_id": "scribe-curate-tower-memory-post-purge-20260717-result",
+  "created_at": "2026-07-17T14:41:24Z",
+  "from_agent": "tower",
+  "to_agent": "scribe",
+  "task_type": "docs",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Repair L0/L1 after memory sync",
+  "objective": "Repair generated L0/L1 operational memory after sync-memory reintroduced stale graph-derived pre-purge lines.",
+  "instructions": [
+    "Use .control-tower/docs/state/current-status.md and Scribe result scribe-curate-tower-memory-post-purge-20260717-result as the source of truth.",
+    "Update only .control-tower/memory/l0.md and .control-tower/memory/l1.md unless absolutely necessary.",
+    "L0 must lead with post-purge source state at a1606fa8, 7 public environments, --default/--beacon, package recook caveat, and cleanup question. Remove stale most-recent-goal wording and unexplained-commit framing.",
+    "L1 must include the current source state, launcher state, package/world-store state, current open questions, risks, and next best action from current-status. Remove stale local-main-diverged risk and old recent-goal/unexplained-change blocks.",
+    "Do not edit product code. Do not perform Git operations."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      ".control-tower/memory/l0.md",
+      ".control-tower/memory/l1.md",
+      ".control-tower/docs/state/current-status.md",
+      ".control-tower/docs/state/known-risks.md",
+      ".control-tower/docs/state/open-questions.md",
+      ".control-tower/docs/state/decisions.md",
+      ".control-tower/docs/tasks/backlog.md",
+      ".control-tower/docs/tasks/completed.md"
+    ],
+    "artifacts": [
+      "Tower memory now records post-purge source state: local main/local origin/main at a1606fa8, public ledger reduced to 7 non-licensed environments, and no tracked .umap or licensed CollegeCafeteria/JapaneseOffice content dirs.",
+      "Current public live launcher guidance is spear live ENV --default for normal no-flashlight launch and --beacon for realistic flashlight launch; --setting is deprecated compatibility.",
+      "Active package metadata predates source-tree pruning; recook and verify the current 7 public ledger maps before using package coverage as clean sharing evidence.",
+      "Transcript-confirmed external world store is ~/Dataspace/infinigen-worlds/infinigen-worlds -> /mnt/share/local/eph/infinigen-worlds with local .umap symlinks and private licensed dirs outside tracked Git; revalidate before advising others to use it.",
+      "Open cleanup question remains whether Control Tower run artifacts and old helper-script history with college/japanese-office references require a second purge."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/scribe-e8ad1eed-136d-4fc2-9350-20af4a8717f6-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "ResultPacket summarizing L0/L1 repair."
+  ],
+  "definition_of_done": [
+    "Reading L0/L1 alone is enough for Tower to avoid stale pre-purge guidance."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/scribe-e8ad1eed-136d-4fc2-9350-20af4a8717f6-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/scribe-e8ad1eed-136d-4fc2-9350-20af4a8717f6-result.json",
+    "seed_result_agent": "scribe",
+    "seed_result_status": "success"
+  }
+}

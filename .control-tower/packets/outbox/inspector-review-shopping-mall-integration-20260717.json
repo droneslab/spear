@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "0f71f1dc-fe8c-49fa-a360-c01444d72ca7",
+  "trace_id": "b131e23d-b0c1-4d4d-ac17-2be1de318a3d",
+  "parent_packet_id": "53de1774-b863-4111-8b58-651470f10b4a",
+  "created_at": "2026-07-17T21:09:20Z",
+  "from_agent": "tower",
+  "to_agent": "inspector",
+  "task_type": "review",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Review shopping mall launcher integration",
+  "objective": "Review the Builder changes that integrate the local Fab shopping mall alias, focusing on launcher correctness, ledger consistency, test coverage, and licensed asset staging safety.",
+  "instructions": [
+    "Review .gitignore, docs/environment_ledger.json, tests/test_spear_launcher.py, and relevant launcher behavior for correctness.",
+    "Verify the new shopping_mall_scene alias uses --map-path /Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL and does not require modifying tools/spear-run.",
+    "Check that cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/ remains ignored/untracked and that no licensed asset payload is included in tracked changes.",
+    "Run or review focused validations as needed; report exact commands/results if run."
+  ],
+  "constraints": [
+    "Do not modify files unless a review-blocking issue requires a tiny fix; prefer findings and recommendations.",
+    "Do not stage, commit, or push."
+  ],
+  "inputs": {
+    "files": [
+      ".gitignore",
+      "docs/environment_ledger.json",
+      "tests/test_spear_launcher.py"
+    ],
+    "artifacts": [
+      "shopping_mall_scene is a local licensed Fab ledger alias for /Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL and should use --map-path semantics.",
+      "cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/ is intentionally ignored to prevent licensed Fab payload staging."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/builder-14d019fe-ab94-436c-ac3b-7a082b2d0adf-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "ResultPacket with findings ordered by severity, validation commands, and go/no-go for Experimenter cook/runtime validation."
+  ],
+  "definition_of_done": [
+    "No unaddressed high/medium review findings remain before Experimenter validation, or they are explicitly reported."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/builder-14d019fe-ab94-436c-ac3b-7a082b2d0adf-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/builder-14d019fe-ab94-436c-ac3b-7a082b2d0adf-result.json",
+    "seed_result_agent": "builder",
+    "seed_result_status": "success"
+  }
+}

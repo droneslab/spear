@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "175d4ba7-7134-4ee7-94f6-449ff88707c9",
+  "trace_id": "b131e23d-b0c1-4d4d-ac17-2be1de318a3d",
+  "parent_packet_id": null,
+  "created_at": "2026-07-17T21:01:05Z",
+  "from_agent": "tower",
+  "to_agent": "experimenter",
+  "task_type": "validation",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Inspect Fab shopping mall environment for SPEAR integration",
+  "objective": "Inspect the locally downloaded Fab shopping mall environment under cpp/unreal_projects/SpearSim/Content/shopping_mall_scene and determine how to integrate it into the SPEAR launcher/package workflow without committing licensed content. Identify candidate map assets, asset layout, dependencies, ignore status, and the safest local integration route.",
+  "instructions": [
+    "Inspect the Content/shopping_mall_scene directory structure, candidate .umap files, asset counts, file sizes, symlink/realpath status, and whether Git currently tracks or ignores the content.",
+    "Do not move, delete, import, cook, or modify assets yet. This is discovery only.",
+    "Report the likely Unreal map path(s), whether a launcher alias can be added safely, and whether Builder/Experimenter follow-up is needed.",
+    "Preserve licensed-content privacy: avoid dumping large file listings; summarize counts and concrete candidate map paths only."
+  ],
+  "constraints": [
+    "Read-only with respect to product/source files and assets.",
+    "No Git operations beyond read-only status/ignore checks; no commits or pushes."
+  ],
+  "inputs": {
+    "files": [
+      "docs/environment_ledger.json",
+      ".gitignore"
+    ],
+    "artifacts": [],
+    "references": []
+  },
+  "expected_outputs": [
+    "Candidate map path(s) for the shopping mall scene.",
+    "Git ignore/tracking risk summary for licensed content.",
+    "Recommended integration sequence: Builder changes, Experimenter cook/validation, Scribe docs/memory if needed."
+  ],
+  "definition_of_done": [
+    "Tower can decide the next handoff for integrating the shopping mall environment."
+  ],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

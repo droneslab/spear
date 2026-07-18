@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "e55ea615-43f2-441c-8016-55beb1a25e6d",
+  "trace_id": "35da550e-9ba5-42c7-ac60-03a595d9201c",
+  "parent_packet_id": null,
+  "created_at": "2026-07-18T00:05:23Z",
+  "from_agent": "tower",
+  "to_agent": "scout",
+  "task_type": "code-discovery",
+  "priority": "normal",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Locate beacon light and camera FOV parameter ownership",
+  "objective": "Find which scripts/code own the beacon co-located light parameters and the SPEAR camera FOV parameters. Identify source files, relevant flags/config keys, defaults, and call path from launcher to runtime.",
+  "instructions": [
+    "Search current repository for beacon/co-located flashlight/light parameters, camera FOV/FOVAngle/camera params, and spear-run launcher options.",
+    "Report concise file/line ownership, including whether parameters are CLI args, config values, Unreal defaults, or runtime code.",
+    "Do not modify files."
+  ],
+  "constraints": [
+    "Read-only discovery only."
+  ],
+  "inputs": {
+    "files": [],
+    "artifacts": [],
+    "references": []
+  },
+  "expected_outputs": [
+    "Concise ResultPacket with file paths, line references, and answer-ready summary."
+  ],
+  "definition_of_done": [
+    "Tower can answer who owns beacon light parameters and camera FOV parameters with exact current file references."
+  ],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}
