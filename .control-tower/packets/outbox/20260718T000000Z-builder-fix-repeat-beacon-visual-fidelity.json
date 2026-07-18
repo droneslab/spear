@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "1e4135de-883c-466c-ba2d-dffc7ed834fc",
+  "trace_id": "0e9cca52-197a-457c-a82b-01de01843687",
+  "parent_packet_id": null,
+  "created_at": "2026-07-18T17:08:31Z",
+  "from_agent": "tower",
+  "to_agent": "builder",
+  "task_type": "bugfix",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Fix teach-repeat beacon replay visual fidelity",
+  "objective": "Diagnose and fix why  over-brightens shopping_mall_scene compared with faithful live beacon behavior. The user reports  produces a super-bright frame worse than --default.",
+  "instructions": [
+    "Inspect , , , , and any orbit/render helpers that configure scene lighting, exposure, Lumen, flashlight intensity, attenuation, inverse-square behavior, or camera FOV.",
+    "Compare live --beacon defaults against repeat --beacon defaults. Identify any mismatch where repeat applies a render/offline lighting profile, exposure config, scene-light scaling, flashlight intensity, or no inverse-square behavior that makes replay not faithful to live.",
+    "Implement a focused fix so repeat --beacon is visually faithful by default and still allows explicit user overrides after . Do not touch licensed asset payloads or generated replay outputs.",
+    "Preserve the requirement that recording with --default can replay with --beacon and passthrough settings.",
+    "Add or update focused tests for launcher argument construction and parser/default behavior so this regression is covered without requiring Unreal runtime."
+  ],
+  "constraints": [
+    "Do not perform Git commits or stage files."
+  ],
+  "inputs": {
+    "files": [
+      "tools/spear-run",
+      "examples/flashlight/render_recorded_path.py",
+      "examples/flashlight/run.py",
+      "examples/flashlight/flashlight_profiles.py",
+      "examples/flashlight/run_orbit_collection.py",
+      "tests/test_spear_launcher.py",
+      "tests/test_teach_repeat_path.py"
+    ],
+    "artifacts": [
+      "/tmp/shopping_mall_replay_beacon/frames/rgb/frame_0271.png"
+    ],
+    "references": []
+  },
+  "expected_outputs": [
+    "ResultPacket with root cause, files changed, tests run, and exact command guidance after the fix."
+  ],
+  "definition_of_done": [
+    "A code-level cause of the over-bright replay beacon default is fixed, explicit passthrough overrides still work, and focused tests pass."
+  ],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 1800
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

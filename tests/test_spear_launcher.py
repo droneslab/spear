@@ -406,6 +406,95 @@ class SpearLauncherTests(unittest.TestCase):
         self.assertIn("--enable-auto-exposure", result.stdout)
         self.assertNotIn("--disable-auto-exposure", result.stdout)
 
+    def test_record_default_dry_run_continuously_records_path_and_manual_poses(self):
+        result = run_launcher(
+            "record",
+            "cafeteria_500sqft_v2",
+            "--default",
+            "--path-file",
+            "/tmp/cafeteria_path.json",
+            "--pose-file",
+            "/tmp/cafeteria_poses.jsonl",
+            "--dry-run",
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("examples/flashlight/run.py", result.stdout)
+        self.assertIn("--map cafeteria_500sqft_v2", result.stdout)
+        self.assertIn("--record-path", result.stdout)
+        self.assertIn("--path-output-file /tmp/cafeteria_path.json", result.stdout)
+        self.assertIn("--capture-poses", result.stdout)
+        self.assertIn("--pose-output-file /tmp/cafeteria_poses.jsonl", result.stdout)
+        self.assertIn("--enable-auto-exposure", result.stdout)
+        self.assertIn("--disable-flashlight", result.stdout)
+
+    def test_record_beacon_dry_run_can_disable_manual_pose_sidecar(self):
+        result = run_launcher(
+            "record",
+            "cafeteria_500sqft_v2",
+            "--beacon",
+            "--no-manual-poses",
+            "--dry-run",
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("--record-path", result.stdout)
+        self.assertNotIn("--capture-poses", result.stdout)
+        self.assertIn("--live-lighting-mode realistic", result.stdout)
+        self.assertIn("--enable-flashlight", result.stdout)
+        self.assertIn("--disable-auto-exposure", result.stdout)
+
+    def test_repeat_beacon_dry_run_uses_recorded_path_and_replay_lighting(self):
+        result = run_launcher(
+            "repeat",
+            "/tmp/cafeteria_path.json",
+            "--beacon",
+            "--output-dir",
+            "/tmp/replay",
+            "--dry-run",
+            "--",
+            "--width",
+            "640",
+            "--enable-auto-exposure",
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("examples/flashlight/render_recorded_path.py", result.stdout)
+        self.assertIn("--path-file /tmp/cafeteria_path.json", result.stdout)
+        self.assertIn("--output-dir /tmp/replay", result.stdout)
+        self.assertIn("--live-lighting-mode realistic", result.stdout)
+        self.assertIn("--enable-flashlight", result.stdout)
+        self.assertIn("--enable-auto-exposure", result.stdout)
+        self.assertIn("--width 640", result.stdout)
+        self.assertNotIn("--disable-auto-exposure", result.stdout)
+        self.assertNotIn("--disable-render-history", result.stdout)
+        self.assertNotIn("--movement-speed", result.stdout)
+        self.assertNotIn("--startup-warmup-seconds", result.stdout)
+
+    def test_repeat_beacon_dry_run_allows_explicit_render_history_reset(self):
+        result = run_launcher(
+            "repeat",
+            "/tmp/cafeteria_path.json",
+            "--beacon",
+            "--dry-run",
+            "--",
+            "--disable-render-history",
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("--live-lighting-mode realistic", result.stdout)
+        self.assertIn("--disable-render-history", result.stdout)
+        self.assertNotIn("--enable-render-history", result.stdout)
+
+    def test_replay_alias_default_dry_run_has_default_replay_lighting(self):
+        result = run_launcher("replay", "/tmp/cafeteria_path.json", "--dry-run")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("examples/flashlight/render_recorded_path.py", result.stdout)
+        self.assertIn("--enable-auto-exposure", result.stdout)
+        self.assertIn("--disable-flashlight", result.stdout)
+        self.assertNotIn("--flashlight-profile realistic_live_flashlight", result.stdout)
+
     def test_live_infinigen_189cc130_realistic_default_uses_map_path(self):
         result = run_launcher(
             "live",

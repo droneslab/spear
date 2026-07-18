@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "daa1587c-e7a6-4120-820e-9435f08986ac",
+  "trace_id": "7e9a36eb-f56e-4722-a39c-797be23a5135",
+  "parent_packet_id": null,
+  "created_at": "2026-07-18T03:37:20Z",
+  "from_agent": "tower",
+  "to_agent": "scribe",
+  "task_type": "memory-curation",
+  "priority": "normal",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Curate teach-repeat runtime smoke result",
+  "objective": "Update Tower operational memory/status for the completed teach-repeat runtime smoke: record/repeat succeeded on shopping_mall_scene, with default and beacon RGB PNG + rgb.mp4 artifacts, and note the caveat that the automated path had no camera movement.",
+  "instructions": [
+    "Read the Experimenter ResultPacket and update .control-tower/memory/l0.md, .control-tower/memory/l1.md, and .control-tower/docs/state/current-status.md only as needed.",
+    "Replace or supersede the pending display-capable Unreal smoke-test caveat with the completed 2026-07-18 smoke result.",
+    "Preserve the future replay work note: depth and semantic/object-ID outputs remain future work; current replay emits RGB only.",
+    "Do not modify product source or Git state."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      ".control-tower/packets/inbox/experimenter-f11a31dd-1e5b-47cb-afe1-0a251b07c250-result.json",
+      ".control-tower/memory/l0.md",
+      ".control-tower/memory/l1.md",
+      ".control-tower/docs/state/current-status.md"
+    ],
+    "artifacts": [],
+    "references": []
+  },
+  "expected_outputs": [
+    "ResultPacket summarizing memory/status edits."
+  ],
+  "definition_of_done": [
+    "Operational memory/status clearly says teach-repeat runtime smoke passed and records the no-movement caveat plus future depth/semantic output note."
+  ],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 300,
+    "hard_seconds": 600
+  },
+  "requires_review": false,
+  "allow_partial": false,
+  "metadata": {}
+}

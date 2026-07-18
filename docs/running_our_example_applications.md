@@ -184,6 +184,50 @@ runtime log signatures are `Platform=VULKAN_SM6`, ray tracing enabled
 dynamically, ray tracing shaders enabled, and hardware RT readback
 `confirmed=true`.
 
+## Recording and replaying teleop paths
+
+The local launcher can record an interactive camera path and replay it later
+with independent lighting choices. Record normal teleop without the camera
+flashlight:
+
+```console
+tools/spear-run record cafeteria_500sqft_v2 --default --path-file examples/flashlight/teleop_camera_path.json
+```
+
+Use `--beacon` instead of `--default` when the recording session itself should
+use the realistic camera flashlight setup. The recorder writes a path JSON with
+map metadata, timestamped camera samples, and capture-channel descriptors for
+RGB plus future depth and object-ID outputs. The legacy manual waypoint JSONL
+sidecar remains enabled by default; pass `--no-manual-poses` to disable it.
+
+Replay the saved path into RGB PNG frames and `rgb.mp4`:
+
+```console
+tools/spear-run repeat examples/flashlight/teleop_camera_path.json --beacon --output-dir examples/flashlight/recorded_path_output
+```
+
+`tools/spear-run replay` is an alias for `repeat`. Replay lighting is selected
+at replay time with `--default` or `--beacon`; it is intentionally independent
+of the lighting used while recording. Pass render overrides after `--`, for
+example:
+
+```console
+tools/spear-run repeat examples/flashlight/teleop_camera_path.json --beacon -- \
+  --width 1920 \
+  --height 1080 \
+  --fps 30 \
+  --fov-degrees 63
+```
+
+For realistic `--beacon` replay, recorded-path rendering preserves render
+history by default and performs the same startup warmup used by realistic live
+teleop so Lumen/temporal lighting behaves like the live beacon session. Pass
+`--disable-render-history` after `--` only when deliberately requesting
+deterministic camera-cut captures. The replay metadata records the startup
+warmup, post-process volume inheritance, and JSON-safe runtime lighting
+readbacks. Current replay output is RGB-only; depth and semantic/object-ID
+descriptors are present in the path schema for future renderer wiring.
+
 ## Running the flashlight orbit collection workflow
 
 The flashlight example can save a user-selected orbit around a target point and

@@ -172,6 +172,21 @@ def live_mode_args_for(env: dict, mode: str) -> list[str]:
     ) + ["--enable-auto-exposure", "--disable-flashlight"]
 
 
+def repeat_mode_args_for(mode: str) -> list[str]:
+    if mode == "beacon":
+        return [
+            "--live-lighting-mode",
+            "realistic",
+            "--flashlight-profile",
+            "realistic_live_flashlight",
+            "--scene-light-intensity-scale",
+            "0.0005",
+            "--enable-flashlight",
+            "--disable-auto-exposure",
+        ]
+    return ["--enable-auto-exposure", "--disable-flashlight"]
+
+
 def remove_args(args: list[str], flags: set[str]) -> list[str]:
     return [arg for arg in args if arg not in flags]
 
@@ -283,16 +298,39 @@ def live(args: argparse.Namespace, extra_args: list[str]) -> int:
 
 
 def record(args: argparse.Namespace, extra_args: list[str]) -> int:
+    if args.sample_period_seconds <= 0:
+        return fail("--sample-period-seconds must be positive.")
     try:
         env = get_environment(args.env)
+        live_args = live_mode_args_for(env=env, mode=args.live_mode or "default")
+        capture_args = [
+            "--record-path",
+            "--path-output-file",
+            args.path_file,
+            "--path-sample-period-seconds",
+            str(args.sample_period_seconds),
+        ]
+        if not args.no_manual_poses:
+            capture_args += ["--capture-poses", "--pose-output-file", args.pose_file]
         argv = (
             python_cmd("examples/flashlight/run.py")
             + map_args_for(env, RUN_MAP_ALIASES)
-            + ["--capture-poses", "--movement-speed", "600"]
-            + extra_args
+            + resolve_boolean_passthrough(base_args=live_args, extra_args=extra_args)
+            + capture_args
         )
     except ValueError as exc:
         return fail(str(exc))
+    return run_or_print(argv, args.dry_run)
+
+
+def repeat(args: argparse.Namespace, extra_args: list[str]) -> int:
+    repeat_args = repeat_mode_args_for(mode=args.live_mode or "default")
+    argv = (
+        python_cmd("examples/flashlight/render_recorded_path.py")
+        + ["--path-file", args.path_file]
+        + ["--output-dir", args.output_dir]
+        + resolve_boolean_passthrough(base_args=repeat_args, extra_args=extra_args)
+    )
     return run_or_print(argv, args.dry_run)
 
 
@@ -430,10 +468,95 @@ def build_parser() -> argparse.ArgumentParser:
     live_parser.add_argument("--dry-run", action="store_true")
     live_parser.set_defaults(func=lambda args, extra: live(args, extra))
 
-    record_parser = subparsers.add_parser("record", help="Run flashlight teleop with pose capture")
+    record_parser = subparsers.add_parser("record", help="Run teleop and continuously record the camera path")
     record_parser.add_argument("env")
+    record_mode_group = record_parser.add_mutually_exclusive_group()
+    record_mode_group.add_argument(
+        "--default",
+        dest="live_mode",
+        action="store_const",
+        const="default",
+        default=None,
+        help="Record normal teleop without the camera flashlight.",
+    )
+    record_mode_group.add_argument(
+        "--beacon",
+        dest="live_mode",
+        action="store_const",
+        const="beacon",
+        help="Record teleop with the realistic camera flashlight setup.",
+    )
+    record_parser.add_argument(
+        "--path-file",
+        default=str(repo_root() / "examples" / "flashlight" / "teleop_camera_path.json"),
+        help="Recorded path JSON output file.",
+    )
+    record_parser.add_argument(
+        "--pose-file",
+        default=str(repo_root() / "examples" / "flashlight" / "camera_poses.jsonl"),
+        help="Manual waypoint JSONL output file.",
+    )
+    record_parser.add_argument(
+        "--no-manual-poses",
+        action="store_true",
+        help="Disable the legacy manual waypoint capture sidecar.",
+    )
+    record_parser.add_argument(
+        "--sample-period-seconds",
+        type=float,
+        default=1.0 / 30.0,
+        help="Continuous path sample period.",
+    )
     record_parser.add_argument("--dry-run", action="store_true")
     record_parser.set_defaults(func=lambda args, extra: record(args, extra))
+
+    repeat_parser = subparsers.add_parser("repeat", help="Replay a recorded teleop path into RGB frames and an MP4")
+    repeat_parser.add_argument("path_file")
+    repeat_mode_group = repeat_parser.add_mutually_exclusive_group()
+    repeat_mode_group.add_argument(
+        "--default",
+        dest="live_mode",
+        action="store_const",
+        const="default",
+        default=None,
+        help="Replay with normal scene lighting and no camera flashlight.",
+    )
+    repeat_mode_group.add_argument(
+        "--beacon",
+        dest="live_mode",
+        action="store_const",
+        const="beacon",
+        help="Replay with the realistic camera flashlight setup.",
+    )
+    repeat_parser.add_argument(
+        "--output-dir",
+        default=str(repo_root() / "examples" / "flashlight" / "recorded_path_output"),
+    )
+    repeat_parser.add_argument("--dry-run", action="store_true")
+    repeat_parser.set_defaults(func=lambda args, extra: repeat(args, extra))
+
+    replay_parser = subparsers.add_parser("replay", help="Alias for repeat")
+    replay_parser.add_argument("path_file")
+    replay_mode_group = replay_parser.add_mutually_exclusive_group()
+    replay_mode_group.add_argument(
+        "--default",
+        dest="live_mode",
+        action="store_const",
+        const="default",
+        default=None,
+    )
+    replay_mode_group.add_argument(
+        "--beacon",
+        dest="live_mode",
+        action="store_const",
+        const="beacon",
+    )
+    replay_parser.add_argument(
+        "--output-dir",
+        default=str(repo_root() / "examples" / "flashlight" / "recorded_path_output"),
+    )
+    replay_parser.add_argument("--dry-run", action="store_true")
+    replay_parser.set_defaults(func=lambda args, extra: repeat(args, extra))
 
     rerun_parser = subparsers.add_parser("rerun", help="Run programmatic Rerun capture")
     rerun_parser.add_argument("env")

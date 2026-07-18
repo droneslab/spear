@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "99f2a0d2-d35b-4ef9-9b5a-a0530340ed2a",
+  "trace_id": "630807d5-19f0-4f4c-810d-fadff74df235",
+  "parent_packet_id": null,
+  "created_at": "2026-07-18T17:36:38Z",
+  "from_agent": "tower",
+  "to_agent": "builder",
+  "task_type": "implementation",
+  "priority": "critical",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Fix repeat beacon visual mismatch beyond luma stats",
+  "objective": "Diagnose and fix the remaining visual mismatch in spear repeat --beacon for shopping_mall_scene. The previous render-history fix is insufficient: the user reran /tmp/shopping_mall_replay_beacon and reports it is still visually wrong; do not accept tiny luma changes as success. Identify why repeat --beacon is not faithful to live --beacon/default behavior and implement the smallest correct code/test changes.",
+  "instructions": [
+    "Ground in the current launcher/replay/live code paths: tools/spear-run, examples/flashlight/run.py, examples/flashlight/render_recorded_path.py, examples/flashlight/run_orbit_collection.py, flashlight profiles, and metadata from /tmp/shopping_mall_replay_beacon if useful.",
+    "Treat the user feedback as authoritative: the fixed output is still wrong, and the correct fix should be visually day/night different when compared to the current bad beacon replay.",
+    "Compare repeat --beacon against live --beacon semantics, not merely global luma. Check exposure, scene light scaling, emissive materials, Lumen/render history, capture component type/profile, camera FOV, flashlight spawn/pose/intensity, and whether repeat is unintentionally enabling realistic renderer features that live/default do not use.",
+    "If runtime evidence is needed, report exactly what Experimenter should run rather than running long Unreal jobs directly.",
+    "Implement focused code changes only after root cause is clear; add focused tests for launcher/parser/config behavior where possible.",
+    "Preserve replay-time lighting independence: a path recorded with --default must be replayable with --beacon and arbitrary beacon settings."
+  ],
+  "constraints": [
+    "Do not stage, commit, push, or modify licensed Fab asset payloads.",
+    "Do not treat the previous 0.04 percentage-point luma decrease as success."
+  ],
+  "inputs": {
+    "files": [],
+    "artifacts": [
+      "/tmp/shopping_mall_replay_beacon/frames/rgb/frame_0271.png",
+      "/tmp/shopping_mall_replay_beacon_fix_check/frames/rgb/frame_0271.png"
+    ],
+    "references": [
+      ".control-tower/packets/inbox/builder-2e408e69-fc65-4d03-bb8a-a5581eccfdcf-result.json",
+      ".control-tower/packets/inbox/experimenter-2ca64b18-6adf-4036-878d-21430f3df55e-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "Builder ResultPacket with root cause, code/test changes, validation run/tests, and explicit follow-up Experimenter commands if Unreal validation is required."
+  ],
+  "definition_of_done": [
+    "Root cause identified; code/tests updated or a concrete blocker/escalation returned; no Git operations performed."
+  ],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

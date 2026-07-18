@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "5592de9d-699f-4033-abff-3befce50b49a",
+  "trace_id": "6a978017-cc68-48f9-ab69-8b50141d8eb9",
+  "parent_packet_id": null,
+  "created_at": "2026-07-18T02:41:33Z",
+  "from_agent": "tower",
+  "to_agent": "git-master",
+  "task_type": "git",
+  "priority": "normal",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Post-commit status after Tower memory sync",
+  "objective": "Inspect repository status after commit 4f7b2acd and the subsequent Tower memory sync. Report whether the worktree is clean, branch ahead/behind, latest commit, and any new unstaged/untracked files. Do not stage, commit, push, reset, or edit files.",
+  "instructions": [
+    "Read-only status inspection only."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [],
+    "artifacts": [],
+    "references": []
+  },
+  "expected_outputs": [
+    "A ResultPacket with latest commit, branch ahead/behind, staged state, worktree cleanliness, and any new dirty files."
+  ],
+  "definition_of_done": [],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "efa0051b-8033-43c5-b704-0accc10e2c40",
+  "trace_id": "386e25f1-0b1e-44ef-b45c-385c6485b217",
+  "parent_packet_id": null,
+  "created_at": "2026-07-18T03:03:03Z",
+  "from_agent": "tower",
+  "to_agent": "builder",
+  "task_type": "implementation",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Teach-repeat path recording and replay rendering",
+  "objective": "Implement a teach-and-repeat workflow using the existing spear record surface: record full teleop camera paths continuously, then replay a saved path to render frames and an MP4. Recording should be independent of replay lighting, so a path recorded with default mode can later be replayed with beacon mode and arbitrary passthrough lighting/camera settings. Design the saved path schema so future outputs such as semantic maps, depth, and other buffers can be added without rewriting the workflow.",
+  "instructions": [
+    "Read tools/spear-run, examples/flashlight/run.py, examples/flashlight/render_flythrough.py, examples/flashlight/run_orbit_collection.py, and relevant tests/docs before editing.",
+    "Reuse the current spear record command for recording; do not invent a separate teach command unless there is a strong code-backed reason. Preserve current manual pose capture behavior if possible, but add full teleop path recording behavior as requested.",
+    "Add a replay/repeat CLI surface under spear that can consume a recorded path and save RGB frames plus MP4. Prefer existing naming/surfaces where possible; if adding a subcommand, make it consistent with current record, rerun, orbit, and flythrough patterns.",
+    "Ensure replay lighting/camera options are independent from recording mode: for example, a path recorded with spear record ENV --default can be replayed with beacon/flashlight settings and passthrough overrides.",
+    "Keep the path file schema explicit and future-proof for depth, semantic/object-id, and other capture channels. Include metadata that records map/env, timestamps, camera pose samples, and recording settings, but do not couple replay output mode to record-time lighting.",
+    "Add focused tests for dry-run/CLI behavior, path schema helpers if any, and replay command construction. Avoid requiring Unreal runtime in unit tests.",
+    "Update minimal durable docs if the feature changes user-facing command behavior. If docs are nontrivial, set doc_update_needed in the ResultPacket."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [],
+    "artifacts": [],
+    "references": []
+  },
+  "expected_outputs": [
+    "Implemented feature with tests, concise docs if needed, and a ResultPacket covering files changed, examples, tests run, and open caveats."
+  ],
+  "definition_of_done": [],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

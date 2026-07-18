@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "a1d283a9-5ad3-4b17-9da8-e8a4a630b5aa",
+  "trace_id": "1df30dcd-7bb2-40aa-ae2d-98556b477e94",
+  "parent_packet_id": "builder-88e4037e-repeat-beacon-viewport-rgb-result",
+  "created_at": "2026-07-18T18:41:30Z",
+  "from_agent": "tower",
+  "to_agent": "inspector",
+  "task_type": "review",
+  "priority": "critical",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Review repeat beacon viewport RGB fix",
+  "objective": "Review Builder's fix for the repeat --beacon visual mismatch shown in /tmp/shopping_mall_replay_beacon_x2. Focus on correctness and regressions in the new viewport-backed RGB replay path, especially whether realistic beacon auto-routing, screenshot commands, frame stepping, FOV application, metadata, and preserved scene-capture fallback are coherent before runtime validation.",
+  "instructions": [
+    "Treat prior metric-only acceptance as invalid; the user-provided x2 frames showed black beam-only early frames and non-faithful later frames.",
+    "Do not run long Unreal processes; this is code/test review. Runtime validation will go to Experimenter next."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      "examples/flashlight/render_recorded_path.py",
+      "tests/test_teach_repeat_path.py"
+    ],
+    "artifacts": [
+      "/tmp/shopping_mall_replay_beacon_x2",
+      "repeat --beacon RGB replay now defaults to live viewport screenshot capture for realistic flashlight mode instead of the off-screen SceneCapture path; SceneCapture remains available via --rgb-capture-source scene-capture."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/builder-88e4037e-59aa-4be2-b279-177343631b6c-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "Findings with file/line references, explicit pass/fail recommendation for proceeding to Experimenter, and any required fixes before runtime."
+  ],
+  "definition_of_done": [
+    "Review covers routing, viewport screenshot path, interaction with existing scene-capture path, metadata, and test coverage."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/builder-88e4037e-59aa-4be2-b279-177343631b6c-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/builder-88e4037e-59aa-4be2-b279-177343631b6c-result.json",
+    "seed_result_agent": "builder",
+    "seed_result_status": "success"
+  }
+}

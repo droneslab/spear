@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "373337ba-c3a7-4cc3-9267-0a582bf95a50",
+  "trace_id": "c7e63422-1a77-4905-bfbc-1bdeb681424e",
+  "parent_packet_id": "builder-2e408e69-fc65-4d03-bb8a-a5581eccfdcf-result",
+  "created_at": "2026-07-18T17:12:38Z",
+  "from_agent": "tower",
+  "to_agent": "inspector",
+  "task_type": "review",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Review repeat beacon render-history fidelity fix",
+  "objective": "Review the Builder change for spear repeat --beacon shopping_mall_scene visual fidelity. Confirm realistic replay now preserves live-like render history by default, explicit --disable-render-history still works, default replay behavior remains deterministic, tests cover the behavior, and no unrelated product/Tower files were changed.",
+  "instructions": [
+    "Read the Builder ResultPacket and inspect the actual diff in examples/flashlight/render_recorded_path.py, tests/test_teach_repeat_path.py, and tests/test_spear_launcher.py.",
+    "Validate the root-cause reasoning against live/repeat command construction and flashlight/render-history paths.",
+    "Run focused tests if practical using unittest; note pytest is unavailable in this environment if still true.",
+    "Report findings first with file/line references for any bug or test gap; if no issues, state that clearly and note residual Unreal-backed visual validation risk."
+  ],
+  "constraints": [
+    "Do not modify files.",
+    "Do not perform Git operations beyond read-only status/diff inspection."
+  ],
+  "inputs": {
+    "files": [
+      "examples/flashlight/render_recorded_path.py",
+      "tests/test_teach_repeat_path.py",
+      "tests/test_spear_launcher.py"
+    ],
+    "artifacts": [
+      "Recorded-path replay with --live-lighting-mode realistic now preserves render history by default unless --disable-render-history is explicitly passed."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/builder-2e408e69-fc65-4d03-bb8a-a5581eccfdcf-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "Inspector ResultPacket with review findings, tests run, and accept/reject recommendation."
+  ],
+  "definition_of_done": [
+    "Diff and tests reviewed; root-cause reasoning assessed; ResultPacket written."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/builder-2e408e69-fc65-4d03-bb8a-a5581eccfdcf-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/builder-2e408e69-fc65-4d03-bb8a-a5581eccfdcf-result.json",
+    "seed_result_agent": "builder",
+    "seed_result_status": "success"
+  }
+}

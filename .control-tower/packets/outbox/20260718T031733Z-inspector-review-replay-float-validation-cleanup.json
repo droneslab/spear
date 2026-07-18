@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "4de21e61-d551-4452-9437-1c9761a6d541",
+  "trace_id": "386e25f1-0b1e-44ef-b45c-385c6485b217",
+  "parent_packet_id": "c92278dc-ff3f-47ea-95e8-568772d83fef",
+  "created_at": "2026-07-18T03:17:33Z",
+  "from_agent": "tower",
+  "to_agent": "inspector",
+  "task_type": "review",
+  "priority": "normal",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Review replay float validation cleanup",
+  "objective": "Review the focused Builder cleanup for the teach-repeat replay parser. Confirm that --fps and --fov-degrees now reject NaN/Infinity cleanly, tests cover the Inspector finding, and no unrelated changes were introduced. Run lightweight targeted checks only.",
+  "instructions": [],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      "examples/flashlight/render_recorded_path.py",
+      "tests/test_teach_repeat_path.py"
+    ],
+    "artifacts": [],
+    "references": [
+      ".control-tower/packets/inbox/builder-92370ddc-dffa-4acd-a6ec-3f37c8c5a70a-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "Findings or clear no-findings statement, plus verification results."
+  ],
+  "definition_of_done": [
+    "Accepts or blocks the cleanup."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/builder-92370ddc-dffa-4acd-a6ec-3f37c8c5a70a-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/builder-92370ddc-dffa-4acd-a6ec-3f37c8c5a70a-result.json",
+    "seed_result_agent": "builder",
+    "seed_result_status": "success"
+  }
+}

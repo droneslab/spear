@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "c5dc473c-8d1a-4093-a54d-957822a40d12",
+  "trace_id": "c7e63422-1a77-4905-bfbc-1bdeb681424e",
+  "parent_packet_id": "experimenter-76586b7e-1df1-4bf7-8b48-1598a63c6412",
+  "created_at": "2026-07-18T17:20:03Z",
+  "from_agent": "tower",
+  "to_agent": "inspector",
+  "task_type": "review",
+  "priority": "normal",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Review shopping mall repeat beacon runtime validation artifacts",
+  "objective": "Review Experimenter runtime validation artifacts for the shopping_mall_scene repeat --beacon render-history fix. Confirm the generated frame_0271 comparison/stats support the conclusion that the new replay is not globally over-bright, and note any residual visual/runtime risks.",
+  "instructions": [
+    "Read the Experimenter ResultPacket, brightness stats JSON, and comparison image if practical.",
+    "Do not run new Unreal jobs; this is artifact review only.",
+    "Report findings first; if accepted, state that runtime validation evidence supports the fix while noting any non-fatal shutdown warnings."
+  ],
+  "constraints": [
+    "Do not modify files.",
+    "Do not perform Git operations beyond read-only inspection."
+  ],
+  "inputs": {
+    "files": [
+      ".control-tower/runs/shopping_mall_replay_beacon_fix_check_20260718T171516Z/frame_0271_brightness_stats.json",
+      ".control-tower/runs/shopping_mall_replay_beacon_fix_check_20260718T171516Z/runner.sh",
+      ".control-tower/runs/shopping_mall_replay_beacon_fix_check_20260718T171516Z/manifest.json",
+      ".control-tower/runs/shopping_mall_replay_beacon_fix_check_20260718T171516Z/logs/runtime.log",
+      ".control-tower/runs/shopping_mall_replay_beacon_fix_check_20260718T171516Z/exit_status.txt",
+      ".control-tower/runs/shopping_mall_replay_beacon_fix_check_20260718T171516Z/frame_0271_comparison.jpg",
+      "/tmp/shopping_mall_replay_beacon_fix_check/frames/rgb/frame_0000.png through /tmp/shopping_mall_replay_beacon_fix_check/frames/rgb/frame_0299.png",
+      "/tmp/shopping_mall_replay_beacon_fix_check/frames/rgb/frame_0271.png",
+      "/tmp/shopping_mall_replay_beacon_fix_check/rgb.mp4",
+      "/tmp/shopping_mall_replay_beacon_fix_check/metadata.json"
+    ],
+    "artifacts": [
+      ".control-tower/runs/shopping_mall_replay_beacon_fix_check_20260718T171516Z/frame_0271_comparison.jpg",
+      "/tmp/shopping_mall_replay_beacon_fix_check/frames/rgb/frame_0271.png",
+      "Experimenter validated the shopping mall repeat --beacon render-history fix on 2026-07-18: 300 frames rendered successfully, frame_0271 exists, and the new frame did not appear globally over-bright versus the reported /tmp frame."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/experimenter-2ca64b18-6adf-4036-878d-21430f3df55e-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "Inspector ResultPacket with visual/statistical validation acceptance or findings."
+  ],
+  "definition_of_done": [
+    "Stats and comparison artifacts reviewed; ResultPacket written."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/experimenter-2ca64b18-6adf-4036-878d-21430f3df55e-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 600,
+    "hard_seconds": 1800
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/experimenter-2ca64b18-6adf-4036-878d-21430f3df55e-result.json",
+    "seed_result_agent": "experimenter",
+    "seed_result_status": "success"
+  }
+}

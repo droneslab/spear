@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "d313a4f8-0728-428f-9e2c-d9448944bf15",
+  "trace_id": "1df30dcd-7bb2-40aa-ae2d-98556b477e94",
+  "parent_packet_id": "c5c1545f-9333-410c-95ac-0b350fb53bc8",
+  "created_at": "2026-07-18T19:19:58Z",
+  "from_agent": "tower",
+  "to_agent": "inspector",
+  "task_type": "review",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Final review repeat beacon viewport RGB fix",
+  "objective": "Review the Builder code changes and Experimenter cleaned runtime validation for the shopping_mall repeat --beacon viewport RGB fix. Confirm whether the user-visible x2 visual issue is fixed and whether remaining warnings are non-blocking.",
+  "instructions": [
+    "Review for regressions in default scene-capture repeat path and realistic/beacon viewport path selection.",
+    "Check that cleaned runtime output satisfies: exit 0, viewport source, highres-shot method, FOV applied, 433 canonical PNGs, zero suffixed duplicates, MP4 present.",
+    "Visually inspect the comparison contact sheet and selected keyframes; do not rely only on luma stats.",
+    "Classify shutdown/media/Vulkan warnings as blocking or non-blocking for this user-visible fix."
+  ],
+  "constraints": [
+    "Do not edit product code."
+  ],
+  "inputs": {
+    "files": [
+      "examples/flashlight/render_recorded_path.py",
+      "tests/test_teach_repeat_path.py",
+      "/tmp/shopping_mall_replay_beacon_x2_viewport_clean",
+      "/home/yashturkar/Workspace/spear/.control-tower/runs/revalidate_shopping_mall_beacon_viewport_clean_20260718T190745Z/run_repeat.sh",
+      "/home/yashturkar/Workspace/spear/.control-tower/runs/revalidate_shopping_mall_beacon_viewport_clean_20260718T190745Z/logs/repeat.log",
+      "/home/yashturkar/Workspace/spear/.control-tower/runs/revalidate_shopping_mall_beacon_viewport_clean_20260718T190745Z/status.env",
+      "/home/yashturkar/Workspace/spear/.control-tower/runs/revalidate_shopping_mall_beacon_viewport_clean_20260718T190745Z/validation_summary.json",
+      "/home/yashturkar/Workspace/spear/.control-tower/runs/revalidate_shopping_mall_beacon_viewport_clean_20260718T190745Z/clean_keyframes_contact_sheet.png",
+      "/home/yashturkar/Workspace/spear/.control-tower/runs/revalidate_shopping_mall_beacon_viewport_clean_20260718T190745Z/comparison_keyframes_contact_sheet.png",
+      "/tmp/shopping_mall_replay_beacon_x2_viewport_clean/metadata.json",
+      "/tmp/shopping_mall_replay_beacon_x2_viewport_clean/rgb.mp4",
+      "/tmp/shopping_mall_replay_beacon_x2_viewport_clean/frames/rgb"
+    ],
+    "artifacts": [
+      "/tmp/shopping_mall_replay_beacon_x2",
+      "/tmp/shopping_mall_replay_beacon_x2_viewport_clean",
+      ".control-tower/runs/revalidate_shopping_mall_beacon_viewport_clean_20260718T190745Z/validation_summary.json",
+      ".control-tower/runs/revalidate_shopping_mall_beacon_viewport_clean_20260718T190745Z/comparison_keyframes_contact_sheet.png",
+      "Shopping mall cleaned viewport repeat validation on 2026-07-18 exited 0 with render.rgb_capture_source=viewport, viewport_rgb_capture.capture_method=highres-shot, FOV applied, 433 canonical PNGs, and zero HighResShot-suffixed duplicates.",
+      "The cleaned viewport output visually matches the live-faithful dark viewport path and fixes the prior duplicate PNG issue seen in /tmp/shopping_mall_replay_beacon_x2_viewport."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/experimenter-b1ee99d6-5631-4bf3-9fb4-991bccd916c5-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "Pass/fail review with concise findings and remaining risks."
+  ],
+  "definition_of_done": [
+    "ResultPacket clearly states whether this is ready to report to the user as fixed."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/experimenter-b1ee99d6-5631-4bf3-9fb4-991bccd916c5-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 900
+  },
+  "requires_review": false,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/experimenter-b1ee99d6-5631-4bf3-9fb4-991bccd916c5-result.json",
+    "seed_result_agent": "experimenter",
+    "seed_result_status": "success"
+  }
+}

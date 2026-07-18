@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "8e969485-c3c9-4b98-acf9-593748a241e7",
+  "trace_id": "1a2779de-b0db-4914-8779-56a2787e0ed8",
+  "parent_packet_id": null,
+  "created_at": "2026-07-18T20:41:40Z",
+  "from_agent": "tower",
+  "to_agent": "scout",
+  "task_type": "research",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Options for path traced repeat rendering",
+  "objective": "Determine the practical path to add or use maximum-quality ray/path-traced rendering for spear repeat, grounded in the current SPEAR/Unreal codebase.",
+  "instructions": [
+    "Inspect repeat, orbit, flythrough, Unreal config, capture, and any Movie Render Queue/path tracing related code or settings in the repo.",
+    "Explain whether current repeat can be configured by passthrough flags/CVars to use path tracing, or whether product code changes are needed.",
+    "Identify recommended implementation approach for a 'super ray tracing' mode: exact flags/config/CVars if available, output implications, expected slowness, and risks with viewport capture, RGB/video, depth, semantic/object channels."
+  ],
+  "constraints": [
+    "Do not modify files."
+  ],
+  "inputs": {
+    "files": [
+      "tools/spear-run",
+      "examples/flashlight/render_recorded_path.py",
+      "examples/flashlight/render_flythrough.py",
+      "examples/flashlight/run_orbit_collection.py",
+      "cpp/unreal_projects/SpearSim/Config"
+    ],
+    "artifacts": [],
+    "references": []
+  },
+  "expected_outputs": [
+    "Concise actionable recommendation with file references and command examples where possible."
+  ],
+  "definition_of_done": [
+    "Tower can explain how to get path-traced or maximum-quality RT output without guessing."
+  ],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

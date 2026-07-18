@@ -173,6 +173,14 @@ def get_rgb_capture_component_desc(component_descs):
             return component_desc
     raise RuntimeError("No rgb capture component descriptor is configured.")
 
+
+def get_post_processing_capture_components(component_descs):
+    return [
+        component_desc["component"]
+        for component_desc in component_descs
+        if component_desc.get("capture_profile") == RGB_CAPTURE_PROFILE_FINAL_TONE_CURVE
+    ]
+
 PERSIST_RENDERING_STATE_PROPERTY_NAMES = (
     "always_persist_rendering_state",
     "bAlwaysPersistRenderingState",
@@ -406,6 +414,31 @@ def import_cv2():
 
 def to_plain_dict(value):
     return json.loads(json.dumps(value))
+
+
+def to_json_metadata_value(value):
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    if isinstance(value, np.generic):
+        return to_json_metadata_value(value.item())
+    if isinstance(value, np.ndarray):
+        return to_json_metadata_value(value.tolist())
+    if isinstance(value, dict):
+        return {
+            str(key): to_json_metadata_value(item)
+            for key, item in value.items()
+        }
+    if isinstance(value, (list, tuple)):
+        return [to_json_metadata_value(item) for item in value]
+    if isinstance(value, (set, frozenset)):
+        return [
+            to_json_metadata_value(item)
+            for item in sorted(value, key=lambda item: (item.__class__.__name__, repr(item)))
+        ]
+    return {
+        "unserializable_type": value.__class__.__name__,
+        "unserializable_module": value.__class__.__module__,
+    }
 
 
 def get_case_insensitive_value(desc, key_name):
@@ -1480,7 +1513,7 @@ def write_setting_metadata(
 
 def update_setting_metadata(metadata_file, updates):
     metadata = read_json_file(json_file=metadata_file)
-    metadata.update(to_plain_dict(updates))
+    metadata.update(to_json_metadata_value(updates))
     with open(metadata_file, "w", encoding="utf-8") as f:
         json.dump(metadata, f, indent=2, sort_keys=True)
     return metadata
@@ -1994,7 +2027,8 @@ def setup_camera_sensor(
         height,
         initial_viewport_desc,
         disable_render_history=True,
-        scene_off_lighting_isolation=False):
+        scene_off_lighting_isolation=False,
+        apply_post_process_volumes=False):
     bp_camera_sensor_uclass = game.unreal_service.load_class(
         uclass="AActor",
         name="/SpContent/Blueprints/BP_CameraSensor.BP_CameraSensor_C")
@@ -2017,7 +2051,11 @@ def setup_camera_sensor(
         camera_components=camera_components,
         viewport_desc=initial_viewport_desc,
         widths=[width for _ in camera_components],
-        heights=[height for _ in camera_components])
+        heights=[height for _ in camera_components],
+        post_processing_components=(
+            get_post_processing_capture_components(component_descs)
+            if apply_post_process_volumes
+            else None))
 
     for component_desc, component in zip(component_descs, camera_components):
         component.BufferingMode = "SingleBuffered"
@@ -2048,7 +2086,8 @@ def capture_orbit_frame(
         spot_light_component,
         command,
         disable_render_history,
-        read_pixel_data=True):
+        read_pixel_data=True,
+        apply_post_process_volumes=False):
     component_data = {}
     with instance.begin_frame():
         game.rendering_service.align_camera_with_viewport(
@@ -2056,7 +2095,11 @@ def capture_orbit_frame(
             camera_components=camera_components,
             viewport_desc=viewport_desc,
             widths=[width for _ in camera_components],
-            heights=[height for _ in camera_components])
+            heights=[height for _ in camera_components],
+            post_processing_components=(
+                get_post_processing_capture_components(component_descs)
+                if apply_post_process_volumes
+                else None))
         if flashlight is not None and spot_light_component is not None:
             flashlight.K2_SetActorLocationAndRotation(
                 NewLocation=viewport_desc["camera_location"],
@@ -2089,7 +2132,8 @@ def discard_warmup_captures(
         spot_light_component,
         command,
         disable_render_history,
-        num_captures):
+        num_captures,
+        apply_post_process_volumes=False):
     for _ in range(num_captures):
         capture_orbit_frame(
             instance=instance,
@@ -2104,7 +2148,8 @@ def discard_warmup_captures(
             spot_light_component=spot_light_component,
             command=command,
             disable_render_history=disable_render_history,
-            read_pixel_data=False)
+            read_pixel_data=False,
+            apply_post_process_volumes=apply_post_process_volumes)
 
 
 def get_warmup_capture_count(args):

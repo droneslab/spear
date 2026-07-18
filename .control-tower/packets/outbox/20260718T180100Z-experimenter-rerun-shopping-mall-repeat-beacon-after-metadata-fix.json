@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "7b9290cd-5535-4c56-a365-311e40f5caa6",
+  "trace_id": "630807d5-19f0-4f4c-810d-fadff74df235",
+  "parent_packet_id": "inspector-1ef451a2-repeat-beacon-metadata-review-result",
+  "created_at": "2026-07-18T18:00:55Z",
+  "from_agent": "tower",
+  "to_agent": "experimenter",
+  "task_type": "runtime-validation",
+  "priority": "critical",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Rerun shopping mall repeat beacon after metadata fix",
+  "objective": "Run the Unreal-backed shopping mall repeat --beacon validation after Builder fixed metadata serialization. Use the same path and render settings, verify the command exits zero, verify metadata contains the new replay fidelity fields, and compare frame_0271 against the prior bad outputs to confirm this is a substantial visual change rather than a tiny luma delta.",
+  "instructions": [
+    "Run command: tools/spear-run repeat /tmp/shopping_mall_path.json --beacon --output-dir /tmp/shopping_mall_replay_beacon_postprocess_warmup_check -- --width 1345 --height 1000 --fps 30 --fov-degrees 63 --outer-cone-angle 30 --inner-cone-angle 24 --max-frames 300",
+    "If the output directory exists, move or clean it first so this run is not confused with stale frames.",
+    "Use tmux or equivalent monitoring suitable for long Unreal jobs; capture logs, exit status, and a run manifest under .control-tower/runs.",
+    "Verify metadata.json contains render.startup_warmup_seconds=3.0, replay_startup_warmup.seconds=3.0, replay_startup_warmup.frames=90, post_process_volume_inheritance.requested=true, post_process_volume_inheritance.volume_count present, and flashlight_ray_traced_shadow_state present and JSON-safe.",
+    "Compare /tmp/shopping_mall_replay_beacon_postprocess_warmup_check/frames/rgb/frame_0271.png against /tmp/shopping_mall_replay_beacon/frames/rgb/frame_0271.png and /tmp/shopping_mall_replay_beacon_fix_check/frames/rgb/frame_0271.png if available. Report mean_abs_luma and fraction_pixels_abs_luma_gt_20; acceptance requires a material day/night-style visual shift, not a near-zero luma change."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [],
+    "artifacts": [
+      ".control-tower/runs/experimenter-shopping-mall-repeat-beacon-live-fidelity-20260718T174837Z/frame_0271_stats.json",
+      ".control-tower/runs/experimenter-shopping-mall-repeat-beacon-live-fidelity-20260718T174837Z/frame_0271_comparison_sheet.png",
+      "Inspector accepted the repeat --beacon metadata serialization fix; focused unit tests passed and Experimenter should rerun the shopping mall repeat command."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/inspector-1ef451a2-d0a6-46b3-890a-d86a411ac409-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "ResultPacket with pass/fail runtime status, command, output directory, metadata checks, frame comparison metrics, and artifact paths."
+  ],
+  "definition_of_done": [
+    "Replay exits 0, metadata fields are present, frames/video are written, and visual comparison shows a material difference from the prior bad replay; otherwise identify the next Builder target."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/inspector-1ef451a2-d0a6-46b3-890a-d86a411ac409-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/inspector-1ef451a2-d0a6-46b3-890a-d86a411ac409-result.json",
+    "seed_result_agent": "inspector",
+    "seed_result_status": "success"
+  }
+}

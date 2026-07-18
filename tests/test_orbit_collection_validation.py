@@ -64,6 +64,10 @@ def make_light_settings(name="baseline_on", intensity=30000.0):
     }]
 
 
+class NonJsonSerializable:
+    pass
+
+
 class FakeCaptureComponent:
     def __init__(self):
         self.bCameraCutThisFrame = False
@@ -1425,6 +1429,85 @@ with open(os.environ["WORKFLOW_FAKE_LOG"], "a", encoding="utf-8") as f:
             self.assertTrue(component.PostProcessSettings["override_dynamic_global_illumination_method"])
             self.assertTrue(component.PostProcessSettings["override_reflection_method"])
 
+    def test_setup_camera_sensor_can_apply_post_process_volumes_to_rgb_capture(self):
+        components_by_name = {
+            component_desc["long_name"]: FakeCaptureComponent()
+            for component_desc in orbit_collection.CAPTURE_COMPONENT_DESCS
+        }
+        game = FakeGame(components_by_name=components_by_name)
+        post_process_volumes = [object()]
+        viewport_desc = dict(make_orbit_spec()["start_camera_pose"])
+        viewport_desc.update({
+            "viewport_size_x": 320,
+            "viewport_size_y": 240,
+            "is_perspective": True,
+            "fov_degrees": 80.0,
+            "aspect_ratio": 4.0 / 3.0,
+            "ortho_width": None,
+            "post_process_volumes": post_process_volumes,
+        })
+
+        _, component_descs, _ = orbit_collection.setup_camera_sensor(
+            game=game,
+            width=320,
+            height=240,
+            initial_viewport_desc=viewport_desc,
+            disable_render_history=False,
+            apply_post_process_volumes=True)
+
+        request = game.rendering_service.align_requests[0]
+        self.assertEqual(request["post_processing_components"], [
+            orbit_collection.get_rgb_capture_component_desc(component_descs)["component"],
+        ])
+        self.assertIs(request["viewport_desc"]["post_process_volumes"], post_process_volumes)
+
+    def test_capture_orbit_frame_can_apply_post_process_volumes_to_rgb_capture(self):
+        instance = FakeInstance()
+        game = FakeGame()
+        rgb_component = FakeCaptureComponent()
+        depth_component = FakeCaptureComponent()
+        component_descs = [
+            {
+                "name": "rgb",
+                "capture_profile": orbit_collection.RGB_CAPTURE_PROFILE_FINAL_TONE_CURVE,
+                "component": rgb_component,
+            },
+            {
+                "name": "depth_meters",
+                "component": depth_component,
+            },
+        ]
+        viewport_desc = {
+            "viewport_size_x": 320,
+            "viewport_size_y": 240,
+            "camera_location": {"X": 0.0, "Y": 0.0, "Z": 0.0},
+            "camera_rotation": {"Pitch": 0.0, "Yaw": 0.0, "Roll": 0.0},
+            "is_perspective": True,
+            "fov_degrees": 80.0,
+            "aspect_ratio": 4.0 / 3.0,
+            "ortho_width": None,
+            "post_process_volumes": [object()],
+        }
+
+        orbit_collection.capture_orbit_frame(
+            instance=instance,
+            game=game,
+            camera_sensor="camera_sensor",
+            camera_components=[rgb_component, depth_component],
+            component_descs=component_descs,
+            viewport_desc=viewport_desc,
+            width=320,
+            height=240,
+            flashlight=None,
+            spot_light_component=None,
+            command=None,
+            disable_render_history=False,
+            read_pixel_data=False,
+            apply_post_process_volumes=True)
+
+        request = game.rendering_service.align_requests[0]
+        self.assertEqual(request["post_processing_components"], [rgb_component])
+
     def test_capture_component_descs_use_lighting_only_rgb_for_scene_off(self):
         default_descs = orbit_collection.get_capture_component_descs(
             scene_off_lighting_isolation=False)
@@ -1615,6 +1698,37 @@ with open(os.environ["WORKFLOW_FAKE_LOG"], "a", encoding="utf-8") as f:
             for _, settings, _ in component.calls
             for entry in settings
             if "show_flag_name" in entry))
+
+    def test_update_setting_metadata_sanitizes_non_json_serializable_values(self):
+        stand_in = NonJsonSerializable()
+        with tempfile.TemporaryDirectory() as temp_dir:
+            metadata_file = os.path.join(temp_dir, "metadata.json")
+            with open(metadata_file, "w", encoding="utf-8") as f:
+                json.dump({"schema_version": "1.0.0"}, f)
+
+            metadata = orbit_collection.update_setting_metadata(
+                metadata_file=metadata_file,
+                updates={
+                    "flashlight_ray_traced_shadow_state": {
+                        "intent": {"readback_value": stand_in},
+                    },
+                    "post_process_volume_inheritance": {
+                        "requested": True,
+                        "volume_count": 1,
+                    },
+                })
+
+            with open(metadata_file, "r", encoding="utf-8") as f:
+                reloaded = json.load(f)
+
+        json.dumps(metadata, sort_keys=True)
+        self.assertEqual(metadata, reloaded)
+        self.assertEqual(
+            metadata["flashlight_ray_traced_shadow_state"]["intent"]["readback_value"]["unserializable_type"],
+            "NonJsonSerializable")
+        self.assertEqual(
+            metadata["post_process_volume_inheritance"],
+            {"requested": True, "volume_count": 1})
 
     def test_write_setting_metadata_records_scene_light_and_render_state(self):
         with tempfile.TemporaryDirectory() as temp_dir:

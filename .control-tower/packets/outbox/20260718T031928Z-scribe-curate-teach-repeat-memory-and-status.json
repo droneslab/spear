@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "338f988f-c5ee-4409-8c65-629eaf6d7b11",
+  "trace_id": "98ff844c-a543-4eae-b41b-0270bbe7a996",
+  "parent_packet_id": null,
+  "created_at": "2026-07-18T03:19:28Z",
+  "from_agent": "tower",
+  "to_agent": "scribe",
+  "task_type": "docs-memory",
+  "priority": "normal",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Curate teach-repeat memory and status",
+  "objective": "Curate Tower operational memory/status for the teach-repeat feature now implemented. Record that spear record continuously saves teleop path JSON, spear repeat/replay renders RGB frames plus rgb.mp4 with replay-time --default/--beacon lighting independent of recording mode, current schema has explicit future channel descriptors for RGB/depth/object IDs, and future work should add depth/semantic outputs. Also record that non-runtime Inspector review passed but a short Unreal record/replay smoke test remains pending.",
+  "instructions": [],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      ".control-tower/memory/l0.md",
+      ".control-tower/memory/l1.md",
+      ".control-tower/docs/state/current-status.md",
+      ".control-tower/docs/state/decisions.md"
+    ],
+    "artifacts": [],
+    "references": [
+      ".control-tower/packets/inbox/builder-efa0051b-8033-43c5-b704-0accc10e2c40-result.json",
+      ".control-tower/packets/inbox/inspector-7024e9e0-83d6-4f7d-8d9c-84c6f28d7533-result.json",
+      ".control-tower/packets/inbox/builder-92370ddc-dffa-4acd-a6ec-3f37c8c5a70a-result.json",
+      ".control-tower/packets/inbox/inspector-4de21e61-d551-4452-9437-1c9761a6d541-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "Summary of memory/status updates or confirmation no docs edits needed."
+  ],
+  "definition_of_done": [
+    "Future depth/semantic replay-output note and pending Unreal smoke-test caveat are represented in Tower operational memory/status."
+  ],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

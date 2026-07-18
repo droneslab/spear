@@ -13609,6 +13609,2436 @@
       "evidence_refs": [
         ".control-tower/packets/outbox/scribe-docs-followup-git-master-20260718T023228Z.json"
       ]
+    },
+    {
+      "id": "edge:packet-artifact:git-master-604426ea-cb52-4b11-923c-2e669315c38d-result:control-tower-packets-inbox-git-master-604426ea-cb52-4b11-923c-2e669315c38d-result-json",
+      "type": "references",
+      "from": "packet:git-master-604426ea-cb52-4b11-923c-2e669315c38d-result",
+      "to": "artifact:.control-tower/packets/inbox/git-master-604426ea-cb52-4b11-923c-2e669315c38d-result.json",
+      "created_at": "2026-07-18T02:40:18Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/git-master-604426ea-cb52-4b11-923c-2e669315c38d-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_git-master-604426ea-cb52-4b11-923c-2e669315c38d-result_0_local-commit-4f7b2acd484243d64b40510219e425af2446c4cc-records-the-fab-public-parking-and-industrial-studio-integration-evidence-and-notes-remaining-visual-fidelity-validation-work:control-tower-packets-inbox-git-master-604426ea-cb52-4b11-923c-2e669315c38d-result-json",
+      "type": "references",
+      "from": "dec_inferred_git-master-604426ea-cb52-4b11-923c-2e669315c38d-result_0_local-commit-4f7b2acd484243d64b40510219e425af2446c4cc-records-the-fab-public-parking-and-industrial-studio-integration-evidence-and-notes-remaining-visual-fidelity-validation-work",
+      "to": "artifact:.control-tower/packets/inbox/git-master-604426ea-cb52-4b11-923c-2e669315c38d-result.json",
+      "created_at": "2026-07-18T02:40:48Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/git-master-604426ea-cb52-4b11-923c-2e669315c38d-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_git-master-604426ea-cb52-4b11-923c-2e669315c38d-result_0_local-commit-4f7b2acd484243d64b40510219e425af2446c4cc-records-the-fab-public-parking-and-industrial-studio-integration-evidence-and-notes-remaining-visual-fidelity-validation-work:packet-git-master-604426ea-cb52-4b11-923c-2e669315c38d-result",
+      "type": "references",
+      "from": "dec_inferred_git-master-604426ea-cb52-4b11-923c-2e669315c38d-result_0_local-commit-4f7b2acd484243d64b40510219e425af2446c4cc-records-the-fab-public-parking-and-industrial-studio-integration-evidence-and-notes-remaining-visual-fidelity-validation-work",
+      "to": "packet:git-master-604426ea-cb52-4b11-923c-2e669315c38d-result",
+      "created_at": "2026-07-18T02:40:48Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/git-master-604426ea-cb52-4b11-923c-2e669315c38d-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:604426ea-cb52-4b11-923c-2e669315c38d:control-tower-packets-outbox-20260718t023858z-git-master-commit-fab-public-parking-and-industrial-studio-integration-json",
+      "type": "references",
+      "from": "packet:604426ea-cb52-4b11-923c-2e669315c38d",
+      "to": "artifact:.control-tower/packets/outbox/20260718T023858Z-git-master-commit-fab-public-parking-and-industrial-studio-integration.json",
+      "created_at": "2026-07-18T02:38:58Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T023858Z-git-master-commit-fab-public-parking-and-industrial-studio-integration.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:604426ea-cb52-4b11-923c-2e669315c38d:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:604426ea-cb52-4b11-923c-2e669315c38d",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T02:38:58Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T023858Z-git-master-commit-fab-public-parking-and-industrial-studio-integration.json"
+      ]
+    },
+    {
+      "id": "edge:commit-session:4f7b2acd484243d64b40510219e425af2446c4cc:019f7317-6e79-7d33-aa50-20ec06746f55",
+      "type": "caused_by",
+      "from": "commit:4f7b2acd484243d64b40510219e425af2446c4cc",
+      "to": "session:019f7317-6e79-7d33-aa50-20ec06746f55",
+      "created_at": "2026-07-17T22:40:06-04:00",
+      "evidence_refs": [
+        "/home/yashturkar/Workspace/spear/.control-tower/memory/l2/transcripts/019f7317-6e79-7d33-aa50-20ec06746f55.md"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:3922bcfd-87a3-4a38-bbf6-a51b7a2676ef:control-tower-packets-outbox-scribe-docs-followup-git-master-20260718t024054z-json",
+      "type": "references",
+      "from": "packet:3922bcfd-87a3-4a38-bbf6-a51b7a2676ef",
+      "to": "artifact:.control-tower/packets/outbox/scribe-docs-followup-git-master-20260718T024054Z.json",
+      "created_at": "2026-07-18T02:40:54Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-git-master-20260718T024054Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:3922bcfd-87a3-4a38-bbf6-a51b7a2676ef:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:3922bcfd-87a3-4a38-bbf6-a51b7a2676ef",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T02:40:54Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-git-master-20260718T024054Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:07f10a90-269b-4ce3-998f-c3544d2fccfe:control-tower-packets-inbox-git-master-5592de9d-699f-4033-abff-3befce50b49a-result-json",
+      "type": "references",
+      "from": "packet:07f10a90-269b-4ce3-998f-c3544d2fccfe",
+      "to": "artifact:.control-tower/packets/inbox/git-master-5592de9d-699f-4033-abff-3befce50b49a-result.json",
+      "created_at": "2026-07-18T02:41:54Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/git-master-5592de9d-699f-4033-abff-3befce50b49a-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:5592de9d-699f-4033-abff-3befce50b49a:control-tower-packets-outbox-20260718t024133z-git-master-post-commit-status-after-tower-memory-sync-json",
+      "type": "references",
+      "from": "packet:5592de9d-699f-4033-abff-3befce50b49a",
+      "to": "artifact:.control-tower/packets/outbox/20260718T024133Z-git-master-post-commit-status-after-tower-memory-sync.json",
+      "created_at": "2026-07-18T02:41:33Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T024133Z-git-master-post-commit-status-after-tower-memory-sync.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:5592de9d-699f-4033-abff-3befce50b49a:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:5592de9d-699f-4033-abff-3befce50b49a",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T02:41:33Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T024133Z-git-master-post-commit-status-after-tower-memory-sync.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:scout-465c6af2-launcher-commands-result:control-tower-packets-inbox-scout-465c6af2-0b0e-49b4-97d7-617ab9b9bbc1-result-json",
+      "type": "references",
+      "from": "packet:scout-465c6af2-launcher-commands-result",
+      "to": "artifact:.control-tower/packets/inbox/scout-465c6af2-0b0e-49b4-97d7-617ab9b9bbc1-result.json",
+      "created_at": "2026-07-18T03:12:00Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-465c6af2-0b0e-49b4-97d7-617ab9b9bbc1-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scout-465c6af2-launcher-commands-result_0_spear-launcher-behavior-record-delegates-to-live-run-py-with-capture-poses-it-records-camera-pose-jsonl-on-enter-or-gamepad-facebutton-top-not-video:control-tower-packets-inbox-scout-465c6af2-0b0e-49b4-97d7-617ab9b9bbc1-result-json",
+      "type": "references",
+      "from": "dec_inferred_scout-465c6af2-launcher-commands-result_0_spear-launcher-behavior-record-delegates-to-live-run-py-with-capture-poses-it-records-camera-pose-jsonl-on-enter-or-gamepad-facebutton-top-not-video",
+      "to": "artifact:.control-tower/packets/inbox/scout-465c6af2-0b0e-49b4-97d7-617ab9b9bbc1-result.json",
+      "created_at": "2026-07-18T02:50:55Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-465c6af2-0b0e-49b4-97d7-617ab9b9bbc1-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scout-465c6af2-launcher-commands-result_0_spear-launcher-behavior-record-delegates-to-live-run-py-with-capture-poses-it-records-camera-pose-jsonl-on-enter-or-gamepad-facebutton-top-not-video:packet-scout-465c6af2-launcher-commands-result",
+      "type": "references",
+      "from": "dec_inferred_scout-465c6af2-launcher-commands-result_0_spear-launcher-behavior-record-delegates-to-live-run-py-with-capture-poses-it-records-camera-pose-jsonl-on-enter-or-gamepad-facebutton-top-not-video",
+      "to": "packet:scout-465c6af2-launcher-commands-result",
+      "created_at": "2026-07-18T02:50:55Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-465c6af2-0b0e-49b4-97d7-617ab9b9bbc1-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scout-465c6af2-launcher-commands-result_1_spear-launcher-behavior-rerun-delegates-to-run-programmatic-rerun-py-captures-viewport-aligned-rgb-depth-at-default-12-fps-and-spawns-rerun-unless-no-rerun-spawn-is-passed:control-tower-packets-inbox-scout-465c6af2-0b0e-49b4-97d7-617ab9b9bbc1-result-json",
+      "type": "references",
+      "from": "dec_inferred_scout-465c6af2-launcher-commands-result_1_spear-launcher-behavior-rerun-delegates-to-run-programmatic-rerun-py-captures-viewport-aligned-rgb-depth-at-default-12-fps-and-spawns-rerun-unless-no-rerun-spawn-is-passed",
+      "to": "artifact:.control-tower/packets/inbox/scout-465c6af2-0b0e-49b4-97d7-617ab9b9bbc1-result.json",
+      "created_at": "2026-07-18T02:50:55Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-465c6af2-0b0e-49b4-97d7-617ab9b9bbc1-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scout-465c6af2-launcher-commands-result_1_spear-launcher-behavior-rerun-delegates-to-run-programmatic-rerun-py-captures-viewport-aligned-rgb-depth-at-default-12-fps-and-spawns-rerun-unless-no-rerun-spawn-is-passed:packet-scout-465c6af2-launcher-commands-result",
+      "type": "references",
+      "from": "dec_inferred_scout-465c6af2-launcher-commands-result_1_spear-launcher-behavior-rerun-delegates-to-run-programmatic-rerun-py-captures-viewport-aligned-rgb-depth-at-default-12-fps-and-spawns-rerun-unless-no-rerun-spawn-is-passed",
+      "to": "packet:scout-465c6af2-launcher-commands-result",
+      "created_at": "2026-07-18T02:50:55Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-465c6af2-0b0e-49b4-97d7-617ab9b9bbc1-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scout-465c6af2-launcher-commands-result_2_spear-launcher-behavior-orbit-render-delegates-to-run-orbit-workflow-sh-render-default-color-flashlight-only-preset-runs-separate-scene-on-and-scene-off-passes-and-produces-four-light-setting-outputs-with-rgb-depth-artifacts:control-tower-packets-inbox-scout-465c6af2-0b0e-49b4-97d7-617ab9b9bbc1-result-json",
+      "type": "references",
+      "from": "dec_inferred_scout-465c6af2-launcher-commands-result_2_spear-launcher-behavior-orbit-render-delegates-to-run-orbit-workflow-sh-render-default-color-flashlight-only-preset-runs-separate-scene-on-and-scene-off-passes-and-produces-four-light-setting-outputs-with-rgb-depth-artifacts",
+      "to": "artifact:.control-tower/packets/inbox/scout-465c6af2-0b0e-49b4-97d7-617ab9b9bbc1-result.json",
+      "created_at": "2026-07-18T02:50:55Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-465c6af2-0b0e-49b4-97d7-617ab9b9bbc1-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scout-465c6af2-launcher-commands-result_2_spear-launcher-behavior-orbit-render-delegates-to-run-orbit-workflow-sh-render-default-color-flashlight-only-preset-runs-separate-scene-on-and-scene-off-passes-and-produces-four-light-setting-outputs-with-rgb-depth-artifacts:packet-scout-465c6af2-launcher-commands-result",
+      "type": "references",
+      "from": "dec_inferred_scout-465c6af2-launcher-commands-result_2_spear-launcher-behavior-orbit-render-delegates-to-run-orbit-workflow-sh-render-default-color-flashlight-only-preset-runs-separate-scene-on-and-scene-off-passes-and-produces-four-light-setting-outputs-with-rgb-depth-artifacts",
+      "to": "packet:scout-465c6af2-launcher-commands-result",
+      "created_at": "2026-07-18T02:50:55Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-465c6af2-0b0e-49b4-97d7-617ab9b9bbc1-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scout-465c6af2-launcher-commands-result_3_spear-launcher-behavior-flythrough-currently-supports-only-apartment-0000-other-ledger-aliases-fail-in-the-launcher:control-tower-packets-inbox-scout-465c6af2-0b0e-49b4-97d7-617ab9b9bbc1-result-json",
+      "type": "references",
+      "from": "dec_inferred_scout-465c6af2-launcher-commands-result_3_spear-launcher-behavior-flythrough-currently-supports-only-apartment-0000-other-ledger-aliases-fail-in-the-launcher",
+      "to": "artifact:.control-tower/packets/inbox/scout-465c6af2-0b0e-49b4-97d7-617ab9b9bbc1-result.json",
+      "created_at": "2026-07-18T02:50:55Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-465c6af2-0b0e-49b4-97d7-617ab9b9bbc1-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scout-465c6af2-launcher-commands-result_3_spear-launcher-behavior-flythrough-currently-supports-only-apartment-0000-other-ledger-aliases-fail-in-the-launcher:packet-scout-465c6af2-launcher-commands-result",
+      "type": "references",
+      "from": "dec_inferred_scout-465c6af2-launcher-commands-result_3_spear-launcher-behavior-flythrough-currently-supports-only-apartment-0000-other-ledger-aliases-fail-in-the-launcher",
+      "to": "packet:scout-465c6af2-launcher-commands-result",
+      "created_at": "2026-07-18T02:50:55Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-465c6af2-0b0e-49b4-97d7-617ab9b9bbc1-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scout-465c6af2-launcher-commands-result_4_spear-launcher-behavior-cook-prints-the-uat-buildcookrun-command-only-and-does-not-launch-long-running-cooks:control-tower-packets-inbox-scout-465c6af2-0b0e-49b4-97d7-617ab9b9bbc1-result-json",
+      "type": "references",
+      "from": "dec_inferred_scout-465c6af2-launcher-commands-result_4_spear-launcher-behavior-cook-prints-the-uat-buildcookrun-command-only-and-does-not-launch-long-running-cooks",
+      "to": "artifact:.control-tower/packets/inbox/scout-465c6af2-0b0e-49b4-97d7-617ab9b9bbc1-result.json",
+      "created_at": "2026-07-18T02:50:55Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-465c6af2-0b0e-49b4-97d7-617ab9b9bbc1-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scout-465c6af2-launcher-commands-result_4_spear-launcher-behavior-cook-prints-the-uat-buildcookrun-command-only-and-does-not-launch-long-running-cooks:packet-scout-465c6af2-launcher-commands-result",
+      "type": "references",
+      "from": "dec_inferred_scout-465c6af2-launcher-commands-result_4_spear-launcher-behavior-cook-prints-the-uat-buildcookrun-command-only-and-does-not-launch-long-running-cooks",
+      "to": "packet:scout-465c6af2-launcher-commands-result",
+      "created_at": "2026-07-18T02:50:55Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-465c6af2-0b0e-49b4-97d7-617ab9b9bbc1-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:465c6af2-0b0e-49b4-97d7-617ab9b9bbc1:control-tower-packets-outbox-20260718t024653z-scout-explain-spear-launcher-commands-from-code-json",
+      "type": "references",
+      "from": "packet:465c6af2-0b0e-49b4-97d7-617ab9b9bbc1",
+      "to": "artifact:.control-tower/packets/outbox/20260718T024653Z-scout-explain-spear-launcher-commands-from-code.json",
+      "created_at": "2026-07-18T02:46:53Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T024653Z-scout-explain-spear-launcher-commands-from-code.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:465c6af2-0b0e-49b4-97d7-617ab9b9bbc1:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:465c6af2-0b0e-49b4-97d7-617ab9b9bbc1",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T02:46:53Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T024653Z-scout-explain-spear-launcher-commands-from-code.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:684099cf-d211-408a-b615-3e138fe8c3ce:control-tower-packets-outbox-scribe-docs-followup-git-master-20260718t024222z-json",
+      "type": "references",
+      "from": "packet:684099cf-d211-408a-b615-3e138fe8c3ce",
+      "to": "artifact:.control-tower/packets/outbox/scribe-docs-followup-git-master-20260718T024222Z.json",
+      "created_at": "2026-07-18T02:42:22Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-git-master-20260718T024222Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:684099cf-d211-408a-b615-3e138fe8c3ce:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:684099cf-d211-408a-b615-3e138fe8c3ce",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T02:42:22Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-git-master-20260718T024222Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:e45641fd-9ad2-4f41-86c4-65cb0a259faa:control-tower-packets-inbox-builder-efa0051b-8033-43c5-b704-0accc10e2c40-result-json",
+      "type": "references",
+      "from": "packet:e45641fd-9ad2-4f41-86c4-65cb0a259faa",
+      "to": "artifact:.control-tower/packets/inbox/builder-efa0051b-8033-43c5-b704-0accc10e2c40-result.json",
+      "created_at": "2026-07-18T03:10:49Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-efa0051b-8033-43c5-b704-0accc10e2c40-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_e45641fd-9ad2-4f41-86c4-65cb0a259faa_0_teach-repeat-workflow-now-uses-tools-spear-run-record-for-continuous-teleop-path-json-capture-and-tools-spear-run-repeat-replay-for-rgb-frame-plus-mp4-rendering-with-replay-time-lighting-overrides:control-tower-packets-inbox-builder-efa0051b-8033-43c5-b704-0accc10e2c40-result-json",
+      "type": "references",
+      "from": "dec_inferred_e45641fd-9ad2-4f41-86c4-65cb0a259faa_0_teach-repeat-workflow-now-uses-tools-spear-run-record-for-continuous-teleop-path-json-capture-and-tools-spear-run-repeat-replay-for-rgb-frame-plus-mp4-rendering-with-replay-time-lighting-overrides",
+      "to": "artifact:.control-tower/packets/inbox/builder-efa0051b-8033-43c5-b704-0accc10e2c40-result.json",
+      "created_at": "2026-07-18T03:11:10Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-efa0051b-8033-43c5-b704-0accc10e2c40-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_e45641fd-9ad2-4f41-86c4-65cb0a259faa_0_teach-repeat-workflow-now-uses-tools-spear-run-record-for-continuous-teleop-path-json-capture-and-tools-spear-run-repeat-replay-for-rgb-frame-plus-mp4-rendering-with-replay-time-lighting-overrides:packet-e45641fd-9ad2-4f41-86c4-65cb0a259faa",
+      "type": "references",
+      "from": "dec_inferred_e45641fd-9ad2-4f41-86c4-65cb0a259faa_0_teach-repeat-workflow-now-uses-tools-spear-run-record-for-continuous-teleop-path-json-capture-and-tools-spear-run-repeat-replay-for-rgb-frame-plus-mp4-rendering-with-replay-time-lighting-overrides",
+      "to": "packet:e45641fd-9ad2-4f41-86c4-65cb0a259faa",
+      "created_at": "2026-07-18T03:11:10Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-efa0051b-8033-43c5-b704-0accc10e2c40-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:ae091adc-b4af-42f1-8b78-092b15644984:control-tower-packets-outbox-20260718t030241z-builder-teach-repeat-path-recording-and-replay-rendering-json",
+      "type": "references",
+      "from": "packet:ae091adc-b4af-42f1-8b78-092b15644984",
+      "to": "artifact:.control-tower/packets/outbox/20260718T030241Z-builder-teach-repeat-path-recording-and-replay-rendering.json",
+      "created_at": "2026-07-18T03:02:41Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T030241Z-builder-teach-repeat-path-recording-and-replay-rendering.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:ae091adc-b4af-42f1-8b78-092b15644984:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:ae091adc-b4af-42f1-8b78-092b15644984",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T03:02:41Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T030241Z-builder-teach-repeat-path-recording-and-replay-rendering.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:efa0051b-8033-43c5-b704-0accc10e2c40:control-tower-packets-outbox-20260718t030303z-builder-teach-repeat-path-recording-and-replay-rendering-json",
+      "type": "references",
+      "from": "packet:efa0051b-8033-43c5-b704-0accc10e2c40",
+      "to": "artifact:.control-tower/packets/outbox/20260718T030303Z-builder-teach-repeat-path-recording-and-replay-rendering.json",
+      "created_at": "2026-07-18T03:03:03Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T030303Z-builder-teach-repeat-path-recording-and-replay-rendering.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:efa0051b-8033-43c5-b704-0accc10e2c40:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:efa0051b-8033-43c5-b704-0accc10e2c40",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T03:03:03Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T030303Z-builder-teach-repeat-path-recording-and-replay-rendering.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:0dffbe48-bba5-4da7-9fe4-19f3c9d3842a:control-tower-packets-inbox-inspector-7024e9e0-83d6-4f7d-8d9c-84c6f28d7533-result-json",
+      "type": "references",
+      "from": "packet:0dffbe48-bba5-4da7-9fe4-19f3c9d3842a",
+      "to": "artifact:.control-tower/packets/inbox/inspector-7024e9e0-83d6-4f7d-8d9c-84c6f28d7533-result.json",
+      "created_at": "2026-07-18T03:30:00Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-7024e9e0-83d6-4f7d-8d9c-84c6f28d7533-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:7024e9e0-83d6-4f7d-8d9c-84c6f28d7533:control-tower-packets-outbox-20260718t031139z-inspector-review-teach-repeat-path-recording-and-replay-json",
+      "type": "references",
+      "from": "packet:7024e9e0-83d6-4f7d-8d9c-84c6f28d7533",
+      "to": "artifact:.control-tower/packets/outbox/20260718T031139Z-inspector-review-teach-repeat-path-recording-and-replay.json",
+      "created_at": "2026-07-18T03:11:39Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T031139Z-inspector-review-teach-repeat-path-recording-and-replay.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:7024e9e0-83d6-4f7d-8d9c-84c6f28d7533:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:7024e9e0-83d6-4f7d-8d9c-84c6f28d7533",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T03:11:39Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T031139Z-inspector-review-teach-repeat-path-recording-and-replay.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:de8e009a-a0bc-4f55-8971-11353a054265:control-tower-packets-outbox-scribe-docs-followup-builder-20260718t031117z-json",
+      "type": "references",
+      "from": "packet:de8e009a-a0bc-4f55-8971-11353a054265",
+      "to": "artifact:.control-tower/packets/outbox/scribe-docs-followup-builder-20260718T031117Z.json",
+      "created_at": "2026-07-18T03:11:17Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-builder-20260718T031117Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:de8e009a-a0bc-4f55-8971-11353a054265:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:de8e009a-a0bc-4f55-8971-11353a054265",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T03:11:17Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-builder-20260718T031117Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:c92278dc-ff3f-47ea-95e8-568772d83fef:control-tower-packets-inbox-builder-92370ddc-dffa-4acd-a6ec-3f37c8c5a70a-result-json",
+      "type": "references",
+      "from": "packet:c92278dc-ff3f-47ea-95e8-568772d83fef",
+      "to": "artifact:.control-tower/packets/inbox/builder-92370ddc-dffa-4acd-a6ec-3f37c8c5a70a-result.json",
+      "created_at": "2026-07-18T03:17:04Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-92370ddc-dffa-4acd-a6ec-3f37c8c5a70a-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:92370ddc-dffa-4acd-a6ec-3f37c8c5a70a:control-tower-packets-outbox-20260718t031514z-builder-tighten-teach-repeat-replay-float-validation-json",
+      "type": "references",
+      "from": "packet:92370ddc-dffa-4acd-a6ec-3f37c8c5a70a",
+      "to": "artifact:.control-tower/packets/outbox/20260718T031514Z-builder-tighten-teach-repeat-replay-float-validation.json",
+      "created_at": "2026-07-18T03:15:14Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T031514Z-builder-tighten-teach-repeat-replay-float-validation.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:92370ddc-dffa-4acd-a6ec-3f37c8c5a70a:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:92370ddc-dffa-4acd-a6ec-3f37c8c5a70a",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T03:15:14Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T031514Z-builder-tighten-teach-repeat-replay-float-validation.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:d06f5a94-b024-438c-9f76-b69c1e672802:control-tower-packets-outbox-scribe-docs-followup-inspector-20260718t031510z-json",
+      "type": "references",
+      "from": "packet:d06f5a94-b024-438c-9f76-b69c1e672802",
+      "to": "artifact:.control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T031510Z.json",
+      "created_at": "2026-07-18T03:15:10Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T031510Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:d06f5a94-b024-438c-9f76-b69c1e672802:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:d06f5a94-b024-438c-9f76-b69c1e672802",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T03:15:10Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T031510Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:b8d6dd9c-f5f0-47f8-96d0-91714194de9d:control-tower-packets-inbox-inspector-4de21e61-d551-4452-9437-1c9761a6d541-result-json",
+      "type": "references",
+      "from": "packet:b8d6dd9c-f5f0-47f8-96d0-91714194de9d",
+      "to": "artifact:.control-tower/packets/inbox/inspector-4de21e61-d551-4452-9437-1c9761a6d541-result.json",
+      "created_at": "2026-07-18T03:18:19Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-4de21e61-d551-4452-9437-1c9761a6d541-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:4de21e61-d551-4452-9437-1c9761a6d541:control-tower-packets-outbox-20260718t031733z-inspector-review-replay-float-validation-cleanup-json",
+      "type": "references",
+      "from": "packet:4de21e61-d551-4452-9437-1c9761a6d541",
+      "to": "artifact:.control-tower/packets/outbox/20260718T031733Z-inspector-review-replay-float-validation-cleanup.json",
+      "created_at": "2026-07-18T03:17:33Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T031733Z-inspector-review-replay-float-validation-cleanup.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:4de21e61-d551-4452-9437-1c9761a6d541:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:4de21e61-d551-4452-9437-1c9761a6d541",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T03:17:33Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T031733Z-inspector-review-replay-float-validation-cleanup.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:2c970571-bb36-49ad-802a-53d37e31f0b4:control-tower-packets-outbox-scribe-docs-followup-builder-20260718t031725z-json",
+      "type": "references",
+      "from": "packet:2c970571-bb36-49ad-802a-53d37e31f0b4",
+      "to": "artifact:.control-tower/packets/outbox/scribe-docs-followup-builder-20260718T031725Z.json",
+      "created_at": "2026-07-18T03:17:25Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-builder-20260718T031725Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:2c970571-bb36-49ad-802a-53d37e31f0b4:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:2c970571-bb36-49ad-802a-53d37e31f0b4",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T03:17:25Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-builder-20260718T031725Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:c9afc8e4-d7d3-4a8b-aa55-6a4e05c2d151:control-tower-packets-outbox-scribe-docs-followup-inspector-20260718t031847z-json",
+      "type": "references",
+      "from": "packet:c9afc8e4-d7d3-4a8b-aa55-6a4e05c2d151",
+      "to": "artifact:.control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T031847Z.json",
+      "created_at": "2026-07-18T03:18:47Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T031847Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:c9afc8e4-d7d3-4a8b-aa55-6a4e05c2d151:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:c9afc8e4-d7d3-4a8b-aa55-6a4e05c2d151",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T03:18:47Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T031847Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:2f6cf0e0-7b61-4d6f-8f2a-6723874e54ac:control-tower-packets-inbox-scribe-338f988f-c5ee-4409-8c65-629eaf6d7b11-result-json",
+      "type": "references",
+      "from": "packet:2f6cf0e0-7b61-4d6f-8f2a-6723874e54ac",
+      "to": "artifact:.control-tower/packets/inbox/scribe-338f988f-c5ee-4409-8c65-629eaf6d7b11-result.json",
+      "created_at": "2026-07-18T03:21:38Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-338f988f-c5ee-4409-8c65-629eaf6d7b11-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_2f6cf0e0-7b61-4d6f-8f2a-6723874e54ac_0_teach-repeat-operational-memory-now-records-that-record-continuously-saves-teleop-path-json-and-repeat-replay-render-rgb-png-frames-plus-rgb-mp4:control-tower-packets-inbox-scribe-338f988f-c5ee-4409-8c65-629eaf6d7b11-result-json",
+      "type": "references",
+      "from": "dec_inferred_2f6cf0e0-7b61-4d6f-8f2a-6723874e54ac_0_teach-repeat-operational-memory-now-records-that-record-continuously-saves-teleop-path-json-and-repeat-replay-render-rgb-png-frames-plus-rgb-mp4",
+      "to": "artifact:.control-tower/packets/inbox/scribe-338f988f-c5ee-4409-8c65-629eaf6d7b11-result.json",
+      "created_at": "2026-07-18T03:21:58Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-338f988f-c5ee-4409-8c65-629eaf6d7b11-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_2f6cf0e0-7b61-4d6f-8f2a-6723874e54ac_0_teach-repeat-operational-memory-now-records-that-record-continuously-saves-teleop-path-json-and-repeat-replay-render-rgb-png-frames-plus-rgb-mp4:packet-2f6cf0e0-7b61-4d6f-8f2a-6723874e54ac",
+      "type": "references",
+      "from": "dec_inferred_2f6cf0e0-7b61-4d6f-8f2a-6723874e54ac_0_teach-repeat-operational-memory-now-records-that-record-continuously-saves-teleop-path-json-and-repeat-replay-render-rgb-png-frames-plus-rgb-mp4",
+      "to": "packet:2f6cf0e0-7b61-4d6f-8f2a-6723874e54ac",
+      "created_at": "2026-07-18T03:21:58Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-338f988f-c5ee-4409-8c65-629eaf6d7b11-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_2f6cf0e0-7b61-4d6f-8f2a-6723874e54ac_1_teach-repeat-replay-lighting-is-selected-at-replay-time-with-default-beacon-and-is-independent-of-recording-mode:control-tower-packets-inbox-scribe-338f988f-c5ee-4409-8c65-629eaf6d7b11-result-json",
+      "type": "references",
+      "from": "dec_inferred_2f6cf0e0-7b61-4d6f-8f2a-6723874e54ac_1_teach-repeat-replay-lighting-is-selected-at-replay-time-with-default-beacon-and-is-independent-of-recording-mode",
+      "to": "artifact:.control-tower/packets/inbox/scribe-338f988f-c5ee-4409-8c65-629eaf6d7b11-result.json",
+      "created_at": "2026-07-18T03:21:58Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-338f988f-c5ee-4409-8c65-629eaf6d7b11-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_2f6cf0e0-7b61-4d6f-8f2a-6723874e54ac_1_teach-repeat-replay-lighting-is-selected-at-replay-time-with-default-beacon-and-is-independent-of-recording-mode:packet-2f6cf0e0-7b61-4d6f-8f2a-6723874e54ac",
+      "type": "references",
+      "from": "dec_inferred_2f6cf0e0-7b61-4d6f-8f2a-6723874e54ac_1_teach-repeat-replay-lighting-is-selected-at-replay-time-with-default-beacon-and-is-independent-of-recording-mode",
+      "to": "packet:2f6cf0e0-7b61-4d6f-8f2a-6723874e54ac",
+      "created_at": "2026-07-18T03:21:58Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-338f988f-c5ee-4409-8c65-629eaf6d7b11-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_2f6cf0e0-7b61-4d6f-8f2a-6723874e54ac_2_teach-repeat-schema-has-future-rgb-depth-object-id-channel-descriptors-replay-currently-outputs-rgb-only-with-depth-and-semantic-object-id-outputs-left-as-future-work:control-tower-packets-inbox-scribe-338f988f-c5ee-4409-8c65-629eaf6d7b11-result-json",
+      "type": "references",
+      "from": "dec_inferred_2f6cf0e0-7b61-4d6f-8f2a-6723874e54ac_2_teach-repeat-schema-has-future-rgb-depth-object-id-channel-descriptors-replay-currently-outputs-rgb-only-with-depth-and-semantic-object-id-outputs-left-as-future-work",
+      "to": "artifact:.control-tower/packets/inbox/scribe-338f988f-c5ee-4409-8c65-629eaf6d7b11-result.json",
+      "created_at": "2026-07-18T03:21:58Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-338f988f-c5ee-4409-8c65-629eaf6d7b11-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_2f6cf0e0-7b61-4d6f-8f2a-6723874e54ac_2_teach-repeat-schema-has-future-rgb-depth-object-id-channel-descriptors-replay-currently-outputs-rgb-only-with-depth-and-semantic-object-id-outputs-left-as-future-work:packet-2f6cf0e0-7b61-4d6f-8f2a-6723874e54ac",
+      "type": "references",
+      "from": "dec_inferred_2f6cf0e0-7b61-4d6f-8f2a-6723874e54ac_2_teach-repeat-schema-has-future-rgb-depth-object-id-channel-descriptors-replay-currently-outputs-rgb-only-with-depth-and-semantic-object-id-outputs-left-as-future-work",
+      "to": "packet:2f6cf0e0-7b61-4d6f-8f2a-6723874e54ac",
+      "created_at": "2026-07-18T03:21:58Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-338f988f-c5ee-4409-8c65-629eaf6d7b11-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_2f6cf0e0-7b61-4d6f-8f2a-6723874e54ac_3_inspector-approved-non-runtime-teach-repeat-review-after-finite-float-parser-cleanup-a-short-display-capable-unreal-record-replay-smoke-test-remains-pending:control-tower-packets-inbox-scribe-338f988f-c5ee-4409-8c65-629eaf6d7b11-result-json",
+      "type": "references",
+      "from": "dec_inferred_2f6cf0e0-7b61-4d6f-8f2a-6723874e54ac_3_inspector-approved-non-runtime-teach-repeat-review-after-finite-float-parser-cleanup-a-short-display-capable-unreal-record-replay-smoke-test-remains-pending",
+      "to": "artifact:.control-tower/packets/inbox/scribe-338f988f-c5ee-4409-8c65-629eaf6d7b11-result.json",
+      "created_at": "2026-07-18T03:21:58Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-338f988f-c5ee-4409-8c65-629eaf6d7b11-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_2f6cf0e0-7b61-4d6f-8f2a-6723874e54ac_3_inspector-approved-non-runtime-teach-repeat-review-after-finite-float-parser-cleanup-a-short-display-capable-unreal-record-replay-smoke-test-remains-pending:packet-2f6cf0e0-7b61-4d6f-8f2a-6723874e54ac",
+      "type": "references",
+      "from": "dec_inferred_2f6cf0e0-7b61-4d6f-8f2a-6723874e54ac_3_inspector-approved-non-runtime-teach-repeat-review-after-finite-float-parser-cleanup-a-short-display-capable-unreal-record-replay-smoke-test-remains-pending",
+      "to": "packet:2f6cf0e0-7b61-4d6f-8f2a-6723874e54ac",
+      "created_at": "2026-07-18T03:21:58Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-338f988f-c5ee-4409-8c65-629eaf6d7b11-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:338f988f-c5ee-4409-8c65-629eaf6d7b11:control-tower-packets-outbox-20260718t031928z-scribe-curate-teach-repeat-memory-and-status-json",
+      "type": "references",
+      "from": "packet:338f988f-c5ee-4409-8c65-629eaf6d7b11",
+      "to": "artifact:.control-tower/packets/outbox/20260718T031928Z-scribe-curate-teach-repeat-memory-and-status.json",
+      "created_at": "2026-07-18T03:19:28Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T031928Z-scribe-curate-teach-repeat-memory-and-status.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:338f988f-c5ee-4409-8c65-629eaf6d7b11:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:338f988f-c5ee-4409-8c65-629eaf6d7b11",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T03:19:28Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T031928Z-scribe-curate-teach-repeat-memory-and-status.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:95d61f13-2f4b-46ba-a292-bb71ba3fd6fd:control-tower-packets-outbox-20260718t032054z-scribe-retry-teach-repeat-memory-curation-json",
+      "type": "references",
+      "from": "packet:95d61f13-2f4b-46ba-a292-bb71ba3fd6fd",
+      "to": "artifact:.control-tower/packets/outbox/20260718T032054Z-scribe-retry-teach-repeat-memory-curation.json",
+      "created_at": "2026-07-18T03:20:54Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T032054Z-scribe-retry-teach-repeat-memory-curation.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:95d61f13-2f4b-46ba-a292-bb71ba3fd6fd:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:95d61f13-2f4b-46ba-a292-bb71ba3fd6fd",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T03:20:54Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T032054Z-scribe-retry-teach-repeat-memory-curation.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:9c9d88fe-c4c8-4b41-9a1f-c8dbff41de9b:control-tower-packets-inbox-scribe-95d61f13-2f4b-46ba-a292-bb71ba3fd6fd-result-json",
+      "type": "references",
+      "from": "packet:9c9d88fe-c4c8-4b41-9a1f-c8dbff41de9b",
+      "to": "artifact:.control-tower/packets/inbox/scribe-95d61f13-2f4b-46ba-a292-bb71ba3fd6fd-result.json",
+      "created_at": "2026-07-18T03:23:05Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-95d61f13-2f4b-46ba-a292-bb71ba3fd6fd-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_9c9d88fe-c4c8-4b41-9a1f-c8dbff41de9b_0_teach-repeat-operational-memory-records-that-spear-record-continuously-saves-teleop-path-json-and-spear-repeat-replay-render-rgb-frames-plus-rgb-mp4:control-tower-packets-inbox-scribe-95d61f13-2f4b-46ba-a292-bb71ba3fd6fd-result-json",
+      "type": "references",
+      "from": "dec_inferred_9c9d88fe-c4c8-4b41-9a1f-c8dbff41de9b_0_teach-repeat-operational-memory-records-that-spear-record-continuously-saves-teleop-path-json-and-spear-repeat-replay-render-rgb-frames-plus-rgb-mp4",
+      "to": "artifact:.control-tower/packets/inbox/scribe-95d61f13-2f4b-46ba-a292-bb71ba3fd6fd-result.json",
+      "created_at": "2026-07-18T03:23:37Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-95d61f13-2f4b-46ba-a292-bb71ba3fd6fd-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_9c9d88fe-c4c8-4b41-9a1f-c8dbff41de9b_0_teach-repeat-operational-memory-records-that-spear-record-continuously-saves-teleop-path-json-and-spear-repeat-replay-render-rgb-frames-plus-rgb-mp4:packet-9c9d88fe-c4c8-4b41-9a1f-c8dbff41de9b",
+      "type": "references",
+      "from": "dec_inferred_9c9d88fe-c4c8-4b41-9a1f-c8dbff41de9b_0_teach-repeat-operational-memory-records-that-spear-record-continuously-saves-teleop-path-json-and-spear-repeat-replay-render-rgb-frames-plus-rgb-mp4",
+      "to": "packet:9c9d88fe-c4c8-4b41-9a1f-c8dbff41de9b",
+      "created_at": "2026-07-18T03:23:37Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-95d61f13-2f4b-46ba-a292-bb71ba3fd6fd-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_9c9d88fe-c4c8-4b41-9a1f-c8dbff41de9b_1_replay-selects-default-beacon-lighting-and-passthrough-settings-at-replay-time-independent-of-recording-mode:control-tower-packets-inbox-scribe-95d61f13-2f4b-46ba-a292-bb71ba3fd6fd-result-json",
+      "type": "references",
+      "from": "dec_inferred_9c9d88fe-c4c8-4b41-9a1f-c8dbff41de9b_1_replay-selects-default-beacon-lighting-and-passthrough-settings-at-replay-time-independent-of-recording-mode",
+      "to": "artifact:.control-tower/packets/inbox/scribe-95d61f13-2f4b-46ba-a292-bb71ba3fd6fd-result.json",
+      "created_at": "2026-07-18T03:23:37Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-95d61f13-2f4b-46ba-a292-bb71ba3fd6fd-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_9c9d88fe-c4c8-4b41-9a1f-c8dbff41de9b_1_replay-selects-default-beacon-lighting-and-passthrough-settings-at-replay-time-independent-of-recording-mode:packet-9c9d88fe-c4c8-4b41-9a1f-c8dbff41de9b",
+      "type": "references",
+      "from": "dec_inferred_9c9d88fe-c4c8-4b41-9a1f-c8dbff41de9b_1_replay-selects-default-beacon-lighting-and-passthrough-settings-at-replay-time-independent-of-recording-mode",
+      "to": "packet:9c9d88fe-c4c8-4b41-9a1f-c8dbff41de9b",
+      "created_at": "2026-07-18T03:23:37Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-95d61f13-2f4b-46ba-a292-bb71ba3fd6fd-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_9c9d88fe-c4c8-4b41-9a1f-c8dbff41de9b_2_the-path-schema-includes-current-rgb-plus-future-depth-object-id-descriptors-replay-currently-emits-rgb-only-with-depth-and-semantic-object-id-outputs-left-as-future-work:control-tower-packets-inbox-scribe-95d61f13-2f4b-46ba-a292-bb71ba3fd6fd-result-json",
+      "type": "references",
+      "from": "dec_inferred_9c9d88fe-c4c8-4b41-9a1f-c8dbff41de9b_2_the-path-schema-includes-current-rgb-plus-future-depth-object-id-descriptors-replay-currently-emits-rgb-only-with-depth-and-semantic-object-id-outputs-left-as-future-work",
+      "to": "artifact:.control-tower/packets/inbox/scribe-95d61f13-2f4b-46ba-a292-bb71ba3fd6fd-result.json",
+      "created_at": "2026-07-18T03:23:37Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-95d61f13-2f4b-46ba-a292-bb71ba3fd6fd-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_9c9d88fe-c4c8-4b41-9a1f-c8dbff41de9b_2_the-path-schema-includes-current-rgb-plus-future-depth-object-id-descriptors-replay-currently-emits-rgb-only-with-depth-and-semantic-object-id-outputs-left-as-future-work:packet-9c9d88fe-c4c8-4b41-9a1f-c8dbff41de9b",
+      "type": "references",
+      "from": "dec_inferred_9c9d88fe-c4c8-4b41-9a1f-c8dbff41de9b_2_the-path-schema-includes-current-rgb-plus-future-depth-object-id-descriptors-replay-currently-emits-rgb-only-with-depth-and-semantic-object-id-outputs-left-as-future-work",
+      "to": "packet:9c9d88fe-c4c8-4b41-9a1f-c8dbff41de9b",
+      "created_at": "2026-07-18T03:23:37Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-95d61f13-2f4b-46ba-a292-bb71ba3fd6fd-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_9c9d88fe-c4c8-4b41-9a1f-c8dbff41de9b_3_non-runtime-inspector-review-passed-after-finite-float-cleanup-one-short-display-capable-unreal-record-replay-smoke-test-remains-pending:control-tower-packets-inbox-scribe-95d61f13-2f4b-46ba-a292-bb71ba3fd6fd-result-json",
+      "type": "references",
+      "from": "dec_inferred_9c9d88fe-c4c8-4b41-9a1f-c8dbff41de9b_3_non-runtime-inspector-review-passed-after-finite-float-cleanup-one-short-display-capable-unreal-record-replay-smoke-test-remains-pending",
+      "to": "artifact:.control-tower/packets/inbox/scribe-95d61f13-2f4b-46ba-a292-bb71ba3fd6fd-result.json",
+      "created_at": "2026-07-18T03:23:37Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-95d61f13-2f4b-46ba-a292-bb71ba3fd6fd-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_9c9d88fe-c4c8-4b41-9a1f-c8dbff41de9b_3_non-runtime-inspector-review-passed-after-finite-float-cleanup-one-short-display-capable-unreal-record-replay-smoke-test-remains-pending:packet-9c9d88fe-c4c8-4b41-9a1f-c8dbff41de9b",
+      "type": "references",
+      "from": "dec_inferred_9c9d88fe-c4c8-4b41-9a1f-c8dbff41de9b_3_non-runtime-inspector-review-passed-after-finite-float-cleanup-one-short-display-capable-unreal-record-replay-smoke-test-remains-pending",
+      "to": "packet:9c9d88fe-c4c8-4b41-9a1f-c8dbff41de9b",
+      "created_at": "2026-07-18T03:23:37Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-95d61f13-2f4b-46ba-a292-bb71ba3fd6fd-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:5b83b43b-42a7-4c0d-a45d-9d65b0bfa4dc:control-tower-packets-inbox-experimenter-f11a31dd-1e5b-47cb-afe1-0a251b07c250-result-json",
+      "type": "references",
+      "from": "packet:5b83b43b-42a7-4c0d-a45d-9d65b0bfa4dc",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-f11a31dd-1e5b-47cb-afe1-0a251b07c250-result.json",
+      "created_at": "2026-07-18T03:36:04Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-f11a31dd-1e5b-47cb-afe1-0a251b07c250-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_5b83b43b-42a7-4c0d-a45d-9d65b0bfa4dc_0_2026-07-18-teach-repeat-smoke-on-shopping-mall-scene-succeeded-spear-record-produced-246-samples-over-34-19s-default-and-beacon-repeats-each-produced-6-rgb-png-frames-and-rgb-mp4-under-control-tower-runs-20260718t032608z-teach-repeat-smoke:control-tower-packets-inbox-experimenter-f11a31dd-1e5b-47cb-afe1-0a251b07c250-result-json",
+      "type": "references",
+      "from": "dec_inferred_5b83b43b-42a7-4c0d-a45d-9d65b0bfa4dc_0_2026-07-18-teach-repeat-smoke-on-shopping-mall-scene-succeeded-spear-record-produced-246-samples-over-34-19s-default-and-beacon-repeats-each-produced-6-rgb-png-frames-and-rgb-mp4-under-control-tower-runs-20260718t032608z-teach-repeat-smoke",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-f11a31dd-1e5b-47cb-afe1-0a251b07c250-result.json",
+      "created_at": "2026-07-18T03:37:00Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-f11a31dd-1e5b-47cb-afe1-0a251b07c250-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_5b83b43b-42a7-4c0d-a45d-9d65b0bfa4dc_0_2026-07-18-teach-repeat-smoke-on-shopping-mall-scene-succeeded-spear-record-produced-246-samples-over-34-19s-default-and-beacon-repeats-each-produced-6-rgb-png-frames-and-rgb-mp4-under-control-tower-runs-20260718t032608z-teach-repeat-smoke:packet-5b83b43b-42a7-4c0d-a45d-9d65b0bfa4dc",
+      "type": "references",
+      "from": "dec_inferred_5b83b43b-42a7-4c0d-a45d-9d65b0bfa4dc_0_2026-07-18-teach-repeat-smoke-on-shopping-mall-scene-succeeded-spear-record-produced-246-samples-over-34-19s-default-and-beacon-repeats-each-produced-6-rgb-png-frames-and-rgb-mp4-under-control-tower-runs-20260718t032608z-teach-repeat-smoke",
+      "to": "packet:5b83b43b-42a7-4c0d-a45d-9d65b0bfa4dc",
+      "created_at": "2026-07-18T03:37:00Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-f11a31dd-1e5b-47cb-afe1-0a251b07c250-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:f11a31dd-1e5b-47cb-afe1-0a251b07c250:control-tower-packets-outbox-20260718t033000z-experimenter-smoke-teach-repeat-record-replay-json",
+      "type": "references",
+      "from": "packet:f11a31dd-1e5b-47cb-afe1-0a251b07c250",
+      "to": "artifact:.control-tower/packets/outbox/20260718T033000Z-experimenter-smoke-teach-repeat-record-replay.json",
+      "created_at": "2026-07-18T03:25:14Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T033000Z-experimenter-smoke-teach-repeat-record-replay.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:f11a31dd-1e5b-47cb-afe1-0a251b07c250:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:f11a31dd-1e5b-47cb-afe1-0a251b07c250",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T03:25:14Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T033000Z-experimenter-smoke-teach-repeat-record-replay.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:5e249567-c2c3-4e0e-ab20-b6784752dd63:control-tower-packets-inbox-scribe-daa1587c-e7a6-4120-820e-9435f08986ac-result-json",
+      "type": "references",
+      "from": "packet:5e249567-c2c3-4e0e-ab20-b6784752dd63",
+      "to": "artifact:.control-tower/packets/inbox/scribe-daa1587c-e7a6-4120-820e-9435f08986ac-result.json",
+      "created_at": "2026-07-18T03:42:00Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-daa1587c-e7a6-4120-820e-9435f08986ac-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_5e249567-c2c3-4e0e-ab20-b6784752dd63_0_2026-07-18-teach-repeat-smoke-on-shopping-mall-scene-passed-spear-record-produced-246-samples-over-34-19s-and-default-beacon-replays-each-produced-6-rgb-png-frames-plus-rgb-mp4-under-control-tower-runs-20260718t032608z-teach-repeat-smoke-automated-path-had-no-camera-movement:control-tower-packets-inbox-scribe-daa1587c-e7a6-4120-820e-9435f08986ac-result-json",
+      "type": "references",
+      "from": "dec_inferred_5e249567-c2c3-4e0e-ab20-b6784752dd63_0_2026-07-18-teach-repeat-smoke-on-shopping-mall-scene-passed-spear-record-produced-246-samples-over-34-19s-and-default-beacon-replays-each-produced-6-rgb-png-frames-plus-rgb-mp4-under-control-tower-runs-20260718t032608z-teach-repeat-smoke-automated-path-had-no-camera-movement",
+      "to": "artifact:.control-tower/packets/inbox/scribe-daa1587c-e7a6-4120-820e-9435f08986ac-result.json",
+      "created_at": "2026-07-18T03:39:27Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-daa1587c-e7a6-4120-820e-9435f08986ac-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_5e249567-c2c3-4e0e-ab20-b6784752dd63_0_2026-07-18-teach-repeat-smoke-on-shopping-mall-scene-passed-spear-record-produced-246-samples-over-34-19s-and-default-beacon-replays-each-produced-6-rgb-png-frames-plus-rgb-mp4-under-control-tower-runs-20260718t032608z-teach-repeat-smoke-automated-path-had-no-camera-movement:packet-5e249567-c2c3-4e0e-ab20-b6784752dd63",
+      "type": "references",
+      "from": "dec_inferred_5e249567-c2c3-4e0e-ab20-b6784752dd63_0_2026-07-18-teach-repeat-smoke-on-shopping-mall-scene-passed-spear-record-produced-246-samples-over-34-19s-and-default-beacon-replays-each-produced-6-rgb-png-frames-plus-rgb-mp4-under-control-tower-runs-20260718t032608z-teach-repeat-smoke-automated-path-had-no-camera-movement",
+      "to": "packet:5e249567-c2c3-4e0e-ab20-b6784752dd63",
+      "created_at": "2026-07-18T03:39:27Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-daa1587c-e7a6-4120-820e-9435f08986ac-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:daa1587c-e7a6-4120-820e-9435f08986ac:control-tower-packets-outbox-20260718t033700z-scribe-curate-teach-repeat-smoke-result-json",
+      "type": "references",
+      "from": "packet:daa1587c-e7a6-4120-820e-9435f08986ac",
+      "to": "artifact:.control-tower/packets/outbox/20260718T033700Z-scribe-curate-teach-repeat-smoke-result.json",
+      "created_at": "2026-07-18T03:37:20Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T033700Z-scribe-curate-teach-repeat-smoke-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:daa1587c-e7a6-4120-820e-9435f08986ac:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:daa1587c-e7a6-4120-820e-9435f08986ac",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T03:37:20Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T033700Z-scribe-curate-teach-repeat-smoke-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:builder-2e408e69-fc65-4d03-bb8a-a5581eccfdcf-result:control-tower-packets-inbox-builder-2e408e69-fc65-4d03-bb8a-a5581eccfdcf-result-json",
+      "type": "references",
+      "from": "packet:builder-2e408e69-fc65-4d03-bb8a-a5581eccfdcf-result",
+      "to": "artifact:.control-tower/packets/inbox/builder-2e408e69-fc65-4d03-bb8a-a5581eccfdcf-result.json",
+      "created_at": "2026-07-18T17:11:46Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-2e408e69-fc65-4d03-bb8a-a5581eccfdcf-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_builder-2e408e69-fc65-4d03-bb8a-a5581eccfdcf-result_0_recorded-path-replay-with-live-lighting-mode-realistic-now-preserves-render-history-by-default-unless-disable-render-history-is-explicitly-passed:control-tower-packets-inbox-builder-2e408e69-fc65-4d03-bb8a-a5581eccfdcf-result-json",
+      "type": "references",
+      "from": "dec_inferred_builder-2e408e69-fc65-4d03-bb8a-a5581eccfdcf-result_0_recorded-path-replay-with-live-lighting-mode-realistic-now-preserves-render-history-by-default-unless-disable-render-history-is-explicitly-passed",
+      "to": "artifact:.control-tower/packets/inbox/builder-2e408e69-fc65-4d03-bb8a-a5581eccfdcf-result.json",
+      "created_at": "2026-07-18T17:12:10Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-2e408e69-fc65-4d03-bb8a-a5581eccfdcf-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_builder-2e408e69-fc65-4d03-bb8a-a5581eccfdcf-result_0_recorded-path-replay-with-live-lighting-mode-realistic-now-preserves-render-history-by-default-unless-disable-render-history-is-explicitly-passed:packet-builder-2e408e69-fc65-4d03-bb8a-a5581eccfdcf-result",
+      "type": "references",
+      "from": "dec_inferred_builder-2e408e69-fc65-4d03-bb8a-a5581eccfdcf-result_0_recorded-path-replay-with-live-lighting-mode-realistic-now-preserves-render-history-by-default-unless-disable-render-history-is-explicitly-passed",
+      "to": "packet:builder-2e408e69-fc65-4d03-bb8a-a5581eccfdcf-result",
+      "created_at": "2026-07-18T17:12:10Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-2e408e69-fc65-4d03-bb8a-a5581eccfdcf-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:1e4135de-883c-466c-ba2d-dffc7ed834fc:control-tower-packets-outbox-20260718t000000z-builder-fix-repeat-beacon-visual-fidelity-json",
+      "type": "references",
+      "from": "packet:1e4135de-883c-466c-ba2d-dffc7ed834fc",
+      "to": "artifact:.control-tower/packets/outbox/20260718T000000Z-builder-fix-repeat-beacon-visual-fidelity.json",
+      "created_at": "2026-07-18T17:08:31Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T000000Z-builder-fix-repeat-beacon-visual-fidelity.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:1e4135de-883c-466c-ba2d-dffc7ed834fc:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:1e4135de-883c-466c-ba2d-dffc7ed834fc",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T17:08:31Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T000000Z-builder-fix-repeat-beacon-visual-fidelity.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:2e408e69-fc65-4d03-bb8a-a5581eccfdcf:control-tower-packets-outbox-20260718t171000z-builder-fix-repeat-beacon-visual-fidelity-json",
+      "type": "references",
+      "from": "packet:2e408e69-fc65-4d03-bb8a-a5581eccfdcf",
+      "to": "artifact:.control-tower/packets/outbox/20260718T171000Z-builder-fix-repeat-beacon-visual-fidelity.json",
+      "created_at": "2026-07-18T17:08:54Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T171000Z-builder-fix-repeat-beacon-visual-fidelity.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:2e408e69-fc65-4d03-bb8a-a5581eccfdcf:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:2e408e69-fc65-4d03-bb8a-a5581eccfdcf",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T17:08:54Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T171000Z-builder-fix-repeat-beacon-visual-fidelity.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:inspector-373337ba-c3a7-4cc3-9267-0a582bf95a50-result:control-tower-packets-inbox-inspector-373337ba-c3a7-4cc3-9267-0a582bf95a50-result-json",
+      "type": "references",
+      "from": "packet:inspector-373337ba-c3a7-4cc3-9267-0a582bf95a50-result",
+      "to": "artifact:.control-tower/packets/inbox/inspector-373337ba-c3a7-4cc3-9267-0a582bf95a50-result.json",
+      "created_at": "2026-07-18T17:15:00Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-373337ba-c3a7-4cc3-9267-0a582bf95a50-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_inspector-373337ba-c3a7-4cc3-9267-0a582bf95a50-result_0_inspector-accepted-the-repeat-beacon-render-history-fix-realistic-replay-preserves-render-history-by-default-explicit-disable-render-history-still-works-default-replay-remains-deterministic-and-focused-unittest-coverage-passes:control-tower-packets-inbox-inspector-373337ba-c3a7-4cc3-9267-0a582bf95a50-result-json",
+      "type": "references",
+      "from": "dec_inferred_inspector-373337ba-c3a7-4cc3-9267-0a582bf95a50-result_0_inspector-accepted-the-repeat-beacon-render-history-fix-realistic-replay-preserves-render-history-by-default-explicit-disable-render-history-still-works-default-replay-remains-deterministic-and-focused-unittest-coverage-passes",
+      "to": "artifact:.control-tower/packets/inbox/inspector-373337ba-c3a7-4cc3-9267-0a582bf95a50-result.json",
+      "created_at": "2026-07-18T17:14:31Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-373337ba-c3a7-4cc3-9267-0a582bf95a50-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_inspector-373337ba-c3a7-4cc3-9267-0a582bf95a50-result_0_inspector-accepted-the-repeat-beacon-render-history-fix-realistic-replay-preserves-render-history-by-default-explicit-disable-render-history-still-works-default-replay-remains-deterministic-and-focused-unittest-coverage-passes:packet-inspector-373337ba-c3a7-4cc3-9267-0a582bf95a50-result",
+      "type": "references",
+      "from": "dec_inferred_inspector-373337ba-c3a7-4cc3-9267-0a582bf95a50-result_0_inspector-accepted-the-repeat-beacon-render-history-fix-realistic-replay-preserves-render-history-by-default-explicit-disable-render-history-still-works-default-replay-remains-deterministic-and-focused-unittest-coverage-passes",
+      "to": "packet:inspector-373337ba-c3a7-4cc3-9267-0a582bf95a50-result",
+      "created_at": "2026-07-18T17:14:31Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-373337ba-c3a7-4cc3-9267-0a582bf95a50-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:373337ba-c3a7-4cc3-9267-0a582bf95a50:control-tower-packets-outbox-20260718t171300z-inspector-review-repeat-beacon-render-history-json",
+      "type": "references",
+      "from": "packet:373337ba-c3a7-4cc3-9267-0a582bf95a50",
+      "to": "artifact:.control-tower/packets/outbox/20260718T171300Z-inspector-review-repeat-beacon-render-history.json",
+      "created_at": "2026-07-18T17:12:38Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T171300Z-inspector-review-repeat-beacon-render-history.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:373337ba-c3a7-4cc3-9267-0a582bf95a50:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:373337ba-c3a7-4cc3-9267-0a582bf95a50",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T17:12:38Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T171300Z-inspector-review-repeat-beacon-render-history.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:3e025cbe-8f31-438a-9cec-141ada145c99:control-tower-packets-outbox-scribe-docs-followup-builder-20260718t171216z-json",
+      "type": "references",
+      "from": "packet:3e025cbe-8f31-438a-9cec-141ada145c99",
+      "to": "artifact:.control-tower/packets/outbox/scribe-docs-followup-builder-20260718T171216Z.json",
+      "created_at": "2026-07-18T17:12:16Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-builder-20260718T171216Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:3e025cbe-8f31-438a-9cec-141ada145c99:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:3e025cbe-8f31-438a-9cec-141ada145c99",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T17:12:16Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-builder-20260718T171216Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:experimenter-76586b7e-1df1-4bf7-8b48-1598a63c6412:control-tower-packets-inbox-experimenter-2ca64b18-6adf-4036-878d-21430f3df55e-result-json",
+      "type": "references",
+      "from": "packet:experimenter-76586b7e-1df1-4bf7-8b48-1598a63c6412",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-2ca64b18-6adf-4036-878d-21430f3df55e-result.json",
+      "created_at": "2026-07-18T17:18:53Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-2ca64b18-6adf-4036-878d-21430f3df55e-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_experimenter-76586b7e-1df1-4bf7-8b48-1598a63c6412_0_experimenter-validated-the-shopping-mall-repeat-beacon-render-history-fix-on-2026-07-18-300-frames-rendered-successfully-frame-0271-exists-and-the-new-frame-did-not-appear-globally-over-bright-versus-the-reported-tmp-frame:control-tower-packets-inbox-experimenter-2ca64b18-6adf-4036-878d-21430f3df55e-result-json",
+      "type": "references",
+      "from": "dec_inferred_experimenter-76586b7e-1df1-4bf7-8b48-1598a63c6412_0_experimenter-validated-the-shopping-mall-repeat-beacon-render-history-fix-on-2026-07-18-300-frames-rendered-successfully-frame-0271-exists-and-the-new-frame-did-not-appear-globally-over-bright-versus-the-reported-tmp-frame",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-2ca64b18-6adf-4036-878d-21430f3df55e-result.json",
+      "created_at": "2026-07-18T17:19:40Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-2ca64b18-6adf-4036-878d-21430f3df55e-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_experimenter-76586b7e-1df1-4bf7-8b48-1598a63c6412_0_experimenter-validated-the-shopping-mall-repeat-beacon-render-history-fix-on-2026-07-18-300-frames-rendered-successfully-frame-0271-exists-and-the-new-frame-did-not-appear-globally-over-bright-versus-the-reported-tmp-frame:packet-experimenter-76586b7e-1df1-4bf7-8b48-1598a63c6412",
+      "type": "references",
+      "from": "dec_inferred_experimenter-76586b7e-1df1-4bf7-8b48-1598a63c6412_0_experimenter-validated-the-shopping-mall-repeat-beacon-render-history-fix-on-2026-07-18-300-frames-rendered-successfully-frame-0271-exists-and-the-new-frame-did-not-appear-globally-over-bright-versus-the-reported-tmp-frame",
+      "to": "packet:experimenter-76586b7e-1df1-4bf7-8b48-1598a63c6412",
+      "created_at": "2026-07-18T17:19:40Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-2ca64b18-6adf-4036-878d-21430f3df55e-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:2ca64b18-6adf-4036-878d-21430f3df55e:control-tower-packets-outbox-20260718t171600z-experimenter-validate-repeat-beacon-shopping-mall-json",
+      "type": "references",
+      "from": "packet:2ca64b18-6adf-4036-878d-21430f3df55e",
+      "to": "artifact:.control-tower/packets/outbox/20260718T171600Z-experimenter-validate-repeat-beacon-shopping-mall.json",
+      "created_at": "2026-07-18T17:15:00Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T171600Z-experimenter-validate-repeat-beacon-shopping-mall.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:2ca64b18-6adf-4036-878d-21430f3df55e:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:2ca64b18-6adf-4036-878d-21430f3df55e",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T17:15:00Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T171600Z-experimenter-validate-repeat-beacon-shopping-mall.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:7a7e08e4-9251-40b3-8a6a-c2f79f3f3c6e:control-tower-packets-outbox-scribe-docs-followup-inspector-20260718t171437z-json",
+      "type": "references",
+      "from": "packet:7a7e08e4-9251-40b3-8a6a-c2f79f3f3c6e",
+      "to": "artifact:.control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T171437Z.json",
+      "created_at": "2026-07-18T17:14:37Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T171437Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:7a7e08e4-9251-40b3-8a6a-c2f79f3f3c6e:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:7a7e08e4-9251-40b3-8a6a-c2f79f3f3c6e",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T17:14:37Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T171437Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:inspector-cebe31bb-b01c-48a9-9aab-d9c0b1b7ef2c:control-tower-packets-inbox-inspector-c5dc473c-8d1a-4093-a54d-957822a40d12-result-json",
+      "type": "references",
+      "from": "packet:inspector-cebe31bb-b01c-48a9-9aab-d9c0b1b7ef2c",
+      "to": "artifact:.control-tower/packets/inbox/inspector-c5dc473c-8d1a-4093-a54d-957822a40d12-result.json",
+      "created_at": "2026-07-18T17:21:15Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-c5dc473c-8d1a-4093-a54d-957822a40d12-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_inspector-cebe31bb-b01c-48a9-9aab-d9c0b1b7ef2c_0_inspector-accepted-the-2026-07-18-shopping-mall-scene-repeat-beacon-render-history-runtime-validation-frame-0271-comparison-stats-support-no-global-over-bright-replay-shutdown-warnings-are-non-fatal-residual-runtime-cleanup-risks:control-tower-packets-inbox-inspector-c5dc473c-8d1a-4093-a54d-957822a40d12-result-json",
+      "type": "references",
+      "from": "dec_inferred_inspector-cebe31bb-b01c-48a9-9aab-d9c0b1b7ef2c_0_inspector-accepted-the-2026-07-18-shopping-mall-scene-repeat-beacon-render-history-runtime-validation-frame-0271-comparison-stats-support-no-global-over-bright-replay-shutdown-warnings-are-non-fatal-residual-runtime-cleanup-risks",
+      "to": "artifact:.control-tower/packets/inbox/inspector-c5dc473c-8d1a-4093-a54d-957822a40d12-result.json",
+      "created_at": "2026-07-18T17:21:48Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-c5dc473c-8d1a-4093-a54d-957822a40d12-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_inspector-cebe31bb-b01c-48a9-9aab-d9c0b1b7ef2c_0_inspector-accepted-the-2026-07-18-shopping-mall-scene-repeat-beacon-render-history-runtime-validation-frame-0271-comparison-stats-support-no-global-over-bright-replay-shutdown-warnings-are-non-fatal-residual-runtime-cleanup-risks:packet-inspector-cebe31bb-b01c-48a9-9aab-d9c0b1b7ef2c",
+      "type": "references",
+      "from": "dec_inferred_inspector-cebe31bb-b01c-48a9-9aab-d9c0b1b7ef2c_0_inspector-accepted-the-2026-07-18-shopping-mall-scene-repeat-beacon-render-history-runtime-validation-frame-0271-comparison-stats-support-no-global-over-bright-replay-shutdown-warnings-are-non-fatal-residual-runtime-cleanup-risks",
+      "to": "packet:inspector-cebe31bb-b01c-48a9-9aab-d9c0b1b7ef2c",
+      "created_at": "2026-07-18T17:21:48Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-c5dc473c-8d1a-4093-a54d-957822a40d12-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:c5dc473c-8d1a-4093-a54d-957822a40d12:control-tower-packets-outbox-20260718t172000z-inspector-review-repeat-beacon-runtime-validation-json",
+      "type": "references",
+      "from": "packet:c5dc473c-8d1a-4093-a54d-957822a40d12",
+      "to": "artifact:.control-tower/packets/outbox/20260718T172000Z-inspector-review-repeat-beacon-runtime-validation.json",
+      "created_at": "2026-07-18T17:20:03Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T172000Z-inspector-review-repeat-beacon-runtime-validation.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:c5dc473c-8d1a-4093-a54d-957822a40d12:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:c5dc473c-8d1a-4093-a54d-957822a40d12",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T17:20:03Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T172000Z-inspector-review-repeat-beacon-runtime-validation.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:077fa79a-9bbd-4afa-904a-d47bcff3f647:control-tower-packets-outbox-scribe-docs-followup-inspector-20260718t172154z-json",
+      "type": "references",
+      "from": "packet:077fa79a-9bbd-4afa-904a-d47bcff3f647",
+      "to": "artifact:.control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T172154Z.json",
+      "created_at": "2026-07-18T17:21:54Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T172154Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:077fa79a-9bbd-4afa-904a-d47bcff3f647:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:077fa79a-9bbd-4afa-904a-d47bcff3f647",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T17:21:54Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T172154Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:scribe-077fa79a-9bbd-4afa-904a-d47bcff3f647-result:control-tower-packets-inbox-scribe-077fa79a-9bbd-4afa-904a-d47bcff3f647-result-json",
+      "type": "references",
+      "from": "packet:scribe-077fa79a-9bbd-4afa-904a-d47bcff3f647-result",
+      "to": "artifact:.control-tower/packets/inbox/scribe-077fa79a-9bbd-4afa-904a-d47bcff3f647-result.json",
+      "created_at": "2026-07-18T17:26:15Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-077fa79a-9bbd-4afa-904a-d47bcff3f647-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scribe-077fa79a-9bbd-4afa-904a-d47bcff3f647-result_0_scribe-updated-durable-docs-on-2026-07-18-for-the-accepted-shopping-mall-scene-repeat-beacon-render-history-validation-and-documented-remaining-scope-caveats:control-tower-packets-inbox-scribe-077fa79a-9bbd-4afa-904a-d47bcff3f647-result-json",
+      "type": "references",
+      "from": "dec_inferred_scribe-077fa79a-9bbd-4afa-904a-d47bcff3f647-result_0_scribe-updated-durable-docs-on-2026-07-18-for-the-accepted-shopping-mall-scene-repeat-beacon-render-history-validation-and-documented-remaining-scope-caveats",
+      "to": "artifact:.control-tower/packets/inbox/scribe-077fa79a-9bbd-4afa-904a-d47bcff3f647-result.json",
+      "created_at": "2026-07-18T17:26:40Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-077fa79a-9bbd-4afa-904a-d47bcff3f647-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scribe-077fa79a-9bbd-4afa-904a-d47bcff3f647-result_0_scribe-updated-durable-docs-on-2026-07-18-for-the-accepted-shopping-mall-scene-repeat-beacon-render-history-validation-and-documented-remaining-scope-caveats:packet-scribe-077fa79a-9bbd-4afa-904a-d47bcff3f647-result",
+      "type": "references",
+      "from": "dec_inferred_scribe-077fa79a-9bbd-4afa-904a-d47bcff3f647-result_0_scribe-updated-durable-docs-on-2026-07-18-for-the-accepted-shopping-mall-scene-repeat-beacon-render-history-validation-and-documented-remaining-scope-caveats",
+      "to": "packet:scribe-077fa79a-9bbd-4afa-904a-d47bcff3f647-result",
+      "created_at": "2026-07-18T17:26:40Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-077fa79a-9bbd-4afa-904a-d47bcff3f647-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:5667e7f4-7f2f-44f0-9a79-987154d3277d:control-tower-packets-inbox-git-master-362ff287-ee57-49bb-b706-bc9d056ff2ba-result-json",
+      "type": "references",
+      "from": "packet:5667e7f4-7f2f-44f0-9a79-987154d3277d",
+      "to": "artifact:.control-tower/packets/inbox/git-master-362ff287-ee57-49bb-b706-bc9d056ff2ba-result.json",
+      "created_at": "2026-07-18T17:27:46Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/git-master-362ff287-ee57-49bb-b706-bc9d056ff2ba-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:362ff287-ee57-49bb-b706-bc9d056ff2ba:control-tower-packets-outbox-20260718t172700z-git-master-readonly-status-after-repeat-beacon-fix-json",
+      "type": "references",
+      "from": "packet:362ff287-ee57-49bb-b706-bc9d056ff2ba",
+      "to": "artifact:.control-tower/packets/outbox/20260718T172700Z-git-master-readonly-status-after-repeat-beacon-fix.json",
+      "created_at": "2026-07-18T17:27:01Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T172700Z-git-master-readonly-status-after-repeat-beacon-fix.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:362ff287-ee57-49bb-b706-bc9d056ff2ba:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:362ff287-ee57-49bb-b706-bc9d056ff2ba",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T17:27:01Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T172700Z-git-master-readonly-status-after-repeat-beacon-fix.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:builder-99f2a0d2-repeat-beacon-visual-fidelity-result:control-tower-packets-inbox-builder-99f2a0d2-d35b-4ef9-9b5a-a0530340ed2a-result-json",
+      "type": "references",
+      "from": "packet:builder-99f2a0d2-repeat-beacon-visual-fidelity-result",
+      "to": "artifact:.control-tower/packets/inbox/builder-99f2a0d2-d35b-4ef9-9b5a-a0530340ed2a-result.json",
+      "created_at": "2026-07-18T17:44:29Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-99f2a0d2-d35b-4ef9-9b5a-a0530340ed2a-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_builder-99f2a0d2-repeat-beacon-visual-fidelity-result_0_recorded-path-replay-realistic-beacon-mode-now-inherits-runtime-post-process-volumes-for-rgb-scenecapture-alignment-and-defaults-to-live-s-3-0-second-realistic-startup-warmup-before-writing-frames:control-tower-packets-inbox-builder-99f2a0d2-d35b-4ef9-9b5a-a0530340ed2a-result-json",
+      "type": "references",
+      "from": "dec_inferred_builder-99f2a0d2-repeat-beacon-visual-fidelity-result_0_recorded-path-replay-realistic-beacon-mode-now-inherits-runtime-post-process-volumes-for-rgb-scenecapture-alignment-and-defaults-to-live-s-3-0-second-realistic-startup-warmup-before-writing-frames",
+      "to": "artifact:.control-tower/packets/inbox/builder-99f2a0d2-d35b-4ef9-9b5a-a0530340ed2a-result.json",
+      "created_at": "2026-07-18T17:44:57Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-99f2a0d2-d35b-4ef9-9b5a-a0530340ed2a-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_builder-99f2a0d2-repeat-beacon-visual-fidelity-result_0_recorded-path-replay-realistic-beacon-mode-now-inherits-runtime-post-process-volumes-for-rgb-scenecapture-alignment-and-defaults-to-live-s-3-0-second-realistic-startup-warmup-before-writing-frames:packet-builder-99f2a0d2-repeat-beacon-visual-fidelity-result",
+      "type": "references",
+      "from": "dec_inferred_builder-99f2a0d2-repeat-beacon-visual-fidelity-result_0_recorded-path-replay-realistic-beacon-mode-now-inherits-runtime-post-process-volumes-for-rgb-scenecapture-alignment-and-defaults-to-live-s-3-0-second-realistic-startup-warmup-before-writing-frames",
+      "to": "packet:builder-99f2a0d2-repeat-beacon-visual-fidelity-result",
+      "created_at": "2026-07-18T17:44:57Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-99f2a0d2-d35b-4ef9-9b5a-a0530340ed2a-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:99f2a0d2-d35b-4ef9-9b5a-a0530340ed2a:control-tower-packets-outbox-20260718t174000z-builder-fix-repeat-beacon-remaining-visual-mismatch-json",
+      "type": "references",
+      "from": "packet:99f2a0d2-d35b-4ef9-9b5a-a0530340ed2a",
+      "to": "artifact:.control-tower/packets/outbox/20260718T174000Z-builder-fix-repeat-beacon-remaining-visual-mismatch.json",
+      "created_at": "2026-07-18T17:36:38Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T174000Z-builder-fix-repeat-beacon-remaining-visual-mismatch.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:99f2a0d2-d35b-4ef9-9b5a-a0530340ed2a:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:99f2a0d2-d35b-4ef9-9b5a-a0530340ed2a",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T17:36:38Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T174000Z-builder-fix-repeat-beacon-remaining-visual-mismatch.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:2c0922b4-6c93-4953-909f-a149d1e357bc:control-tower-packets-outbox-scribe-docs-followup-git-master-20260718t172813z-json",
+      "type": "references",
+      "from": "packet:2c0922b4-6c93-4953-909f-a149d1e357bc",
+      "to": "artifact:.control-tower/packets/outbox/scribe-docs-followup-git-master-20260718T172813Z.json",
+      "created_at": "2026-07-18T17:28:13Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-git-master-20260718T172813Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:2c0922b4-6c93-4953-909f-a149d1e357bc:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:2c0922b4-6c93-4953-909f-a149d1e357bc",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T17:28:13Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-git-master-20260718T172813Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:inspector-8994ec40-repeat-beacon-live-fidelity-result:control-tower-packets-inbox-inspector-8994ec40-ac4d-447c-862d-6fffc5da567a-result-json",
+      "type": "references",
+      "from": "packet:inspector-8994ec40-repeat-beacon-live-fidelity-result",
+      "to": "artifact:.control-tower/packets/inbox/inspector-8994ec40-ac4d-447c-862d-6fffc5da567a-result.json",
+      "created_at": "2026-07-18T17:47:12Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-8994ec40-ac4d-447c-862d-6fffc5da567a-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_inspector-8994ec40-repeat-beacon-live-fidelity-result_0_inspector-accepted-the-repeat-beacon-live-fidelity-code-fix-at-unit-test-level-remaining-acceptance-depends-on-unreal-backed-visual-replay-comparison-for-shopping-mall-scene:control-tower-packets-inbox-inspector-8994ec40-ac4d-447c-862d-6fffc5da567a-result-json",
+      "type": "references",
+      "from": "dec_inferred_inspector-8994ec40-repeat-beacon-live-fidelity-result_0_inspector-accepted-the-repeat-beacon-live-fidelity-code-fix-at-unit-test-level-remaining-acceptance-depends-on-unreal-backed-visual-replay-comparison-for-shopping-mall-scene",
+      "to": "artifact:.control-tower/packets/inbox/inspector-8994ec40-ac4d-447c-862d-6fffc5da567a-result.json",
+      "created_at": "2026-07-18T17:47:42Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-8994ec40-ac4d-447c-862d-6fffc5da567a-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_inspector-8994ec40-repeat-beacon-live-fidelity-result_0_inspector-accepted-the-repeat-beacon-live-fidelity-code-fix-at-unit-test-level-remaining-acceptance-depends-on-unreal-backed-visual-replay-comparison-for-shopping-mall-scene:packet-inspector-8994ec40-repeat-beacon-live-fidelity-result",
+      "type": "references",
+      "from": "dec_inferred_inspector-8994ec40-repeat-beacon-live-fidelity-result_0_inspector-accepted-the-repeat-beacon-live-fidelity-code-fix-at-unit-test-level-remaining-acceptance-depends-on-unreal-backed-visual-replay-comparison-for-shopping-mall-scene",
+      "to": "packet:inspector-8994ec40-repeat-beacon-live-fidelity-result",
+      "created_at": "2026-07-18T17:47:42Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-8994ec40-ac4d-447c-862d-6fffc5da567a-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:8994ec40-ac4d-447c-862d-6fffc5da567a:control-tower-packets-outbox-20260718t174527z-inspector-review-repeat-beacon-live-fidelity-fix-json",
+      "type": "references",
+      "from": "packet:8994ec40-ac4d-447c-862d-6fffc5da567a",
+      "to": "artifact:.control-tower/packets/outbox/20260718T174527Z-inspector-review-repeat-beacon-live-fidelity-fix.json",
+      "created_at": "2026-07-18T17:45:27Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T174527Z-inspector-review-repeat-beacon-live-fidelity-fix.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:8994ec40-ac4d-447c-862d-6fffc5da567a:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:8994ec40-ac4d-447c-862d-6fffc5da567a",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T17:45:27Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T174527Z-inspector-review-repeat-beacon-live-fidelity-fix.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:b126400f-43e4-4091-8262-9450306bb929:control-tower-packets-outbox-scribe-docs-followup-builder-20260718t174504z-json",
+      "type": "references",
+      "from": "packet:b126400f-43e4-4091-8262-9450306bb929",
+      "to": "artifact:.control-tower/packets/outbox/scribe-docs-followup-builder-20260718T174504Z.json",
+      "created_at": "2026-07-18T17:45:04Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-builder-20260718T174504Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:b126400f-43e4-4091-8262-9450306bb929:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:b126400f-43e4-4091-8262-9450306bb929",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T17:45:04Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-builder-20260718T174504Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:experimenter-4795b28e-repeat-beacon-runtime-result:control-tower-packets-inbox-experimenter-4795b28e-cad1-4757-8d51-6b9d546ed554-result-json",
+      "type": "references",
+      "from": "packet:experimenter-4795b28e-repeat-beacon-runtime-result",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-4795b28e-cad1-4757-8d51-6b9d546ed554-result.json",
+      "created_at": "2026-07-18T17:52:29Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-4795b28e-cad1-4757-8d51-6b9d546ed554-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_experimenter-4795b28e-repeat-beacon-runtime-result_0_shopping-mall-repeat-beacon-runtime-validation-on-2026-07-18-rendered-frames-with-a-large-visual-difference-from-prior-bad-outputs-but-failed-acceptance-because-metadata-update-crashed-on-unrealobject-json-serialization-and-omitted-required-replay-startup-warmup-post-process-volume-inheritance-flashlight-ray-traced-shadow-state-fields:control-tower-packets-inbox-experimenter-4795b28e-cad1-4757-8d51-6b9d546ed554-result-json",
+      "type": "references",
+      "from": "dec_inferred_experimenter-4795b28e-repeat-beacon-runtime-result_0_shopping-mall-repeat-beacon-runtime-validation-on-2026-07-18-rendered-frames-with-a-large-visual-difference-from-prior-bad-outputs-but-failed-acceptance-because-metadata-update-crashed-on-unrealobject-json-serialization-and-omitted-required-replay-startup-warmup-post-process-volume-inheritance-flashlight-ray-traced-shadow-state-fields",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-4795b28e-cad1-4757-8d51-6b9d546ed554-result.json",
+      "created_at": "2026-07-18T17:53:39Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-4795b28e-cad1-4757-8d51-6b9d546ed554-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_experimenter-4795b28e-repeat-beacon-runtime-result_0_shopping-mall-repeat-beacon-runtime-validation-on-2026-07-18-rendered-frames-with-a-large-visual-difference-from-prior-bad-outputs-but-failed-acceptance-because-metadata-update-crashed-on-unrealobject-json-serialization-and-omitted-required-replay-startup-warmup-post-process-volume-inheritance-flashlight-ray-traced-shadow-state-fields:packet-experimenter-4795b28e-repeat-beacon-runtime-result",
+      "type": "references",
+      "from": "dec_inferred_experimenter-4795b28e-repeat-beacon-runtime-result_0_shopping-mall-repeat-beacon-runtime-validation-on-2026-07-18-rendered-frames-with-a-large-visual-difference-from-prior-bad-outputs-but-failed-acceptance-because-metadata-update-crashed-on-unrealobject-json-serialization-and-omitted-required-replay-startup-warmup-post-process-volume-inheritance-flashlight-ray-traced-shadow-state-fields",
+      "to": "packet:experimenter-4795b28e-repeat-beacon-runtime-result",
+      "created_at": "2026-07-18T17:53:39Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-4795b28e-cad1-4757-8d51-6b9d546ed554-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:4795b28e-cad1-4757-8d51-6b9d546ed554:control-tower-packets-outbox-20260718t174807z-experimenter-validate-shopping-mall-repeat-beacon-live-fidelity-fix-json",
+      "type": "references",
+      "from": "packet:4795b28e-cad1-4757-8d51-6b9d546ed554",
+      "to": "artifact:.control-tower/packets/outbox/20260718T174807Z-experimenter-validate-shopping-mall-repeat-beacon-live-fidelity-fix.json",
+      "created_at": "2026-07-18T17:48:07Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T174807Z-experimenter-validate-shopping-mall-repeat-beacon-live-fidelity-fix.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:4795b28e-cad1-4757-8d51-6b9d546ed554:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:4795b28e-cad1-4757-8d51-6b9d546ed554",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T17:48:07Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T174807Z-experimenter-validate-shopping-mall-repeat-beacon-live-fidelity-fix.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:76bffca0-b034-423a-a7c0-eb50125d7549:control-tower-packets-outbox-scribe-docs-followup-inspector-20260718t174748z-json",
+      "type": "references",
+      "from": "packet:76bffca0-b034-423a-a7c0-eb50125d7549",
+      "to": "artifact:.control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T174748Z.json",
+      "created_at": "2026-07-18T17:47:48Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T174748Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:76bffca0-b034-423a-a7c0-eb50125d7549:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:76bffca0-b034-423a-a7c0-eb50125d7549",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T17:47:48Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T174748Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:builder-6161cc19-repeat-beacon-metadata-result:control-tower-packets-inbox-builder-6161cc19-1759-4ee1-9544-f9b0c7a9b188-result-json",
+      "type": "references",
+      "from": "packet:builder-6161cc19-repeat-beacon-metadata-result",
+      "to": "artifact:.control-tower/packets/inbox/builder-6161cc19-1759-4ee1-9544-f9b0c7a9b188-result.json",
+      "created_at": "2026-07-18T17:57:36Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-6161cc19-1759-4ee1-9544-f9b0c7a9b188-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_builder-6161cc19-repeat-beacon-metadata-result_0_repeat-beacon-replay-metadata-serialization-was-fixed-by-sanitizing-update-setting-metadata-payloads-and-using-a-replay-specific-metadata-update-builder-live-post-process-volume-objects-remain-in-viewport-alignment-but-are-not-serialized-into-metadata:control-tower-packets-inbox-builder-6161cc19-1759-4ee1-9544-f9b0c7a9b188-result-json",
+      "type": "references",
+      "from": "dec_inferred_builder-6161cc19-repeat-beacon-metadata-result_0_repeat-beacon-replay-metadata-serialization-was-fixed-by-sanitizing-update-setting-metadata-payloads-and-using-a-replay-specific-metadata-update-builder-live-post-process-volume-objects-remain-in-viewport-alignment-but-are-not-serialized-into-metadata",
+      "to": "artifact:.control-tower/packets/inbox/builder-6161cc19-1759-4ee1-9544-f9b0c7a9b188-result.json",
+      "created_at": "2026-07-18T17:58:02Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-6161cc19-1759-4ee1-9544-f9b0c7a9b188-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_builder-6161cc19-repeat-beacon-metadata-result_0_repeat-beacon-replay-metadata-serialization-was-fixed-by-sanitizing-update-setting-metadata-payloads-and-using-a-replay-specific-metadata-update-builder-live-post-process-volume-objects-remain-in-viewport-alignment-but-are-not-serialized-into-metadata:packet-builder-6161cc19-repeat-beacon-metadata-result",
+      "type": "references",
+      "from": "dec_inferred_builder-6161cc19-repeat-beacon-metadata-result_0_repeat-beacon-replay-metadata-serialization-was-fixed-by-sanitizing-update-setting-metadata-payloads-and-using-a-replay-specific-metadata-update-builder-live-post-process-volume-objects-remain-in-viewport-alignment-but-are-not-serialized-into-metadata",
+      "to": "packet:builder-6161cc19-repeat-beacon-metadata-result",
+      "created_at": "2026-07-18T17:58:02Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-6161cc19-1759-4ee1-9544-f9b0c7a9b188-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:6161cc19-1759-4ee1-9544-f9b0c7a9b188:control-tower-packets-outbox-20260718t175406z-builder-fix-repeat-beacon-replay-metadata-serialization-json",
+      "type": "references",
+      "from": "packet:6161cc19-1759-4ee1-9544-f9b0c7a9b188",
+      "to": "artifact:.control-tower/packets/outbox/20260718T175406Z-builder-fix-repeat-beacon-replay-metadata-serialization.json",
+      "created_at": "2026-07-18T17:54:06Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T175406Z-builder-fix-repeat-beacon-replay-metadata-serialization.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:6161cc19-1759-4ee1-9544-f9b0c7a9b188:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:6161cc19-1759-4ee1-9544-f9b0c7a9b188",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T17:54:06Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T175406Z-builder-fix-repeat-beacon-replay-metadata-serialization.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:inspector-1ef451a2-repeat-beacon-metadata-review-result:control-tower-packets-inbox-inspector-1ef451a2-d0a6-46b3-890a-d86a411ac409-result-json",
+      "type": "references",
+      "from": "packet:inspector-1ef451a2-repeat-beacon-metadata-review-result",
+      "to": "artifact:.control-tower/packets/inbox/inspector-1ef451a2-d0a6-46b3-890a-d86a411ac409-result.json",
+      "created_at": "2026-07-18T17:59:59Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-1ef451a2-d0a6-46b3-890a-d86a411ac409-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_inspector-1ef451a2-repeat-beacon-metadata-review-result_0_inspector-accepted-the-repeat-beacon-metadata-serialization-fix-focused-unit-tests-passed-and-experimenter-should-rerun-the-shopping-mall-repeat-command:control-tower-packets-inbox-inspector-1ef451a2-d0a6-46b3-890a-d86a411ac409-result-json",
+      "type": "references",
+      "from": "dec_inferred_inspector-1ef451a2-repeat-beacon-metadata-review-result_0_inspector-accepted-the-repeat-beacon-metadata-serialization-fix-focused-unit-tests-passed-and-experimenter-should-rerun-the-shopping-mall-repeat-command",
+      "to": "artifact:.control-tower/packets/inbox/inspector-1ef451a2-d0a6-46b3-890a-d86a411ac409-result.json",
+      "created_at": "2026-07-18T18:00:31Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-1ef451a2-d0a6-46b3-890a-d86a411ac409-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_inspector-1ef451a2-repeat-beacon-metadata-review-result_0_inspector-accepted-the-repeat-beacon-metadata-serialization-fix-focused-unit-tests-passed-and-experimenter-should-rerun-the-shopping-mall-repeat-command:packet-inspector-1ef451a2-repeat-beacon-metadata-review-result",
+      "type": "references",
+      "from": "dec_inferred_inspector-1ef451a2-repeat-beacon-metadata-review-result_0_inspector-accepted-the-repeat-beacon-metadata-serialization-fix-focused-unit-tests-passed-and-experimenter-should-rerun-the-shopping-mall-repeat-command",
+      "to": "packet:inspector-1ef451a2-repeat-beacon-metadata-review-result",
+      "created_at": "2026-07-18T18:00:31Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-1ef451a2-d0a6-46b3-890a-d86a411ac409-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:1ef451a2-d0a6-46b3-890a-d86a411ac409:control-tower-packets-outbox-20260718t180000z-inspector-review-repeat-beacon-metadata-serialization-json",
+      "type": "references",
+      "from": "packet:1ef451a2-d0a6-46b3-890a-d86a411ac409",
+      "to": "artifact:.control-tower/packets/outbox/20260718T180000Z-inspector-review-repeat-beacon-metadata-serialization.json",
+      "created_at": "2026-07-18T17:58:32Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T180000Z-inspector-review-repeat-beacon-metadata-serialization.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:1ef451a2-d0a6-46b3-890a-d86a411ac409:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:1ef451a2-d0a6-46b3-890a-d86a411ac409",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T17:58:32Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T180000Z-inspector-review-repeat-beacon-metadata-serialization.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:49bae26c-47a4-403e-888f-9e9b11074b97:control-tower-packets-outbox-scribe-docs-followup-builder-20260718t175809z-json",
+      "type": "references",
+      "from": "packet:49bae26c-47a4-403e-888f-9e9b11074b97",
+      "to": "artifact:.control-tower/packets/outbox/scribe-docs-followup-builder-20260718T175809Z.json",
+      "created_at": "2026-07-18T17:58:09Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-builder-20260718T175809Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:49bae26c-47a4-403e-888f-9e9b11074b97:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:49bae26c-47a4-403e-888f-9e9b11074b97",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T17:58:09Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-builder-20260718T175809Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:experimenter-7b9290cd-repeat-beacon-runtime-result:control-tower-packets-inbox-experimenter-7b9290cd-5535-4c56-a365-311e40f5caa6-result-json",
+      "type": "references",
+      "from": "packet:experimenter-7b9290cd-repeat-beacon-runtime-result",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-7b9290cd-5535-4c56-a365-311e40f5caa6-result.json",
+      "created_at": "2026-07-18T18:04:23Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-7b9290cd-5535-4c56-a365-311e40f5caa6-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_experimenter-7b9290cd-repeat-beacon-runtime-result_0_shopping-mall-repeat-beacon-rerun-after-metadata-serialization-fix-exited-0-wrote-300-rgb-frames-and-rgb-mp4-preserved-json-safe-fidelity-metadata-and-frame-0271-changed-materially-from-both-prior-bad-outputs-with-mean-abs-luma-about-47-and-about-67-pixels-over-20-luma:control-tower-packets-inbox-experimenter-7b9290cd-5535-4c56-a365-311e40f5caa6-result-json",
+      "type": "references",
+      "from": "dec_inferred_experimenter-7b9290cd-repeat-beacon-runtime-result_0_shopping-mall-repeat-beacon-rerun-after-metadata-serialization-fix-exited-0-wrote-300-rgb-frames-and-rgb-mp4-preserved-json-safe-fidelity-metadata-and-frame-0271-changed-materially-from-both-prior-bad-outputs-with-mean-abs-luma-about-47-and-about-67-pixels-over-20-luma",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-7b9290cd-5535-4c56-a365-311e40f5caa6-result.json",
+      "created_at": "2026-07-18T18:05:58Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-7b9290cd-5535-4c56-a365-311e40f5caa6-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_experimenter-7b9290cd-repeat-beacon-runtime-result_0_shopping-mall-repeat-beacon-rerun-after-metadata-serialization-fix-exited-0-wrote-300-rgb-frames-and-rgb-mp4-preserved-json-safe-fidelity-metadata-and-frame-0271-changed-materially-from-both-prior-bad-outputs-with-mean-abs-luma-about-47-and-about-67-pixels-over-20-luma:packet-experimenter-7b9290cd-repeat-beacon-runtime-result",
+      "type": "references",
+      "from": "dec_inferred_experimenter-7b9290cd-repeat-beacon-runtime-result_0_shopping-mall-repeat-beacon-rerun-after-metadata-serialization-fix-exited-0-wrote-300-rgb-frames-and-rgb-mp4-preserved-json-safe-fidelity-metadata-and-frame-0271-changed-materially-from-both-prior-bad-outputs-with-mean-abs-luma-about-47-and-about-67-pixels-over-20-luma",
+      "to": "packet:experimenter-7b9290cd-repeat-beacon-runtime-result",
+      "created_at": "2026-07-18T18:05:58Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-7b9290cd-5535-4c56-a365-311e40f5caa6-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:7b9290cd-5535-4c56-a365-311e40f5caa6:control-tower-packets-outbox-20260718t180100z-experimenter-rerun-shopping-mall-repeat-beacon-after-metadata-fix-json",
+      "type": "references",
+      "from": "packet:7b9290cd-5535-4c56-a365-311e40f5caa6",
+      "to": "artifact:.control-tower/packets/outbox/20260718T180100Z-experimenter-rerun-shopping-mall-repeat-beacon-after-metadata-fix.json",
+      "created_at": "2026-07-18T18:00:55Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T180100Z-experimenter-rerun-shopping-mall-repeat-beacon-after-metadata-fix.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:7b9290cd-5535-4c56-a365-311e40f5caa6:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:7b9290cd-5535-4c56-a365-311e40f5caa6",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T18:00:55Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T180100Z-experimenter-rerun-shopping-mall-repeat-beacon-after-metadata-fix.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:e6e3fed0-1743-4e07-86e6-933456619289:control-tower-packets-outbox-scribe-docs-followup-inspector-20260718t180038z-json",
+      "type": "references",
+      "from": "packet:e6e3fed0-1743-4e07-86e6-933456619289",
+      "to": "artifact:.control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T180038Z.json",
+      "created_at": "2026-07-18T18:00:38Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T180038Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:e6e3fed0-1743-4e07-86e6-933456619289:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:e6e3fed0-1743-4e07-86e6-933456619289",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T18:00:38Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T180038Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:inspector-681a7259-repeat-beacon-runtime-review-result:control-tower-packets-inbox-inspector-681a7259-b1eb-4ebe-ac95-d48cfa4bf6c5-result-json",
+      "type": "references",
+      "from": "packet:inspector-681a7259-repeat-beacon-runtime-review-result",
+      "to": "artifact:.control-tower/packets/inbox/inspector-681a7259-b1eb-4ebe-ac95-d48cfa4bf6c5-result.json",
+      "created_at": "2026-07-18T18:07:32Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-681a7259-b1eb-4ebe-ac95-d48cfa4bf6c5-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_inspector-681a7259-repeat-beacon-runtime-review-result_0_inspector-accepted-the-2026-07-18-shopping-mall-repeat-beacon-runtime-validation-after-confirming-exit-0-300-rgb-frames-plus-rgb-mp4-json-safe-fidelity-metadata-and-material-frame-0271-deltas-against-both-prior-bad-outputs-shutdown-warnings-remain-non-blocking-cleanup:control-tower-packets-inbox-inspector-681a7259-b1eb-4ebe-ac95-d48cfa4bf6c5-result-json",
+      "type": "references",
+      "from": "dec_inferred_inspector-681a7259-repeat-beacon-runtime-review-result_0_inspector-accepted-the-2026-07-18-shopping-mall-repeat-beacon-runtime-validation-after-confirming-exit-0-300-rgb-frames-plus-rgb-mp4-json-safe-fidelity-metadata-and-material-frame-0271-deltas-against-both-prior-bad-outputs-shutdown-warnings-remain-non-blocking-cleanup",
+      "to": "artifact:.control-tower/packets/inbox/inspector-681a7259-b1eb-4ebe-ac95-d48cfa4bf6c5-result.json",
+      "created_at": "2026-07-18T18:08:03Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-681a7259-b1eb-4ebe-ac95-d48cfa4bf6c5-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_inspector-681a7259-repeat-beacon-runtime-review-result_0_inspector-accepted-the-2026-07-18-shopping-mall-repeat-beacon-runtime-validation-after-confirming-exit-0-300-rgb-frames-plus-rgb-mp4-json-safe-fidelity-metadata-and-material-frame-0271-deltas-against-both-prior-bad-outputs-shutdown-warnings-remain-non-blocking-cleanup:packet-inspector-681a7259-repeat-beacon-runtime-review-result",
+      "type": "references",
+      "from": "dec_inferred_inspector-681a7259-repeat-beacon-runtime-review-result_0_inspector-accepted-the-2026-07-18-shopping-mall-repeat-beacon-runtime-validation-after-confirming-exit-0-300-rgb-frames-plus-rgb-mp4-json-safe-fidelity-metadata-and-material-frame-0271-deltas-against-both-prior-bad-outputs-shutdown-warnings-remain-non-blocking-cleanup",
+      "to": "packet:inspector-681a7259-repeat-beacon-runtime-review-result",
+      "created_at": "2026-07-18T18:08:03Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-681a7259-b1eb-4ebe-ac95-d48cfa4bf6c5-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:681a7259-b1eb-4ebe-ac95-d48cfa4bf6c5:control-tower-packets-outbox-20260718t180600z-inspector-review-shopping-mall-repeat-beacon-runtime-validation-json",
+      "type": "references",
+      "from": "packet:681a7259-b1eb-4ebe-ac95-d48cfa4bf6c5",
+      "to": "artifact:.control-tower/packets/outbox/20260718T180600Z-inspector-review-shopping-mall-repeat-beacon-runtime-validation.json",
+      "created_at": "2026-07-18T18:06:19Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T180600Z-inspector-review-shopping-mall-repeat-beacon-runtime-validation.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:681a7259-b1eb-4ebe-ac95-d48cfa4bf6c5:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:681a7259-b1eb-4ebe-ac95-d48cfa4bf6c5",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T18:06:19Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T180600Z-inspector-review-shopping-mall-repeat-beacon-runtime-validation.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:ad6380f7-4de1-4344-84a4-d14bfbc72229:control-tower-packets-outbox-scribe-docs-followup-inspector-20260718t180810z-json",
+      "type": "references",
+      "from": "packet:ad6380f7-4de1-4344-84a4-d14bfbc72229",
+      "to": "artifact:.control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T180810Z.json",
+      "created_at": "2026-07-18T18:08:10Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T180810Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:ad6380f7-4de1-4344-84a4-d14bfbc72229:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:ad6380f7-4de1-4344-84a4-d14bfbc72229",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T18:08:10Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T180810Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:scribe-ad6380f7-docs-result:control-tower-packets-inbox-scribe-ad6380f7-4de1-4344-84a4-d14bfbc72229-result-json",
+      "type": "references",
+      "from": "packet:scribe-ad6380f7-docs-result",
+      "to": "artifact:.control-tower/packets/inbox/scribe-ad6380f7-4de1-4344-84a4-d14bfbc72229-result.json",
+      "created_at": "2026-07-18T18:10:20Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-ad6380f7-4de1-4344-84a4-d14bfbc72229-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scribe-ad6380f7-docs-result_0_scribe-documented-inspector-acceptance-of-the-2026-07-18-shopping-mall-scene-repeat-beacon-runtime-rerun-exit-0-300-rgb-frames-plus-rgb-mp4-json-safe-startup-warmup-post-process-runtime-lighting-metadata-material-frame-0271-deltas-and-non-blocking-shutdown-warnings:control-tower-packets-inbox-scribe-ad6380f7-4de1-4344-84a4-d14bfbc72229-result-json",
+      "type": "references",
+      "from": "dec_inferred_scribe-ad6380f7-docs-result_0_scribe-documented-inspector-acceptance-of-the-2026-07-18-shopping-mall-scene-repeat-beacon-runtime-rerun-exit-0-300-rgb-frames-plus-rgb-mp4-json-safe-startup-warmup-post-process-runtime-lighting-metadata-material-frame-0271-deltas-and-non-blocking-shutdown-warnings",
+      "to": "artifact:.control-tower/packets/inbox/scribe-ad6380f7-4de1-4344-84a4-d14bfbc72229-result.json",
+      "created_at": "2026-07-18T18:11:27Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-ad6380f7-4de1-4344-84a4-d14bfbc72229-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scribe-ad6380f7-docs-result_0_scribe-documented-inspector-acceptance-of-the-2026-07-18-shopping-mall-scene-repeat-beacon-runtime-rerun-exit-0-300-rgb-frames-plus-rgb-mp4-json-safe-startup-warmup-post-process-runtime-lighting-metadata-material-frame-0271-deltas-and-non-blocking-shutdown-warnings:packet-scribe-ad6380f7-docs-result",
+      "type": "references",
+      "from": "dec_inferred_scribe-ad6380f7-docs-result_0_scribe-documented-inspector-acceptance-of-the-2026-07-18-shopping-mall-scene-repeat-beacon-runtime-rerun-exit-0-300-rgb-frames-plus-rgb-mp4-json-safe-startup-warmup-post-process-runtime-lighting-metadata-material-frame-0271-deltas-and-non-blocking-shutdown-warnings",
+      "to": "packet:scribe-ad6380f7-docs-result",
+      "created_at": "2026-07-18T18:11:27Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-ad6380f7-4de1-4344-84a4-d14bfbc72229-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:builder-88e4037e-repeat-beacon-viewport-rgb-result:control-tower-packets-inbox-builder-88e4037e-59aa-4be2-b279-177343631b6c-result-json",
+      "type": "references",
+      "from": "packet:builder-88e4037e-repeat-beacon-viewport-rgb-result",
+      "to": "artifact:.control-tower/packets/inbox/builder-88e4037e-59aa-4be2-b279-177343631b6c-result.json",
+      "created_at": "2026-07-18T18:40:28Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-88e4037e-59aa-4be2-b279-177343631b6c-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_builder-88e4037e-repeat-beacon-viewport-rgb-result_0_repeat-beacon-rgb-replay-now-defaults-to-live-viewport-screenshot-capture-for-realistic-flashlight-mode-instead-of-the-off-screen-scenecapture-path-scenecapture-remains-available-via-rgb-capture-source-scene-capture:control-tower-packets-inbox-builder-88e4037e-59aa-4be2-b279-177343631b6c-result-json",
+      "type": "references",
+      "from": "dec_inferred_builder-88e4037e-repeat-beacon-viewport-rgb-result_0_repeat-beacon-rgb-replay-now-defaults-to-live-viewport-screenshot-capture-for-realistic-flashlight-mode-instead-of-the-off-screen-scenecapture-path-scenecapture-remains-available-via-rgb-capture-source-scene-capture",
+      "to": "artifact:.control-tower/packets/inbox/builder-88e4037e-59aa-4be2-b279-177343631b6c-result.json",
+      "created_at": "2026-07-18T18:40:58Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-88e4037e-59aa-4be2-b279-177343631b6c-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_builder-88e4037e-repeat-beacon-viewport-rgb-result_0_repeat-beacon-rgb-replay-now-defaults-to-live-viewport-screenshot-capture-for-realistic-flashlight-mode-instead-of-the-off-screen-scenecapture-path-scenecapture-remains-available-via-rgb-capture-source-scene-capture:packet-builder-88e4037e-repeat-beacon-viewport-rgb-result",
+      "type": "references",
+      "from": "dec_inferred_builder-88e4037e-repeat-beacon-viewport-rgb-result_0_repeat-beacon-rgb-replay-now-defaults-to-live-viewport-screenshot-capture-for-realistic-flashlight-mode-instead-of-the-off-screen-scenecapture-path-scenecapture-remains-available-via-rgb-capture-source-scene-capture",
+      "to": "packet:builder-88e4037e-repeat-beacon-viewport-rgb-result",
+      "created_at": "2026-07-18T18:40:58Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-88e4037e-59aa-4be2-b279-177343631b6c-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:88e4037e-59aa-4be2-b279-177343631b6c:control-tower-packets-outbox-20260718t182000z-builder-fix-repeat-beacon-x2-visual-mismatch-json",
+      "type": "references",
+      "from": "packet:88e4037e-59aa-4be2-b279-177343631b6c",
+      "to": "artifact:.control-tower/packets/outbox/20260718T182000Z-builder-fix-repeat-beacon-x2-visual-mismatch.json",
+      "created_at": "2026-07-18T18:34:54Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T182000Z-builder-fix-repeat-beacon-x2-visual-mismatch.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:88e4037e-59aa-4be2-b279-177343631b6c:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:88e4037e-59aa-4be2-b279-177343631b6c",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T18:34:54Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T182000Z-builder-fix-repeat-beacon-x2-visual-mismatch.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:inspector-a1d283a9-repeat-beacon-viewport-rgb-review-result:control-tower-packets-inbox-inspector-a1d283a9-5ad3-4b17-9da8-e8a4a630b5aa-result-json",
+      "type": "references",
+      "from": "packet:inspector-a1d283a9-repeat-beacon-viewport-rgb-review-result",
+      "to": "artifact:.control-tower/packets/inbox/inspector-a1d283a9-5ad3-4b17-9da8-e8a4a630b5aa-result.json",
+      "created_at": "2026-07-18T18:55:00Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-a1d283a9-5ad3-4b17-9da8-e8a4a630b5aa-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_inspector-a1d283a9-repeat-beacon-viewport-rgb-review-result_0_inspector-approved-the-repeat-beacon-viewport-rgb-replay-fix-for-experimenter-validation-code-level-review-found-no-blockers-with-follow-up-attention-on-screenshot-fallback-frame-budgeting-and-fov-state-applied-metadata:control-tower-packets-inbox-inspector-a1d283a9-5ad3-4b17-9da8-e8a4a630b5aa-result-json",
+      "type": "references",
+      "from": "dec_inferred_inspector-a1d283a9-repeat-beacon-viewport-rgb-review-result_0_inspector-approved-the-repeat-beacon-viewport-rgb-replay-fix-for-experimenter-validation-code-level-review-found-no-blockers-with-follow-up-attention-on-screenshot-fallback-frame-budgeting-and-fov-state-applied-metadata",
+      "to": "artifact:.control-tower/packets/inbox/inspector-a1d283a9-5ad3-4b17-9da8-e8a4a630b5aa-result.json",
+      "created_at": "2026-07-18T18:44:30Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-a1d283a9-5ad3-4b17-9da8-e8a4a630b5aa-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_inspector-a1d283a9-repeat-beacon-viewport-rgb-review-result_0_inspector-approved-the-repeat-beacon-viewport-rgb-replay-fix-for-experimenter-validation-code-level-review-found-no-blockers-with-follow-up-attention-on-screenshot-fallback-frame-budgeting-and-fov-state-applied-metadata:packet-inspector-a1d283a9-repeat-beacon-viewport-rgb-review-result",
+      "type": "references",
+      "from": "dec_inferred_inspector-a1d283a9-repeat-beacon-viewport-rgb-review-result_0_inspector-approved-the-repeat-beacon-viewport-rgb-replay-fix-for-experimenter-validation-code-level-review-found-no-blockers-with-follow-up-attention-on-screenshot-fallback-frame-budgeting-and-fov-state-applied-metadata",
+      "to": "packet:inspector-a1d283a9-repeat-beacon-viewport-rgb-review-result",
+      "created_at": "2026-07-18T18:44:30Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-a1d283a9-5ad3-4b17-9da8-e8a4a630b5aa-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:a1d283a9-5ad3-4b17-9da8-e8a4a630b5aa:control-tower-packets-outbox-20260718t184100z-inspector-review-repeat-beacon-viewport-rgb-fix-json",
+      "type": "references",
+      "from": "packet:a1d283a9-5ad3-4b17-9da8-e8a4a630b5aa",
+      "to": "artifact:.control-tower/packets/outbox/20260718T184100Z-inspector-review-repeat-beacon-viewport-rgb-fix.json",
+      "created_at": "2026-07-18T18:41:30Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T184100Z-inspector-review-repeat-beacon-viewport-rgb-fix.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:a1d283a9-5ad3-4b17-9da8-e8a4a630b5aa:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:a1d283a9-5ad3-4b17-9da8-e8a4a630b5aa",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T18:41:30Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T184100Z-inspector-review-repeat-beacon-viewport-rgb-fix.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:fad92f80-a78e-40af-98be-9ccac6c4f4d2:control-tower-packets-outbox-scribe-docs-followup-builder-20260718t184104z-json",
+      "type": "references",
+      "from": "packet:fad92f80-a78e-40af-98be-9ccac6c4f4d2",
+      "to": "artifact:.control-tower/packets/outbox/scribe-docs-followup-builder-20260718T184104Z.json",
+      "created_at": "2026-07-18T18:41:04Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-builder-20260718T184104Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:fad92f80-a78e-40af-98be-9ccac6c4f4d2:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:fad92f80-a78e-40af-98be-9ccac6c4f4d2",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T18:41:04Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-builder-20260718T184104Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:experimenter-6d6e697c-2e13-428b-b801-d917e5d7435c-result:control-tower-packets-inbox-experimenter-6d6e697c-2e13-428b-b801-d917e5d7435c-result-json",
+      "type": "references",
+      "from": "packet:experimenter-6d6e697c-2e13-428b-b801-d917e5d7435c-result",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-6d6e697c-2e13-428b-b801-d917e5d7435c-result.json",
+      "created_at": "2026-07-18T18:57:53Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-6d6e697c-2e13-428b-b801-d917e5d7435c-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_experimenter-6d6e697c-2e13-428b-b801-d917e5d7435c-result_0_repeat-beacon-shopping-mall-viewport-rgb-validation-completed-successfully-on-2026-07-18-with-output-tmp-shopping-mall-replay-beacon-x2-viewport-metadata-shows-rgb-capture-source-viewport-and-fov-state-applied-true-and-visual-inspection-indicates-the-synthetic-beam-on-black-and-scenecapture-smear-off-screen-artifacts-are-fixed:control-tower-packets-inbox-experimenter-6d6e697c-2e13-428b-b801-d917e5d7435c-result-json",
+      "type": "references",
+      "from": "dec_inferred_experimenter-6d6e697c-2e13-428b-b801-d917e5d7435c-result_0_repeat-beacon-shopping-mall-viewport-rgb-validation-completed-successfully-on-2026-07-18-with-output-tmp-shopping-mall-replay-beacon-x2-viewport-metadata-shows-rgb-capture-source-viewport-and-fov-state-applied-true-and-visual-inspection-indicates-the-synthetic-beam-on-black-and-scenecapture-smear-off-screen-artifacts-are-fixed",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-6d6e697c-2e13-428b-b801-d917e5d7435c-result.json",
+      "created_at": "2026-07-18T18:58:51Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-6d6e697c-2e13-428b-b801-d917e5d7435c-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_experimenter-6d6e697c-2e13-428b-b801-d917e5d7435c-result_0_repeat-beacon-shopping-mall-viewport-rgb-validation-completed-successfully-on-2026-07-18-with-output-tmp-shopping-mall-replay-beacon-x2-viewport-metadata-shows-rgb-capture-source-viewport-and-fov-state-applied-true-and-visual-inspection-indicates-the-synthetic-beam-on-black-and-scenecapture-smear-off-screen-artifacts-are-fixed:packet-experimenter-6d6e697c-2e13-428b-b801-d917e5d7435c-result",
+      "type": "references",
+      "from": "dec_inferred_experimenter-6d6e697c-2e13-428b-b801-d917e5d7435c-result_0_repeat-beacon-shopping-mall-viewport-rgb-validation-completed-successfully-on-2026-07-18-with-output-tmp-shopping-mall-replay-beacon-x2-viewport-metadata-shows-rgb-capture-source-viewport-and-fov-state-applied-true-and-visual-inspection-indicates-the-synthetic-beam-on-black-and-scenecapture-smear-off-screen-artifacts-are-fixed",
+      "to": "packet:experimenter-6d6e697c-2e13-428b-b801-d917e5d7435c-result",
+      "created_at": "2026-07-18T18:58:51Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-6d6e697c-2e13-428b-b801-d917e5d7435c-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_experimenter-6d6e697c-2e13-428b-b801-d917e5d7435c-result_1_viewport-screenshot-fallback-remains-a-runtime-risk-shot-saved-0-433-frames-while-highresshot-saved-433-433-after-an-8-frame-shot-wait-per-frame:control-tower-packets-inbox-experimenter-6d6e697c-2e13-428b-b801-d917e5d7435c-result-json",
+      "type": "references",
+      "from": "dec_inferred_experimenter-6d6e697c-2e13-428b-b801-d917e5d7435c-result_1_viewport-screenshot-fallback-remains-a-runtime-risk-shot-saved-0-433-frames-while-highresshot-saved-433-433-after-an-8-frame-shot-wait-per-frame",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-6d6e697c-2e13-428b-b801-d917e5d7435c-result.json",
+      "created_at": "2026-07-18T18:58:51Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-6d6e697c-2e13-428b-b801-d917e5d7435c-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_experimenter-6d6e697c-2e13-428b-b801-d917e5d7435c-result_1_viewport-screenshot-fallback-remains-a-runtime-risk-shot-saved-0-433-frames-while-highresshot-saved-433-433-after-an-8-frame-shot-wait-per-frame:packet-experimenter-6d6e697c-2e13-428b-b801-d917e5d7435c-result",
+      "type": "references",
+      "from": "dec_inferred_experimenter-6d6e697c-2e13-428b-b801-d917e5d7435c-result_1_viewport-screenshot-fallback-remains-a-runtime-risk-shot-saved-0-433-frames-while-highresshot-saved-433-433-after-an-8-frame-shot-wait-per-frame",
+      "to": "packet:experimenter-6d6e697c-2e13-428b-b801-d917e5d7435c-result",
+      "created_at": "2026-07-18T18:58:51Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-6d6e697c-2e13-428b-b801-d917e5d7435c-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:6d6e697c-2e13-428b-b801-d917e5d7435c:control-tower-packets-outbox-20260718t185600z-experimenter-validate-shopping-mall-repeat-beacon-viewport-rgb-json",
+      "type": "references",
+      "from": "packet:6d6e697c-2e13-428b-b801-d917e5d7435c",
+      "to": "artifact:.control-tower/packets/outbox/20260718T185600Z-experimenter-validate-shopping-mall-repeat-beacon-viewport-rgb.json",
+      "created_at": "2026-07-18T18:44:57Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T185600Z-experimenter-validate-shopping-mall-repeat-beacon-viewport-rgb.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:6d6e697c-2e13-428b-b801-d917e5d7435c:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:6d6e697c-2e13-428b-b801-d917e5d7435c",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T18:44:57Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T185600Z-experimenter-validate-shopping-mall-repeat-beacon-viewport-rgb.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:8542a4d5-45ef-4acc-a1a8-41f688cf7f19:control-tower-packets-outbox-scribe-docs-followup-inspector-20260718t184437z-json",
+      "type": "references",
+      "from": "packet:8542a4d5-45ef-4acc-a1a8-41f688cf7f19",
+      "to": "artifact:.control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T184437Z.json",
+      "created_at": "2026-07-18T18:44:37Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T184437Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:8542a4d5-45ef-4acc-a1a8-41f688cf7f19:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:8542a4d5-45ef-4acc-a1a8-41f688cf7f19",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T18:44:37Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T184437Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:inspector-0f809e07-85b2-4cab-8117-888c43e98825-result:control-tower-packets-inbox-inspector-412a1a05-651b-4410-bf7f-ff0a86e8873b-result-json",
+      "type": "references",
+      "from": "packet:inspector-0f809e07-85b2-4cab-8117-888c43e98825-result",
+      "to": "artifact:.control-tower/packets/inbox/inspector-412a1a05-651b-4410-bf7f-ff0a86e8873b-result.json",
+      "created_at": "2026-07-18T19:01:10Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-412a1a05-651b-4410-bf7f-ff0a86e8873b-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_inspector-0f809e07-85b2-4cab-8117-888c43e98825-result_0_inspector-independently-approved-the-2026-07-18-shopping-mall-scene-repeat-beacon-viewport-rgb-validation-viewport-output-fixed-the-synthetic-beam-on-black-early-frames-and-later-scenecapture-smear-off-screen-artifact-metadata-passed-with-rgb-capture-source-viewport-fov-state-applied-true-frame-count-433-and-mp4-present:control-tower-packets-inbox-inspector-412a1a05-651b-4410-bf7f-ff0a86e8873b-result-json",
+      "type": "references",
+      "from": "dec_inferred_inspector-0f809e07-85b2-4cab-8117-888c43e98825-result_0_inspector-independently-approved-the-2026-07-18-shopping-mall-scene-repeat-beacon-viewport-rgb-validation-viewport-output-fixed-the-synthetic-beam-on-black-early-frames-and-later-scenecapture-smear-off-screen-artifact-metadata-passed-with-rgb-capture-source-viewport-fov-state-applied-true-frame-count-433-and-mp4-present",
+      "to": "artifact:.control-tower/packets/inbox/inspector-412a1a05-651b-4410-bf7f-ff0a86e8873b-result.json",
+      "created_at": "2026-07-18T19:01:54Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-412a1a05-651b-4410-bf7f-ff0a86e8873b-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_inspector-0f809e07-85b2-4cab-8117-888c43e98825-result_0_inspector-independently-approved-the-2026-07-18-shopping-mall-scene-repeat-beacon-viewport-rgb-validation-viewport-output-fixed-the-synthetic-beam-on-black-early-frames-and-later-scenecapture-smear-off-screen-artifact-metadata-passed-with-rgb-capture-source-viewport-fov-state-applied-true-frame-count-433-and-mp4-present:packet-inspector-0f809e07-85b2-4cab-8117-888c43e98825-result",
+      "type": "references",
+      "from": "dec_inferred_inspector-0f809e07-85b2-4cab-8117-888c43e98825-result_0_inspector-independently-approved-the-2026-07-18-shopping-mall-scene-repeat-beacon-viewport-rgb-validation-viewport-output-fixed-the-synthetic-beam-on-black-early-frames-and-later-scenecapture-smear-off-screen-artifact-metadata-passed-with-rgb-capture-source-viewport-fov-state-applied-true-frame-count-433-and-mp4-present",
+      "to": "packet:inspector-0f809e07-85b2-4cab-8117-888c43e98825-result",
+      "created_at": "2026-07-18T19:01:54Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-412a1a05-651b-4410-bf7f-ff0a86e8873b-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_inspector-0f809e07-85b2-4cab-8117-888c43e98825-result_1_remaining-non-blocking-issues-from-the-validation-run-shot-saved-0-433-and-highresshot-fallback-saved-all-frames-after-an-8-frame-shot-wait-output-directory-includes-433-duplicate-highresshot-suffixed-pngs-and-shutdown-produced-an-unexpected-frame-state-vulkan-allocation-warnings:control-tower-packets-inbox-inspector-412a1a05-651b-4410-bf7f-ff0a86e8873b-result-json",
+      "type": "references",
+      "from": "dec_inferred_inspector-0f809e07-85b2-4cab-8117-888c43e98825-result_1_remaining-non-blocking-issues-from-the-validation-run-shot-saved-0-433-and-highresshot-fallback-saved-all-frames-after-an-8-frame-shot-wait-output-directory-includes-433-duplicate-highresshot-suffixed-pngs-and-shutdown-produced-an-unexpected-frame-state-vulkan-allocation-warnings",
+      "to": "artifact:.control-tower/packets/inbox/inspector-412a1a05-651b-4410-bf7f-ff0a86e8873b-result.json",
+      "created_at": "2026-07-18T19:01:54Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-412a1a05-651b-4410-bf7f-ff0a86e8873b-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_inspector-0f809e07-85b2-4cab-8117-888c43e98825-result_1_remaining-non-blocking-issues-from-the-validation-run-shot-saved-0-433-and-highresshot-fallback-saved-all-frames-after-an-8-frame-shot-wait-output-directory-includes-433-duplicate-highresshot-suffixed-pngs-and-shutdown-produced-an-unexpected-frame-state-vulkan-allocation-warnings:packet-inspector-0f809e07-85b2-4cab-8117-888c43e98825-result",
+      "type": "references",
+      "from": "dec_inferred_inspector-0f809e07-85b2-4cab-8117-888c43e98825-result_1_remaining-non-blocking-issues-from-the-validation-run-shot-saved-0-433-and-highresshot-fallback-saved-all-frames-after-an-8-frame-shot-wait-output-directory-includes-433-duplicate-highresshot-suffixed-pngs-and-shutdown-produced-an-unexpected-frame-state-vulkan-allocation-warnings",
+      "to": "packet:inspector-0f809e07-85b2-4cab-8117-888c43e98825-result",
+      "created_at": "2026-07-18T19:01:54Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-412a1a05-651b-4410-bf7f-ff0a86e8873b-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:412a1a05-651b-4410-bf7f-ff0a86e8873b:control-tower-packets-outbox-20260718t190000z-inspector-review-repeat-beacon-viewport-runtime-validation-json",
+      "type": "references",
+      "from": "packet:412a1a05-651b-4410-bf7f-ff0a86e8873b",
+      "to": "artifact:.control-tower/packets/outbox/20260718T190000Z-inspector-review-repeat-beacon-viewport-runtime-validation.json",
+      "created_at": "2026-07-18T18:59:23Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T190000Z-inspector-review-repeat-beacon-viewport-runtime-validation.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:412a1a05-651b-4410-bf7f-ff0a86e8873b:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:412a1a05-651b-4410-bf7f-ff0a86e8873b",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T18:59:23Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T190000Z-inspector-review-repeat-beacon-viewport-runtime-validation.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:b8d1935d-b005-4360-b6f4-a8347c48fddd:control-tower-packets-inbox-builder-738ca66c-e5b5-456b-b521-49e5765572bd-result-json",
+      "type": "references",
+      "from": "packet:b8d1935d-b005-4360-b6f4-a8347c48fddd",
+      "to": "artifact:.control-tower/packets/inbox/builder-738ca66c-e5b5-456b-b521-49e5765572bd-result.json",
+      "created_at": "2026-07-18T19:06:23Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-738ca66c-e5b5-456b-b521-49e5765572bd-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_b8d1935d-b005-4360-b6f4-a8347c48fddd_0_viewport-rgb-repeat-capture-now-bypasses-shot-and-uses-a-single-highresshot-request-through-a-hidden-temporary-target-before-moving-the-result-to-the-canonical-frame-0000-png-style-path:control-tower-packets-inbox-builder-738ca66c-e5b5-456b-b521-49e5765572bd-result-json",
+      "type": "references",
+      "from": "dec_inferred_b8d1935d-b005-4360-b6f4-a8347c48fddd_0_viewport-rgb-repeat-capture-now-bypasses-shot-and-uses-a-single-highresshot-request-through-a-hidden-temporary-target-before-moving-the-result-to-the-canonical-frame-0000-png-style-path",
+      "to": "artifact:.control-tower/packets/inbox/builder-738ca66c-e5b5-456b-b521-49e5765572bd-result.json",
+      "created_at": "2026-07-18T19:06:41Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-738ca66c-e5b5-456b-b521-49e5765572bd-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_b8d1935d-b005-4360-b6f4-a8347c48fddd_0_viewport-rgb-repeat-capture-now-bypasses-shot-and-uses-a-single-highresshot-request-through-a-hidden-temporary-target-before-moving-the-result-to-the-canonical-frame-0000-png-style-path:packet-b8d1935d-b005-4360-b6f4-a8347c48fddd",
+      "type": "references",
+      "from": "dec_inferred_b8d1935d-b005-4360-b6f4-a8347c48fddd_0_viewport-rgb-repeat-capture-now-bypasses-shot-and-uses-a-single-highresshot-request-through-a-hidden-temporary-target-before-moving-the-result-to-the-canonical-frame-0000-png-style-path",
+      "to": "packet:b8d1935d-b005-4360-b6f4-a8347c48fddd",
+      "created_at": "2026-07-18T19:06:41Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-738ca66c-e5b5-456b-b521-49e5765572bd-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_b8d1935d-b005-4360-b6f4-a8347c48fddd_1_viewport-rgb-capture-metadata-now-records-capture-method-highres-shot-plus-per-frame-and-aggregate-highresshot-duplicate-promotion-removal-counts:control-tower-packets-inbox-builder-738ca66c-e5b5-456b-b521-49e5765572bd-result-json",
+      "type": "references",
+      "from": "dec_inferred_b8d1935d-b005-4360-b6f4-a8347c48fddd_1_viewport-rgb-capture-metadata-now-records-capture-method-highres-shot-plus-per-frame-and-aggregate-highresshot-duplicate-promotion-removal-counts",
+      "to": "artifact:.control-tower/packets/inbox/builder-738ca66c-e5b5-456b-b521-49e5765572bd-result.json",
+      "created_at": "2026-07-18T19:06:41Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-738ca66c-e5b5-456b-b521-49e5765572bd-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_b8d1935d-b005-4360-b6f4-a8347c48fddd_1_viewport-rgb-capture-metadata-now-records-capture-method-highres-shot-plus-per-frame-and-aggregate-highresshot-duplicate-promotion-removal-counts:packet-b8d1935d-b005-4360-b6f4-a8347c48fddd",
+      "type": "references",
+      "from": "dec_inferred_b8d1935d-b005-4360-b6f4-a8347c48fddd_1_viewport-rgb-capture-metadata-now-records-capture-method-highres-shot-plus-per-frame-and-aggregate-highresshot-duplicate-promotion-removal-counts",
+      "to": "packet:b8d1935d-b005-4360-b6f4-a8347c48fddd",
+      "created_at": "2026-07-18T19:06:41Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/builder-738ca66c-e5b5-456b-b521-49e5765572bd-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:738ca66c-e5b5-456b-b521-49e5765572bd:control-tower-packets-outbox-20260718t190500z-builder-clean-repeat-viewport-capture-output-json",
+      "type": "references",
+      "from": "packet:738ca66c-e5b5-456b-b521-49e5765572bd",
+      "to": "artifact:.control-tower/packets/outbox/20260718T190500Z-builder-clean-repeat-viewport-capture-output.json",
+      "created_at": "2026-07-18T19:02:26Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T190500Z-builder-clean-repeat-viewport-capture-output.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:738ca66c-e5b5-456b-b521-49e5765572bd:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:738ca66c-e5b5-456b-b521-49e5765572bd",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T19:02:26Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T190500Z-builder-clean-repeat-viewport-capture-output.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:3be04a69-c44a-43a7-9a85-e0be8d6c3f48:control-tower-packets-outbox-scribe-docs-followup-inspector-20260718t190200z-json",
+      "type": "references",
+      "from": "packet:3be04a69-c44a-43a7-9a85-e0be8d6c3f48",
+      "to": "artifact:.control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T190200Z.json",
+      "created_at": "2026-07-18T19:02:00Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T190200Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:3be04a69-c44a-43a7-9a85-e0be8d6c3f48:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:3be04a69-c44a-43a7-9a85-e0be8d6c3f48",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T19:02:00Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T190200Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:c5c1545f-9333-410c-95ac-0b350fb53bc8:control-tower-packets-inbox-experimenter-b1ee99d6-5631-4bf3-9fb4-991bccd916c5-result-json",
+      "type": "references",
+      "from": "packet:c5c1545f-9333-410c-95ac-0b350fb53bc8",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-b1ee99d6-5631-4bf3-9fb4-991bccd916c5-result.json",
+      "created_at": "2026-07-18T19:18:37Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-b1ee99d6-5631-4bf3-9fb4-991bccd916c5-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_c5c1545f-9333-410c-95ac-0b350fb53bc8_0_shopping-mall-cleaned-viewport-repeat-validation-on-2026-07-18-exited-0-with-render-rgb-capture-source-viewport-viewport-rgb-capture-capture-method-highres-shot-fov-applied-433-canonical-pngs-and-zero-highresshot-suffixed-duplicates:control-tower-packets-inbox-experimenter-b1ee99d6-5631-4bf3-9fb4-991bccd916c5-result-json",
+      "type": "references",
+      "from": "dec_inferred_c5c1545f-9333-410c-95ac-0b350fb53bc8_0_shopping-mall-cleaned-viewport-repeat-validation-on-2026-07-18-exited-0-with-render-rgb-capture-source-viewport-viewport-rgb-capture-capture-method-highres-shot-fov-applied-433-canonical-pngs-and-zero-highresshot-suffixed-duplicates",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-b1ee99d6-5631-4bf3-9fb4-991bccd916c5-result.json",
+      "created_at": "2026-07-18T19:19:24Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-b1ee99d6-5631-4bf3-9fb4-991bccd916c5-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_c5c1545f-9333-410c-95ac-0b350fb53bc8_0_shopping-mall-cleaned-viewport-repeat-validation-on-2026-07-18-exited-0-with-render-rgb-capture-source-viewport-viewport-rgb-capture-capture-method-highres-shot-fov-applied-433-canonical-pngs-and-zero-highresshot-suffixed-duplicates:packet-c5c1545f-9333-410c-95ac-0b350fb53bc8",
+      "type": "references",
+      "from": "dec_inferred_c5c1545f-9333-410c-95ac-0b350fb53bc8_0_shopping-mall-cleaned-viewport-repeat-validation-on-2026-07-18-exited-0-with-render-rgb-capture-source-viewport-viewport-rgb-capture-capture-method-highres-shot-fov-applied-433-canonical-pngs-and-zero-highresshot-suffixed-duplicates",
+      "to": "packet:c5c1545f-9333-410c-95ac-0b350fb53bc8",
+      "created_at": "2026-07-18T19:19:24Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-b1ee99d6-5631-4bf3-9fb4-991bccd916c5-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_c5c1545f-9333-410c-95ac-0b350fb53bc8_1_the-cleaned-viewport-output-visually-matches-the-live-faithful-dark-viewport-path-and-fixes-the-prior-duplicate-png-issue-seen-in-tmp-shopping-mall-replay-beacon-x2-viewport:control-tower-packets-inbox-experimenter-b1ee99d6-5631-4bf3-9fb4-991bccd916c5-result-json",
+      "type": "references",
+      "from": "dec_inferred_c5c1545f-9333-410c-95ac-0b350fb53bc8_1_the-cleaned-viewport-output-visually-matches-the-live-faithful-dark-viewport-path-and-fixes-the-prior-duplicate-png-issue-seen-in-tmp-shopping-mall-replay-beacon-x2-viewport",
+      "to": "artifact:.control-tower/packets/inbox/experimenter-b1ee99d6-5631-4bf3-9fb4-991bccd916c5-result.json",
+      "created_at": "2026-07-18T19:19:24Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-b1ee99d6-5631-4bf3-9fb4-991bccd916c5-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_c5c1545f-9333-410c-95ac-0b350fb53bc8_1_the-cleaned-viewport-output-visually-matches-the-live-faithful-dark-viewport-path-and-fixes-the-prior-duplicate-png-issue-seen-in-tmp-shopping-mall-replay-beacon-x2-viewport:packet-c5c1545f-9333-410c-95ac-0b350fb53bc8",
+      "type": "references",
+      "from": "dec_inferred_c5c1545f-9333-410c-95ac-0b350fb53bc8_1_the-cleaned-viewport-output-visually-matches-the-live-faithful-dark-viewport-path-and-fixes-the-prior-duplicate-png-issue-seen-in-tmp-shopping-mall-replay-beacon-x2-viewport",
+      "to": "packet:c5c1545f-9333-410c-95ac-0b350fb53bc8",
+      "created_at": "2026-07-18T19:19:24Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/experimenter-b1ee99d6-5631-4bf3-9fb4-991bccd916c5-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:b1ee99d6-5631-4bf3-9fb4-991bccd916c5:control-tower-packets-outbox-20260718t190700z-experimenter-revalidate-repeat-beacon-viewport-clean-json",
+      "type": "references",
+      "from": "packet:b1ee99d6-5631-4bf3-9fb4-991bccd916c5",
+      "to": "artifact:.control-tower/packets/outbox/20260718T190700Z-experimenter-revalidate-repeat-beacon-viewport-clean.json",
+      "created_at": "2026-07-18T19:07:03Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T190700Z-experimenter-revalidate-repeat-beacon-viewport-clean.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:b1ee99d6-5631-4bf3-9fb4-991bccd916c5:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:b1ee99d6-5631-4bf3-9fb4-991bccd916c5",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T19:07:03Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T190700Z-experimenter-revalidate-repeat-beacon-viewport-clean.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:a8b92891-d621-4920-a974-67f757bcfc14:control-tower-packets-outbox-scribe-docs-followup-builder-20260718t190648z-json",
+      "type": "references",
+      "from": "packet:a8b92891-d621-4920-a974-67f757bcfc14",
+      "to": "artifact:.control-tower/packets/outbox/scribe-docs-followup-builder-20260718T190648Z.json",
+      "created_at": "2026-07-18T19:06:48Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-builder-20260718T190648Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:a8b92891-d621-4920-a974-67f757bcfc14:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:a8b92891-d621-4920-a974-67f757bcfc14",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T19:06:48Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-builder-20260718T190648Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:9a8d17d5-6510-4797-96b7-a5d95f8a9c5f:control-tower-packets-inbox-inspector-d313a4f8-0728-428f-9e2c-d9448944bf15-result-json",
+      "type": "references",
+      "from": "packet:9a8d17d5-6510-4797-96b7-a5d95f8a9c5f",
+      "to": "artifact:.control-tower/packets/inbox/inspector-d313a4f8-0728-428f-9e2c-d9448944bf15-result.json",
+      "created_at": "2026-07-18T19:22:19Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-d313a4f8-0728-428f-9e2c-d9448944bf15-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_9a8d17d5-6510-4797-96b7-a5d95f8a9c5f_0_final-inspector-approval-on-2026-07-18-shopping-mall-repeat-beacon-viewport-rgb-fix-is-user-visible-fixed-with-cleaned-highresshot-output-433-canonical-pngs-zero-suffixed-duplicates-and-non-blocking-shutdown-media-vulkan-warnings:control-tower-packets-inbox-inspector-d313a4f8-0728-428f-9e2c-d9448944bf15-result-json",
+      "type": "references",
+      "from": "dec_inferred_9a8d17d5-6510-4797-96b7-a5d95f8a9c5f_0_final-inspector-approval-on-2026-07-18-shopping-mall-repeat-beacon-viewport-rgb-fix-is-user-visible-fixed-with-cleaned-highresshot-output-433-canonical-pngs-zero-suffixed-duplicates-and-non-blocking-shutdown-media-vulkan-warnings",
+      "to": "artifact:.control-tower/packets/inbox/inspector-d313a4f8-0728-428f-9e2c-d9448944bf15-result.json",
+      "created_at": "2026-07-18T19:22:54Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-d313a4f8-0728-428f-9e2c-d9448944bf15-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_9a8d17d5-6510-4797-96b7-a5d95f8a9c5f_0_final-inspector-approval-on-2026-07-18-shopping-mall-repeat-beacon-viewport-rgb-fix-is-user-visible-fixed-with-cleaned-highresshot-output-433-canonical-pngs-zero-suffixed-duplicates-and-non-blocking-shutdown-media-vulkan-warnings:packet-9a8d17d5-6510-4797-96b7-a5d95f8a9c5f",
+      "type": "references",
+      "from": "dec_inferred_9a8d17d5-6510-4797-96b7-a5d95f8a9c5f_0_final-inspector-approval-on-2026-07-18-shopping-mall-repeat-beacon-viewport-rgb-fix-is-user-visible-fixed-with-cleaned-highresshot-output-433-canonical-pngs-zero-suffixed-duplicates-and-non-blocking-shutdown-media-vulkan-warnings",
+      "to": "packet:9a8d17d5-6510-4797-96b7-a5d95f8a9c5f",
+      "created_at": "2026-07-18T19:22:54Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/inspector-d313a4f8-0728-428f-9e2c-d9448944bf15-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:d313a4f8-0728-428f-9e2c-d9448944bf15:control-tower-packets-outbox-20260718t192000z-inspector-final-repeat-beacon-viewport-fix-review-json",
+      "type": "references",
+      "from": "packet:d313a4f8-0728-428f-9e2c-d9448944bf15",
+      "to": "artifact:.control-tower/packets/outbox/20260718T192000Z-inspector-final-repeat-beacon-viewport-fix-review.json",
+      "created_at": "2026-07-18T19:19:58Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T192000Z-inspector-final-repeat-beacon-viewport-fix-review.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:d313a4f8-0728-428f-9e2c-d9448944bf15:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:d313a4f8-0728-428f-9e2c-d9448944bf15",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T19:19:58Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T192000Z-inspector-final-repeat-beacon-viewport-fix-review.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:2a891e35-6f2f-470a-8dab-9e755d62c9f1:control-tower-packets-outbox-scribe-docs-followup-inspector-20260718t192301z-json",
+      "type": "references",
+      "from": "packet:2a891e35-6f2f-470a-8dab-9e755d62c9f1",
+      "to": "artifact:.control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T192301Z.json",
+      "created_at": "2026-07-18T19:23:01Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T192301Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:2a891e35-6f2f-470a-8dab-9e755d62c9f1:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:2a891e35-6f2f-470a-8dab-9e755d62c9f1",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T19:23:01Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/scribe-docs-followup-inspector-20260718T192301Z.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:745d1ea0-af3b-4b65-be8c-02fae5515205:control-tower-packets-inbox-scribe-520d437a-33e6-4426-a370-05a486b03d7a-result-json",
+      "type": "references",
+      "from": "packet:745d1ea0-af3b-4b65-be8c-02fae5515205",
+      "to": "artifact:.control-tower/packets/inbox/scribe-520d437a-33e6-4426-a370-05a486b03d7a-result.json",
+      "created_at": "2026-07-18T19:25:24Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-520d437a-33e6-4426-a370-05a486b03d7a-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_745d1ea0-af3b-4b65-be8c-02fae5515205_0_final-inspector-approval-on-2026-07-18-shopping-mall-repeat-beacon-viewport-rgb-fix-is-user-visible-fixed-with-cleaned-highresshot-output-433-canonical-pngs-zero-suffixed-duplicates-and-non-blocking-shutdown-media-vulkan-warnings:control-tower-packets-inbox-scribe-520d437a-33e6-4426-a370-05a486b03d7a-result-json",
+      "type": "references",
+      "from": "dec_inferred_745d1ea0-af3b-4b65-be8c-02fae5515205_0_final-inspector-approval-on-2026-07-18-shopping-mall-repeat-beacon-viewport-rgb-fix-is-user-visible-fixed-with-cleaned-highresshot-output-433-canonical-pngs-zero-suffixed-duplicates-and-non-blocking-shutdown-media-vulkan-warnings",
+      "to": "artifact:.control-tower/packets/inbox/scribe-520d437a-33e6-4426-a370-05a486b03d7a-result.json",
+      "created_at": "2026-07-18T19:25:49Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-520d437a-33e6-4426-a370-05a486b03d7a-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_745d1ea0-af3b-4b65-be8c-02fae5515205_0_final-inspector-approval-on-2026-07-18-shopping-mall-repeat-beacon-viewport-rgb-fix-is-user-visible-fixed-with-cleaned-highresshot-output-433-canonical-pngs-zero-suffixed-duplicates-and-non-blocking-shutdown-media-vulkan-warnings:packet-745d1ea0-af3b-4b65-be8c-02fae5515205",
+      "type": "references",
+      "from": "dec_inferred_745d1ea0-af3b-4b65-be8c-02fae5515205_0_final-inspector-approval-on-2026-07-18-shopping-mall-repeat-beacon-viewport-rgb-fix-is-user-visible-fixed-with-cleaned-highresshot-output-433-canonical-pngs-zero-suffixed-duplicates-and-non-blocking-shutdown-media-vulkan-warnings",
+      "to": "packet:745d1ea0-af3b-4b65-be8c-02fae5515205",
+      "created_at": "2026-07-18T19:25:49Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-520d437a-33e6-4426-a370-05a486b03d7a-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_745d1ea0-af3b-4b65-be8c-02fae5515205_1_tmp-shopping-mall-replay-beacon-x2-was-bad-because-repeat-beacon-used-off-screen-scene-capture-rgb-instead-of-live-viewport-rgb-fixed-output-is-tmp-shopping-mall-replay-beacon-x2-viewport-clean:control-tower-packets-inbox-scribe-520d437a-33e6-4426-a370-05a486b03d7a-result-json",
+      "type": "references",
+      "from": "dec_inferred_745d1ea0-af3b-4b65-be8c-02fae5515205_1_tmp-shopping-mall-replay-beacon-x2-was-bad-because-repeat-beacon-used-off-screen-scene-capture-rgb-instead-of-live-viewport-rgb-fixed-output-is-tmp-shopping-mall-replay-beacon-x2-viewport-clean",
+      "to": "artifact:.control-tower/packets/inbox/scribe-520d437a-33e6-4426-a370-05a486b03d7a-result.json",
+      "created_at": "2026-07-18T19:25:49Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-520d437a-33e6-4426-a370-05a486b03d7a-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_745d1ea0-af3b-4b65-be8c-02fae5515205_1_tmp-shopping-mall-replay-beacon-x2-was-bad-because-repeat-beacon-used-off-screen-scene-capture-rgb-instead-of-live-viewport-rgb-fixed-output-is-tmp-shopping-mall-replay-beacon-x2-viewport-clean:packet-745d1ea0-af3b-4b65-be8c-02fae5515205",
+      "type": "references",
+      "from": "dec_inferred_745d1ea0-af3b-4b65-be8c-02fae5515205_1_tmp-shopping-mall-replay-beacon-x2-was-bad-because-repeat-beacon-used-off-screen-scene-capture-rgb-instead-of-live-viewport-rgb-fixed-output-is-tmp-shopping-mall-replay-beacon-x2-viewport-clean",
+      "to": "packet:745d1ea0-af3b-4b65-be8c-02fae5515205",
+      "created_at": "2026-07-18T19:25:49Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-520d437a-33e6-4426-a370-05a486b03d7a-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_745d1ea0-af3b-4b65-be8c-02fae5515205_2_default-repeat-remains-scene-capture-default-lighting-realistic-beacon-repeat-auto-routes-rgb-to-viewport-future-semantic-map-depth-object-id-outputs-must-not-regress-live-faithful-beacon-rgb:control-tower-packets-inbox-scribe-520d437a-33e6-4426-a370-05a486b03d7a-result-json",
+      "type": "references",
+      "from": "dec_inferred_745d1ea0-af3b-4b65-be8c-02fae5515205_2_default-repeat-remains-scene-capture-default-lighting-realistic-beacon-repeat-auto-routes-rgb-to-viewport-future-semantic-map-depth-object-id-outputs-must-not-regress-live-faithful-beacon-rgb",
+      "to": "artifact:.control-tower/packets/inbox/scribe-520d437a-33e6-4426-a370-05a486b03d7a-result.json",
+      "created_at": "2026-07-18T19:25:49Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-520d437a-33e6-4426-a370-05a486b03d7a-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_745d1ea0-af3b-4b65-be8c-02fae5515205_2_default-repeat-remains-scene-capture-default-lighting-realistic-beacon-repeat-auto-routes-rgb-to-viewport-future-semantic-map-depth-object-id-outputs-must-not-regress-live-faithful-beacon-rgb:packet-745d1ea0-af3b-4b65-be8c-02fae5515205",
+      "type": "references",
+      "from": "dec_inferred_745d1ea0-af3b-4b65-be8c-02fae5515205_2_default-repeat-remains-scene-capture-default-lighting-realistic-beacon-repeat-auto-routes-rgb-to-viewport-future-semantic-map-depth-object-id-outputs-must-not-regress-live-faithful-beacon-rgb",
+      "to": "packet:745d1ea0-af3b-4b65-be8c-02fae5515205",
+      "created_at": "2026-07-18T19:25:49Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scribe-520d437a-33e6-4426-a370-05a486b03d7a-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:520d437a-33e6-4426-a370-05a486b03d7a:control-tower-packets-outbox-20260718t192500z-scribe-curate-repeat-beacon-viewport-fix-memory-json",
+      "type": "references",
+      "from": "packet:520d437a-33e6-4426-a370-05a486b03d7a",
+      "to": "artifact:.control-tower/packets/outbox/20260718T192500Z-scribe-curate-repeat-beacon-viewport-fix-memory.json",
+      "created_at": "2026-07-18T19:23:38Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T192500Z-scribe-curate-repeat-beacon-viewport-fix-memory.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:520d437a-33e6-4426-a370-05a486b03d7a:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:520d437a-33e6-4426-a370-05a486b03d7a",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T19:23:38Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T192500Z-scribe-curate-repeat-beacon-viewport-fix-memory.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:6da7f5f5-7b3e-4783-bd97-468e7ce81ef8:control-tower-packets-inbox-scout-04b1161e-0f3f-431f-a585-1995be14e736-result-json",
+      "type": "references",
+      "from": "packet:6da7f5f5-7b3e-4783-bd97-468e7ce81ef8",
+      "to": "artifact:.control-tower/packets/inbox/scout-04b1161e-0f3f-431f-a585-1995be14e736-result.json",
+      "created_at": "2026-07-18T20:35:00Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-04b1161e-0f3f-431f-a585-1995be14e736-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_6da7f5f5-7b3e-4783-bd97-468e7ce81ef8_0_spear-repeat-beacon-effective-flashlight-profile-is-realistic-live-flashlight-intensity-800-0-attenuation-radius-600-0-indirect-lighting-0-35-scene-light-scale-0-0005-inverse-square-falloff-enabled-increase-beacon-brightness-via-passthrough-intensity-value-or-use-flashlight-profile-realistic-live-flashlight-2x-for-1600-0-intensity-maps-to-unreal-setintensity-range-is-attenuation-radius-setattenuationradius:control-tower-packets-inbox-scout-04b1161e-0f3f-431f-a585-1995be14e736-result-json",
+      "type": "references",
+      "from": "dec_inferred_6da7f5f5-7b3e-4783-bd97-468e7ce81ef8_0_spear-repeat-beacon-effective-flashlight-profile-is-realistic-live-flashlight-intensity-800-0-attenuation-radius-600-0-indirect-lighting-0-35-scene-light-scale-0-0005-inverse-square-falloff-enabled-increase-beacon-brightness-via-passthrough-intensity-value-or-use-flashlight-profile-realistic-live-flashlight-2x-for-1600-0-intensity-maps-to-unreal-setintensity-range-is-attenuation-radius-setattenuationradius",
+      "to": "artifact:.control-tower/packets/inbox/scout-04b1161e-0f3f-431f-a585-1995be14e736-result.json",
+      "created_at": "2026-07-18T20:19:23Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-04b1161e-0f3f-431f-a585-1995be14e736-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_6da7f5f5-7b3e-4783-bd97-468e7ce81ef8_0_spear-repeat-beacon-effective-flashlight-profile-is-realistic-live-flashlight-intensity-800-0-attenuation-radius-600-0-indirect-lighting-0-35-scene-light-scale-0-0005-inverse-square-falloff-enabled-increase-beacon-brightness-via-passthrough-intensity-value-or-use-flashlight-profile-realistic-live-flashlight-2x-for-1600-0-intensity-maps-to-unreal-setintensity-range-is-attenuation-radius-setattenuationradius:packet-6da7f5f5-7b3e-4783-bd97-468e7ce81ef8",
+      "type": "references",
+      "from": "dec_inferred_6da7f5f5-7b3e-4783-bd97-468e7ce81ef8_0_spear-repeat-beacon-effective-flashlight-profile-is-realistic-live-flashlight-intensity-800-0-attenuation-radius-600-0-indirect-lighting-0-35-scene-light-scale-0-0005-inverse-square-falloff-enabled-increase-beacon-brightness-via-passthrough-intensity-value-or-use-flashlight-profile-realistic-live-flashlight-2x-for-1600-0-intensity-maps-to-unreal-setintensity-range-is-attenuation-radius-setattenuationradius",
+      "to": "packet:6da7f5f5-7b3e-4783-bd97-468e7ce81ef8",
+      "created_at": "2026-07-18T20:19:23Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-04b1161e-0f3f-431f-a585-1995be14e736-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:04b1161e-0f3f-431f-a585-1995be14e736:control-tower-packets-outbox-20260718t201725z-scout-trace-repeat-beacon-light-intensity-flags-json",
+      "type": "references",
+      "from": "packet:04b1161e-0f3f-431f-a585-1995be14e736",
+      "to": "artifact:.control-tower/packets/outbox/20260718T201725Z-scout-trace-repeat-beacon-light-intensity-flags.json",
+      "created_at": "2026-07-18T20:17:25Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T201725Z-scout-trace-repeat-beacon-light-intensity-flags.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:04b1161e-0f3f-431f-a585-1995be14e736:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:04b1161e-0f3f-431f-a585-1995be14e736",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T20:17:25Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T201725Z-scout-trace-repeat-beacon-light-intensity-flags.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:4f35bd80-94be-4ef7-a166-4cd0c2ee567a:control-tower-packets-inbox-scout-d63edbab-c0bc-44c2-9f77-081fe2d92dfb-result-json",
+      "type": "references",
+      "from": "packet:4f35bd80-94be-4ef7-a166-4cd0c2ee567a",
+      "to": "artifact:.control-tower/packets/inbox/scout-d63edbab-c0bc-44c2-9f77-081fe2d92dfb-result.json",
+      "created_at": "2026-07-18T20:37:44Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-d63edbab-c0bc-44c2-9f77-081fe2d92dfb-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_4f35bd80-94be-4ef7-a166-4cd0c2ee567a_0_spear-repeat-beacon-requests-lumen-realistic-mode-plus-hardware-ray-tracing-cvars-by-default-but-does-not-enable-unreal-path-tracer-full-path-tracing-runtime-readback-is-required-to-confirm-hardware-rt-actually-took-effect:control-tower-packets-inbox-scout-d63edbab-c0bc-44c2-9f77-081fe2d92dfb-result-json",
+      "type": "references",
+      "from": "dec_inferred_4f35bd80-94be-4ef7-a166-4cd0c2ee567a_0_spear-repeat-beacon-requests-lumen-realistic-mode-plus-hardware-ray-tracing-cvars-by-default-but-does-not-enable-unreal-path-tracer-full-path-tracing-runtime-readback-is-required-to-confirm-hardware-rt-actually-took-effect",
+      "to": "artifact:.control-tower/packets/inbox/scout-d63edbab-c0bc-44c2-9f77-081fe2d92dfb-result.json",
+      "created_at": "2026-07-18T20:39:22Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-d63edbab-c0bc-44c2-9f77-081fe2d92dfb-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_4f35bd80-94be-4ef7-a166-4cd0c2ee567a_0_spear-repeat-beacon-requests-lumen-realistic-mode-plus-hardware-ray-tracing-cvars-by-default-but-does-not-enable-unreal-path-tracer-full-path-tracing-runtime-readback-is-required-to-confirm-hardware-rt-actually-took-effect:packet-4f35bd80-94be-4ef7-a166-4cd0c2ee567a",
+      "type": "references",
+      "from": "dec_inferred_4f35bd80-94be-4ef7-a166-4cd0c2ee567a_0_spear-repeat-beacon-requests-lumen-realistic-mode-plus-hardware-ray-tracing-cvars-by-default-but-does-not-enable-unreal-path-tracer-full-path-tracing-runtime-readback-is-required-to-confirm-hardware-rt-actually-took-effect",
+      "to": "packet:4f35bd80-94be-4ef7-a166-4cd0c2ee567a",
+      "created_at": "2026-07-18T20:39:22Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-d63edbab-c0bc-44c2-9f77-081fe2d92dfb-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:d63edbab-c0bc-44c2-9f77-081fe2d92dfb:control-tower-packets-outbox-20260718t203744z-scout-trace-ray-tracing-state-in-repeat-mode-json",
+      "type": "references",
+      "from": "packet:d63edbab-c0bc-44c2-9f77-081fe2d92dfb",
+      "to": "artifact:.control-tower/packets/outbox/20260718T203744Z-scout-trace-ray-tracing-state-in-repeat-mode.json",
+      "created_at": "2026-07-18T20:37:44Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T203744Z-scout-trace-ray-tracing-state-in-repeat-mode.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:d63edbab-c0bc-44c2-9f77-081fe2d92dfb:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:d63edbab-c0bc-44c2-9f77-081fe2d92dfb",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T20:37:44Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T203744Z-scout-trace-ray-tracing-state-in-repeat-mode.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:scout-8e969485-c3c9-4b98-acf9-593748a241e7-result:control-tower-packets-inbox-scout-8e969485-c3c9-4b98-acf9-593748a241e7-result-json",
+      "type": "references",
+      "from": "packet:scout-8e969485-c3c9-4b98-acf9-593748a241e7-result",
+      "to": "artifact:.control-tower/packets/inbox/scout-8e969485-c3c9-4b98-acf9-593748a241e7-result.json",
+      "created_at": "2026-07-18T20:41:40Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-8e969485-c3c9-4b98-acf9-593748a241e7-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_scout-8e969485-c3c9-4b98-acf9-593748a241e7-result_0_for-spear-repeat-current-beacon-enables-hardware-ray-traced-lumen-via-existing-flags-but-does-not-enable-true-ue-path-tracing-true-path-traced-repeat-requires-product-code-to-call-ukismetrenderinglibrary-enablepathtracing-path-tracing-show-flag-and-manage-r-highresscreenshotdelay-or-to-generate-an-mrq-levelsequence-path-tracer-job:control-tower-packets-inbox-scout-8e969485-c3c9-4b98-acf9-593748a241e7-result-json",
+      "type": "references",
+      "from": "dec_inferred_scout-8e969485-c3c9-4b98-acf9-593748a241e7-result_0_for-spear-repeat-current-beacon-enables-hardware-ray-traced-lumen-via-existing-flags-but-does-not-enable-true-ue-path-tracing-true-path-traced-repeat-requires-product-code-to-call-ukismetrenderinglibrary-enablepathtracing-path-tracing-show-flag-and-manage-r-highresscreenshotdelay-or-to-generate-an-mrq-levelsequence-path-tracer-job",
+      "to": "artifact:.control-tower/packets/inbox/scout-8e969485-c3c9-4b98-acf9-593748a241e7-result.json",
+      "created_at": "2026-07-18T20:45:23Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-8e969485-c3c9-4b98-acf9-593748a241e7-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_scout-8e969485-c3c9-4b98-acf9-593748a241e7-result_0_for-spear-repeat-current-beacon-enables-hardware-ray-traced-lumen-via-existing-flags-but-does-not-enable-true-ue-path-tracing-true-path-traced-repeat-requires-product-code-to-call-ukismetrenderinglibrary-enablepathtracing-path-tracing-show-flag-and-manage-r-highresscreenshotdelay-or-to-generate-an-mrq-levelsequence-path-tracer-job:packet-scout-8e969485-c3c9-4b98-acf9-593748a241e7-result",
+      "type": "references",
+      "from": "dec_inferred_scout-8e969485-c3c9-4b98-acf9-593748a241e7-result_0_for-spear-repeat-current-beacon-enables-hardware-ray-traced-lumen-via-existing-flags-but-does-not-enable-true-ue-path-tracing-true-path-traced-repeat-requires-product-code-to-call-ukismetrenderinglibrary-enablepathtracing-path-tracing-show-flag-and-manage-r-highresscreenshotdelay-or-to-generate-an-mrq-levelsequence-path-tracer-job",
+      "to": "packet:scout-8e969485-c3c9-4b98-acf9-593748a241e7-result",
+      "created_at": "2026-07-18T20:45:23Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/scout-8e969485-c3c9-4b98-acf9-593748a241e7-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:8e969485-c3c9-4b98-acf9-593748a241e7:control-tower-packets-outbox-20260718t204140z-scout-options-for-path-traced-repeat-rendering-json",
+      "type": "references",
+      "from": "packet:8e969485-c3c9-4b98-acf9-593748a241e7",
+      "to": "artifact:.control-tower/packets/outbox/20260718T204140Z-scout-options-for-path-traced-repeat-rendering.json",
+      "created_at": "2026-07-18T20:41:40Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T204140Z-scout-options-for-path-traced-repeat-rendering.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:8e969485-c3c9-4b98-acf9-593748a241e7:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:8e969485-c3c9-4b98-acf9-593748a241e7",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-18T20:41:40Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260718T204140Z-scout-options-for-path-traced-repeat-rendering.json"
+      ]
     }
   ]
 }

@@ -19,6 +19,7 @@ if FLASHLIGHT_DIR not in sys.path:
     sys.path.insert(0, FLASHLIGHT_DIR)
 
 import flashlight_profiles
+import path_recording
 
 
 INPUT_POLL_PERIOD_SECONDS = 1.0 / 60.0
@@ -120,6 +121,9 @@ parser.add_argument("--intensity-max", type=float, default=None)
 parser.add_argument("--intensity-trigger-deadzone", type=float, default=DEFAULT_INTENSITY_TRIGGER_DEADZONE)
 parser.add_argument("--intensity-log-period-seconds", type=float, default=0.25)
 parser.add_argument("--pose-output-file", default=os.path.realpath(os.path.join(os.path.dirname(__file__), "camera_poses.jsonl")))
+parser.add_argument("--record-path", action="store_true")
+parser.add_argument("--path-output-file", default=os.path.realpath(os.path.join(os.path.dirname(__file__), "teleop_camera_path.json")))
+parser.add_argument("--path-sample-period-seconds", type=float, default=1.0 / 30.0)
 parser.add_argument("--idle-period-seconds", type=float, default=0.5)
 
 
@@ -199,6 +203,8 @@ def parse_args(argv=None):
         args.startup_warmup_seconds = DEFAULT_REALISTIC_LIVE_WARMUP_SECONDS if args.live_lighting_mode == "realistic" else 0.0
     if not math.isfinite(args.startup_warmup_seconds) or args.startup_warmup_seconds < 0.0:
         parser.error("--startup-warmup-seconds must be a finite non-negative value")
+    if not math.isfinite(args.path_sample_period_seconds) or args.path_sample_period_seconds <= 0.0:
+        parser.error("--path-sample-period-seconds must be a finite positive value")
 
     return args
 
@@ -699,6 +705,14 @@ def build_config(args, user_config_files=None):
     return config
 
 
+def get_resolved_map_path(args):
+    if args.map_path is not None:
+        return args.map_path
+    if args.map is not None:
+        return MAPS[args.map]
+    return None
+
+
 def try_execute_console_command(game, player_controller, command):
     if try_call_method(
             player_controller,
@@ -968,6 +982,10 @@ def run_live_startup_warmup(
 
 if __name__ == "__main__":
     args = parse_args()
+    resolved_map_path = get_resolved_map_path(args=args)
+    recorded_path_document = None
+    path_session_start_time = None
+    next_path_sample_time = None
 
     config = build_config(args=args)
     spear.configure_system(config=config)
@@ -1135,6 +1153,24 @@ if __name__ == "__main__":
             spear.log("Pose capture enabled. Press Enter in this terminal or press the capture key on the controller to save the current camera pose.")
             spear.log("Capture key: ", args.capture_key)
             spear.log("Pose output file: ", args.pose_output_file)
+        if args.record_path:
+            recorded_path_document = path_recording.make_recorded_path_document(
+                args=args,
+                map_path=resolved_map_path)
+            path_session_start_time = time.monotonic()
+            next_path_sample_time = path_session_start_time
+            spear.log("Continuous teleop path recording enabled.")
+            spear.log("Path sample period seconds: ", args.path_sample_period_seconds)
+            spear.log("Path output file: ", args.path_output_file)
+            with instance.begin_frame():
+                initial_path_sample_desc = game.rendering_service.get_current_viewport_desc(only_get_pose=False)
+            with instance.end_frame():
+                pass
+            recorded_path_document["samples"].append(path_recording.make_pose_sample(
+                index=0,
+                session_start_monotonic=path_session_start_time,
+                viewport_desc=initial_path_sample_desc))
+            next_path_sample_time += args.path_sample_period_seconds
 
         pose_index = 0
         flashlight_visible = True
@@ -1154,6 +1190,7 @@ if __name__ == "__main__":
             aim_yaw_direction = 0.0
             aim_pitch_direction = 0.0
             intensity_state = None
+            path_sample_desc = None
             if args.capture_poses:
                 if sys.stdin in select.select([sys.stdin], [], [], 0.0)[0]:
                     sys.stdin.readline()
@@ -1166,6 +1203,8 @@ if __name__ == "__main__":
                     player_controller=player_controller,
                     target_hfov=args.camera_hfov,
                     target_vfov=args.camera_vfov)
+                if args.record_path and poll_time >= next_path_sample_time:
+                    path_sample_desc = game.rendering_service.get_current_viewport_desc(only_get_pose=False)
                 if not args.disable_flashlight:
                     should_toggle_flashlight = was_input_key_pressed_since_last_poll(
                         player_controller=player_controller,
@@ -1193,6 +1232,15 @@ if __name__ == "__main__":
                         args=args)
             with instance.end_frame():
                 pass
+
+            if path_sample_desc is not None:
+                recorded_path_document["samples"].append(path_recording.make_pose_sample(
+                    index=len(recorded_path_document["samples"]),
+                    session_start_monotonic=path_session_start_time,
+                    viewport_desc=path_sample_desc,
+                    monotonic_fn=lambda: poll_time))
+                while next_path_sample_time <= poll_time:
+                    next_path_sample_time += args.path_sample_period_seconds
 
             if intensity_state is not None and intensity_state["changed"]:
                 flashlight_intensity = intensity_state["intensity"]
@@ -1248,6 +1296,8 @@ if __name__ == "__main__":
                         name=pose_name,
                         viewport_desc=viewport_desc,
                         output_file=args.pose_output_file)
+                    if recorded_path_document is not None:
+                        recorded_path_document["manual_poses"]["count"] += 1
                 with instance.end_frame():
                     pass
                 spear.log("Captured pose: ", pose_desc)
@@ -1256,6 +1306,12 @@ if __name__ == "__main__":
         spear.log("Stopping live session.")
 
     finally:
+        if recorded_path_document is not None:
+            path_recording.finalize_recorded_path_document(document=recorded_path_document)
+            path_recording.write_recorded_path_document(
+                path_file=args.path_output_file,
+                document=recorded_path_document)
+            spear.log("Wrote teleop camera path: ", args.path_output_file)
         if light is not None and instance.is_running():
             with instance.begin_frame():
                 pass

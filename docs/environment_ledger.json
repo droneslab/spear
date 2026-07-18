@@ -487,8 +487,8 @@
         ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/verification_summary.txt"
       ],
       "validation": {
-        "summary": "Local Fab shopping mall payload inspected in place; launcher alias shopping_mall_scene maps to /Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL. Cook/package succeeded on 2026-07-17 with SHOPPING_MALL map and built-data entries present in the generated pak. Runtime smoke is blocked, not passed, because a pre-existing UnrealEditor/SpearSim PID 1022526 answered RPC during live startup.",
-        "runtime_visual_validation": "blocked",
+        "summary": "Local Fab shopping mall payload inspected in place; launcher alias shopping_mall_scene maps to /Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL. Cook/package succeeded on 2026-07-17 with SHOPPING_MALL map and built-data entries present in the generated pak. Teach-repeat smoke passed on 2026-07-18, and the later accepted 300-frame repeat --beacon validation produced RGB frames/video, preserved JSON-safe startup-warmup/post-process/runtime-lighting metadata, and accepted that frame_0271 was not globally over-bright after the render-history fix. This remains local-only licensed evidence, not clean public package evidence or full sequence-wide perceptual validation.",
+        "runtime_visual_validation": "partial-repeat-validation-passed",
         "local_content_guard": "cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/ is ignored so licensed .uasset and media payloads are not staged by broad git add."
       },
       "package_artifact": {
@@ -520,7 +520,8 @@
         "Use map-path launcher semantics because flashlight scripts do not expose a public --map alias for this licensed local Fab scene.",
         "Do not move, import, rename, delete, modify, stage, or commit files under cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/.",
         "Generated paks and inventory artifacts from the 2026-07-17 cook are local-only licensed Fab evidence and must not be published.",
-        "Runtime smoke must be rerun after closing pre-existing UnrealEditor/SpearSim PID 1022526.",
+        "Teach-repeat smoke passed on 2026-07-18 with path capture plus default/beacon replay artifacts; the automated path was stationary, so navigation-quality movement validation remains pending.",
+        "The 2026-07-18 300-frame repeat --beacon render-history validation produced RGB frames and rgb.mp4 with exit status 0; metadata recorded startup warmup, post-process volume inheritance, and JSON-safe runtime lighting readbacks; frame_0271 comparison/stats did not show a globally over-bright replay, but localized emissive saturation and sequence-wide perceptual validation remain caveats.",
         "Recommended dry run: spear live shopping_mall_scene --dry-run",
         "Included in the 2026-07-18 full-ledger local Linux package; see active_package for current pak metadata."
       ]

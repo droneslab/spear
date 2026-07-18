@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "b1ee99d6-5631-4bf3-9fb4-991bccd916c5",
+  "trace_id": "1df30dcd-7bb2-40aa-ae2d-98556b477e94",
+  "parent_packet_id": "b8d1935d-b005-4360-b6f4-a8347c48fddd",
+  "created_at": "2026-07-18T19:07:03Z",
+  "from_agent": "tower",
+  "to_agent": "experimenter",
+  "task_type": "runtime-validation",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Revalidate cleaned shopping mall repeat beacon viewport output",
+  "objective": "Run the corrected shopping_mall_scene repeat --beacon viewport RGB path after the cleanup patch and verify the output is visually live-faithful and has exactly one canonical PNG per frame with no HighResShot-suffixed duplicates.",
+  "instructions": [
+    "Run tools/spear-run repeat /tmp/shopping_mall_path.json --beacon --output-dir /tmp/shopping_mall_replay_beacon_x2_viewport_clean -- --width 1345 --height 1000 --fps 10 --fov-degrees 63 --outer-cone-angle 30 --inner-cone-angle 24",
+    "After the run, inspect metadata.json for render.rgb_capture_source=viewport, viewport_rgb_capture.capture_method=highres-shot, fov_state.applied=true, frame_count, and cleanup counts.",
+    "Count canonical frame_0000.png-style frames and HighResShot-suffixed frame_000000000.png-style duplicates separately.",
+    "Create visual contact sheets from keyframes and compare against /tmp/shopping_mall_replay_beacon_x2 and /tmp/shopping_mall_replay_beacon_x2_viewport if useful.",
+    "Inspect full-resolution keyframes including frame_0000, frame_0050, frame_0150, frame_0230, frame_0271, and frame_0432."
+  ],
+  "constraints": [
+    "Do not modify product code.",
+    "Ensure no long-running Unreal/tmux process remains before returning."
+  ],
+  "inputs": {
+    "files": [
+      "examples/flashlight/render_recorded_path.py",
+      "tests/test_teach_repeat_path.py"
+    ],
+    "artifacts": [
+      "/tmp/shopping_mall_path.json",
+      "/tmp/shopping_mall_replay_beacon_x2_viewport_clean",
+      "Viewport RGB repeat capture now bypasses Shot and uses a single HighResShot request through a hidden temporary target before moving the result to the canonical frame_0000.png-style path.",
+      "Viewport RGB capture metadata now records capture_method=highres-shot plus per-frame and aggregate HighResShot duplicate promotion/removal counts."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/builder-738ca66c-e5b5-456b-b521-49e5765572bd-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "Runtime output directory, metadata/frame counts, visual verdict, and any remaining warnings."
+  ],
+  "definition_of_done": [
+    "Repeat command exits 0 or the failure is clearly diagnosed.",
+    "ResultPacket states whether the user's x2 visual complaint is fixed in the cleaned run.",
+    "ResultPacket states whether frames/rgb contains exactly 433 canonical PNGs and zero suffixed duplicate PNGs."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/builder-738ca66c-e5b5-456b-b521-49e5765572bd-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 1800
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/builder-738ca66c-e5b5-456b-b521-49e5765572bd-result.json",
+    "seed_result_agent": "builder",
+    "seed_result_status": "success"
+  }
+}

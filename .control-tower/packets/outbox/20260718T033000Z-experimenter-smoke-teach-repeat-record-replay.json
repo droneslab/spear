@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "f11a31dd-1e5b-47cb-afe1-0a251b07c250",
+  "trace_id": "f8312ddd-1cd5-4cf6-a195-4820871e4629",
+  "parent_packet_id": null,
+  "created_at": "2026-07-18T03:25:14Z",
+  "from_agent": "tower",
+  "to_agent": "experimenter",
+  "task_type": "runtime-validation",
+  "priority": "normal",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Smoke teach-repeat record replay",
+  "objective": "Run a short display-capable smoke test for the teach-repeat feature: record a brief teleop path with spear record, then replay it with --default and --beacon, verifying RGB PNG frames and rgb.mp4 outputs where the local Unreal/display environment permits.",
+  "instructions": [
+    "Use a lightweight available SPEAR environment, preferably shopping_mall_scene if it can launch quickly, otherwise cafeteria_500sqft_v2 or another known runnable ledger env.",
+    "Record only a very short path, enough to produce several samples. Use a temporary output directory outside tracked source outputs if practical.",
+    "Replay the same path once with --default and once with --beacon. Beacon settings can be conservative; the important check is replay-time lighting independence from the recording mode.",
+    "Do not commit or change product source. If display, Unreal, package, or codec prerequisites block the smoke, report the exact blocker and any partial evidence."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      "tools/spear-run",
+      "examples/flashlight/run.py",
+      "examples/flashlight/render_recorded_path.py",
+      "examples/flashlight/path_recording.py"
+    ],
+    "artifacts": [],
+    "references": []
+  },
+  "expected_outputs": [
+    "ResultPacket summarizing commands attempted, pass/fail status, artifacts produced, and any blockers."
+  ],
+  "definition_of_done": [
+    "Either RGB frames plus rgb.mp4 are produced for both default and beacon replays, or a concrete environment/runtime blocker is documented."
+  ],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 1800
+  },
+  "requires_review": false,
+  "allow_partial": false,
+  "metadata": {}
+}

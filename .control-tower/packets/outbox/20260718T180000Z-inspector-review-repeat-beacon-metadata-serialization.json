@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "1ef451a2-d0a6-46b3-890a-d86a411ac409",
+  "trace_id": "630807d5-19f0-4f4c-810d-fadff74df235",
+  "parent_packet_id": "builder-6161cc19-repeat-beacon-metadata-result",
+  "created_at": "2026-07-18T17:58:32Z",
+  "from_agent": "tower",
+  "to_agent": "inspector",
+  "task_type": "review",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Review repeat beacon metadata serialization fix",
+  "objective": "Review the Builder fix for repeat --beacon metadata serialization after the shopping mall replay failure. Focus on whether update_setting_metadata sanitization is safe for shared orbit metadata, whether required replay metadata fields stay faithful and JSON-safe, and whether any behavioral regressions or missing tests remain before a runtime rerun.",
+  "instructions": [
+    "Code-review stance: lead with findings, severity, and file/line references.",
+    "Specifically evaluate the shared change from to_plain_dict to to_json_metadata_value in update_setting_metadata.",
+    "Confirm the replay metadata builder records replay_startup_warmup, post_process_volume_inheritance, and flashlight_ray_traced_shadow_state without trying to serialize UnrealObject instances.",
+    "Run focused tests that are reasonable in this environment; do not launch Unreal runtime."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      "examples/flashlight/render_recorded_path.py",
+      "examples/flashlight/run_orbit_collection.py",
+      "tests/test_teach_repeat_path.py",
+      "tests/test_orbit_collection_validation.py"
+    ],
+    "artifacts": [
+      ".control-tower/runs/experimenter-shopping-mall-repeat-beacon-live-fidelity-20260718T174837Z/replay.log",
+      ".control-tower/runs/experimenter-shopping-mall-repeat-beacon-live-fidelity-20260718T174837Z/frame_0271_stats.json",
+      "Repeat --beacon replay metadata serialization was fixed by sanitizing update_setting_metadata payloads and using a replay-specific metadata update builder; live post-process volume objects remain in viewport alignment but are not serialized into metadata."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/builder-6161cc19-1759-4ee1-9544-f9b0c7a9b188-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "ResultPacket with accept/block status, findings, tests run, and recommendation on whether Experimenter should rerun the shopping mall repeat command."
+  ],
+  "definition_of_done": [
+    "No blocking issue remains for the metadata serialization fix, or clear Builder follow-up is identified."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/builder-6161cc19-1759-4ee1-9544-f9b0c7a9b188-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/builder-6161cc19-1759-4ee1-9544-f9b0c7a9b188-result.json",
+    "seed_result_agent": "builder",
+    "seed_result_status": "success"
+  }
+}

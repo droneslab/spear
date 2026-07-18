@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "92370ddc-dffa-4acd-a6ec-3f37c8c5a70a",
+  "trace_id": "386e25f1-0b1e-44ef-b45c-385c6485b217",
+  "parent_packet_id": "0dffbe48-bba5-4da7-9fe4-19f3c9d3842a",
+  "created_at": "2026-07-18T03:15:14Z",
+  "from_agent": "tower",
+  "to_agent": "builder",
+  "task_type": "implementation",
+  "priority": "normal",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Tighten teach-repeat replay float validation",
+  "objective": "Fix the non-blocking Inspector finding in render_recorded_path.py by rejecting non-finite --fps and --fov-degrees values with clean parser errors, matching the finite validation style used for other float options. Add focused unit tests for these cases and rerun the relevant unittest suite plus py_compile.",
+  "instructions": [],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      "examples/flashlight/render_recorded_path.py",
+      "tests/test_teach_repeat_path.py"
+    ],
+    "artifacts": [],
+    "references": [
+      ".control-tower/packets/inbox/inspector-7024e9e0-83d6-4f7d-8d9c-84c6f28d7533-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "Patch summary and tests run."
+  ],
+  "definition_of_done": [
+    "render_recorded_path.parse_args rejects NaN/Infinity for --fps and --fov-degrees, with tests passing."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/inspector-7024e9e0-83d6-4f7d-8d9c-84c6f28d7533-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/inspector-7024e9e0-83d6-4f7d-8d9c-84c6f28d7533-result.json",
+    "seed_result_agent": "inspector",
+    "seed_result_status": "success"
+  }
+}

@@ -120,6 +120,42 @@ python examples/flashlight/run.py \
 Press `Ctrl+C` in the terminal to stop the script and destroy the spawned
 flashlight.
 
+## Teach-and-repeat path recording
+
+The `spear record` launcher now keeps the legacy manual waypoint JSONL capture
+and also records the full teleop camera path continuously. Record normal
+teleop without the camera flashlight:
+
+```console
+tools/spear-run record cafeteria_500sqft_v2 --default --path-file examples/flashlight/my_path.json
+```
+
+The path JSON stores map metadata, recording-time settings, a timestamped list
+of camera pose samples, and explicit capture channel descriptors for RGB plus
+future depth/object-ID style outputs. Lighting settings are recorded as
+metadata only; replay chooses its own lighting and camera overrides.
+
+Replay the same path with the realistic beacon/flashlight setup and write RGB
+PNG frames plus `rgb.mp4`:
+
+```console
+tools/spear-run repeat examples/flashlight/my_path.json --beacon --output-dir examples/flashlight/my_path_replay
+```
+
+Pass renderer overrides after `--`, for example:
+
+```console
+tools/spear-run repeat examples/flashlight/my_path.json --beacon -- \
+  --width 1920 \
+  --height 1080 \
+  --fps 30 \
+  --scene-light-intensity-scale 0.0005
+```
+
+The replay command consumes the map path saved in the recorded path unless
+`--map` or `--map-path` is passed through to
+`examples/flashlight/render_recorded_path.py`.
+
 ## Programmatic Rerun stream
 
 Install the examples extra dependencies before using the Rerun version. The

@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "7024e9e0-83d6-4f7d-8d9c-84c6f28d7533",
+  "trace_id": "386e25f1-0b1e-44ef-b45c-385c6485b217",
+  "parent_packet_id": "e45641fd-9ad2-4f41-86c4-65cb0a259faa",
+  "created_at": "2026-07-18T03:11:39Z",
+  "from_agent": "tower",
+  "to_agent": "inspector",
+  "task_type": "review",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Review teach-repeat path recording and replay",
+  "objective": "Review the Builder teach-and-repeat implementation for correctness, regressions, and test coverage. Focus on spear record continuous path recording, spear repeat/replay RGB frame and MP4 rendering, replay-time lighting independence from record-time settings, schema future-proofing for depth/semantic outputs, and launcher dry-run behavior. Run lightweight tests and syntax checks that do not require Unreal; do not run long Unreal sessions unless clearly cheap and display-safe.",
+  "instructions": [],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      "tools/spear-run",
+      "examples/flashlight/run.py",
+      "examples/flashlight/path_recording.py",
+      "examples/flashlight/render_recorded_path.py",
+      "examples/flashlight/README.md",
+      "tests/test_spear_launcher.py",
+      "tests/test_teach_repeat_path.py"
+    ],
+    "artifacts": [
+      "Teach-repeat workflow now uses tools/spear-run record for continuous teleop path JSON capture and tools/spear-run repeat/replay for RGB frame plus MP4 rendering with replay-time lighting overrides."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/builder-efa0051b-8033-43c5-b704-0accc10e2c40-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "Findings ordered by severity with file/line references, or a clear no-findings statement.",
+    "Verification commands and results."
+  ],
+  "definition_of_done": [
+    "Confirms whether implementation is acceptable for non-runtime merge, or identifies required Builder fixes."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/builder-efa0051b-8033-43c5-b704-0accc10e2c40-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/builder-efa0051b-8033-43c5-b704-0accc10e2c40-result.json",
+    "seed_result_agent": "builder",
+    "seed_result_status": "success"
+  }
+}

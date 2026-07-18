@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "465c6af2-0b0e-49b4-97d7-617ab9b9bbc1",
+  "trace_id": "4228761b-b6e5-4d20-a321-901355113114",
+  "parent_packet_id": null,
+  "created_at": "2026-07-18T02:46:53Z",
+  "from_agent": "tower",
+  "to_agent": "scout",
+  "task_type": "research",
+  "priority": "normal",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Explain spear launcher commands from code",
+  "objective": "Read the spear launcher code and related scripts to explain what each top-level command does without hallucinating. Focus especially on record, rerun, orbit, and flythrough behavior. Provide concise examples for each important command.",
+  "instructions": [
+    "Read the relevant launcher code, argparse setup, and delegated script entrypoints. Do not modify files.",
+    "Explain env, live, record, rerun, orbit, flythrough, and cook from actual code behavior. Pay special attention to record/rerun/orbit/flythrough.",
+    "Include concise command examples and note any caveats or dry-run behavior visible in the code."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [],
+    "artifacts": [],
+    "references": []
+  },
+  "expected_outputs": [
+    "A ResultPacket summarizing command behavior with code-grounded references and examples."
+  ],
+  "definition_of_done": [],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

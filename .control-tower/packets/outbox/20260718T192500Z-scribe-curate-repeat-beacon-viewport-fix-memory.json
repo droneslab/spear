@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "520d437a-33e6-4426-a370-05a486b03d7a",
+  "trace_id": "1df30dcd-7bb2-40aa-ae2d-98556b477e94",
+  "parent_packet_id": "9a8d17d5-6510-4797-96b7-a5d95f8a9c5f",
+  "created_at": "2026-07-18T19:23:38Z",
+  "from_agent": "tower",
+  "to_agent": "scribe",
+  "task_type": "memory-curation",
+  "priority": "normal",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Curate repeat beacon viewport RGB fix memory",
+  "objective": "Curate durable Tower state for the 2026-07-18 teach/repeat shopping_mall --beacon replay fix, including the root cause, validated output, remaining non-blocking warnings, and future requirement that depth/semantic/object channels remain supported separately from viewport RGB.",
+  "instructions": [
+    "Record that /tmp/shopping_mall_replay_beacon_x2 was bad because repeat --beacon used off-screen scene-capture RGB instead of live viewport RGB.",
+    "Record that the cleaned validated output is /tmp/shopping_mall_replay_beacon_x2_viewport_clean, with exit 0, viewport highres-shot capture, FOV applied, 433 canonical PNGs, zero suffixed duplicates, and rgb.mp4 present.",
+    "Record that default repeat remains scene-capture/default lighting, while realistic/beacon repeat auto-routes RGB to viewport; explicit --rgb-capture-source scene-capture remains for structured/future channels.",
+    "Record future note: teach/repeat should later add semantic map, depth, and object-ID outputs without regressing live-faithful beacon RGB.",
+    "Record non-blocking risks: shutdown Unexpected frame state, missing MS_video_01 media warning, Vulkan unfreed allocation warnings, and missing ffprobe for stream metadata validation."
+  ],
+  "constraints": [
+    "Keep edits concise and scoped to Tower state/memory docs; do not edit product code."
+  ],
+  "inputs": {
+    "files": [
+      ".control-tower/docs/state/current-status.md",
+      ".control-tower/docs/state/known-risks.md",
+      ".control-tower/docs/tasks/completed.md",
+      ".control-tower/memory/l0.md",
+      ".control-tower/memory/l1.md"
+    ],
+    "artifacts": [
+      "/tmp/shopping_mall_replay_beacon_x2_viewport_clean",
+      ".control-tower/runs/revalidate_shopping_mall_beacon_viewport_clean_20260718T190745Z/validation_summary.json",
+      "Final Inspector approval on 2026-07-18: shopping_mall repeat --beacon viewport RGB fix is user-visible fixed with cleaned HighResShot output, 433 canonical PNGs, zero suffixed duplicates, and non-blocking shutdown/media/Vulkan warnings."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/inspector-d313a4f8-0728-428f-9e2c-d9448944bf15-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "Updated Tower state/memory docs and ResultPacket summarizing exact files touched."
+  ],
+  "definition_of_done": [
+    "Memory/state includes enough information for a future Tower session to continue without re-debugging the x2 failure."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/inspector-d313a4f8-0728-428f-9e2c-d9448944bf15-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 600
+  },
+  "requires_review": false,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/inspector-d313a4f8-0728-428f-9e2c-d9448944bf15-result.json",
+    "seed_result_agent": "inspector",
+    "seed_result_status": "success"
+  }
+}

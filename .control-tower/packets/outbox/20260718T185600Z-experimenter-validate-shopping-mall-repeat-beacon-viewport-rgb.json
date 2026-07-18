@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "6d6e697c-2e13-428b-b801-d917e5d7435c",
+  "trace_id": "1df30dcd-7bb2-40aa-ae2d-98556b477e94",
+  "parent_packet_id": "inspector-a1d283a9-repeat-beacon-viewport-rgb-review-result",
+  "created_at": "2026-07-18T18:44:57Z",
+  "from_agent": "tower",
+  "to_agent": "experimenter",
+  "task_type": "runtime-validation",
+  "priority": "critical",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Validate shopping mall repeat beacon viewport replay",
+  "objective": "Run Unreal-backed validation for the repeat --beacon viewport RGB fix against the user's failing /tmp/shopping_mall_replay_beacon_x2 evidence. Produce a new replay output, metadata checks, contact sheet, and visual verdict.",
+  "instructions": [
+    "Run the corrected repeat command using /tmp/shopping_mall_path.json and write output to /tmp/shopping_mall_replay_beacon_x2_viewport.",
+    "Use the user's relevant settings: --beacon, width 1345, height 1000, fps 10, fov 63; include outer cone 30 and inner cone 24 if supported/passed through.",
+    "Exact intended command: tools/spear-run repeat /tmp/shopping_mall_path.json --beacon --output-dir /tmp/shopping_mall_replay_beacon_x2_viewport -- --width 1345 --height 1000 --fps 10 --fov-degrees 63 --outer-cone-angle 30 --inner-cone-angle 24",
+    "Verify metadata.json: render.rgb_capture_source must be viewport; viewport_rgb_capture.fov_state.applied must be true; screenshot attempts should save successfully, ideally with Shot and no repeated long fallback waits.",
+    "Create a contact sheet including at least frames 0000, 0025, 0050, 0075, 0100, 0150, 0200, 0271, 0350, 0432 if present.",
+    "Visually inspect key frames and compare with /tmp/shopping_mall_replay_beacon_x2. Acceptance must be based on actual images, not only luma metrics. Early frames must not be the prior synthetic beam-on-black failure unless the recorded live pose truly points at black/empty scene; later frames must not show the same off-screen/smeared SceneCapture artifact.",
+    "If the run fails because the viewport screenshot command does not save frames or frame budgeting is insufficient, report that directly with logs and do not call it visually fixed."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      "examples/flashlight/render_recorded_path.py",
+      "tests/test_teach_repeat_path.py"
+    ],
+    "artifacts": [
+      "/tmp/shopping_mall_replay_beacon_x2",
+      "/tmp/shopping_mall_replay_beacon_x2_contact_sheet.jpg",
+      "Inspector approved the repeat --beacon viewport RGB replay fix for Experimenter validation; code-level review found no blockers, with follow-up attention on screenshot fallback frame budgeting and fov_state.applied metadata."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/inspector-a1d283a9-5ad3-4b17-9da8-e8a4a630b5aa-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "ResultPacket with command, exit status, output paths, metadata verdict, visual verdict, contact sheet path, and blocker/fix recommendation if validation fails."
+  ],
+  "definition_of_done": [
+    "Runtime replay completed or failed with enough logs to diagnose; metadata and representative frames inspected; verdict states whether this fixes the user's x2 complaint."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/inspector-a1d283a9-5ad3-4b17-9da8-e8a4a630b5aa-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/inspector-a1d283a9-5ad3-4b17-9da8-e8a4a630b5aa-result.json",
+    "seed_result_agent": "inspector",
+    "seed_result_status": "success"
+  }
+}

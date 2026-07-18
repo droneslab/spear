@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "362ff287-ee57-49bb-b706-bc9d056ff2ba",
+  "trace_id": "142c2da2-490c-435a-afd0-40f759017c87",
+  "parent_packet_id": null,
+  "created_at": "2026-07-18T17:27:01Z",
+  "from_agent": "tower",
+  "to_agent": "git-master",
+  "task_type": "git-status",
+  "priority": "normal",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Read-only final repo status after repeat beacon fix",
+  "objective": "Inspect repository status and summarize changed/untracked files after the repeat --beacon render-history fix, runtime validation, and Scribe docs/memory updates. Do not stage, commit, push, or modify files.",
+  "instructions": [
+    "Run read-only git status/branch/diff-stat checks only.",
+    "Group changes into product code/tests, docs, Tower operational state/packets/runs, and generated /tmp runtime artifacts if visible outside Git."
+  ],
+  "constraints": [
+    "No commits, no staging, no branch changes, no pushes, no destructive commands."
+  ],
+  "inputs": {
+    "files": [],
+    "artifacts": [],
+    "references": []
+  },
+  "expected_outputs": [
+    "Git-master ResultPacket with concise repo status, branch/ahead-behind if available, and notable dirty file groups."
+  ],
+  "definition_of_done": [
+    "Read-only status summarized; ResultPacket written."
+  ],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 300,
+    "hard_seconds": 900
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "d63edbab-c0bc-44c2-9f77-081fe2d92dfb",
+  "trace_id": "770401d6-e2ee-4dbc-9c05-06484ee890cf",
+  "parent_packet_id": null,
+  "created_at": "2026-07-18T20:37:44Z",
+  "from_agent": "tower",
+  "to_agent": "scout",
+  "task_type": "research",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Trace ray tracing state in repeat mode",
+  "objective": "Determine whether full ray tracing is enabled in spear repeat mode, especially repeat --beacon, from actual launcher and render code.",
+  "instructions": [
+    "Inspect tools/spear-run, examples/flashlight/render_recorded_path.py, examples/flashlight/run.py, and flashlight profile/config helpers for ray tracing and Lumen flags.",
+    "Distinguish hardware ray tracing/Lumen ray tracing flags from full path tracing or fully ray-traced rendering.",
+    "Report defaults for repeat --default and repeat --beacon, and any user flags that enable/disable ray tracing."
+  ],
+  "constraints": [
+    "Do not modify files."
+  ],
+  "inputs": {
+    "files": [
+      "tools/spear-run",
+      "examples/flashlight/render_recorded_path.py",
+      "examples/flashlight/run.py",
+      "examples/flashlight/flashlight_profiles.py"
+    ],
+    "artifacts": [],
+    "references": []
+  },
+  "expected_outputs": [
+    "Concise code-grounded answer with file/function/line references."
+  ],
+  "definition_of_done": [
+    "Tower can answer whether full ray tracing is on in spear repeat mode without guessing."
+  ],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}
