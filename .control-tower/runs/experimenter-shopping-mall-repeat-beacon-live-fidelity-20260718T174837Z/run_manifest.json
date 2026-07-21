@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "experimenter-shopping-mall-repeat-beacon-live-fidelity-20260718T174837Z",
+  "trace_id": "630807d5-19f0-4f4c-810d-fadff74df235",
+  "task_packet_id": "4795b28e-cad1-4757-8d51-6b9d546ed554",
+  "started_at_utc": "2026-07-18T17:48:37Z",
+  "finished_at_utc": "2026-07-18T17:50:10Z",
+  "tmux_session": "exp_mall_beacon_174837",
+  "tmux_window": "replay",
+  "attach_command": "tmux attach -t exp_mall_beacon_174837",
+  "command": "tools/spear-run repeat /tmp/shopping_mall_path.json --beacon --output-dir /tmp/shopping_mall_replay_beacon_postprocess_warmup_check -- --width 1345 --height 1000 --fps 30 --fov-degrees 63 --outer-cone-angle 30 --inner-cone-angle 24 --max-frames 300",
+  "exit_status": 1,
+  "output_dir": "/tmp/shopping_mall_replay_beacon_postprocess_warmup_check",
+  "log_path": ".control-tower/runs/experimenter-shopping-mall-repeat-beacon-live-fidelity-20260718T174837Z/replay.log",
+  "metadata_snapshot": ".control-tower/runs/experimenter-shopping-mall-repeat-beacon-live-fidelity-20260718T174837Z/metadata.generated.json",
+  "frame_0271_new_snapshot": ".control-tower/runs/experimenter-shopping-mall-repeat-beacon-live-fidelity-20260718T174837Z/frame_0271_new.png",
+  "comparison_stats": ".control-tower/runs/experimenter-shopping-mall-repeat-beacon-live-fidelity-20260718T174837Z/frame_0271_stats.json",
+  "comparison_sheet": ".control-tower/runs/experimenter-shopping-mall-repeat-beacon-live-fidelity-20260718T174837Z/frame_0271_comparison_sheet.png",
+  "process_cleanup_status": "tmux session exited; no live Unreal/python child process found for this run; original pane pid 2134164 remained as a defunct bash process under tmux server at final check"
+}

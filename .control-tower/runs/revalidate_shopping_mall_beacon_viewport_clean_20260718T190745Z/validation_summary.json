@@ -1,0 +1,207 @@
+{
+  "attach_command": "tmux attach -t exp_shop_clean_190745",
+  "canonical_png_count": 433,
+  "command": "tools/spear-run repeat /tmp/shopping_mall_path.json --beacon --output-dir /tmp/shopping_mall_replay_beacon_x2_viewport_clean -- --width 1345 --height 1000 --fps 10 --fov-degrees 63 --outer-cone-angle 30 --inner-cone-angle 24",
+  "contact_sheets": [
+    "/home/yashturkar/Workspace/spear/.control-tower/runs/revalidate_shopping_mall_beacon_viewport_clean_20260718T190745Z/clean_keyframes_contact_sheet.png",
+    "/home/yashturkar/Workspace/spear/.control-tower/runs/revalidate_shopping_mall_beacon_viewport_clean_20260718T190745Z/comparison_keyframes_contact_sheet.png"
+  ],
+  "exit_status": 0,
+  "first_canonical": [
+    "frame_0000.png",
+    "frame_0001.png",
+    "frame_0002.png"
+  ],
+  "hidden_temp_png_count": 0,
+  "highresshot_suffixed_png_count": 0,
+  "keyframe_stats": {
+    "frame_0000.png": {
+      "extrema": [
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "mean_luma": 0.108,
+      "mean_rgb": [
+        0.067,
+        0.088,
+        0.171
+      ],
+      "size": [
+        1345,
+        1000
+      ]
+    },
+    "frame_0050.png": {
+      "extrema": [
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "mean_luma": 0.46,
+      "mean_rgb": [
+        0.326,
+        0.466,
+        0.588
+      ],
+      "size": [
+        1345,
+        1000
+      ]
+    },
+    "frame_0150.png": {
+      "extrema": [
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ]
+      ],
+      "mean_luma": 7.169,
+      "mean_rgb": [
+        6.34,
+        8.058,
+        7.109
+      ],
+      "size": [
+        1345,
+        1000
+      ]
+    },
+    "frame_0230.png": {
+      "extrema": [
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          250
+        ],
+        [
+          0,
+          249
+        ]
+      ],
+      "mean_luma": 2.751,
+      "mean_rgb": [
+        3.265,
+        2.745,
+        2.245
+      ],
+      "size": [
+        1345,
+        1000
+      ]
+    },
+    "frame_0271.png": {
+      "extrema": [
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ]
+      ],
+      "mean_luma": 12.472,
+      "mean_rgb": [
+        14.387,
+        6.487,
+        16.541
+      ],
+      "size": [
+        1345,
+        1000
+      ]
+    },
+    "frame_0432.png": {
+      "extrema": [
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          252
+        ]
+      ],
+      "mean_luma": 15.674,
+      "mean_rgb": [
+        17.234,
+        16.461,
+        13.328
+      ],
+      "size": [
+        1345,
+        1000
+      ]
+    }
+  },
+  "last_canonical": [
+    "frame_0430.png",
+    "frame_0431.png",
+    "frame_0432.png"
+  ],
+  "log": "/home/yashturkar/Workspace/spear/.control-tower/runs/revalidate_shopping_mall_beacon_viewport_clean_20260718T190745Z/logs/repeat.log",
+  "metadata_path": "/tmp/shopping_mall_replay_beacon_x2_viewport_clean/metadata.json",
+  "missing_canonical_count": 0,
+  "not_saved_frame_indices": [],
+  "other_png_count": 0,
+  "output_dir": "/tmp/shopping_mall_replay_beacon_x2_viewport_clean",
+  "per_frame_cleanup_promoted_total": 0,
+  "per_frame_cleanup_removed_total": 0,
+  "render_frame_count": 433,
+  "render_rgb_capture_source": "viewport",
+  "run_dir": "/home/yashturkar/Workspace/spear/.control-tower/runs/revalidate_shopping_mall_beacon_viewport_clean_20260718T190745Z",
+  "screenshot_command_count": 433,
+  "screenshot_methods": [
+    "highres-shot"
+  ],
+  "status_file": "/home/yashturkar/Workspace/spear/.control-tower/runs/revalidate_shopping_mall_beacon_viewport_clean_20260718T190745Z/status.env",
+  "tmux_session": "exp_shop_clean_190745",
+  "tmux_window": "repeat",
+  "viewport_capture_method": "highres-shot",
+  "viewport_cleanup": {
+    "promoted_duplicate_count": 0,
+    "removed_duplicate_count": 0
+  },
+  "viewport_fov_state": {
+    "applied": true,
+    "requested": 63.0
+  }
+}

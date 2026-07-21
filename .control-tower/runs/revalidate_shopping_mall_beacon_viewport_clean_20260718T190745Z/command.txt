@@ -1,0 +1,4 @@
+run_id=revalidate_shopping_mall_beacon_viewport_clean_20260718T190745Z
+started_at_utc=2026-07-18T19:08:12Z
+output_dir=/tmp/shopping_mall_replay_beacon_x2_viewport_clean
+command=tools/spear-run repeat /tmp/shopping_mall_path.json --beacon --output-dir /tmp/shopping_mall_replay_beacon_x2_viewport_clean -- --width 1345 --height 1000 --fps 10 --fov-degrees 63 --outer-cone-angle 30 --inner-cone-angle 24

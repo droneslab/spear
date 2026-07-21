@@ -1,0 +1,98 @@
+{
+  "images": {
+    "prior_bad": {
+      "path": "/tmp/shopping_mall_replay_beacon/frames/rgb/frame_0271.png",
+      "shape": [
+        1000,
+        1345,
+        3
+      ],
+      "rgb_mean": [
+        138.16033308550186,
+        110.23076951672863,
+        134.19597397769516
+      ],
+      "luma_mean": 117.89887237548828,
+      "luma_median": 135.76019287109375,
+      "luma_std": 58.67245101928711,
+      "luma_p01": 2.2126002311706543,
+      "luma_p05": 6.9253997802734375,
+      "luma_p95": 191.83839416503906,
+      "luma_p99": 210.69439697265625,
+      "dark_fraction_luma_lt_20": 0.12232342007434945,
+      "bright_fraction_luma_gt_200": 0.025911524163568775
+    },
+    "prior_fix_check": {
+      "path": "/tmp/shopping_mall_replay_beacon_fix_check/frames/rgb/frame_0271.png",
+      "shape": [
+        1000,
+        1345,
+        3
+      ],
+      "rgb_mean": [
+        137.17698661710037,
+        111.80188029739777,
+        134.6186817843866
+      ],
+      "luma_mean": 118.84402465820312,
+      "luma_median": 138.23260498046875,
+      "luma_std": 58.9087028503418,
+      "luma_p01": 2.4973998069763184,
+      "luma_p05": 7.628600120544434,
+      "luma_p95": 191.65760803222656,
+      "luma_p99": 210.5540008544922,
+      "dark_fraction_luma_lt_20": 0.12210334572490707,
+      "bright_fraction_luma_gt_200": 0.0246
+    },
+    "new_postprocess_warmup": {
+      "path": "/tmp/shopping_mall_replay_beacon_postprocess_warmup_check/frames/rgb/frame_0271.png",
+      "shape": [
+        1000,
+        1345,
+        3
+      ],
+      "rgb_mean": [
+        137.79820520446097,
+        109.37003271375465,
+        134.6126156133829
+      ],
+      "luma_mean": 117.23637390136719,
+      "luma_median": 129.7382049560547,
+      "luma_std": 59.48161315917969,
+      "luma_p01": 6.56719970703125,
+      "luma_p05": 14.43239974975586,
+      "luma_p95": 203.4418182373047,
+      "luma_p99": 225.0,
+      "dark_fraction_luma_lt_20": 0.07406022304832714,
+      "bright_fraction_luma_gt_200": 0.05726096654275093
+    }
+  },
+  "diffs_to_new": {
+    "prior_bad_to_new": {
+      "a": "/tmp/shopping_mall_replay_beacon/frames/rgb/frame_0271.png",
+      "b": "/tmp/shopping_mall_replay_beacon_postprocess_warmup_check/frames/rgb/frame_0271.png",
+      "mean_abs_rgb": 50.42291259765625,
+      "mean_abs_luma": 49.71289825439453,
+      "median_abs_luma": 41.55699920654297,
+      "p95_abs_luma": 126.37739562988281,
+      "p99_abs_luma": 154.38980102539062,
+      "max_abs_luma": 247.29119873046875,
+      "fraction_pixels_abs_luma_gt_5": 0.8968111524163569,
+      "fraction_pixels_abs_luma_gt_20": 0.6936275092936803,
+      "fraction_pixels_abs_luma_gt_50": 0.43451152416356875
+    },
+    "prior_fix_check_to_new": {
+      "a": "/tmp/shopping_mall_replay_beacon_fix_check/frames/rgb/frame_0271.png",
+      "b": "/tmp/shopping_mall_replay_beacon_postprocess_warmup_check/frames/rgb/frame_0271.png",
+      "mean_abs_rgb": 50.429630279541016,
+      "mean_abs_luma": 49.71376419067383,
+      "median_abs_luma": 41.26579284667969,
+      "p95_abs_luma": 127.6030044555664,
+      "p99_abs_luma": 154.42160034179688,
+      "max_abs_luma": 247.29119873046875,
+      "fraction_pixels_abs_luma_gt_5": 0.8872193308550186,
+      "fraction_pixels_abs_luma_gt_20": 0.6858118959107806,
+      "fraction_pixels_abs_luma_gt_50": 0.438760594795539
+    }
+  }
+}

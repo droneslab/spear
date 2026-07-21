@@ -1,0 +1,98 @@
+{
+  "map": null,
+  "map_path": "/Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL",
+  "path_file": "/tmp/shopping_mall_path.json",
+  "path_schema_version": "1.0.0",
+  "path_type": "spear.teleop_camera_path",
+  "recording_settings": {
+    "camera_overrides": {
+      "camera_hfov": null,
+      "camera_vfov": null,
+      "resx": null,
+      "resy": null
+    },
+    "capture_key": "Gamepad_FaceButton_Top",
+    "capture_manual_poses": true,
+    "lighting": {
+      "disable_auto_exposure": false,
+      "disable_flashlight": true,
+      "disable_scene_lights": false,
+      "flashlight_profile": {
+        "explicit_cli_flags": [
+          "--capture-poses",
+          "--disable-flashlight",
+          "--enable-auto-exposure",
+          "--map-path",
+          "--movement-speed",
+          "--path-output-file",
+          "--path-sample-period-seconds",
+          "--pose-output-file",
+          "--record-path"
+        ],
+        "profile": {
+          "attenuation_radius": 650.0,
+          "beam": {
+            "diameter": 16.0,
+            "distance": 16.0,
+            "units": "inch"
+          },
+          "cast_dynamic_shadows": true,
+          "cast_shadows": true,
+          "contact_shadow_length": 0.25,
+          "contact_shadows": true,
+          "description": "Natural handheld flashlight matched to a 16 inch diameter beam at 16 inches.",
+          "indirect_lighting_intensity": 0.25,
+          "inner_cone_angle": 17.0,
+          "intensity": 1500.0,
+          "outer_cone_angle": 26.56505117707799,
+          "soft_source_radius": 12.0,
+          "source_radius": 2.0,
+          "use_inverse_squared_falloff": false
+        },
+        "profile_file": "/home/yashturkar/Workspace/spear/examples/flashlight/flashlight_profiles.json",
+        "profile_name": "real_handheld_16in_16in"
+      },
+      "live_lighting_mode": "default",
+      "scene_light_intensity_scale": 1.0
+    },
+    "manual_pose_output_file": "/home/yashturkar/Workspace/spear/examples/flashlight/camera_poses.jsonl",
+    "map": null,
+    "map_path": "/Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL",
+    "movement_speed": 600.0,
+    "path_sample_period_seconds": 0.03333333333333333,
+    "record_path": true,
+    "source": "examples/flashlight/run.py"
+  },
+  "render": {
+    "disable_auto_exposure": true,
+    "disable_flashlight": false,
+    "disable_scene_lights": false,
+    "flashlight_profile": {
+      "attenuation_radius": 600.0,
+      "cast_dynamic_shadows": true,
+      "cast_shadows": true,
+      "contact_shadow_length": 0.25,
+      "contact_shadows": true,
+      "indirect_lighting_intensity": 0.35,
+      "inner_cone_angle": 24.0,
+      "intensity": 800.0,
+      "outer_cone_angle": 30.0,
+      "profile_file": "/home/yashturkar/Workspace/spear/examples/flashlight/flashlight_profiles.json",
+      "profile_name": "realistic_live_flashlight",
+      "soft_source_radius": 10.0,
+      "source_radius": 2.0,
+      "use_inverse_squared_falloff": true
+    },
+    "fps": 30.0,
+    "frame_count": 300,
+    "height": 1000,
+    "live_lighting_mode": "realistic",
+    "output_channels": [
+      "rgb"
+    ],
+    "scene_light_intensity_scale": 0.0005,
+    "startup_warmup_seconds": 3.0,
+    "width": 1345
+  },
+  "schema_version": "1.0.0"
+}

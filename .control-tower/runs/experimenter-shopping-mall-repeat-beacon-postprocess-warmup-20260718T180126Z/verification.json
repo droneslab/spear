@@ -1,0 +1,90 @@
+{
+  "comparison_sheet": "/home/yashturkar/Workspace/spear/.control-tower/runs/experimenter-shopping-mall-repeat-beacon-postprocess-warmup-20260718T180126Z/frame_0271_comparison_sheet.png",
+  "comparisons": [
+    {
+      "baseline": "/tmp/shopping_mall_replay_beacon/frames/rgb/frame_0271.png",
+      "candidate": "/tmp/shopping_mall_replay_beacon_postprocess_warmup_check/frames/rgb/frame_0271.png",
+      "fraction_pixels_abs_luma_gt_20": 0.6739457249070632,
+      "height": 1000,
+      "mean_abs_luma": 47.15622899628253,
+      "width": 1345
+    },
+    {
+      "baseline": "/tmp/shopping_mall_replay_beacon_fix_check/frames/rgb/frame_0271.png",
+      "candidate": "/tmp/shopping_mall_replay_beacon_postprocess_warmup_check/frames/rgb/frame_0271.png",
+      "fraction_pixels_abs_luma_gt_20": 0.6666423791821562,
+      "height": 1000,
+      "mean_abs_luma": 47.28903643122677,
+      "width": 1345
+    }
+  ],
+  "errors": [],
+  "frame_0271": "/tmp/shopping_mall_replay_beacon_postprocess_warmup_check/frames/rgb/frame_0271.png",
+  "frame_counts": {
+    "all_png_under_frames": 300,
+    "rgb": 300
+  },
+  "frames_pass": true,
+  "metadata_checks": {
+    "flashlight_ray_traced_shadow_state": {
+      "expected": "present_json_safe",
+      "ok": true,
+      "present": true,
+      "value": {
+        "applied": true,
+        "cast_shadows": true,
+        "intent": {
+          "applied": true,
+          "candidate_strategy": "bool_only",
+          "method_set": true,
+          "property_set": false,
+          "readback_available": true,
+          "readback_value": {
+            "unserializable_module": "spear.unreal_object",
+            "unserializable_type": "UnrealObject"
+          },
+          "requested": true
+        },
+        "requested_by_config": true,
+        "runtime_confirmed": true,
+        "skipped_reason": null
+      }
+    },
+    "post_process_volume_inheritance.requested": {
+      "expected": true,
+      "ok": true,
+      "present": true,
+      "value": true
+    },
+    "post_process_volume_inheritance.volume_count": {
+      "expected": "present",
+      "ok": true,
+      "present": true,
+      "value": 1
+    },
+    "render.startup_warmup_seconds": {
+      "expected": 3.0,
+      "ok": true,
+      "present": true,
+      "value": 3.0
+    },
+    "replay_startup_warmup.frames": {
+      "expected": 90,
+      "ok": true,
+      "present": true,
+      "value": 90
+    },
+    "replay_startup_warmup.seconds": {
+      "expected": 3.0,
+      "ok": true,
+      "present": true,
+      "value": 3.0
+    }
+  },
+  "metadata_pass": true,
+  "metadata_path": "/tmp/shopping_mall_replay_beacon_postprocess_warmup_check/metadata.json",
+  "missing_baselines": [],
+  "output_dir": "/tmp/shopping_mall_replay_beacon_postprocess_warmup_check",
+  "overall_pass": true,
+  "visual_change_pass": true
+}

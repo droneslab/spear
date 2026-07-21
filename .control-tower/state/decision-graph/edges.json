@@ -17659,6 +17659,86 @@
       "evidence_refs": [
         ".control-tower/packets/outbox/scribe-docs-followup-inspector-20260719T135009Z.json"
       ]
+    },
+    {
+      "id": "edge:packet-artifact:git-master-b84eed37-result:control-tower-packets-inbox-git-master-b84eed37-4354-461b-b9e9-15915c2a7f31-result-json",
+      "type": "references",
+      "from": "packet:git-master-b84eed37-result",
+      "to": "artifact:.control-tower/packets/inbox/git-master-b84eed37-4354-461b-b9e9-15915c2a7f31-result.json",
+      "created_at": "2026-07-21T01:55:35Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/git-master-b84eed37-4354-461b-b9e9-15915c2a7f31-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_git-master-b84eed37-result_0_local-commit-93eb76ebc14f05884318ae96f180ca0f6a675756-records-repeat-dataset-structured-export-kitti-trajectory-export-rgb-structured-synchronization-metadata-repeat-trajectory-plotting-docs-tests-and-tower-state-since-commit-11613ee9:control-tower-packets-inbox-git-master-b84eed37-4354-461b-b9e9-15915c2a7f31-result-json",
+      "type": "references",
+      "from": "dec_inferred_git-master-b84eed37-result_0_local-commit-93eb76ebc14f05884318ae96f180ca0f6a675756-records-repeat-dataset-structured-export-kitti-trajectory-export-rgb-structured-synchronization-metadata-repeat-trajectory-plotting-docs-tests-and-tower-state-since-commit-11613ee9",
+      "to": "artifact:.control-tower/packets/inbox/git-master-b84eed37-4354-461b-b9e9-15915c2a7f31-result.json",
+      "created_at": "2026-07-21T01:56:18Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/git-master-b84eed37-4354-461b-b9e9-15915c2a7f31-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_git-master-b84eed37-result_0_local-commit-93eb76ebc14f05884318ae96f180ca0f6a675756-records-repeat-dataset-structured-export-kitti-trajectory-export-rgb-structured-synchronization-metadata-repeat-trajectory-plotting-docs-tests-and-tower-state-since-commit-11613ee9:packet-git-master-b84eed37-result",
+      "type": "references",
+      "from": "dec_inferred_git-master-b84eed37-result_0_local-commit-93eb76ebc14f05884318ae96f180ca0f6a675756-records-repeat-dataset-structured-export-kitti-trajectory-export-rgb-structured-synchronization-metadata-repeat-trajectory-plotting-docs-tests-and-tower-state-since-commit-11613ee9",
+      "to": "packet:git-master-b84eed37-result",
+      "created_at": "2026-07-21T01:56:18Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/git-master-b84eed37-4354-461b-b9e9-15915c2a7f31-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-ref:dec_inferred_git-master-b84eed37-result_1_after-the-commit-main-is-ahead-of-origin-main-by-5-and-the-remaining-dirty-tree-is-limited-to-untracked-generated-tower-run-media-raw-logs-intentionally-left-uncommitted:control-tower-packets-inbox-git-master-b84eed37-4354-461b-b9e9-15915c2a7f31-result-json",
+      "type": "references",
+      "from": "dec_inferred_git-master-b84eed37-result_1_after-the-commit-main-is-ahead-of-origin-main-by-5-and-the-remaining-dirty-tree-is-limited-to-untracked-generated-tower-run-media-raw-logs-intentionally-left-uncommitted",
+      "to": "artifact:.control-tower/packets/inbox/git-master-b84eed37-4354-461b-b9e9-15915c2a7f31-result.json",
+      "created_at": "2026-07-21T01:56:18Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/git-master-b84eed37-4354-461b-b9e9-15915c2a7f31-result.json"
+      ]
+    },
+    {
+      "id": "edge:decision-node:dec_inferred_git-master-b84eed37-result_1_after-the-commit-main-is-ahead-of-origin-main-by-5-and-the-remaining-dirty-tree-is-limited-to-untracked-generated-tower-run-media-raw-logs-intentionally-left-uncommitted:packet-git-master-b84eed37-result",
+      "type": "references",
+      "from": "dec_inferred_git-master-b84eed37-result_1_after-the-commit-main-is-ahead-of-origin-main-by-5-and-the-remaining-dirty-tree-is-limited-to-untracked-generated-tower-run-media-raw-logs-intentionally-left-uncommitted",
+      "to": "packet:git-master-b84eed37-result",
+      "created_at": "2026-07-21T01:56:18Z",
+      "evidence_refs": [
+        ".control-tower/packets/inbox/git-master-b84eed37-4354-461b-b9e9-15915c2a7f31-result.json"
+      ]
+    },
+    {
+      "id": "edge:packet-artifact:b84eed37-4354-461b-b9e9-15915c2a7f31:control-tower-packets-outbox-20260720t-commit-repeat-dataset-trajectory-git-master-json",
+      "type": "references",
+      "from": "packet:b84eed37-4354-461b-b9e9-15915c2a7f31",
+      "to": "artifact:.control-tower/packets/outbox/20260720T-commit-repeat-dataset-trajectory-git-master.json",
+      "created_at": "2026-07-21T01:52:39Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260720T-commit-repeat-dataset-trajectory-git-master.json"
+      ]
+    },
+    {
+      "id": "edge:packet-session:b84eed37-4354-461b-b9e9-15915c2a7f31:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "type": "discussed_in",
+      "from": "packet:b84eed37-4354-461b-b9e9-15915c2a7f31",
+      "to": "session:019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+      "created_at": "2026-07-21T01:52:39Z",
+      "evidence_refs": [
+        ".control-tower/packets/outbox/20260720T-commit-repeat-dataset-trajectory-git-master.json"
+      ]
+    },
+    {
+      "id": "edge:commit-session:93eb76ebc14f05884318ae96f180ca0f6a675756:019f8260-210f-7633-9149-a3d1fd04fb36",
+      "type": "caused_by",
+      "from": "commit:93eb76ebc14f05884318ae96f180ca0f6a675756",
+      "to": "session:019f8260-210f-7633-9149-a3d1fd04fb36",
+      "created_at": "2026-07-20T21:55:20-04:00",
+      "evidence_refs": [
+        "/home/yashturkar/Workspace/spear/.control-tower/memory/l2/transcripts/019f8260-210f-7633-9149-a3d1fd04fb36.md"
+      ]
     }
   ]
 }

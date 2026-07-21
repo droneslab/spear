@@ -1,0 +1,24 @@
+{
+  "path_file": "/home/yashturkar/Workspace/spear/.control-tower/runs/20260718T032608Z-teach-repeat-smoke/outputs/teleop_camera_path.json",
+  "replays": {
+    "beacon": {
+      "frames_dir": "/home/yashturkar/Workspace/spear/.control-tower/runs/20260718T032608Z-teach-repeat-smoke/outputs/beacon/frames/rgb",
+      "metadata_exists": true,
+      "metadata_file": "/home/yashturkar/Workspace/spear/.control-tower/runs/20260718T032608Z-teach-repeat-smoke/outputs/beacon/metadata.json",
+      "png_count": 6,
+      "rgb_mp4": "/home/yashturkar/Workspace/spear/.control-tower/runs/20260718T032608Z-teach-repeat-smoke/outputs/beacon/rgb.mp4",
+      "rgb_mp4_exists": true,
+      "rgb_mp4_size_bytes": 50265
+    },
+    "default": {
+      "frames_dir": "/home/yashturkar/Workspace/spear/.control-tower/runs/20260718T032608Z-teach-repeat-smoke/outputs/default/frames/rgb",
+      "metadata_exists": true,
+      "metadata_file": "/home/yashturkar/Workspace/spear/.control-tower/runs/20260718T032608Z-teach-repeat-smoke/outputs/default/metadata.json",
+      "png_count": 6,
+      "rgb_mp4": "/home/yashturkar/Workspace/spear/.control-tower/runs/20260718T032608Z-teach-repeat-smoke/outputs/default/rgb.mp4",
+      "rgb_mp4_exists": true,
+      "rgb_mp4_size_bytes": 7628
+    }
+  },
+  "run_dir": "/home/yashturkar/Workspace/spear/.control-tower/runs/20260718T032608Z-teach-repeat-smoke"
+}

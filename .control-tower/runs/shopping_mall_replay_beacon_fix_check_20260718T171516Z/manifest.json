@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "shopping_mall_replay_beacon_fix_check_20260718T171516Z",
+  "created_at": "2026-07-18T17:15:16Z",
+  "task_packet_id": "2ca64b18-6adf-4036-878d-21430f3df55e",
+  "trace_id": "c7e63422-1a77-4905-bfbc-1bdeb681424e",
+  "tmux_session": "exp_mall_beacon_fix_171516",
+  "tmux_window": "repeat",
+  "attach_command": "tmux attach -t exp_mall_beacon_fix_171516",
+  "requested_command": "spear repeat /tmp/shopping_mall_path.json --beacon --output-dir /tmp/shopping_mall_replay_beacon_fix_check -- --width 1345 --height 1000 --fps 30 --fov-degrees 63 --outer-cone-angle 30 --inner-cone-angle 24 --max-frames 300",
+  "resolved_command": "/home/yashturkar/Workspace/spear/tools/spear-run repeat /tmp/shopping_mall_path.json --beacon --output-dir /tmp/shopping_mall_replay_beacon_fix_check -- --width 1345 --height 1000 --fps 30 --fov-degrees 63 --outer-cone-angle 30 --inner-cone-angle 24 --max-frames 300",
+  "output_dir": "/tmp/shopping_mall_replay_beacon_fix_check",
+  "old_frame": "/tmp/shopping_mall_replay_beacon/frames/rgb/frame_0271.png",
+  "new_frame": "/tmp/shopping_mall_replay_beacon_fix_check/frames/rgb/frame_0271.png",
+  "logs": {
+    "runtime": ".control-tower/runs/shopping_mall_replay_beacon_fix_check_20260718T171516Z/logs/runtime.log"
+  }
+}

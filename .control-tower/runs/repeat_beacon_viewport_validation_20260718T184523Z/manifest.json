@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "repeat_beacon_viewport_validation_20260718T184523Z",
+  "task_packet_id": "6d6e697c-2e13-428b-b801-d917e5d7435c",
+  "trace_id": "1df30dcd-7bb2-40aa-ae2d-98556b477e94",
+  "created_at": "2026-07-18T18:45:23Z",
+  "tmux_session": "repeat_beacon_viewport_184523",
+  "tmux_window": "runner",
+  "command": "tools/spear-run repeat /tmp/shopping_mall_path.json --beacon --output-dir /tmp/shopping_mall_replay_beacon_x2_viewport -- --width 1345 --height 1000 --fps 10 --fov-degrees 63 --outer-cone-angle 30 --inner-cone-angle 24",
+  "input_path": "/tmp/shopping_mall_path.json",
+  "baseline_output_dir": "/tmp/shopping_mall_replay_beacon_x2",
+  "output_dir": "/tmp/shopping_mall_replay_beacon_x2_viewport",
+  "log_path": ".control-tower/runs/repeat_beacon_viewport_validation_20260718T184523Z/logs/repeat.log"
+}

@@ -92,3 +92,14 @@ examples/flashlight/orbit_collection_output*
 examples/flashlight/japanese_office_actors.json
 
 *.umap
+
+# Generated Tower run artifacts. Keep small metadata, packets, memory, and
+# tracked evidence visible; hide bulky/reproducible media and raw run logs.
+.control-tower/runs/**/frames/
+.control-tower/runs/**/previews/
+.control-tower/runs/**/outputs_initial_failed/
+.control-tower/runs/**/*.png
+.control-tower/runs/**/*.jpg
+.control-tower/runs/**/*.mp4
+.control-tower/runs/**/*.npy
+.control-tower/runs/**/*.log

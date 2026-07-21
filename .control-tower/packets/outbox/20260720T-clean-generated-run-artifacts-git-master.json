@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "fa01b332-b651-47f6-a42d-f78e22871781",
+  "trace_id": "d354e018-ebe1-47d4-8113-5ffcf60a78c3",
+  "parent_packet_id": "git-master-b84eed37-result",
+  "created_at": "2026-07-21T01:57:00Z",
+  "from_agent": "tower",
+  "to_agent": "git-master",
+  "task_type": "git-cleanup",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Ignore generated run artifacts",
+  "objective": "Clean the post-feature-commit dirty worktree without deleting raw Tower run evidence or user data.",
+  "instructions": [
+    "Inspect the remaining dirty worktree after commit 93eb76ebc14f05884318ae96f180ca0f6a675756.",
+    "If appropriate, update Git ignore rules so generated Tower/repeat run media, previews, mp4s, transient raw runtime logs, and failed output directories no longer appear in git status.",
+    "Commit the ignore/cleanup change because the user explicitly requested committing all features and cleaning the dirty tree.",
+    "Do not push."
+  ],
+  "constraints": [
+    "Do not delete raw Tower run evidence, user data, local Fab/world assets, or generated media solely to force a clean tree.",
+    "Do not ignore source, tests, docs, packets, memory, small committed smoke metadata, or tracked files.",
+    "Do not stage paks, uassets, umaps, generated images/videos/npy arrays, pycache, or bulky run output."
+  ],
+  "inputs": {
+    "files": [
+      "docs/running_our_example_applications.md",
+      "examples/flashlight/render_recorded_path.py",
+      "examples/flashlight/run_orbit_collection.py",
+      "tests/test_orbit_collection_validation.py",
+      "tests/test_teach_repeat_path.py",
+      ".control-tower/docs/state/*.md",
+      ".control-tower/docs/tasks/completed.md",
+      ".control-tower/state/*",
+      ".control-tower/memory/l0.md",
+      ".control-tower/memory/l1.md",
+      ".control-tower/logs/black-box.jsonl",
+      "examples/flashlight/plot_repeat_trajectory.py",
+      "examples/flashlight/repeat_dataset_config.json",
+      "tests/test_plot_repeat_trajectory.py",
+      ".control-tower/memory/l2 session/transcript imports for 26 sessions",
+      ".control-tower/packets repeat dataset and trajectory task/result artifacts",
+      ".control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z small evidence files excluding frame/media/raw trailing-whitespace logs",
+      ".control-tower/runs/repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z small evidence files excluding frame/media/runtime log"
+    ],
+    "artifacts": [
+      "Local commit 93eb76ebc14f05884318ae96f180ca0f6a675756 records repeat dataset structured export, KITTI trajectory export, RGB/structured synchronization metadata, repeat trajectory plotting, docs/tests, and Tower state since commit 11613ee9.",
+      "After the commit, `main` is ahead of `origin/main` by 5 and the remaining dirty tree is limited to untracked generated Tower run media/raw logs intentionally left uncommitted."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/git-master-b84eed37-4354-461b-b9e9-15915c2a7f31-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "Commit hash and message for any cleanup commit, or a clear explanation if no commit was necessary.",
+    "Final git status, including branch ahead/behind state.",
+    "Any residual dirty files that should remain untracked and why."
+  ],
+  "definition_of_done": [
+    "git status shows a clean worktree, or only explicitly justified files remain dirty because ignoring/deleting them would be unsafe.",
+    "No push is performed."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/git-master-b84eed37-4354-461b-b9e9-15915c2a7f31-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/git-master-b84eed37-4354-461b-b9e9-15915c2a7f31-result.json",
+    "seed_result_agent": "git-master",
+    "seed_result_status": "success"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "experimenter-shopping-mall-repeat-beacon-postprocess-warmup-20260718T180126Z",
+  "packet_id": "7b9290cd-5535-4c56-a365-311e40f5caa6",
+  "trace_id": "630807d5-19f0-4f4c-810d-fadff74df235",
+  "created_at": "2026-07-18T18:01:26Z",
+  "agent": "experimenter",
+  "task_type": "runtime-validation",
+  "command": "tools/spear-run repeat /tmp/shopping_mall_path.json --beacon --output-dir /tmp/shopping_mall_replay_beacon_postprocess_warmup_check -- --width 1345 --height 1000 --fps 30 --fov-degrees 63 --outer-cone-angle 30 --inner-cone-angle 24 --max-frames 300",
+  "output_dir": "/tmp/shopping_mall_replay_beacon_postprocess_warmup_check",
+  "stale_output_moved_to": "/tmp/shopping_mall_replay_beacon_postprocess_warmup_check.pre_20260718T180126Z",
+  "tmux_session": "exp_shop_beacon_180126",
+  "tmux_window": "repeat",
+  "runner_script": ".control-tower/runs/experimenter-shopping-mall-repeat-beacon-postprocess-warmup-20260718T180126Z/run_repeat_beacon.sh",
+  "log": ".control-tower/runs/experimenter-shopping-mall-repeat-beacon-postprocess-warmup-20260718T180126Z/repeat_beacon.log",
+  "verification_script": ".control-tower/runs/experimenter-shopping-mall-repeat-beacon-postprocess-warmup-20260718T180126Z/verify_repeat_beacon.py",
+  "verification_output": ".control-tower/runs/experimenter-shopping-mall-repeat-beacon-postprocess-warmup-20260718T180126Z/verification.json",
+  "exit_status": 0,
+  "completed_at": "2026-07-18T18:04:23Z",
+  "status": "success"
+}

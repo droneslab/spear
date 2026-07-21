@@ -1,6 +1,8 @@
 {
   "active_decisions": [],
   "inferred_decisions": [
+    "dec_inferred_git-master-b84eed37-result_0_local-commit-93eb76ebc14f05884318ae96f180ca0f6a675756-records-repeat-dataset-structured-export-kitti-trajectory-export-rgb-structured-synchronization-metadata-repeat-trajectory-plotting-docs-tests-and-tower-state-since-commit-11613ee9",
+    "dec_inferred_git-master-b84eed37-result_1_after-the-commit-main-is-ahead-of-origin-main-by-5-and-the-remaining-dirty-tree-is-limited-to-untracked-generated-tower-run-media-raw-logs-intentionally-left-uncommitted",
     "dec_inferred_scribe-439e7fc4-repeat-sync-docs-result_0_durable-docs-now-state-repeat-dataset-synchronization-semantics-scene-capture-rgb-plus-structured-outputs-share-one-scene-capture-frame-boundary-with-same-unreal-frame-true-viewport-highresshot-aligns-structured-outputs-to-the-same-recorded-pose-but-records-same-unreal-frame-false-because-dynamic-scene-state-may-advance-while-unreal-waits-for-the-png",
     "dec_inferred_inspector-67751498-repeat-sync-review-result_0_inspector-approved-builder-s-repeat-dataset-synchronization-fix-scene-capture-rgb-plus-structured-outputs-now-share-one-scene-capture-frame-boundary-and-viewport-highresshot-metadata-correctly-reports-same-unreal-frame-false-with-dynamic-scene-limitations",
     "dec_inferred_builder-c001e412-repeat-sync-result_0_repeat-dataset-export-now-records-explicit-capture-synchronization-semantics-scene-capture-rgb-plus-structured-outputs-are-same-frame-scene-captures-while-viewport-highresshot-rgb-remains-live-faithful-and-structured-arrays-are-aligned-to-the-same-recorded-pose-on-the-final-observed-highresshot-wait-boundary",
@@ -369,18 +371,18 @@
   ],
   "current_tasks": [],
   "recent_commits": [
+    "commit:93eb76ebc14f05884318ae96f180ca0f6a675756",
     "commit:11613ee924d3956314451a1d59af0b45a753b9bf",
     "commit:43549bb030d0c9ca9d6be877653d74f2356eea58",
     "commit:4f7b2acd484243d64b40510219e425af2446c4cc",
-    "commit:64d257e633ef1a51fc86b9ab25b32692fe9a4588",
-    "commit:a1606fa80a7a379a0fc82ef58886a84cafc5fccd"
+    "commit:64d257e633ef1a51fc86b9ab25b32692fe9a4588"
   ],
   "unexplained_commits": [
+    "commit:93eb76ebc14f05884318ae96f180ca0f6a675756",
     "commit:11613ee924d3956314451a1d59af0b45a753b9bf",
     "commit:43549bb030d0c9ca9d6be877653d74f2356eea58",
     "commit:4f7b2acd484243d64b40510219e425af2446c4cc",
-    "commit:64d257e633ef1a51fc86b9ab25b32692fe9a4588",
-    "commit:a1606fa80a7a379a0fc82ef58886a84cafc5fccd"
+    "commit:64d257e633ef1a51fc86b9ab25b32692fe9a4588"
   ],
   "session_links": {
     "session:tower-session": [
@@ -805,9 +807,10 @@
       "packet:3f2a8864-de1c-4944-af77-aa826d9c7ed6",
       "packet:5b1dc7e7-985c-4823-8f14-d2b452bd1511",
       "packet:d7e8a291-672b-4e9b-b929-8b04d13d795f",
-      "packet:bb46df16-d40a-4d89-82bb-09f4816cbb72"
+      "packet:bb46df16-d40a-4d89-82bb-09f4816cbb72",
+      "packet:b84eed37-4354-461b-b9e9-15915c2a7f31"
     ]
   },
-  "last_graph_sync": "2026-07-19T13:50:35Z",
+  "last_graph_sync": "2026-07-21T01:56:25Z",
   "current_branch": "main"
 }
