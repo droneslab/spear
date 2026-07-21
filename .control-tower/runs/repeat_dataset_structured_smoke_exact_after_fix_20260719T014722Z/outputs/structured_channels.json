@@ -1,0 +1,71 @@
+{
+  "descriptors": [
+    {
+      "component_long_name": "DefaultSceneRoot.sp_depth_meters_",
+      "derivation": null,
+      "dtype": "float32",
+      "name": "depth_meters",
+      "observed_dtype": "float16",
+      "observed_shape": [
+        180,
+        320,
+        1
+      ],
+      "preview_format": "png",
+      "raw_format": "npy",
+      "shape": "height,width",
+      "source_name": "depth_meters"
+    },
+    {
+      "component_long_name": "DefaultSceneRoot.world_normal_",
+      "derivation": null,
+      "dtype": "float32",
+      "name": "world_normal",
+      "observed_dtype": "float16",
+      "observed_shape": [
+        180,
+        320,
+        4
+      ],
+      "preview_format": "png",
+      "raw_format": "npy",
+      "shape": "height,width,channels",
+      "source_name": "world_normal"
+    },
+    {
+      "component_long_name": "DefaultSceneRoot.sp_object_ids_uint8_",
+      "derivation": "Decoded from the native BGRA uint8 object-id capture buffer.",
+      "dtype": "uint32",
+      "name": "object_ids",
+      "observed_dtype": "uint32",
+      "observed_shape": [
+        180,
+        320
+      ],
+      "preview_format": "png",
+      "raw_format": "npy",
+      "shape": "height,width",
+      "source_name": "object_ids_uint8"
+    }
+  ],
+  "schema_version": "1.0.0",
+  "structured_channels": {
+    "capture_source": "scene-capture",
+    "channels": [
+      "depth_meters",
+      "world_normal",
+      "object_ids"
+    ],
+    "enabled": true,
+    "preview_layout": "previews/<channel>/frame_%04d.png",
+    "raw_layout": "frames/<channel>/frame_%04d.npy",
+    "requested": [
+      "depth_meters",
+      "world_normal",
+      "object_ids"
+    ],
+    "rgb_control": "--rgb-capture-source",
+    "save_previews": true
+  },
+  "unsupported": []
+}

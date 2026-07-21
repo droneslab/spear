@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "204743e7-1cf7-4c23-80ac-c9921bcbaa49",
+  "trace_id": "8cc2a725-1c3d-485a-ac7c-378f24aa0ea2",
+  "parent_packet_id": null,
+  "created_at": "2026-07-19T13:23:00Z",
+  "from_agent": "tower",
+  "to_agent": "scout",
+  "task_type": "research",
+  "priority": "normal",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "List repeat dataset config options",
+  "objective": "Read the repeat dataset config implementation and example file, then report every supported option available for examples/flashlight/repeat_dataset_config.json, including accepted channel names/aliases, defaults, unsupported options, and caveats. Do not modify files.",
+  "instructions": [
+    "Inspect the actual config validation/parsing code; do not infer unsupported options.",
+    "Return a concise but complete option list suitable for the user."
+  ],
+  "constraints": [
+    "Do not edit, stage, commit, or run Unreal."
+  ],
+  "inputs": {
+    "files": [
+      "examples/flashlight/repeat_dataset_config.json",
+      "examples/flashlight/render_recorded_path.py"
+    ],
+    "artifacts": [],
+    "references": []
+  },
+  "expected_outputs": [
+    "All supported top-level keys and nested keys for repeat dataset config.",
+    "All supported structured channel names and aliases.",
+    "Unsupported or future channels called out explicitly."
+  ],
+  "definition_of_done": [
+    "ResultPacket gives a complete user-facing summary grounded in code."
+  ],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "b84eed37-4354-461b-b9e9-15915c2a7f31",
+  "trace_id": "d354e018-ebe1-47d4-8113-5ffcf60a78c3",
+  "parent_packet_id": null,
+  "created_at": "2026-07-21T01:52:39Z",
+  "from_agent": "tower",
+  "to_agent": "git-master",
+  "task_type": "git",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Commit repeat dataset and trajectory utilities",
+  "objective": "Commit all completed feature work built since the last committed repeat viewport behavior change and clean the dirty worktree as far as safely possible. Scope includes repeat dataset structured export improvements, RGB/structured synchronization fix, updated repeat dataset example config, trajectory plotting utility, tests, docs, and relevant Tower operational state/artifacts. User explicitly requested a commit/check-in and dirty worktree cleanup.",
+  "instructions": [
+    "Start with git status --short and inspect diffs before staging.",
+    "Create commit(s) for the completed feature work if validation is adequate. A single coherent commit is acceptable if the diff is tightly related to teach/repeat dataset export and plotting.",
+    "Include relevant source, tests, example config, docs, and Tower state/packet artifacts that document this completed work.",
+    "Do not stage local licensed Unreal content, paks, generated media/frame outputs, __pycache__, .pyc, or unrelated bulky run outputs unless they are already tracked and intentionally changed.",
+    "Do not delete raw Tower logs, run evidence, user data, or local Fab/world assets merely to force a clean tree. If such artifacts remain, report them explicitly as intentionally left uncommitted.",
+    "Run cheap validation before committing if not already current: at minimum git diff --check and focused Python tests for touched scripts if feasible.",
+    "After committing, report final git status, commit hash/message, and any remaining dirty/untracked paths grouped by reason."
+  ],
+  "constraints": [
+    "No force push, no history rewrite, no push.",
+    "Do not revert user changes. If unrelated dirty files are present, leave them and report."
+  ],
+  "inputs": {
+    "files": [],
+    "artifacts": [],
+    "references": []
+  },
+  "expected_outputs": [
+    "Commit hash and commit message.",
+    "Validation commands and results.",
+    "Final concise repo status and remaining dirty tree items, or confirmation clean."
+  ],
+  "definition_of_done": [
+    "Completed feature work is committed and the remaining dirty worktree is either clean or explicitly justified as not safe to remove/stage."
+  ],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

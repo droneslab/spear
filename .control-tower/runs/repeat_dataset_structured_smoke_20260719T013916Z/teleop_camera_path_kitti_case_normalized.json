@@ -1,0 +1,6282 @@
+{
+  "capture_channels": [
+    {
+      "component_long_name": "DefaultSceneRoot.final_tone_curve_hdr_",
+      "enabled_by_default": true,
+      "kind": "color",
+      "name": "rgb",
+      "storage": {
+        "preview": "png",
+        "raw": null
+      }
+    },
+    {
+      "component_long_name": "DefaultSceneRoot.sp_depth_meters_",
+      "enabled_by_default": false,
+      "kind": "depth",
+      "name": "depth_meters",
+      "storage": {
+        "preview": "png",
+        "raw": "npy"
+      }
+    },
+    {
+      "component_long_name": "DefaultSceneRoot.sp_object_ids_uint8_",
+      "enabled_by_default": false,
+      "kind": "semantic_ids",
+      "name": "object_ids",
+      "storage": {
+        "preview": "png",
+        "raw": "npy"
+      }
+    }
+  ],
+  "closed_at": "2026-07-18T03:32:04.768220Z",
+  "created_at": "2026-07-18T03:31:30.365332Z",
+  "generator": {
+    "hostname": "spitfire",
+    "name": "examples/flashlight/run.py",
+    "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35"
+  },
+  "manual_poses": {
+    "count": 0,
+    "enabled": false,
+    "output_file": null
+  },
+  "map": null,
+  "map_path": "/Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL",
+  "recording_settings": {
+    "camera_overrides": {
+      "camera_hfov": null,
+      "camera_vfov": null,
+      "resx": 320,
+      "resy": 180
+    },
+    "capture_key": "Gamepad_FaceButton_Top",
+    "capture_manual_poses": false,
+    "lighting": {
+      "disable_auto_exposure": false,
+      "disable_flashlight": true,
+      "disable_scene_lights": false,
+      "flashlight_profile": {
+        "explicit_cli_flags": [
+          "--disable-flashlight",
+          "--enable-auto-exposure",
+          "--idle-period-seconds",
+          "--map-path",
+          "--movement-speed",
+          "--path-output-file",
+          "--path-sample-period-seconds",
+          "--record-path",
+          "--resx",
+          "--resy"
+        ],
+        "profile": {
+          "attenuation_radius": 650.0,
+          "beam": {
+            "diameter": 16.0,
+            "distance": 16.0,
+            "units": "inch"
+          },
+          "cast_dynamic_shadows": true,
+          "cast_shadows": true,
+          "contact_shadow_length": 0.25,
+          "contact_shadows": true,
+          "description": "Natural handheld flashlight matched to a 16 inch diameter beam at 16 inches.",
+          "indirect_lighting_intensity": 0.25,
+          "inner_cone_angle": 17.0,
+          "intensity": 1500.0,
+          "outer_cone_angle": 26.56505117707799,
+          "soft_source_radius": 12.0,
+          "source_radius": 2.0,
+          "use_inverse_squared_falloff": false
+        },
+        "profile_file": "/home/yashturkar/Workspace/spear/examples/flashlight/flashlight_profiles.json",
+        "profile_name": "real_handheld_16in_16in"
+      },
+      "live_lighting_mode": "default",
+      "scene_light_intensity_scale": 1.0
+    },
+    "manual_pose_output_file": null,
+    "map": null,
+    "map_path": "/Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL",
+    "movement_speed": 600.0,
+    "path_sample_period_seconds": 0.1,
+    "record_path": true,
+    "source": "examples/flashlight/run.py"
+  },
+  "replay_defaults": {
+    "camera": {
+      "height": 180,
+      "hfov": null,
+      "vfov": null,
+      "width": 320
+    },
+    "channels": [
+      "rgb"
+    ],
+    "video": {
+      "codec": "mp4v",
+      "container": "mp4"
+    }
+  },
+  "samples": [
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 0,
+      "time_seconds": 0.06383766900398768,
+      "wall_time": "2026-07-18T03:31:30.431613Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 1,
+      "time_seconds": 0.17286460899049416,
+      "wall_time": "2026-07-18T03:31:30.669215Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 2,
+      "time_seconds": 0.31837369699496776,
+      "wall_time": "2026-07-18T03:31:30.823097Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 3,
+      "time_seconds": 0.4722989299916662,
+      "wall_time": "2026-07-18T03:31:30.977421Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 4,
+      "time_seconds": 0.6266057640023064,
+      "wall_time": "2026-07-18T03:31:31.125111Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 5,
+      "time_seconds": 0.7743237449903972,
+      "wall_time": "2026-07-18T03:31:31.270827Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 6,
+      "time_seconds": 0.920045211998513,
+      "wall_time": "2026-07-18T03:31:31.420103Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 7,
+      "time_seconds": 1.0693165120028425,
+      "wall_time": "2026-07-18T03:31:31.563882Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 8,
+      "time_seconds": 1.213096890016459,
+      "wall_time": "2026-07-18T03:31:31.712306Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 9,
+      "time_seconds": 1.3616362600005232,
+      "wall_time": "2026-07-18T03:31:31.859682Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 10,
+      "time_seconds": 1.5089923689956777,
+      "wall_time": "2026-07-18T03:31:32.000361Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 11,
+      "time_seconds": 1.6495767619926482,
+      "wall_time": "2026-07-18T03:31:32.144915Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 12,
+      "time_seconds": 1.794121990998974,
+      "wall_time": "2026-07-18T03:31:32.299627Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 13,
+      "time_seconds": 1.9487988910113927,
+      "wall_time": "2026-07-18T03:31:32.439602Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 14,
+      "time_seconds": 2.0887810080021154,
+      "wall_time": "2026-07-18T03:31:32.584720Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 15,
+      "time_seconds": 2.233914717013249,
+      "wall_time": "2026-07-18T03:31:32.726268Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 16,
+      "time_seconds": 2.375493344006827,
+      "wall_time": "2026-07-18T03:31:32.874153Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 17,
+      "time_seconds": 2.5233621090010274,
+      "wall_time": "2026-07-18T03:31:33.018303Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 18,
+      "time_seconds": 2.667491694999626,
+      "wall_time": "2026-07-18T03:31:33.156629Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 19,
+      "time_seconds": 2.805861050990643,
+      "wall_time": "2026-07-18T03:31:33.311781Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 20,
+      "time_seconds": 2.960992297012126,
+      "wall_time": "2026-07-18T03:31:33.452540Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 21,
+      "time_seconds": 3.101772318012081,
+      "wall_time": "2026-07-18T03:31:33.601243Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 22,
+      "time_seconds": 3.2504219340044074,
+      "wall_time": "2026-07-18T03:31:33.740734Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 23,
+      "time_seconds": 3.389917433989467,
+      "wall_time": "2026-07-18T03:31:33.885122Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 24,
+      "time_seconds": 3.5343131510016974,
+      "wall_time": "2026-07-18T03:31:34.028400Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 25,
+      "time_seconds": 3.6775819530012086,
+      "wall_time": "2026-07-18T03:31:34.166115Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 26,
+      "time_seconds": 3.815311192010995,
+      "wall_time": "2026-07-18T03:31:34.319120Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 27,
+      "time_seconds": 3.9683056299982127,
+      "wall_time": "2026-07-18T03:31:34.464732Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 28,
+      "time_seconds": 4.113920505013084,
+      "wall_time": "2026-07-18T03:31:34.611979Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 29,
+      "time_seconds": 4.2611495229939464,
+      "wall_time": "2026-07-18T03:31:34.758057Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 30,
+      "time_seconds": 4.407262557011563,
+      "wall_time": "2026-07-18T03:31:34.897778Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 31,
+      "time_seconds": 4.547012355003972,
+      "wall_time": "2026-07-18T03:31:35.042274Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 32,
+      "time_seconds": 4.691485046991147,
+      "wall_time": "2026-07-18T03:31:35.194527Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 33,
+      "time_seconds": 4.843771588988602,
+      "wall_time": "2026-07-18T03:31:35.334199Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 34,
+      "time_seconds": 4.983413312991615,
+      "wall_time": "2026-07-18T03:31:35.474960Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 35,
+      "time_seconds": 5.124155772005906,
+      "wall_time": "2026-07-18T03:31:35.626345Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 36,
+      "time_seconds": 5.275581260997569,
+      "wall_time": "2026-07-18T03:31:35.767548Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 37,
+      "time_seconds": 5.41678017101367,
+      "wall_time": "2026-07-18T03:31:35.916881Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 38,
+      "time_seconds": 5.566108536004322,
+      "wall_time": "2026-07-18T03:31:36.069090Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 39,
+      "time_seconds": 5.718308303999947,
+      "wall_time": "2026-07-18T03:31:36.214967Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 40,
+      "time_seconds": 5.864220699004363,
+      "wall_time": "2026-07-18T03:31:36.361529Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 41,
+      "time_seconds": 6.01071443001274,
+      "wall_time": "2026-07-18T03:31:36.507949Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 42,
+      "time_seconds": 6.157153056992684,
+      "wall_time": "2026-07-18T03:31:36.653886Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 43,
+      "time_seconds": 6.303168918006122,
+      "wall_time": "2026-07-18T03:31:36.769653Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 44,
+      "time_seconds": 6.418848406989127,
+      "wall_time": "2026-07-18T03:31:36.909098Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 45,
+      "time_seconds": 6.558280536002712,
+      "wall_time": "2026-07-18T03:31:37.035536Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 46,
+      "time_seconds": 6.684751408989541,
+      "wall_time": "2026-07-18T03:31:37.176364Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 47,
+      "time_seconds": 6.82557303700014,
+      "wall_time": "2026-07-18T03:31:37.320889Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 48,
+      "time_seconds": 6.970010610995814,
+      "wall_time": "2026-07-18T03:31:37.449164Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 49,
+      "time_seconds": 7.098351238993928,
+      "wall_time": "2026-07-18T03:31:37.591117Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 50,
+      "time_seconds": 7.240322263998678,
+      "wall_time": "2026-07-18T03:31:37.700642Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 51,
+      "time_seconds": 7.349844354990637,
+      "wall_time": "2026-07-18T03:31:37.836163Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 52,
+      "time_seconds": 7.485373244999209,
+      "wall_time": "2026-07-18T03:31:37.976337Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 53,
+      "time_seconds": 7.6255318520125,
+      "wall_time": "2026-07-18T03:31:38.123774Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 54,
+      "time_seconds": 7.772912454005564,
+      "wall_time": "2026-07-18T03:31:38.252486Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 55,
+      "time_seconds": 7.9016873910150025,
+      "wall_time": "2026-07-18T03:31:38.403810Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 56,
+      "time_seconds": 8.053090085013537,
+      "wall_time": "2026-07-18T03:31:38.539250Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 57,
+      "time_seconds": 8.188526329991873,
+      "wall_time": "2026-07-18T03:31:38.695682Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 58,
+      "time_seconds": 8.344971500016982,
+      "wall_time": "2026-07-18T03:31:38.845437Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 59,
+      "time_seconds": 8.494715337990783,
+      "wall_time": "2026-07-18T03:31:38.957111Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 60,
+      "time_seconds": 8.60626985001727,
+      "wall_time": "2026-07-18T03:31:39.087491Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 61,
+      "time_seconds": 8.736618372990051,
+      "wall_time": "2026-07-18T03:31:39.254721Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 62,
+      "time_seconds": 8.90392473898828,
+      "wall_time": "2026-07-18T03:31:39.396810Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 63,
+      "time_seconds": 9.046003866009414,
+      "wall_time": "2026-07-18T03:31:39.548832Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 64,
+      "time_seconds": 9.19809386599809,
+      "wall_time": "2026-07-18T03:31:39.696654Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 65,
+      "time_seconds": 9.345928322989494,
+      "wall_time": "2026-07-18T03:31:39.855538Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 66,
+      "time_seconds": 9.504784738004673,
+      "wall_time": "2026-07-18T03:31:40.014563Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 67,
+      "time_seconds": 9.663896304991795,
+      "wall_time": "2026-07-18T03:31:40.163843Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 68,
+      "time_seconds": 9.813072049990296,
+      "wall_time": "2026-07-18T03:31:40.322169Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 69,
+      "time_seconds": 9.971389699989231,
+      "wall_time": "2026-07-18T03:31:40.472090Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 70,
+      "time_seconds": 10.121348120999755,
+      "wall_time": "2026-07-18T03:31:40.619985Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 71,
+      "time_seconds": 10.269253681006376,
+      "wall_time": "2026-07-18T03:31:40.763204Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 72,
+      "time_seconds": 10.412413145008031,
+      "wall_time": "2026-07-18T03:31:40.900448Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 73,
+      "time_seconds": 10.54964726799517,
+      "wall_time": "2026-07-18T03:31:41.036645Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 74,
+      "time_seconds": 10.685803658998339,
+      "wall_time": "2026-07-18T03:31:41.169407Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 75,
+      "time_seconds": 10.818606146989623,
+      "wall_time": "2026-07-18T03:31:41.304990Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 76,
+      "time_seconds": 10.954177715000696,
+      "wall_time": "2026-07-18T03:31:41.454181Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 77,
+      "time_seconds": 11.103346187010175,
+      "wall_time": "2026-07-18T03:31:41.593282Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 78,
+      "time_seconds": 11.242522070009727,
+      "wall_time": "2026-07-18T03:31:41.737846Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 79,
+      "time_seconds": 11.387050373014063,
+      "wall_time": "2026-07-18T03:31:41.877663Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 80,
+      "time_seconds": 11.526853468996705,
+      "wall_time": "2026-07-18T03:31:42.032421Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 81,
+      "time_seconds": 11.68167904499569,
+      "wall_time": "2026-07-18T03:31:42.180145Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 82,
+      "time_seconds": 11.82931279198965,
+      "wall_time": "2026-07-18T03:31:42.323480Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 83,
+      "time_seconds": 11.972652183991158,
+      "wall_time": "2026-07-18T03:31:42.474893Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 84,
+      "time_seconds": 12.124029739003163,
+      "wall_time": "2026-07-18T03:31:42.619888Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 85,
+      "time_seconds": 12.269072761991993,
+      "wall_time": "2026-07-18T03:31:42.748340Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 86,
+      "time_seconds": 12.397517725010403,
+      "wall_time": "2026-07-18T03:31:42.888363Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 87,
+      "time_seconds": 12.537555934017291,
+      "wall_time": "2026-07-18T03:31:43.026125Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 88,
+      "time_seconds": 12.675343629001873,
+      "wall_time": "2026-07-18T03:31:43.168062Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 89,
+      "time_seconds": 12.817270057013957,
+      "wall_time": "2026-07-18T03:31:43.326963Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 90,
+      "time_seconds": 12.976189870008966,
+      "wall_time": "2026-07-18T03:31:43.467142Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 91,
+      "time_seconds": 13.116352934011957,
+      "wall_time": "2026-07-18T03:31:43.611226Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 92,
+      "time_seconds": 13.26039688300807,
+      "wall_time": "2026-07-18T03:31:43.759070Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 93,
+      "time_seconds": 13.408278146991506,
+      "wall_time": "2026-07-18T03:31:43.880432Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 94,
+      "time_seconds": 13.52960901800543,
+      "wall_time": "2026-07-18T03:31:44.025536Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 95,
+      "time_seconds": 13.674737641995307,
+      "wall_time": "2026-07-18T03:31:44.169756Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 96,
+      "time_seconds": 13.818914722010959,
+      "wall_time": "2026-07-18T03:31:44.314968Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 97,
+      "time_seconds": 13.96411999000702,
+      "wall_time": "2026-07-18T03:31:44.454462Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 98,
+      "time_seconds": 14.103591969993431,
+      "wall_time": "2026-07-18T03:31:44.590820Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 99,
+      "time_seconds": 14.239926184993237,
+      "wall_time": "2026-07-18T03:31:44.720247Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 100,
+      "time_seconds": 14.369407841993961,
+      "wall_time": "2026-07-18T03:31:44.863351Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 101,
+      "time_seconds": 14.51248526899144,
+      "wall_time": "2026-07-18T03:31:44.981292Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 102,
+      "time_seconds": 14.630419727007393,
+      "wall_time": "2026-07-18T03:31:45.118654Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 103,
+      "time_seconds": 14.767784604016924,
+      "wall_time": "2026-07-18T03:31:45.255798Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 104,
+      "time_seconds": 14.905004027008545,
+      "wall_time": "2026-07-18T03:31:45.400518Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 105,
+      "time_seconds": 15.049663226003759,
+      "wall_time": "2026-07-18T03:31:45.533545Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 106,
+      "time_seconds": 15.182754567009397,
+      "wall_time": "2026-07-18T03:31:45.677180Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 107,
+      "time_seconds": 15.326354307995643,
+      "wall_time": "2026-07-18T03:31:45.819844Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 108,
+      "time_seconds": 15.469030258012936,
+      "wall_time": "2026-07-18T03:31:45.960423Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 109,
+      "time_seconds": 15.60960734100081,
+      "wall_time": "2026-07-18T03:31:46.101723Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 110,
+      "time_seconds": 15.750874794990523,
+      "wall_time": "2026-07-18T03:31:46.244612Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 111,
+      "time_seconds": 15.893821575009497,
+      "wall_time": "2026-07-18T03:31:46.386895Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 112,
+      "time_seconds": 16.036030613991898,
+      "wall_time": "2026-07-18T03:31:46.508350Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 113,
+      "time_seconds": 16.157482962997165,
+      "wall_time": "2026-07-18T03:31:46.636955Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 114,
+      "time_seconds": 16.286101781995967,
+      "wall_time": "2026-07-18T03:31:46.779790Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 115,
+      "time_seconds": 16.428977067000233,
+      "wall_time": "2026-07-18T03:31:46.925721Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 116,
+      "time_seconds": 16.57490668000537,
+      "wall_time": "2026-07-18T03:31:47.066933Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 117,
+      "time_seconds": 16.716124981001485,
+      "wall_time": "2026-07-18T03:31:47.191508Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 118,
+      "time_seconds": 16.8407154759916,
+      "wall_time": "2026-07-18T03:31:47.331148Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 119,
+      "time_seconds": 16.980291781015694,
+      "wall_time": "2026-07-18T03:31:47.469545Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 120,
+      "time_seconds": 17.118752734008012,
+      "wall_time": "2026-07-18T03:31:47.601065Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 121,
+      "time_seconds": 17.25022602401441,
+      "wall_time": "2026-07-18T03:31:47.739818Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 122,
+      "time_seconds": 17.38903101501637,
+      "wall_time": "2026-07-18T03:31:47.881847Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 123,
+      "time_seconds": 17.53096679900773,
+      "wall_time": "2026-07-18T03:31:48.024875Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 124,
+      "time_seconds": 17.674052390008,
+      "wall_time": "2026-07-18T03:31:48.165797Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 125,
+      "time_seconds": 17.814969863014994,
+      "wall_time": "2026-07-18T03:31:48.307906Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 126,
+      "time_seconds": 17.957104511006037,
+      "wall_time": "2026-07-18T03:31:48.443245Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 127,
+      "time_seconds": 18.092441845015856,
+      "wall_time": "2026-07-18T03:31:48.571684Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 128,
+      "time_seconds": 18.220875052997144,
+      "wall_time": "2026-07-18T03:31:48.712193Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 129,
+      "time_seconds": 18.361370391008677,
+      "wall_time": "2026-07-18T03:31:48.844194Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 130,
+      "time_seconds": 18.49337467100122,
+      "wall_time": "2026-07-18T03:31:48.982825Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 131,
+      "time_seconds": 18.63202276598895,
+      "wall_time": "2026-07-18T03:31:49.126320Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 132,
+      "time_seconds": 18.775484054989647,
+      "wall_time": "2026-07-18T03:31:49.268434Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 133,
+      "time_seconds": 18.917619954998372,
+      "wall_time": "2026-07-18T03:31:49.399407Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 134,
+      "time_seconds": 19.04856433699024,
+      "wall_time": "2026-07-18T03:31:49.542703Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 135,
+      "time_seconds": 19.19191721099196,
+      "wall_time": "2026-07-18T03:31:49.685431Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 136,
+      "time_seconds": 19.33462374599185,
+      "wall_time": "2026-07-18T03:31:49.837385Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 137,
+      "time_seconds": 19.486563879007008,
+      "wall_time": "2026-07-18T03:31:49.978344Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 138,
+      "time_seconds": 19.627484939002898,
+      "wall_time": "2026-07-18T03:31:50.109555Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 139,
+      "time_seconds": 19.75875266001094,
+      "wall_time": "2026-07-18T03:31:50.235061Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 140,
+      "time_seconds": 19.884303814003943,
+      "wall_time": "2026-07-18T03:31:50.366826Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 141,
+      "time_seconds": 20.01605950499652,
+      "wall_time": "2026-07-18T03:31:50.518574Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 142,
+      "time_seconds": 20.167750597989652,
+      "wall_time": "2026-07-18T03:31:50.662406Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 143,
+      "time_seconds": 20.311561094014905,
+      "wall_time": "2026-07-18T03:31:50.807042Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 144,
+      "time_seconds": 20.45622029999504,
+      "wall_time": "2026-07-18T03:31:50.954760Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 145,
+      "time_seconds": 20.603961816988885,
+      "wall_time": "2026-07-18T03:31:51.093928Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 146,
+      "time_seconds": 20.743071511999005,
+      "wall_time": "2026-07-18T03:31:51.239552Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 147,
+      "time_seconds": 20.888729530008277,
+      "wall_time": "2026-07-18T03:31:51.387203Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 148,
+      "time_seconds": 21.036378702992806,
+      "wall_time": "2026-07-18T03:31:51.536849Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 149,
+      "time_seconds": 21.186031763005303,
+      "wall_time": "2026-07-18T03:31:51.685167Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 150,
+      "time_seconds": 21.334341811016202,
+      "wall_time": "2026-07-18T03:31:51.834858Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 151,
+      "time_seconds": 21.484030118008377,
+      "wall_time": "2026-07-18T03:31:51.990411Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 152,
+      "time_seconds": 21.639626641990617,
+      "wall_time": "2026-07-18T03:31:52.139261Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 153,
+      "time_seconds": 21.788421694014687,
+      "wall_time": "2026-07-18T03:31:52.271439Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 154,
+      "time_seconds": 21.920527695008786,
+      "wall_time": "2026-07-18T03:31:52.407582Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 155,
+      "time_seconds": 22.056712384015555,
+      "wall_time": "2026-07-18T03:31:52.534684Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 156,
+      "time_seconds": 22.183808280009544,
+      "wall_time": "2026-07-18T03:31:52.656235Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 157,
+      "time_seconds": 22.30543422399205,
+      "wall_time": "2026-07-18T03:31:52.774699Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 158,
+      "time_seconds": 22.42391724299523,
+      "wall_time": "2026-07-18T03:31:52.879846Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 159,
+      "time_seconds": 22.52908227601438,
+      "wall_time": "2026-07-18T03:31:52.989755Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 160,
+      "time_seconds": 22.63891282401164,
+      "wall_time": "2026-07-18T03:31:53.115979Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 161,
+      "time_seconds": 22.765145551995374,
+      "wall_time": "2026-07-18T03:31:53.234454Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 162,
+      "time_seconds": 22.883599335997133,
+      "wall_time": "2026-07-18T03:31:53.367070Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 163,
+      "time_seconds": 23.016220307006733,
+      "wall_time": "2026-07-18T03:31:53.506471Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 164,
+      "time_seconds": 23.155691221007146,
+      "wall_time": "2026-07-18T03:31:53.634980Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 165,
+      "time_seconds": 23.284092627989594,
+      "wall_time": "2026-07-18T03:31:53.762967Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 166,
+      "time_seconds": 23.41220418800367,
+      "wall_time": "2026-07-18T03:31:53.894546Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 167,
+      "time_seconds": 23.54369791399222,
+      "wall_time": "2026-07-18T03:31:54.026234Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 168,
+      "time_seconds": 23.675425750989234,
+      "wall_time": "2026-07-18T03:31:54.161001Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 169,
+      "time_seconds": 23.810171085991897,
+      "wall_time": "2026-07-18T03:31:54.289803Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 170,
+      "time_seconds": 23.938995770004112,
+      "wall_time": "2026-07-18T03:31:54.421433Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 171,
+      "time_seconds": 24.070653925999068,
+      "wall_time": "2026-07-18T03:31:54.551228Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 172,
+      "time_seconds": 24.20040031798999,
+      "wall_time": "2026-07-18T03:31:54.683328Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 173,
+      "time_seconds": 24.332420896011172,
+      "wall_time": "2026-07-18T03:31:54.806244Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 174,
+      "time_seconds": 24.45539489100338,
+      "wall_time": "2026-07-18T03:31:54.943946Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 175,
+      "time_seconds": 24.593108352011768,
+      "wall_time": "2026-07-18T03:31:55.082131Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 176,
+      "time_seconds": 24.731344407016877,
+      "wall_time": "2026-07-18T03:31:55.173154Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 177,
+      "time_seconds": 24.822354936011834,
+      "wall_time": "2026-07-18T03:31:55.299532Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 178,
+      "time_seconds": 24.948643629002618,
+      "wall_time": "2026-07-18T03:31:55.415789Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 179,
+      "time_seconds": 25.064986993005732,
+      "wall_time": "2026-07-18T03:31:55.538829Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 180,
+      "time_seconds": 25.188068238989217,
+      "wall_time": "2026-07-18T03:31:55.667307Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 181,
+      "time_seconds": 25.316517175000627,
+      "wall_time": "2026-07-18T03:31:55.788578Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 182,
+      "time_seconds": 25.437796565005556,
+      "wall_time": "2026-07-18T03:31:55.911354Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 183,
+      "time_seconds": 25.56062482399284,
+      "wall_time": "2026-07-18T03:31:56.034581Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 184,
+      "time_seconds": 25.6837775449967,
+      "wall_time": "2026-07-18T03:31:56.150810Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 185,
+      "time_seconds": 25.800009299011435,
+      "wall_time": "2026-07-18T03:31:56.300006Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 186,
+      "time_seconds": 25.949176541005727,
+      "wall_time": "2026-07-18T03:31:56.441926Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 187,
+      "time_seconds": 26.091061515006004,
+      "wall_time": "2026-07-18T03:31:56.551988Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 188,
+      "time_seconds": 26.20113993799896,
+      "wall_time": "2026-07-18T03:31:56.698763Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 189,
+      "time_seconds": 26.347968571993988,
+      "wall_time": "2026-07-18T03:31:56.843100Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 190,
+      "time_seconds": 26.492312771995785,
+      "wall_time": "2026-07-18T03:31:56.981194Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 191,
+      "time_seconds": 26.63033293999615,
+      "wall_time": "2026-07-18T03:31:57.137034Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 192,
+      "time_seconds": 26.786216042004526,
+      "wall_time": "2026-07-18T03:31:57.280859Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 193,
+      "time_seconds": 26.93002952999086,
+      "wall_time": "2026-07-18T03:31:57.432339Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 194,
+      "time_seconds": 27.081475838000188,
+      "wall_time": "2026-07-18T03:31:57.585204Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 195,
+      "time_seconds": 27.23438448298839,
+      "wall_time": "2026-07-18T03:31:57.737116Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 196,
+      "time_seconds": 27.386367432016414,
+      "wall_time": "2026-07-18T03:31:57.857615Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 197,
+      "time_seconds": 27.506760510994354,
+      "wall_time": "2026-07-18T03:31:57.980901Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 198,
+      "time_seconds": 27.63006969599519,
+      "wall_time": "2026-07-18T03:31:58.123555Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 199,
+      "time_seconds": 27.772735491016647,
+      "wall_time": "2026-07-18T03:31:58.266828Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 200,
+      "time_seconds": 27.916003710997757,
+      "wall_time": "2026-07-18T03:31:58.383376Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 201,
+      "time_seconds": 28.03256284201052,
+      "wall_time": "2026-07-18T03:31:58.521878Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 202,
+      "time_seconds": 28.171047815005295,
+      "wall_time": "2026-07-18T03:31:58.666058Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 203,
+      "time_seconds": 28.31518992301426,
+      "wall_time": "2026-07-18T03:31:58.797879Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 204,
+      "time_seconds": 28.447106323990738,
+      "wall_time": "2026-07-18T03:31:58.917344Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 205,
+      "time_seconds": 28.566532458993606,
+      "wall_time": "2026-07-18T03:31:59.063337Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 206,
+      "time_seconds": 28.712472876009997,
+      "wall_time": "2026-07-18T03:31:59.186612Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 207,
+      "time_seconds": 28.835722057992825,
+      "wall_time": "2026-07-18T03:31:59.313047Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 208,
+      "time_seconds": 28.962161514005857,
+      "wall_time": "2026-07-18T03:31:59.453804Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 209,
+      "time_seconds": 29.103016214008676,
+      "wall_time": "2026-07-18T03:31:59.588149Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 210,
+      "time_seconds": 29.23733105600695,
+      "wall_time": "2026-07-18T03:31:59.741922Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 211,
+      "time_seconds": 29.391058492998127,
+      "wall_time": "2026-07-18T03:31:59.885253Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 212,
+      "time_seconds": 29.53444661901449,
+      "wall_time": "2026-07-18T03:32:00.033795Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 213,
+      "time_seconds": 29.682988370012026,
+      "wall_time": "2026-07-18T03:32:00.178457Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 214,
+      "time_seconds": 29.82767297999817,
+      "wall_time": "2026-07-18T03:32:00.311871Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 215,
+      "time_seconds": 29.96107305699843,
+      "wall_time": "2026-07-18T03:32:00.438626Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 216,
+      "time_seconds": 30.08776088099694,
+      "wall_time": "2026-07-18T03:32:00.571575Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 217,
+      "time_seconds": 30.220814283995423,
+      "wall_time": "2026-07-18T03:32:00.706168Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 218,
+      "time_seconds": 30.35535791699658,
+      "wall_time": "2026-07-18T03:32:00.838276Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 219,
+      "time_seconds": 30.48740426200675,
+      "wall_time": "2026-07-18T03:32:00.950483Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 220,
+      "time_seconds": 30.59969198901672,
+      "wall_time": "2026-07-18T03:32:01.075129Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 221,
+      "time_seconds": 30.72424858500017,
+      "wall_time": "2026-07-18T03:32:01.205245Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 222,
+      "time_seconds": 30.854457134992117,
+      "wall_time": "2026-07-18T03:32:01.333945Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 223,
+      "time_seconds": 30.983125681988895,
+      "wall_time": "2026-07-18T03:32:01.457034Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 224,
+      "time_seconds": 31.106211223988794,
+      "wall_time": "2026-07-18T03:32:01.597942Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 225,
+      "time_seconds": 31.247070292010903,
+      "wall_time": "2026-07-18T03:32:01.746115Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 226,
+      "time_seconds": 31.395343115000287,
+      "wall_time": "2026-07-18T03:32:01.891342Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 227,
+      "time_seconds": 31.54054607200669,
+      "wall_time": "2026-07-18T03:32:02.040902Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 228,
+      "time_seconds": 31.69009861801169,
+      "wall_time": "2026-07-18T03:32:02.195896Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 229,
+      "time_seconds": 31.845089534996077,
+      "wall_time": "2026-07-18T03:32:02.334974Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 230,
+      "time_seconds": 31.984188253991306,
+      "wall_time": "2026-07-18T03:32:02.481583Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 231,
+      "time_seconds": 32.130827868997585,
+      "wall_time": "2026-07-18T03:32:02.624448Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 232,
+      "time_seconds": 32.273676667013206,
+      "wall_time": "2026-07-18T03:32:02.765346Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 233,
+      "time_seconds": 32.41460235998966,
+      "wall_time": "2026-07-18T03:32:02.912887Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 234,
+      "time_seconds": 32.562141520000296,
+      "wall_time": "2026-07-18T03:32:03.062519Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 235,
+      "time_seconds": 32.71177050899132,
+      "wall_time": "2026-07-18T03:32:03.211253Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 236,
+      "time_seconds": 32.86048867201316,
+      "wall_time": "2026-07-18T03:32:03.371130Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 237,
+      "time_seconds": 33.0203988320136,
+      "wall_time": "2026-07-18T03:32:03.518893Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 238,
+      "time_seconds": 33.16807551099919,
+      "wall_time": "2026-07-18T03:32:03.677257Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 239,
+      "time_seconds": 33.32645377400331,
+      "wall_time": "2026-07-18T03:32:03.812784Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 240,
+      "time_seconds": 33.462007580004865,
+      "wall_time": "2026-07-18T03:32:03.966315Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 241,
+      "time_seconds": 33.61551302700536,
+      "wall_time": "2026-07-18T03:32:04.109144Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 242,
+      "time_seconds": 33.75834521299112,
+      "wall_time": "2026-07-18T03:32:04.249980Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 243,
+      "time_seconds": 33.899199801002396,
+      "wall_time": "2026-07-18T03:32:04.407182Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 244,
+      "time_seconds": 34.056326824007556,
+      "wall_time": "2026-07-18T03:32:04.542186Z"
+    },
+    {
+      "annotations": {},
+      "camera": {
+        "aspect_ratio": 1.3333300352096558,
+        "camera_location": {
+          "X": 0,
+          "Y": 0,
+          "Z": 0
+        },
+        "camera_rotation": {
+          "Pitch": 0,
+          "Roll": 0,
+          "Yaw": 0
+        },
+        "fov_degrees": 90.0,
+        "fov_x_degrees": 106.26034076580139,
+        "fov_y_degrees": 73.73993134927171,
+        "is_perspective": true,
+        "viewport_size_x": 320,
+        "viewport_size_y": 180
+      },
+      "index": 245,
+      "time_seconds": 34.19133497099392,
+      "wall_time": "2026-07-18T03:32:04.685173Z"
+    }
+  ],
+  "schema_version": "1.0.0",
+  "summary": {
+    "duration_seconds": 34.19133497099392,
+    "sample_count": 246,
+    "sample_rate_hz": 7.16555818039409
+  },
+  "type": "spear.teleop_camera_path"
+}

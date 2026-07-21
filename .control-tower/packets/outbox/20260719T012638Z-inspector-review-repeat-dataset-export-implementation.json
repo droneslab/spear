@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "23084781-90df-4986-8cce-18b9443bc99d",
+  "trace_id": "4171db07-b18e-4016-bc53-e892475858cb",
+  "parent_packet_id": "builder-ff059cd9-repeat-dataset-exports-result",
+  "created_at": "2026-07-19T01:26:38Z",
+  "from_agent": "tower",
+  "to_agent": "inspector",
+  "task_type": "review",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Review repeat dataset export implementation",
+  "objective": "Review Builder's repeat dataset export implementation for correctness, regressions, and test gaps",
+  "instructions": [
+    "Review the implementation in examples/flashlight/render_recorded_path.py, examples/flashlight/run_orbit_collection.py, tests/test_teach_repeat_path.py, and tests/test_orbit_collection_validation.py.",
+    "Focus on behavioral bugs, replay RGB regressions, structured scene-capture runtime risks, KITTI pose coordinate/frame correctness, config validation, output layout, cleanup paths, and whether tests actually cover the intended guarantees.",
+    "Do not modify files; return findings with file/line references where possible.",
+    "Specifically verify that beacon/realistic auto RGB remains viewport and that structured channel export cannot silently change RGB behavior.",
+    "Check whether the structured capture setup, warmup, per-frame capture order, and cleanup are safe for Unreal runtime.",
+    "Assess whether this should go to Experimenter for a real Unreal smoke run and suggest the exact command/config if needed."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      "examples/flashlight/render_recorded_path.py",
+      "examples/flashlight/run_orbit_collection.py",
+      "tests/test_teach_repeat_path.py",
+      "tests/test_orbit_collection_validation.py"
+    ],
+    "artifacts": [
+      "Repeat dataset structured exports now use separate hidden scene-capture components and do not change beacon/realistic replay RGB viewport selection.",
+      "Generic semantic_ids remains unsupported/future unless a future patch adds explicit scene mapping or actor-regex handling."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/builder-ff059cd9-8dec-4995-a1c8-07d57dd5ce49-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "Inspector ResultPacket with findings ordered by severity, explicit pass/fail recommendation, and runtime validation recommendations."
+  ],
+  "definition_of_done": [
+    "Review completed; no files modified; all significant risks and missing tests are reported."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/builder-ff059cd9-8dec-4995-a1c8-07d57dd5ce49-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/builder-ff059cd9-8dec-4995-a1c8-07d57dd5ce49-result.json",
+    "seed_result_agent": "builder",
+    "seed_result_status": "success"
+  }
+}

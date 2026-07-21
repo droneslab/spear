@@ -1,0 +1,446 @@
+{
+  "dataset": {
+    "config_file": "/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/dataset_config.json",
+    "outputs": {
+      "kitti": {
+        "frame_count": 3,
+        "metadata_file": "/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs/trajectory/kitti/metadata.json",
+        "poses_file": "/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs/trajectory/kitti/poses.txt"
+      },
+      "structured_channels_metadata_file": "/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs/structured_channels.json"
+    },
+    "structured_channels": {
+      "channels": [
+        "depth_meters",
+        "world_normal",
+        "object_ids"
+      ],
+      "enabled": true,
+      "unsupported": []
+    },
+    "trajectory": {
+      "kitti_poses": true
+    }
+  },
+  "flashlight_ray_traced_shadow_state": {
+    "applied": true,
+    "cast_shadows": true,
+    "intent": {
+      "applied": true,
+      "candidate_strategy": "bool_only",
+      "method_set": true,
+      "property_set": false,
+      "readback_available": true,
+      "readback_value": {
+        "unserializable_module": "spear.unreal_object",
+        "unserializable_type": "UnrealObject"
+      },
+      "requested": true
+    },
+    "requested_by_config": true,
+    "runtime_confirmed": true,
+    "skipped_reason": null
+  },
+  "map": null,
+  "map_path": "/Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL",
+  "path_file": "/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/teleop_camera_path_kitti_case_normalized.json",
+  "path_schema_version": "1.0.0",
+  "path_type": "spear.teleop_camera_path",
+  "post_process_volume_inheritance": {
+    "requested": true,
+    "volume_count": 1
+  },
+  "recording_settings": {
+    "camera_overrides": {
+      "camera_hfov": null,
+      "camera_vfov": null,
+      "resx": 320,
+      "resy": 180
+    },
+    "capture_key": "Gamepad_FaceButton_Top",
+    "capture_manual_poses": false,
+    "lighting": {
+      "disable_auto_exposure": false,
+      "disable_flashlight": true,
+      "disable_scene_lights": false,
+      "flashlight_profile": {
+        "explicit_cli_flags": [
+          "--disable-flashlight",
+          "--enable-auto-exposure",
+          "--idle-period-seconds",
+          "--map-path",
+          "--movement-speed",
+          "--path-output-file",
+          "--path-sample-period-seconds",
+          "--record-path",
+          "--resx",
+          "--resy"
+        ],
+        "profile": {
+          "attenuation_radius": 650.0,
+          "beam": {
+            "diameter": 16.0,
+            "distance": 16.0,
+            "units": "inch"
+          },
+          "cast_dynamic_shadows": true,
+          "cast_shadows": true,
+          "contact_shadow_length": 0.25,
+          "contact_shadows": true,
+          "description": "Natural handheld flashlight matched to a 16 inch diameter beam at 16 inches.",
+          "indirect_lighting_intensity": 0.25,
+          "inner_cone_angle": 17.0,
+          "intensity": 1500.0,
+          "outer_cone_angle": 26.56505117707799,
+          "soft_source_radius": 12.0,
+          "source_radius": 2.0,
+          "use_inverse_squared_falloff": false
+        },
+        "profile_file": "/home/yashturkar/Workspace/spear/examples/flashlight/flashlight_profiles.json",
+        "profile_name": "real_handheld_16in_16in"
+      },
+      "live_lighting_mode": "default",
+      "scene_light_intensity_scale": 1.0
+    },
+    "manual_pose_output_file": null,
+    "map": null,
+    "map_path": "/Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL",
+    "movement_speed": 600.0,
+    "path_sample_period_seconds": 0.1,
+    "record_path": true,
+    "source": "examples/flashlight/run.py"
+  },
+  "render": {
+    "disable_auto_exposure": true,
+    "disable_flashlight": false,
+    "disable_scene_lights": false,
+    "flashlight_profile": {
+      "attenuation_radius": 600.0,
+      "cast_dynamic_shadows": true,
+      "cast_shadows": true,
+      "contact_shadow_length": 0.25,
+      "contact_shadows": true,
+      "indirect_lighting_intensity": 0.35,
+      "inner_cone_angle": 16.0,
+      "intensity": 800.0,
+      "outer_cone_angle": 26.56505117707799,
+      "profile_file": "/home/yashturkar/Workspace/spear/examples/flashlight/flashlight_profiles.json",
+      "profile_name": "realistic_live_flashlight",
+      "soft_source_radius": 10.0,
+      "source_radius": 2.0,
+      "use_inverse_squared_falloff": true
+    },
+    "fps": 7.16555818039409,
+    "frame_count": 3,
+    "height": 180,
+    "live_lighting_mode": "realistic",
+    "output_channels": [
+      "rgb",
+      "depth_meters",
+      "world_normal",
+      "object_ids"
+    ],
+    "rgb_capture_source": "viewport",
+    "scene_light_intensity_scale": 0.0005,
+    "startup_warmup_seconds": 3.0,
+    "width": 320
+  },
+  "replay_startup_warmup": {
+    "frames": 21,
+    "seconds": 3.0
+  },
+  "runtime_render_config_state": {
+    "applied": 21,
+    "commands": [
+      {
+        "applied": true,
+        "command": "r.DefaultFeature.AutoExposure 0"
+      },
+      {
+        "applied": true,
+        "command": "r.EyeAdaptationQuality 0"
+      },
+      {
+        "applied": true,
+        "command": "r.DefaultFeature.LocalExposure.HighlightContrastScale 0"
+      },
+      {
+        "applied": true,
+        "command": "r.DefaultFeature.LocalExposure.ShadowContrastScale 0"
+      },
+      {
+        "applied": true,
+        "command": "ShowFlag.LocalExposure 0"
+      },
+      {
+        "applied": true,
+        "command": "r.DynamicGlobalIlluminationMethod 1"
+      },
+      {
+        "applied": true,
+        "command": "r.ReflectionMethod 1"
+      },
+      {
+        "applied": true,
+        "command": "r.Lumen.DiffuseIndirect.Allow 1"
+      },
+      {
+        "applied": true,
+        "command": "r.Lumen.Reflections.Allow 1"
+      },
+      {
+        "applied": true,
+        "command": "ShowFlag.GlobalIllumination 1"
+      },
+      {
+        "applied": true,
+        "command": "ShowFlag.LumenGlobalIllumination 1"
+      },
+      {
+        "applied": true,
+        "command": "ShowFlag.LumenReflections 1"
+      },
+      {
+        "applied": true,
+        "command": "ShowFlag.Materials 1"
+      },
+      {
+        "applied": true,
+        "command": "ShowFlag.ReflectionEnvironment 1"
+      },
+      {
+        "applied": true,
+        "command": "ShowFlag.ScreenSpaceReflections 1"
+      },
+      {
+        "applied": true,
+        "command": "ShowFlag.Specular 1"
+      },
+      {
+        "applied": true,
+        "command": "r.RayTracing.Enable 1"
+      },
+      {
+        "applied": true,
+        "command": "r.Lumen.HardwareRayTracing 1"
+      },
+      {
+        "applied": true,
+        "command": "r.Lumen.Reflections.HardwareRayTracing 1"
+      },
+      {
+        "applied": true,
+        "command": "r.Lumen.ScreenProbeGather.HardwareRayTracing 1"
+      },
+      {
+        "applied": true,
+        "command": "r.Lumen.ScreenProbeGather.ShortRangeAO.HardwareRayTracing 1"
+      }
+    ],
+    "disable_auto_exposure": true,
+    "hardware_ray_tracing": {
+      "commands": [
+        {
+          "applied": true,
+          "command": "r.RayTracing.Enable 1"
+        },
+        {
+          "applied": true,
+          "command": "r.Lumen.HardwareRayTracing 1"
+        },
+        {
+          "applied": true,
+          "command": "r.Lumen.Reflections.HardwareRayTracing 1"
+        },
+        {
+          "applied": true,
+          "command": "r.Lumen.ScreenProbeGather.HardwareRayTracing 1"
+        },
+        {
+          "applied": true,
+          "command": "r.Lumen.ScreenProbeGather.ShortRangeAO.HardwareRayTracing 1"
+        }
+      ],
+      "disabled_by_cli": false,
+      "readback": {
+        "confirmed": true,
+        "cvars": [
+          {
+            "matches_request": true,
+            "name": "r.RayTracing.Enable",
+            "readback": {
+              "available": true,
+              "error": null,
+              "getter": "get_console_variable_value_as_int",
+              "name": "r.RayTracing.Enable",
+              "readback_ok": true,
+              "value": 1
+            },
+            "requested_value": 1
+          },
+          {
+            "matches_request": true,
+            "name": "r.Lumen.HardwareRayTracing",
+            "readback": {
+              "available": true,
+              "error": null,
+              "getter": "get_console_variable_value_as_int",
+              "name": "r.Lumen.HardwareRayTracing",
+              "readback_ok": true,
+              "value": 1
+            },
+            "requested_value": 1
+          },
+          {
+            "matches_request": true,
+            "name": "r.Lumen.Reflections.HardwareRayTracing",
+            "readback": {
+              "available": true,
+              "error": null,
+              "getter": "get_console_variable_value_as_int",
+              "name": "r.Lumen.Reflections.HardwareRayTracing",
+              "readback_ok": true,
+              "value": 1
+            },
+            "requested_value": 1
+          },
+          {
+            "matches_request": true,
+            "name": "r.Lumen.ScreenProbeGather.HardwareRayTracing",
+            "readback": {
+              "available": true,
+              "error": null,
+              "getter": "get_console_variable_value_as_int",
+              "name": "r.Lumen.ScreenProbeGather.HardwareRayTracing",
+              "readback_ok": true,
+              "value": 1
+            },
+            "requested_value": 1
+          },
+          {
+            "matches_request": true,
+            "name": "r.Lumen.ScreenProbeGather.ShortRangeAO.HardwareRayTracing",
+            "readback": {
+              "available": true,
+              "error": null,
+              "getter": "get_console_variable_value_as_int",
+              "name": "r.Lumen.ScreenProbeGather.ShortRangeAO.HardwareRayTracing",
+              "readback_ok": true,
+              "value": 1
+            },
+            "requested_value": 1
+          }
+        ],
+        "has_readback": true
+      },
+      "requested": true
+    },
+    "realistic_live_mode": true,
+    "suppress_local_exposure": true
+  },
+  "scene_light_state": {
+    "disabled_components": 0,
+    "scale": 0.0005,
+    "scaled_components": 284,
+    "skipped_components": 0
+  },
+  "schema_version": "1.0.0",
+  "viewport_rgb_capture": {
+    "capture_method": "highres-shot",
+    "cleanup": {
+      "promoted_duplicate_count": 0,
+      "removed_duplicate_count": 0
+    },
+    "fov_state": {
+      "applied": true,
+      "requested": 90.0
+    },
+    "screenshot_commands": [
+      {
+        "attempts": [
+          {
+            "applied": true,
+            "cleanup": {
+              "promoted_duplicate_count": 0,
+              "promoted_duplicate_files": [],
+              "removed_duplicate_count": 0,
+              "removed_duplicate_files": []
+            },
+            "command": "HighResShot 320x180 filename=\"/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs/frames/rgb/.spear_viewport_capture_frame_0000.png\"",
+            "method": "highres-shot",
+            "output_file": "/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs/frames/rgb/frame_0000.png",
+            "request_file": "/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs/frames/rgb/.spear_viewport_capture_frame_0000.png",
+            "saved": true,
+            "wait_frames": 1
+          }
+        ],
+        "cleanup": {
+          "promoted_duplicate_count": 0,
+          "promoted_duplicate_files": [],
+          "removed_duplicate_count": 0,
+          "removed_duplicate_files": []
+        },
+        "command": "HighResShot 320x180 filename=\"/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs/frames/rgb/.spear_viewport_capture_frame_0000.png\"",
+        "frame_index": 0,
+        "method": "highres-shot"
+      },
+      {
+        "attempts": [
+          {
+            "applied": true,
+            "cleanup": {
+              "promoted_duplicate_count": 0,
+              "promoted_duplicate_files": [],
+              "removed_duplicate_count": 0,
+              "removed_duplicate_files": []
+            },
+            "command": "HighResShot 320x180 filename=\"/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs/frames/rgb/.spear_viewport_capture_frame_0001.png\"",
+            "method": "highres-shot",
+            "output_file": "/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs/frames/rgb/frame_0001.png",
+            "request_file": "/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs/frames/rgb/.spear_viewport_capture_frame_0001.png",
+            "saved": true,
+            "wait_frames": 1
+          }
+        ],
+        "cleanup": {
+          "promoted_duplicate_count": 0,
+          "promoted_duplicate_files": [],
+          "removed_duplicate_count": 0,
+          "removed_duplicate_files": []
+        },
+        "command": "HighResShot 320x180 filename=\"/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs/frames/rgb/.spear_viewport_capture_frame_0001.png\"",
+        "frame_index": 1,
+        "method": "highres-shot"
+      },
+      {
+        "attempts": [
+          {
+            "applied": true,
+            "cleanup": {
+              "promoted_duplicate_count": 0,
+              "promoted_duplicate_files": [],
+              "removed_duplicate_count": 0,
+              "removed_duplicate_files": []
+            },
+            "command": "HighResShot 320x180 filename=\"/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs/frames/rgb/.spear_viewport_capture_frame_0002.png\"",
+            "method": "highres-shot",
+            "output_file": "/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs/frames/rgb/frame_0002.png",
+            "request_file": "/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs/frames/rgb/.spear_viewport_capture_frame_0002.png",
+            "saved": true,
+            "wait_frames": 1
+          }
+        ],
+        "cleanup": {
+          "promoted_duplicate_count": 0,
+          "promoted_duplicate_files": [],
+          "removed_duplicate_count": 0,
+          "removed_duplicate_files": []
+        },
+        "command": "HighResShot 320x180 filename=\"/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs/frames/rgb/.spear_viewport_capture_frame_0002.png\"",
+        "frame_index": 2,
+        "method": "highres-shot"
+      }
+    ],
+    "source": "viewport"
+  }
+}

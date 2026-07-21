@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "3ed5638d-c0b0-4ad7-9360-636c816683fe",
+  "trace_id": "4171db07-b18e-4016-bc53-e892475858cb",
+  "parent_packet_id": "builder-repair-repeat-dataset-export-review-findings-result",
+  "created_at": "2026-07-19T01:36:16Z",
+  "from_agent": "tower",
+  "to_agent": "inspector",
+  "task_type": "review",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Re-review repeat dataset export repairs",
+  "objective": "Verify Builder repaired the repeat dataset export findings and identify any remaining blockers",
+  "instructions": [
+    "Re-review the repaired repeat dataset export implementation, focusing only on the prior Inspector high/warning findings and the new repair changes.",
+    "Verify KITTI axes and pitch/yaw pose math are now coherent enough for SLAM output, or clearly identify any remaining coordinate concern.",
+    "Verify max_num_frames budgeting now counts structured warmup and does not obviously under-budget realistic/beacon structured replay.",
+    "Verify structured boolean validation, disabled structured channel metadata/output reporting, and cleanup error isolation.",
+    "Re-run focused unittest if useful. Do not modify files.",
+    "Return a pass/fail recommendation and whether the next step should be Experimenter runtime smoke."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      "examples/flashlight/render_recorded_path.py",
+      "examples/flashlight/run_orbit_collection.py",
+      "tests/test_teach_repeat_path.py",
+      "tests/test_orbit_collection_validation.py"
+    ],
+    "artifacts": [
+      "Repeat dataset export KITTI pose conversion now maps Unreal camera axes to KITTI conventional camera axes x=right, y=down, z=forward, with +X Unreal forward translation exported as +Z KITTI translation.",
+      "Repeat dataset export benchmarking budget now counts separate RGB and structured warmups when structured channels are enabled."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/inspector-23084781-90df-4986-8cce-18b9443bc99d-result.json",
+      ".control-tower/packets/inbox/builder-4bb68a25-d58e-4e78-bbb3-88a2452a063e-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "Inspector ResultPacket with remaining findings, verification results, and recommendation for Experimenter smoke."
+  ],
+  "definition_of_done": [
+    "Re-review complete; no files modified; clear go/no-go for runtime smoke."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/builder-4bb68a25-d58e-4e78-bbb3-88a2452a063e-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/builder-4bb68a25-d58e-4e78-bbb3-88a2452a063e-result.json",
+    "seed_result_agent": "builder",
+    "seed_result_status": "success"
+  }
+}

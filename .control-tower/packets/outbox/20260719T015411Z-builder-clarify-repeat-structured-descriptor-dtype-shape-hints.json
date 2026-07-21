@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "7262660c-2045-4025-b138-132b8d3cfd28",
+  "trace_id": "9778058f-e24b-494e-8867-ea504adabefc",
+  "parent_packet_id": "inspector-d6a9afc9-final-review-result",
+  "created_at": "2026-07-19T01:54:11Z",
+  "from_agent": "tower",
+  "to_agent": "builder",
+  "task_type": "implementation",
+  "priority": "normal",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Clarify repeat structured descriptor dtype shape hints",
+  "objective": "Make repeat structured channel metadata descriptors match observed saved array contracts or clearly distinguish native hints from observed output",
+  "instructions": [
+    "Address Inspector's non-blocking metadata contract warning: structured_channels.json currently advertises descriptor dtype/shape hints that can differ from saved arrays, e.g. depth_meters says float32 height,width while observed saved output is float16 [H,W,1], and world_normal observed float16 [H,W,4].",
+    "Update examples/flashlight/render_recorded_path.py so metadata is not misleading for external consumers. Prefer either accurate saved-output dtype/shape hints for current channels or explicit native_* versus observed_* fields, keeping observed_dtype/observed_shape authoritative.",
+    "Update focused tests in tests/test_teach_repeat_path.py to cover the descriptor contract for depth_meters/world_normal/object_ids.",
+    "Run python -m unittest tests.test_teach_repeat_path tests.test_orbit_collection_validation and py_compile for touched modules. Do not commit."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      "examples/flashlight/render_recorded_path.py",
+      "tests/test_teach_repeat_path.py"
+    ],
+    "artifacts": [
+      "Final Inspector review passed repeat dataset export and KITTI lower-case schema repair after exact original-path runtime smoke; residual risks are descriptor hint mismatch and limited semantic richness of the 3-frame smoke path."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/inspector-d6a9afc9-c495-4473-975b-4e1b1f8959f9-result.json",
+      ".control-tower/runs/repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z/outputs/structured_channels.json"
+    ]
+  },
+  "expected_outputs": [
+    "Builder ResultPacket with descriptor metadata cleanup and test results"
+  ],
+  "definition_of_done": [
+    "Structured metadata descriptors no longer mislead consumers about saved output dtype/shape and tests pass"
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/inspector-d6a9afc9-c495-4473-975b-4e1b1f8959f9-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/inspector-d6a9afc9-c495-4473-975b-4e1b1f8959f9-result.json",
+    "seed_result_agent": "inspector",
+    "seed_result_status": "success"
+  }
+}

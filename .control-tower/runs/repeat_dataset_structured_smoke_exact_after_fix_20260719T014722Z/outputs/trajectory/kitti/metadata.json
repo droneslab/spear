@@ -1,0 +1,11 @@
+{
+  "coordinate_frame": "first_camera_kitti_camera0",
+  "format": "kitti_odometry_poses",
+  "frame_count": 3,
+  "path_schema_version": "1.0.0",
+  "path_type": "spear.teleop_camera_path",
+  "pose_type": "camera_to_world_relative_to_first_frame",
+  "poses_file": "/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z/outputs/trajectory/kitti/poses.txt",
+  "schema_version": "1.0.0",
+  "units": "meters"
+}

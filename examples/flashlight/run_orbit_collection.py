@@ -2028,15 +2028,19 @@ def setup_camera_sensor(
         initial_viewport_desc,
         disable_render_history=True,
         scene_off_lighting_isolation=False,
-        apply_post_process_volumes=False):
+        apply_post_process_volumes=False,
+        component_descs_override=None,
+        stable_name="Debug/OrbitCollectionCameraSensor"):
     bp_camera_sensor_uclass = game.unreal_service.load_class(
         uclass="AActor",
         name="/SpContent/Blueprints/BP_CameraSensor.BP_CameraSensor_C")
     camera_sensor = game.unreal_service.spawn_actor(uclass=bp_camera_sensor_uclass)
-    game.unreal_service.set_stable_name_for_actor(actor=camera_sensor, stable_name="Debug/OrbitCollectionCameraSensor")
+    game.unreal_service.set_stable_name_for_actor(actor=camera_sensor, stable_name=stable_name)
 
-    component_descs = get_capture_component_descs(
-        scene_off_lighting_isolation=scene_off_lighting_isolation)
+    component_descs = (
+        [dict(component_desc) for component_desc in component_descs_override]
+        if component_descs_override is not None
+        else get_capture_component_descs(scene_off_lighting_isolation=scene_off_lighting_isolation))
     camera_components = []
     for component_desc in component_descs:
         component = game.unreal_service.get_component_by_name(

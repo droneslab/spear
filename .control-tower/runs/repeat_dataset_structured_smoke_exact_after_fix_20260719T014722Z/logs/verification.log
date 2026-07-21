@@ -1,0 +1,59 @@
+{
+  "channels": {
+    "depth_meters": {
+      "npy_count": 3,
+      "preview_count": 3,
+      "sample": {
+        "dtype": "float16",
+        "file": ".control-tower/runs/repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z/outputs/frames/depth_meters/frame_0000.npy",
+        "finite": true,
+        "shape": [
+          180,
+          320,
+          1
+        ]
+      }
+    },
+    "object_ids": {
+      "npy_count": 3,
+      "preview_count": 3,
+      "sample": {
+        "dtype": "uint32",
+        "file": ".control-tower/runs/repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z/outputs/frames/object_ids/frame_0000.npy",
+        "finite": null,
+        "shape": [
+          180,
+          320
+        ]
+      }
+    },
+    "world_normal": {
+      "npy_count": 3,
+      "preview_count": 3,
+      "sample": {
+        "dtype": "float16",
+        "file": ".control-tower/runs/repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z/outputs/frames/world_normal/frame_0000.npy",
+        "finite": true,
+        "shape": [
+          180,
+          320,
+          4
+        ]
+      }
+    }
+  },
+  "errors": [],
+  "kitti_pose_rows": 3,
+  "kitti_poses_file": ".control-tower/runs/repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z/outputs/trajectory/kitti/poses.txt",
+  "metadata_file": ".control-tower/runs/repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z/outputs/metadata.json",
+  "output_dir": ".control-tower/runs/repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z/outputs",
+  "path_file": ".control-tower/runs/20260718T032608Z-teach-repeat-smoke/outputs/teleop_camera_path.json",
+  "path_file_used_directly": true,
+  "render_rgb_capture_source": "viewport",
+  "rgb_png_count": 3,
+  "run_dir": ".control-tower/runs/repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z",
+  "schema_version": "1.0.0",
+  "status": "success",
+  "structured_channels_file": ".control-tower/runs/repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z/outputs/structured_channels.json",
+  "structured_enabled": true
+}

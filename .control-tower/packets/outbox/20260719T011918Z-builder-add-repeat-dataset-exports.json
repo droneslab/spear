@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "ff059cd9-8dec-4995-a1c8-07d57dd5ce49",
+  "trace_id": "4171db07-b18e-4016-bc53-e892475858cb",
+  "parent_packet_id": "scout-7cc66153-repeat-dataset-export-design-result",
+  "created_at": "2026-07-19T01:19:18Z",
+  "from_agent": "tower",
+  "to_agent": "builder",
+  "task_type": "implementation",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Add repeat dataset exports",
+  "objective": "Implement repeat dataset export support for KITTI trajectory poses and JSON-configured structured channels",
+  "instructions": [
+    "Add --dataset-config to examples/flashlight/render_recorded_path.py and load/validate the JSON before launching Unreal.",
+    "Preserve existing repeat RGB outputs: output_dir/frames/rgb/frame_%04d.png, output_dir/rgb.mp4, and current metadata behavior.",
+    "Do not change beacon/realistic replay RGB behavior: get_rgb_capture_source(auto) must still choose viewport, and structured channel config must not mutate --rgb-capture-source semantics.",
+    "When config trajectory.kitti_poses is true, write output_dir/trajectory/kitti/poses.txt and metadata.json from the rendered recorded-path samples; use KITTI odometry-style one 3x4 row-major pose per frame, first row identity, translation in meters.",
+    "Implement optional structured scene-capture channels using a repeat dataset channel registry/helper. Save raw arrays under output_dir/frames/<channel>/frame_%04d.npy and previews under output_dir/previews/<channel>/frame_%04d.png when requested.",
+    "Support available native channels from existing component long names where practical: depth_meters, world_normal, world_position, diffuse_color/albedo, roughness, metallic, specular_for_lighting, material_ao, unlit, object_ids raw/decoded, and derived non_diffuse_residual from diffuse/specular components if both buffers are available.",
+    "Fail closed on unknown or unsupported channels unless the config explicitly requests unsupported reporting. Do not fake generic semantic_ids; support only explicit mapping/actor-regex handling if feasible in this patch, otherwise report semantic_ids as unsupported/future in metadata.",
+    "Keep RGB out of structured_channels; existing --rgb-capture-source remains the only replay RGB control.",
+    "Add structured_channels.json metadata with descriptors, component long names, dtypes/shapes where known, derivation notes, and unsupported/future channel entries.",
+    "Add focused tests for config validation, unknown channel rejection, RGB-in-structured rejection, KITTI pose formatting including identity first row and meters, output layout helpers, and beacon auto remaining viewport with dataset config. Add orbit setup tests only if setup_camera_sensor gains component override.",
+    "Run focused tests and py_compile for changed Python files."
+  ],
+  "constraints": [
+    "Do not directly commit; Tower will route Git-master later only if the user authorizes a check-in.",
+    "Keep the implementation scoped; avoid broad refactors unrelated to repeat dataset export."
+  ],
+  "inputs": {
+    "files": [
+      "examples/flashlight/render_recorded_path.py",
+      "examples/flashlight/path_recording.py",
+      "examples/flashlight/run_orbit_collection.py",
+      "examples/flashlight/render_flythrough.py",
+      "examples/render_image_hypersim/run.py",
+      "python/spear/services/segmentation_service.py",
+      "python/spear/utils/rendering_utils.py",
+      "tools/spear-run",
+      "tests/test_teach_repeat_path.py",
+      "tests/test_orbit_collection_validation.py"
+    ],
+    "artifacts": [
+      "Repeat dataset structured exports should keep RGB replay source independent: realistic/beacon RGB remains viewport HighResShot, while depth/normals/PBR/ID channels use hidden scene-capture components aligned to the same recorded pose.",
+      "Generic semantic IDs are not currently a native SPEAR capture component; first repeat dataset scope should support them only via explicit config mapping or actor-name regex and mark otherwise unsupported/future."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/scout-7cc66153-a189-4298-b09e-b5db427983c1-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "Implemented code plus tests for repeat dataset export, with a clear ResultPacket describing supported and deferred channels."
+  ],
+  "definition_of_done": [
+    "Focused tests pass; py_compile passes; repeat RGB behavior remains unchanged for beacon auto; dataset config produces expected output paths in tests."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/scout-7cc66153-a189-4298-b09e-b5db427983c1-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/scout-7cc66153-a189-4298-b09e-b5db427983c1-result.json",
+    "seed_result_agent": "scout",
+    "seed_result_status": "success"
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "array_inspection": {
+    "depth_meters": {
+      "count": 3,
+      "sample_dtype": "float16",
+      "sample_file": "/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs/frames/depth_meters/frame_0000.npy",
+      "sample_max": 8.609375,
+      "sample_min": 5.66796875,
+      "sample_shape": [
+        180,
+        320,
+        1
+      ]
+    },
+    "object_ids": {
+      "count": 3,
+      "sample_dtype": "uint32",
+      "sample_file": "/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs/frames/object_ids/frame_0000.npy",
+      "sample_max": 0.0,
+      "sample_min": 0.0,
+      "sample_shape": [
+        180,
+        320
+      ]
+    },
+    "world_normal": {
+      "count": 3,
+      "sample_dtype": "float16",
+      "sample_file": "/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs/frames/world_normal/frame_0000.npy",
+      "sample_max": 1.0,
+      "sample_min": -1.0,
+      "sample_shape": [
+        180,
+        320,
+        4
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "command": "tools/spear-run repeat .control-tower/runs/20260718T032608Z-teach-repeat-smoke/outputs/teleop_camera_path.json --beacon --output-dir .control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs -- --dataset-config .control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/dataset_config.json --max-frames 3 --rgb-capture-source viewport",
+      "exit_status_file": "/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/exit_status.txt",
+      "label": "initial_existing_path",
+      "log": "/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/logs/repeat.log",
+      "output_dir": "/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs_initial_failed",
+      "result": "failed before metadata due lowercase camera_rotation keys in the recorded path"
+    },
+    {
+      "command": "tools/spear-run repeat .control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/teleop_camera_path_kitti_case_normalized.json --beacon --output-dir .control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs -- --dataset-config .control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/dataset_config.json --max-frames 3 --rgb-capture-source viewport",
+      "exit_status_file": "/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/exit_status_normalized.txt",
+      "label": "normalized_path_rerun",
+      "log": "/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/logs/repeat_normalized.log",
+      "output_dir": "/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs",
+      "result": "verification target"
+    }
+  ],
+  "checks": {
+    "depth_meters_npy_count_is_3": true,
+    "depth_meters_preview_png_count_is_3": true,
+    "kitti_poses_row_count_is_3": true,
+    "kitti_poses_txt_exists": true,
+    "metadata_json_exists": true,
+    "metadata_render_rgb_capture_source_is_viewport": true,
+    "object_ids_npy_count_is_3": true,
+    "object_ids_preview_png_count_is_3": true,
+    "rgb_png_count_is_3": true,
+    "structured_channels_enabled": true,
+    "structured_channels_json_exists": true,
+    "world_normal_npy_count_is_3": true,
+    "world_normal_preview_png_count_is_3": true
+  },
+  "command": "tools/spear-run repeat .control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/teleop_camera_path_kitti_case_normalized.json --beacon --output-dir .control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs -- --dataset-config .control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/dataset_config.json --max-frames 3 --rgb-capture-source viewport",
+  "counts": {
+    "kitti_pose_rows": 3,
+    "rgb_png": 3,
+    "structured_npy": {
+      "depth_meters": 3,
+      "object_ids": 3,
+      "world_normal": 3
+    },
+    "structured_preview_png": {
+      "depth_meters": 3,
+      "object_ids": 3,
+      "world_normal": 3
+    }
+  },
+  "exit_status": 0,
+  "failures": [],
+  "metadata_checks": {
+    "map_path": "/Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL",
+    "render_frame_count": 3,
+    "render_rgb_capture_source": "viewport",
+    "structured_channels": {
+      "channels": [
+        "depth_meters",
+        "world_normal",
+        "object_ids"
+      ],
+      "enabled": true,
+      "unsupported": []
+    }
+  },
+  "output_dir": "/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs",
+  "paths": {
+    "kitti_poses": "/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs/trajectory/kitti/poses.txt",
+    "metadata": "/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs/metadata.json",
+    "repeat_log": "/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/logs/repeat_normalized.log",
+    "structured_channels": "/home/yashturkar/Workspace/spear/.control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs/structured_channels.json"
+  },
+  "schema_version": "1.0.0",
+  "valid": true
+}

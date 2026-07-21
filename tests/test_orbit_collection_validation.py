@@ -1461,6 +1461,38 @@ with open(os.environ["WORKFLOW_FAKE_LOG"], "a", encoding="utf-8") as f:
         ])
         self.assertIs(request["viewport_desc"]["post_process_volumes"], post_process_volumes)
 
+    def test_setup_camera_sensor_accepts_component_desc_override(self):
+        override_descs = [
+            {
+                "name": "depth_meters",
+                "long_name": "DefaultSceneRoot.sp_depth_meters_",
+            },
+            {
+                "name": "world_normal",
+                "long_name": "DefaultSceneRoot.world_normal_",
+            },
+        ]
+        components_by_name = {
+            component_desc["long_name"]: FakeCaptureComponent()
+            for component_desc in override_descs
+        }
+        game = FakeGame(components_by_name=components_by_name)
+
+        _, component_descs, camera_components = orbit_collection.setup_camera_sensor(
+            game=game,
+            width=320,
+            height=240,
+            initial_viewport_desc=make_orbit_spec()["start_camera_pose"],
+            component_descs_override=override_descs,
+            stable_name="Debug/StructuredSensor")
+
+        self.assertEqual([desc["name"] for desc in component_descs], ["depth_meters", "world_normal"])
+        self.assertEqual(
+            game.unreal_service.component_name_requests,
+            ["DefaultSceneRoot.sp_depth_meters_", "DefaultSceneRoot.world_normal_"])
+        self.assertEqual(game.unreal_service.stable_name["stable_name"], "Debug/StructuredSensor")
+        self.assertEqual(len(camera_components), 2)
+
     def test_capture_orbit_frame_can_apply_post_process_volumes_to_rgb_capture(self):
         instance = FakeInstance()
         game = FakeGame()

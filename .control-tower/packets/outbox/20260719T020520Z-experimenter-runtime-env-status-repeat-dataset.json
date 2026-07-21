@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "5c036018-32de-4308-9539-fffa1bc26414",
+  "trace_id": "d6c4422b-4132-454c-842a-1161c225549d",
+  "parent_packet_id": null,
+  "created_at": "2026-07-19T02:05:24Z",
+  "from_agent": "tower",
+  "to_agent": "experimenter",
+  "task_type": "environment-status",
+  "priority": "normal",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Runtime environment status after repeat dataset export",
+  "objective": "Inspect current runtime environment status without starting long-running jobs: workspace path, relevant Python/spear availability, display/GPU indicators, running SPEAR/Unreal/tmux process status if any, and latest repeat dataset smoke artifact status. Do not launch Unreal, cook, render, or modify files.",
+  "instructions": [
+    "Use only quick non-mutating shell inspections.",
+    "Report concise environment/process status and any obvious blockers for running SPEAR repeat again.",
+    "Check the existing repeat dataset smoke summary under .control-tower/runs/repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z if present."
+  ],
+  "constraints": [
+    "Do not launch simulator, tmux jobs, cooks, renders, or background processes.",
+    "Do not edit files."
+  ],
+  "inputs": {
+    "files": [],
+    "artifacts": [],
+    "references": []
+  },
+  "expected_outputs": [
+    "Concise ResultPacket with environment status, process status, and latest smoke artifact status."
+  ],
+  "definition_of_done": [
+    "Tower can report full env and repo status concisely."
+  ],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": false,
+  "allow_partial": false,
+  "metadata": {}
+}

@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "result",
+  "packet_id": "fbac14b4-6ac5-4fa4-9002-2e12cb8cc79a",
+  "trace_id": "8380c4e3-819d-4cc2-a8a2-b242d673e904",
+  "parent_packet_id": "747dad5a-d7e0-4b07-8956-a0e58c1a685e",
+  "created_at": "2026-07-19T02:04:30Z",
+  "from_agent": "git-master",
+  "to_agent": "tower",
+  "status": "success",
+  "summary": "Status-only inspection completed. Branch main at HEAD 11613ee9, tracking origin/main, ahead 4 and behind 0. Working tree has 19 modified tracked files, 0 staged files, and 237 untracked files. No commit, staging, push, cleanup, or file modification was created by this task.",
+  "work_completed": [
+    "Inspected branch, HEAD, upstream tracking, staged diff, unstaged tracked diff, and untracked file categories using non-mutating Git/status commands.",
+    "Confirmed staged area is empty.",
+    "Confirmed no commit was created during this status-only task."
+  ],
+  "artifacts_changed": [],
+  "artifacts_created": [],
+  "artifacts_deleted": [],
+  "findings": [
+    {
+      "severity": "info",
+      "message": "Branch/HEAD: main at 11613ee9 (11613ee924d3956314451a1d59af0b45a753b9bf), latest commit message: 'Document repeat viewport capture behavior'."
+    },
+    {
+      "severity": "info",
+      "message": "Upstream/tracking: origin/main is configured; main is ahead 4 and behind 0."
+    },
+    {
+      "severity": "info",
+      "message": "Tracked product-code changes: examples/flashlight/render_recorded_path.py; examples/flashlight/run_orbit_collection.py."
+    },
+    {
+      "severity": "info",
+      "message": "Tracked test changes: tests/test_orbit_collection_validation.py; tests/test_teach_repeat_path.py."
+    },
+    {
+      "severity": "info",
+      "message": "Tracked docs change: docs/running_our_example_applications.md."
+    },
+    {
+      "severity": "info",
+      "message": "Tracked Control Tower docs/memory/state changes: .control-tower/docs/state/current-status.md; .control-tower/docs/state/decisions.md; .control-tower/docs/state/known-risks.md; .control-tower/docs/state/open-questions.md; .control-tower/docs/tasks/completed.md; .control-tower/logs/black-box.jsonl; .control-tower/memory/l0.md; .control-tower/memory/l1.md; .control-tower/state/decision-graph/edges.json; .control-tower/state/decision-graph/events.jsonl; .control-tower/state/decision-graph/indexes.json; .control-tower/state/decision-graph/nodes.json; .control-tower/state/runtime.json; .control-tower/state/session-index.json."
+    },
+    {
+      "severity": "warning",
+      "message": "Untracked artifact volume is high: 237 files total, including 168 under .control-tower/runs, 37 packet files, 16 memory l2 session jsonl files, and 16 memory l2 transcript markdown files."
+    },
+    {
+      "severity": "warning",
+      "message": "Untracked run artifact directories include 20260718T032608Z-teach-repeat-smoke, experimenter-shopping-mall-repeat-beacon-live-fidelity-20260718T174837Z, experimenter-shopping-mall-repeat-beacon-postprocess-warmup-20260718T180126Z, repeat_beacon_viewport_validation_20260718T184523Z, repeat_dataset_structured_smoke_20260719T013916Z, repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z, revalidate_shopping_mall_beacon_viewport_clean_20260718T190745Z, and shopping_mall_replay_beacon_fix_check_20260718T171516Z."
+    },
+    {
+      "severity": "warning",
+      "message": "Commit readiness risk: product code, tests, docs, Control Tower state, memory, packets, and bulky generated run outputs are mixed in one working tree. Curate staging carefully to avoid committing generated media/log artifacts unintentionally."
+    },
+    {
+      "severity": "warning",
+      "message": "Commit readiness risk: branch is already ahead of origin/main by 4 commits, so any new commit would stack on unpublished local history unless pushed or reconciled intentionally."
+    }
+  ],
+  "follow_up_recommendations": [
+    "Before any commit, decide whether Control Tower run outputs, packets, and l2 transcripts should remain untracked, be archived elsewhere, or be intentionally included.",
+    "Stage product-code/test/docs changes separately from generated Control Tower artifacts."
+  ],
+  "review_requested": false,
+  "doc_update_needed": false,
+  "memory_worthy": [],
+  "metrics": {
+    "tokens_used": 0,
+    "files_touched": 0,
+    "tests_added": 0,
+    "tests_passed": 0
+  },
+  "raw_output_ref": null,
+  "metadata": {}
+}

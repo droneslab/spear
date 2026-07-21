@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "5b1dc7e7-985c-4823-8f14-d2b452bd1511",
+  "trace_id": "5484b4bb-c837-449c-b2bb-42e9b15b1841",
+  "parent_packet_id": "a120b3b7-a157-4328-9423-4b8c99ac5bcc",
+  "created_at": "2026-07-19T13:48:56Z",
+  "from_agent": "tower",
+  "to_agent": "inspector",
+  "task_type": "review",
+  "priority": "normal",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Review repeat trajectory plotting utility",
+  "objective": "Review the new repeat trajectory plotting utility and tests for correctness, usability, and regressions. Confirm it reads <repeat-output>/trajectory/kitti/poses.txt by default, writes a PNG plot, handles malformed inputs clearly, and has adequate lightweight validation.",
+  "instructions": [
+    "Inspect the new script and tests in the working tree.",
+    "Run py_compile and the focused unittest if feasible.",
+    "Do not modify files, stage, commit, or run Unreal."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      "examples/flashlight/plot_repeat_trajectory.py",
+      "tests/test_plot_repeat_trajectory.py"
+    ],
+    "artifacts": [],
+    "references": [
+      ".control-tower/packets/inbox/builder-88e8257b-d297-4a50-a53b-888a60ff32c6-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "Severity-graded findings with file/line references if any.",
+    "Validation commands and results.",
+    "Approval or block recommendation."
+  ],
+  "definition_of_done": [
+    "Inspector returns a ResultPacket stating whether the script is ready for use."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/builder-88e8257b-d297-4a50-a53b-888a60ff32c6-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/builder-88e8257b-d297-4a50-a53b-888a60ff32c6-result.json",
+    "seed_result_agent": "builder",
+    "seed_result_status": "success"
+  }
+}

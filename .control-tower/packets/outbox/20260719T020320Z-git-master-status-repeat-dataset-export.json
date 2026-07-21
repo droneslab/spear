@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "747dad5a-d7e0-4b07-8956-a0e58c1a685e",
+  "trace_id": "8380c4e3-819d-4cc2-a8a2-b242d673e904",
+  "parent_packet_id": null,
+  "created_at": "2026-07-19T02:03:59Z",
+  "from_agent": "tower",
+  "to_agent": "git-master",
+  "task_type": "git-status-review",
+  "priority": "normal",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Status-only repo report after repeat dataset export",
+  "objective": "Inspect repository status after the repeat dataset export and Scribe curation work. Report branch/HEAD, upstream/tracking state if available, changed tracked files, untracked artifact categories, and Git risks. Do not stage, commit, push, clean, or modify files.",
+  "instructions": [
+    "Run only non-mutating Git/status inspection commands.",
+    "Call out product-code/test/docs/memory changes separately from bulky generated Control Tower run artifacts.",
+    "Confirm whether a commit was created; it should not be created in this task."
+  ],
+  "constraints": [
+    "No staging, no commit, no push, no branch changes, no cleanup."
+  ],
+  "inputs": {
+    "files": [],
+    "artifacts": [],
+    "references": []
+  },
+  "expected_outputs": [
+    "Concise ResultPacket with branch/HEAD, modified tracked files grouped by category, untracked artifact summary, and commit readiness risks."
+  ],
+  "definition_of_done": [
+    "Tower can provide the user a concise repo status without directly running Git operations."
+  ],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": false,
+  "allow_partial": false,
+  "metadata": {}
+}

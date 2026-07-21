@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "repeat_dataset_structured_smoke_20260719T013916Z",
+  "task_packet_id": "a51108b8-7d9e-4453-a078-81877f002866",
+  "trace_id": "4171db07-b18e-4016-bc53-e892475858cb",
+  "created_at": "2026-07-19T01:39:16Z",
+  "tmux_session": "repeat_dataset_structured_smoke_013916",
+  "tmux_window": "runner",
+  "command": "tools/spear-run repeat .control-tower/runs/20260718T032608Z-teach-repeat-smoke/outputs/teleop_camera_path.json --beacon --output-dir .control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs -- --dataset-config .control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/dataset_config.json --max-frames 3 --rgb-capture-source viewport",
+  "input_path": ".control-tower/runs/20260718T032608Z-teach-repeat-smoke/outputs/teleop_camera_path.json",
+  "output_dir": ".control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/outputs",
+  "log_path": ".control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/logs/repeat.log"
+}

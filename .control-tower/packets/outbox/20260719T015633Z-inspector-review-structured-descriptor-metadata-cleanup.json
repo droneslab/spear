@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "707384a5-b85f-45c8-8d9b-74dbf1d32117",
+  "trace_id": "9778058f-e24b-494e-8867-ea504adabefc",
+  "parent_packet_id": "builder-7262660c-descriptor-contract-result",
+  "created_at": "2026-07-19T01:56:33Z",
+  "from_agent": "tower",
+  "to_agent": "inspector",
+  "task_type": "review",
+  "priority": "normal",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Review structured descriptor metadata cleanup",
+  "objective": "Verify descriptor dtype/shape cleanup resolves prior warning without regressions",
+  "instructions": [
+    "Review the small descriptor metadata cleanup in examples/flashlight/render_recorded_path.py and tests/test_teach_repeat_path.py.",
+    "Confirm dtype/shape now describe saved .npy output while native_dtype/native_shape preserve source-buffer hints, and observed_dtype/observed_shape remain authoritative when present.",
+    "Use Builder's test results as context. Run focused tests if needed. Do not edit files."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      "examples/flashlight/render_recorded_path.py",
+      "tests/test_teach_repeat_path.py"
+    ],
+    "artifacts": [
+      "Repeat structured channel metadata now distinguishes saved-output dtype/shape from native_dtype/native_shape; tests cover depth_meters, world_normal, and object_ids descriptor contracts."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/builder-7262660c-2045-4025-b138-132b8d3cfd28-result.json",
+      ".control-tower/packets/inbox/inspector-d6a9afc9-c495-4473-975b-4e1b1f8959f9-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "Inspector ResultPacket with pass/fail on descriptor cleanup"
+  ],
+  "definition_of_done": [
+    "Descriptor cleanup is reviewed and any remaining consumer-contract risks are explicit"
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/builder-7262660c-2045-4025-b138-132b8d3cfd28-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/builder-7262660c-2045-4025-b138-132b8d3cfd28-result.json",
+    "seed_result_agent": "builder",
+    "seed_result_status": "success"
+  }
+}

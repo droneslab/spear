@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "88e8257b-d297-4a50-a53b-888a60ff32c6",
+  "trace_id": "5484b4bb-c837-449c-b2bb-42e9b15b1841",
+  "parent_packet_id": null,
+  "created_at": "2026-07-19T13:45:28Z",
+  "from_agent": "tower",
+  "to_agent": "builder",
+  "task_type": "implementation",
+  "priority": "normal",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Add repeat trajectory plotting utility",
+  "objective": "Create a script that plots the trajectory from a repeat output directory such as /tmp/shopping_mall_replay_beacon_x6. It should read the repeat KITTI trajectory output when present and save a plot image without requiring Unreal.",
+  "instructions": [
+    "Add a user-facing script under examples/flashlight, likely examples/flashlight/plot_repeat_trajectory.py.",
+    "The script should accept a repeat output directory positional argument. Default input should be <output-dir>/trajectory/kitti/poses.txt.",
+    "Default output should be a PNG inside the repeat output directory, e.g. <output-dir>/trajectory/trajectory_plot.png, with an override flag.",
+    "Plot the trajectory in a useful top-down view from KITTI pose translation columns, marking start and end, preserving equal aspect ratio where possible.",
+    "Include clear argparse help and useful errors when poses.txt is missing or malformed.",
+    "Keep dependencies pragmatic. Use numpy and matplotlib if available; if matplotlib is missing, fail with a clear install/import message.",
+    "Add a focused unittest or cheap validation if there is an existing test module that fits. At minimum run py_compile and a synthetic poses smoke to generate a PNG in /tmp."
+  ],
+  "constraints": [
+    "Do not stage, commit, or modify unrelated files."
+  ],
+  "inputs": {
+    "files": [
+      "examples/flashlight/render_recorded_path.py",
+      "examples/flashlight/repeat_dataset_config.json"
+    ],
+    "artifacts": [],
+    "references": []
+  },
+  "expected_outputs": [
+    "New trajectory plotting script path and usage.",
+    "Validation commands and results."
+  ],
+  "definition_of_done": [
+    "Given a repeat output directory with trajectory/kitti/poses.txt, the script writes a PNG plot and returns success."
+  ],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

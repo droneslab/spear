@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "21176d17-d09a-472b-817e-0675d7fd4bd5",
+  "trace_id": "5f0af127-666e-4c45-879d-994ad60868c8",
+  "parent_packet_id": null,
+  "created_at": "2026-07-18T21:57:23Z",
+  "from_agent": "tower",
+  "to_agent": "git-master",
+  "task_type": "git-status",
+  "priority": "normal",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Report final post-checkin git status",
+  "objective": "Report the final git status after the feature and docs commits plus Tower memory sync. Do not commit or stage anything.",
+  "instructions": [
+    "Read-only status only: inspect branch/ahead count, modified tracked files, notable untracked files/directories, and confirm the last two commit hashes/messages."
+  ],
+  "constraints": [
+    "Do not stage, commit, reset, clean, or modify files."
+  ],
+  "inputs": {
+    "files": [],
+    "artifacts": [],
+    "references": []
+  },
+  "expected_outputs": [
+    "Concise ResultPacket with final repo status."
+  ],
+  "definition_of_done": [
+    "Tower can report accurate final status after the check-in workflow."
+  ],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

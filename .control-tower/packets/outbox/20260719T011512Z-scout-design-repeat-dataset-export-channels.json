@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "7cc66153-a189-4298-b09e-b5db427983c1",
+  "trace_id": "4171db07-b18e-4016-bc53-e892475858cb",
+  "parent_packet_id": null,
+  "created_at": "2026-07-19T01:15:12Z",
+  "from_agent": "tower",
+  "to_agent": "scout",
+  "task_type": "research",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Design repeat dataset export channels",
+  "objective": "Design a scoped implementation for spear repeat dataset exports: KITTI-format trajectory poses in the output dir and optional JSON-configured structured channels resembling Hypersim outputs.",
+  "instructions": [
+    "Inspect existing repeat/record path schema, orbit/flythrough capture components, segmentation/object-id/material/PBR outputs, and docs/tests.",
+    "Determine which requested outputs can be implemented immediately using existing SPEAR capture components: depth, normals, albedo/diffuse color, object/instance IDs, semantic IDs, material IDs, roughness/metallic/specular/material AO/world position/non-diffuse/intrinsics-style outputs.",
+    "Propose a JSON config schema for repeat dataset export that is practical, extensible, and avoids breaking live-faithful beacon RGB viewport capture.",
+    "Define output layout including KITTI trajectory format and npy/png naming conventions.",
+    "Call out fields that should be marked unsupported or future if no current capture component exists."
+  ],
+  "constraints": [
+    "Do not modify files."
+  ],
+  "inputs": {
+    "files": [
+      "examples/flashlight/render_recorded_path.py",
+      "examples/flashlight/path_recording.py",
+      "examples/flashlight/run_orbit_collection.py",
+      "examples/flashlight/render_flythrough.py",
+      "tools/spear-run",
+      "tests/test_teach_repeat_path.py",
+      "tests/test_spear_launcher.py"
+    ],
+    "artifacts": [],
+    "references": []
+  },
+  "expected_outputs": [
+    "Actionable implementation plan with file/function references and test recommendations for Builder."
+  ],
+  "definition_of_done": [
+    "Builder can implement a first scoped version without guessing."
+  ],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

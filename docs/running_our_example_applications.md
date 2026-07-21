@@ -230,9 +230,43 @@ scene-capture sensor path. Override this explicitly with
 `--rgb-capture-source viewport` or `--rgb-capture-source scene-capture` after
 `--` when comparing capture paths. The replay metadata records the startup
 warmup, post-process volume inheritance, selected RGB source, viewport
-screenshot diagnostics, and JSON-safe runtime lighting readbacks. Current replay
-output is RGB-only; depth and semantic/object-ID descriptors are present in the
-path schema for future renderer wiring.
+screenshot diagnostics, and JSON-safe runtime lighting readbacks.
+
+Repeat can also write Hypersim-like structured capture scaffolding when a JSON
+dataset config is passed through to `render_recorded_path.py`. The repository
+includes a small example config:
+
+```console
+tools/spear-run repeat examples/flashlight/teleop_camera_path.json --beacon -- \
+  --dataset-config examples/flashlight/repeat_dataset_config.json
+```
+
+The config can enable `trajectory.kitti_poses`, which writes
+`trajectory/kitti/poses.txt` and `trajectory/kitti/metadata.json`, and
+`structured_channels`, which writes raw `.npy` frames under
+`frames/<channel>/` plus optional preview PNGs under `previews/<channel>/`.
+Supported structured channels are `depth_meters`, `world_normal`,
+`world_position`, `diffuse_color`/`albedo`, `roughness`, `metallic`,
+`specular_for_lighting`, `material_ao`, `unlit`, `object_ids_raw`/
+`object_ids_bgra_uint8`, decoded `object_ids`, and derived
+`non_diffuse_residual`. `semantic_ids` remains unsupported until the scene has
+an explicit semantic mapping. For saved arrays, `observed_dtype` and
+`observed_shape` in `structured_channels.json` are authoritative when present;
+`dtype`/`shape` describe the expected saved-output contract, and
+`native_dtype`/`native_shape` describe source-buffer hints.
+
+Structured channels use separate scene-capture components and do not change the
+RGB capture source. In realistic `--beacon` replay, RGB remains live-viewport
+HighResShot by default even when structured outputs are enabled. Metadata
+records the capture synchronization mode. For scene-capture RGB,
+`same_unreal_frame` is `true` because RGB and structured channels are captured
+in one scene-capture frame boundary. For viewport HighResShot RGB,
+`same_recorded_sample_pose` is `true` but `same_unreal_frame` is `false`:
+structured arrays are aligned to the same recorded pose and saved from the
+final HighResShot wait boundary, because Unreal does not expose the viewport PNG
+as a direct same-frame pixel buffer here. Dynamic scene state can advance while
+HighResShot waits for the PNG, so use scene-capture RGB when a dynamic dataset
+requires exact same-Unreal-frame RGB and structured outputs.
 
 ## Running the flashlight orbit collection workflow
 

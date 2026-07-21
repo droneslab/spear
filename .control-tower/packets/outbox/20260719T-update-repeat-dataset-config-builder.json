@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "724f1dd6-43c1-47e8-a9ad-7ff96c28b41c",
+  "trace_id": "843d6086-0659-4886-8813-6edfd412e504",
+  "parent_packet_id": null,
+  "created_at": "2026-07-19T13:26:38Z",
+  "from_agent": "tower",
+  "to_agent": "builder",
+  "task_type": "implementation",
+  "priority": "normal",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Update repeat dataset example channels",
+  "objective": "Update examples/flashlight/repeat_dataset_config.json to request depth, normals, diffuse color/albedo, roughness, specular, object IDs, and non-diffuse residual outputs with raw NPY and preview PNG outputs enabled.",
+  "instructions": [
+    "Edit only examples/flashlight/repeat_dataset_config.json unless a test/docs issue is discovered that must be fixed.",
+    "Use supported channel names from render_recorded_path.py. Treat albedo as the diffuse_color alias; avoid duplicate canonical outputs if the registry normalizes aliases to diffuse_color.",
+    "Ensure raw NPY is saved by normal structured channel output and preview PNGs are enabled."
+  ],
+  "constraints": [
+    "Do not stage, commit, or modify unrelated files."
+  ],
+  "inputs": {
+    "files": [
+      "examples/flashlight/repeat_dataset_config.json",
+      "examples/flashlight/render_recorded_path.py"
+    ],
+    "artifacts": [],
+    "references": []
+  },
+  "expected_outputs": [
+    "Updated example config JSON.",
+    "Validation commands and results, at least JSON parse and focused dataset config validation if cheap."
+  ],
+  "definition_of_done": [
+    "The example config requests the desired supported channels and validates through the repeat dataset config parser."
+  ],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

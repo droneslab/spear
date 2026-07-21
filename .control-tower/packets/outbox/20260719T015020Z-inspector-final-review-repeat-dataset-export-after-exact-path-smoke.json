@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "d6a9afc9-c495-4473-975b-4e1b1f8959f9",
+  "trace_id": "9778058f-e24b-494e-8867-ea504adabafc",
+  "parent_packet_id": "experimenter-b989a3d1-44fd-4a4d-a02a-8ce69e8b1993",
+  "created_at": "2026-07-19T01:50:20Z",
+  "from_agent": "tower",
+  "to_agent": "inspector",
+  "task_type": "review",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Final review repeat dataset export after exact-path smoke",
+  "objective": "Review repeat dataset export implementation, KITTI schema repair, and runtime smoke evidence before handoff",
+  "instructions": [
+    "Review the current code changes for repeat dataset export and the KITTI lower-case schema repair.",
+    "Inspect examples/flashlight/render_recorded_path.py, examples/flashlight/run_orbit_collection.py, tests/test_teach_repeat_path.py, and tests/test_orbit_collection_validation.py.",
+    "Use the Builder and Experimenter result packets as context, especially exact-path smoke .control-tower/runs/repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z/verification_summary.json.",
+    "Focus on regressions, correctness of output contracts, and whether the runtime smoke evidence is sufficient. Do not edit files or commit."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      "examples/flashlight/render_recorded_path.py",
+      "examples/flashlight/run_orbit_collection.py",
+      "tests/test_teach_repeat_path.py",
+      "tests/test_orbit_collection_validation.py",
+      ".control-tower/runs/repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z/dataset_config.json",
+      ".control-tower/runs/repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z/runner.sh",
+      ".control-tower/runs/repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z/verify_outputs.py",
+      ".control-tower/runs/repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z/logs/runtime.log",
+      ".control-tower/runs/repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z/logs/verification.log",
+      ".control-tower/runs/repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z/verification_summary.json",
+      ".control-tower/runs/repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z/outputs/metadata.json",
+      ".control-tower/runs/repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z/outputs/structured_channels.json",
+      ".control-tower/runs/repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z/outputs/trajectory/kitti/poses.txt",
+      ".control-tower/runs/repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z/outputs/frames/rgb/frame_0000.png",
+      ".control-tower/runs/repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z/outputs/frames/rgb/frame_0001.png",
+      ".control-tower/runs/repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z/outputs/frames/rgb/frame_0002.png"
+    ],
+    "artifacts": [
+      "Exact original-path repeat dataset smoke succeeded after KITTI schema repair: run .control-tower/runs/repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z, viewport RGB, 3 RGB frames, 3 KITTI rows, and structured depth_meters/world_normal/object_ids outputs verified."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/builder-ff059cd9-8dec-4995-a1c8-07d57dd5ce49-result.json",
+      ".control-tower/packets/inbox/inspector-3ed5638d-c0b0-4ad7-9360-636c816683fe-result.json",
+      ".control-tower/packets/inbox/builder-2680212d-773b-4bc9-95a3-13acbfbb2205-result.json",
+      ".control-tower/packets/inbox/experimenter-a51108b8-7d9e-4453-a078-81877f002866-result.json",
+      ".control-tower/packets/inbox/experimenter-ae7d3112-c0c1-4f81-8acf-aa7064150c08-result.json",
+      ".control-tower/runs/repeat_dataset_structured_smoke_exact_after_fix_20260719T014722Z/verification_summary.json"
+    ]
+  },
+  "expected_outputs": [
+    "Inspector ResultPacket with pass/fail findings and residual risks"
+  ],
+  "definition_of_done": [
+    "Review explicitly covers static implementation and exact-path runtime smoke evidence"
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/experimenter-ae7d3112-c0c1-4f81-8acf-aa7064150c08-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/experimenter-ae7d3112-c0c1-4f81-8acf-aa7064150c08-result.json",
+    "seed_result_agent": "experimenter",
+    "seed_result_status": "success"
+  }
+}

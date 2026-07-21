@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "a51108b8-7d9e-4453-a078-81877f002866",
+  "trace_id": "4171db07-b18e-4016-bc53-e892475858cb",
+  "parent_packet_id": "inspector-re-review-repeat-dataset-export-repairs-result",
+  "created_at": "2026-07-19T01:38:59Z",
+  "from_agent": "tower",
+  "to_agent": "experimenter",
+  "task_type": "validation",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Smoke test repeat dataset structured export",
+  "objective": "Run a real Unreal smoke test for repeat dataset export outputs in realistic beacon replay",
+  "instructions": [
+    "Create a run directory under .control-tower/runs named repeat_dataset_structured_smoke_<UTC timestamp>.",
+    "Inside that run directory, create dataset_config.json with schema_version 1.0.0, trajectory.kitti_poses true, structured_channels.enabled true, channels [depth_meters, world_normal, object_ids], and save_previews true.",
+    "Use the existing shopping mall path .control-tower/runs/20260718T032608Z-teach-repeat-smoke/outputs/teleop_camera_path.json, which has map_path /Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL.",
+    "Run a real repeat render for max 3 frames in realistic beacon mode using examples/flashlight/render_recorded_path.py or spear repeat as appropriate. Ensure --dataset-config points at the config file and output-dir points at the run directory output subdir. Prefer realistic beacon settings equivalent to --live-lighting-mode realistic --enable-flashlight. Do not commit.",
+    "Verify after the run: metadata.json exists and render.rgb_capture_source is viewport; frames/rgb has 3 png files; trajectory/kitti/poses.txt has 3 rows; structured_channels.json exists; frames/depth_meters, frames/world_normal, frames/object_ids each contain 3 npy files; previews for those channels contain 3 png files if previews are enabled.",
+    "Inspect array shapes/dtypes for at least one npy per channel and report them. If runtime fails due unavailable components or Unreal issues, capture logs, command, and failure cause.",
+    "Write a concise verification_summary.json in the run directory with command, exit status, output paths, counts, metadata checks, and any failures."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      "examples/flashlight/render_recorded_path.py",
+      "tools/spear-run",
+      ".control-tower/runs/20260718T032608Z-teach-repeat-smoke/outputs/teleop_camera_path.json"
+    ],
+    "artifacts": [
+      "Inspector re-review passed repeat dataset export repairs; no remaining static blockers before Experimenter runtime smoke."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/inspector-3ed5638d-c0b0-4ad7-9360-636c816683fe-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "Experimenter ResultPacket with runtime smoke outcome, verification_summary path, and whether outputs are valid."
+  ],
+  "definition_of_done": [
+    "A real Unreal repeat smoke either passes with verified RGB/structured/KITTI outputs or fails with actionable logs and cause."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/inspector-3ed5638d-c0b0-4ad7-9360-636c816683fe-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/inspector-3ed5638d-c0b0-4ad7-9360-636c816683fe-result.json",
+    "seed_result_agent": "inspector",
+    "seed_result_status": "success"
+  }
+}

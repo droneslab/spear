@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "2680212d-773b-4bc9-95a3-13acbfbb2205",
+  "trace_id": "9778058f-e24b-494e-8867-ea504adabafc",
+  "parent_packet_id": "experimenter-a51108b8-smoke-failed-runtime",
+  "created_at": "2026-07-19T01:42:48Z",
+  "from_agent": "tower",
+  "to_agent": "builder",
+  "task_type": "implementation",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Repair repeat KITTI pose export for recorded path rotations",
+  "objective": "Fix repeat dataset export so KITTI trajectory writing accepts existing recorded teleop path rotation schemas and completes metadata/manifests after runtime export",
+  "instructions": [
+    "Repair examples/flashlight/render_recorded_path.py so KITTI pose writing works with the existing recorded path at .control-tower/runs/20260718T032608Z-teach-repeat-smoke/outputs/teleop_camera_path.json.",
+    "The runtime smoke wrote RGB and structured channel frames but crashed after capture with KeyError: 'Pitch' in rotator_to_unreal_camera_from_local because samples use a different/lower-case rotation schema.",
+    "Accept Unreal-style Pitch/Yaw/Roll and existing lower-case/key variants used by record output without breaking current tests.",
+    "Ensure trajectory/kitti/poses.txt, metadata.json, and structured_channels.json are written after replay.",
+    "Add focused unit coverage for the recorded path rotation schema and any helper normalization.",
+    "Re-run the relevant unittest suite and py_compile. Do not commit."
+  ],
+  "constraints": [],
+  "inputs": {
+    "files": [
+      "examples/flashlight/render_recorded_path.py",
+      "tests/test_teach_repeat_path.py"
+    ],
+    "artifacts": [],
+    "references": [
+      ".control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/logs/repeat.log",
+      ".control-tower/runs/repeat_dataset_structured_smoke_20260719T013916Z/verification_summary.json"
+    ]
+  },
+  "expected_outputs": [
+    "Builder ResultPacket with patch summary and test results"
+  ],
+  "definition_of_done": [
+    "KITTI pose export handles the recorded path schema and relevant tests pass"
+  ],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

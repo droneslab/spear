@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "67751498-dc6e-4a22-85ce-d69f4fc3f935",
+  "trace_id": "9c00ade1-1247-4f0c-9bf1-c3b21b43fb92",
+  "parent_packet_id": "builder-c001e412-repeat-sync-result",
+  "created_at": "2026-07-19T04:03:35Z",
+  "from_agent": "tower",
+  "to_agent": "inspector",
+  "task_type": "review",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Review repeat RGB/structured synchronization fix",
+  "objective": "Review Builder's repeat dataset synchronization change for correctness, regression risk, and test coverage. Confirm scene-capture RGB plus structured outputs are captured on the same Unreal frame boundary, viewport HighResShot structured outputs are no longer captured after a later standalone frame, and metadata accurately describes the remaining viewport API limitation.",
+  "instructions": [
+    "Read the Builder result and inspect the actual diff in the working tree.",
+    "Focus on examples/flashlight/render_recorded_path.py, tests/test_teach_repeat_path.py, docs/running_our_example_applications.md, examples/flashlight/repeat_dataset_config.json, and .control-tower/docs/state/current-status.md.",
+    "Verify that structured outputs are not captured in a separate later frame after RGB finalization in repeat mode.",
+    "Check whether viewport HighResShot metadata is explicit that same_unreal_frame is false and explain whether that is acceptable or still a blocker for dynamic scenes.",
+    "Run focused unit tests and any cheap static checks needed; do not launch Unreal unless you determine it is essential and feasible."
+  ],
+  "constraints": [
+    "Do not commit, stage, or revert unrelated workspace changes."
+  ],
+  "inputs": {
+    "files": [
+      "examples/flashlight/render_recorded_path.py",
+      "tests/test_teach_repeat_path.py",
+      "docs/running_our_example_applications.md",
+      ".control-tower/docs/state/current-status.md",
+      "examples/flashlight/repeat_dataset_config.json"
+    ],
+    "artifacts": [
+      "Repeat dataset export now records explicit capture synchronization semantics: scene-capture RGB plus structured outputs are same-frame scene captures, while viewport HighResShot RGB remains live-faithful and structured arrays are aligned to the same recorded pose on the final observed HighResShot wait boundary."
+    ],
+    "references": [
+      ".control-tower/packets/inbox/builder-c001e412-95fc-4231-b63c-22d9c1ad83fe-result.json"
+    ]
+  },
+  "expected_outputs": [
+    "Severity-graded findings with file/line evidence.",
+    "Validation commands and results.",
+    "Clear approval, partial approval, or block recommendation."
+  ],
+  "definition_of_done": [
+    "Inspector has reviewed synchronization behavior and tests and returned a ResultPacket."
+  ],
+  "memory_context_refs": [
+    ".control-tower/packets/inbox/builder-c001e412-95fc-4231-b63c-22d9c1ad83fe-result.json"
+  ],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {
+    "seed_result_packet": ".control-tower/packets/inbox/builder-c001e412-95fc-4231-b63c-22d9c1ad83fe-result.json",
+    "seed_result_agent": "builder",
+    "seed_result_status": "success"
+  }
+}

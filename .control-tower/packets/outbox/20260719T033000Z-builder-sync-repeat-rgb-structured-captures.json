@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "packet_type": "task",
+  "packet_id": "c001e412-95fc-4231-b63c-22d9c1ad83fe",
+  "trace_id": "9c00ade1-1247-4f0c-9bf1-c3b21b43fb92",
+  "parent_packet_id": null,
+  "created_at": "2026-07-19T03:56:20Z",
+  "from_agent": "tower",
+  "to_agent": "builder",
+  "task_type": "implementation",
+  "priority": "high",
+  "project_id": "spear",
+  "session_id": "019f3d8f-2a2c-77f2-8dcc-a470aa31594e",
+  "title": "Synchronize repeat RGB and structured captures",
+  "objective": "Fix spear repeat dataset export so RGB frames and structured channels are captured from the same recorded pose without the current avoidable frame/pose timing skew. For realistic/beacon viewport RGB, preserve live-faithful viewport RGB behavior while making structured capture synchronization explicit, tested, and documented in metadata.",
+  "instructions": [
+    "Start from Inspector result .control-tower/packets/inbox/inspector-94937bb6-ce84-44f9-ab7d-8f49bae426b1-result.json, especially the warning that render_recorded_path.py captures viewport RGB first and structured scene-capture afterward.",
+    "Read current examples/flashlight/render_recorded_path.py and examples/flashlight/run_orbit_collection.py before editing.",
+    "Preserve realistic/beacon RGB defaulting to viewport HighResShot; do not regress live-faithful beacon replay.",
+    "Make the capture order/synchronization robust for dynamic scenes as much as the APIs allow. Prefer aligning camera/flashlight once for a sample, doing required settling/warmup before output capture, then capturing all requested outputs from that same pose in a clearly defined sequence without advancing to a later recorded pose.",
+    "If viewport HighResShot necessarily advances frames before the PNG exists, record explicit metadata describing capture synchronization semantics and align structured capture to the same final settled pose/frame boundary rather than leaving it implicit.",
+    "Add/adjust focused tests proving structured capture uses the same sample viewport description as the RGB frame and that metadata records synchronization mode/semantics.",
+    "Also fix the high docs/config blocker from the same Inspector review if it is small: either add a tracked example dataset config or change docs to show creating one before use.",
+    "Tighten .control-tower/docs/state/current-status.md wording that conflates recorded path schema descriptors with dataset-config structured channel registry if touched via a small direct implementation-adjacent docs fix."
+  ],
+  "constraints": [
+    "Do not launch Unreal, cook, render, stage, commit, push, or clean generated artifacts.",
+    "Keep edits scoped to product code, focused tests, and the small docs/config repair."
+  ],
+  "inputs": {
+    "files": [
+      "examples/flashlight/render_recorded_path.py",
+      "examples/flashlight/run_orbit_collection.py",
+      "tests/test_teach_repeat_path.py",
+      "tests/test_orbit_collection_validation.py",
+      "docs/running_our_example_applications.md",
+      ".control-tower/docs/state/current-status.md"
+    ],
+    "artifacts": [
+      ".control-tower/packets/inbox/inspector-94937bb6-ce84-44f9-ab7d-8f49bae426b1-result.json"
+    ],
+    "references": []
+  },
+  "expected_outputs": [
+    "Implemented synchronization fix or an explicit API-limited synchronization contract, focused tests, and small docs/config repair."
+  ],
+  "definition_of_done": [
+    "Unit tests and py_compile pass; Builder result explains exact synchronization semantics and any remaining runtime limitation."
+  ],
+  "memory_context_refs": [],
+  "doc_context_refs": [],
+  "time_budget": {
+    "soft_seconds": 900,
+    "hard_seconds": 3600
+  },
+  "requires_review": true,
+  "allow_partial": false,
+  "metadata": {}
+}

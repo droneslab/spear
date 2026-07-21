@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0.0",
+  "trajectory": {
+    "kitti_poses": true
+  },
+  "structured_channels": {
+    "enabled": true,
+    "channels": [
+      "depth_meters",
+      "world_normal",
+      "diffuse_color",
+      "roughness",
+      "specular_for_lighting",
+      "object_ids"
+    ],
+    "derived_channels": [
+      "non_diffuse_residual"
+    ],
+    "save_previews": true
+  }
+}
