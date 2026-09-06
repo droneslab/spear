@@ -4,7 +4,10 @@ allowed_paths:
   - src/
   - tests/
   - examples/
+  - editor/
   - docs/
+  - python/
+  - cpp/unreal_plugins/
   - .control-tower/
 prohibited_actions:
   - force push
