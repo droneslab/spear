@@ -70,6 +70,13 @@ disjoint 128-sample averages pass relative MAE (0.000897), absolute MAE and chan
 fraction, but still fail p99 (0.002847 versus 0.002). Therefore this mode is not
 promoted to a production default. Evidence and command are in that run's `result.md`.
 
+The 768-frame follow-up passes all gates for three disjoint 256-sample dark-state
+means (relative MAE 0.000498, p99 0.001474), with hashes and fixed-state joins
+verified. This is not yet a full sweep. The real-handler qualification is running
+under `/mnt/share/local/eph/infinigen-worlds/_spear_capture_validation/sewer-interactive-256-20260906`.
+Retention of every native intermediate can approach 800 GB per pose at this
+sampling level; normal-use retention policy has been raised with the user.
+
 For real-engine qualification without pretending that a controller was used,
 the static renderer supports `--stage preflight --diagnostic-location corridor
 --diagnostic-interactive-sweep --static-samples N --temporal-ao-quality` with

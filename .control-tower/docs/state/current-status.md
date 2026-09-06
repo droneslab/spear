@@ -29,7 +29,17 @@ numerical thresholds remain unchanged. 468 regression tests passed; 28 stereo
 tests passed after the final join check. The 384-frame native diagnostic at
 `.control-tower/runs/sewer-native-384-20260906` exited 0 with all runtime states
 verified. Three disjoint 128-sample means pass average-change gates but fail p99
-(0.002847 versus 0.002). It is not accepted static data; no Unreal job remains.
+(0.002847 versus 0.002). It is not accepted static data.
+
+Latest: the 768-frame diagnostic passes all unchanged gates using three disjoint
+256-sample means (relative MAE 0.000498; p99 0.001474). All runtime state and
+pixel hashes verified; this is only the initial dark state. `079a1fca` adds scoped
+settings/restore and real handler qualification; 474 tests pass. `0e068b82`
+tests restoration from the normal 1700 cd live light. Full handler qualification
+is now running at `/mnt/share/local/eph/infinigen-worlds/_spear_capture_validation/sewer-interactive-256-20260906`
+(sibling `.console.log`), retaining native inputs on local storage. It is not
+complete. No physical-controller test yet. Storage-retention and harness-history
+choices are pending from the user.
 
 The user owes controlled white-wall beacon captures for hardware calibration.
 That debt does not block software fixes. NAS remains strictly read-only.
