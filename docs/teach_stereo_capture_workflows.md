@@ -248,6 +248,14 @@ This existing route is authored movie-path data, not a fresh physical-controller
 teach recording. Console output is in the sibling `.console.log`; inspect the
 current manifest and final audit rather than inferring completion from launch.
 
+The 96-frame block analysis completed successfully as a diagnostic only.
+`block_analysis.json` records maximum relative MAE / p99 ratio for block sizes:
+1: 0.7906% / 1.3736%; 2: 0.6265% / 1.2091%; 4: 0.5094% / 1.0669%;
+8: 0.3994% / 0.8535%; 16: 0.3159% / 0.7102%; 32: 0.2341% / 0.4972%.
+No block size passed all unchanged numerical gates. In particular, the
+32-sample mean-relative check passed but its p99 and changed-fraction checks
+did not. Do not promote averaging to a production fix from these results.
+
 1. Integrate a reusable calibrated stereo capture session with live controller
    capture and recorded-path replay; preserve RAW parent and readback evidence.
 2. Resolve the dark-state rendering acceptance issue; do not bypass the v2 gates.
