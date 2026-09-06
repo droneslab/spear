@@ -58,6 +58,12 @@ hundreds of GB per pose; it remains opt-in until real-renderer qualification.
 The earlier 32-sample diagnostic failed the p99 stability gate. A successful
 pixel-derivation test does not establish lighting convergence or hardware accuracy.
 
+The subsequent `.control-tower/runs/sewer-native-384-20260906` diagnostic completed
+384 native stereo frames with fixed-state/clock/transaction verification. Three
+disjoint 128-sample averages pass relative MAE (0.000897), absolute MAE and changed
+fraction, but still fail p99 (0.002847 versus 0.002). Therefore this mode is not
+promoted to a production default. Evidence and command are in that run's `result.md`.
+
 ## ROS2 export contract implemented so far
 
 `examples/flashlight/stereo_sequence_io.py` writes MCAP ROS2 bags, using

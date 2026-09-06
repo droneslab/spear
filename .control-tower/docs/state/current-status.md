@@ -22,6 +22,15 @@ Owned processes exited; retained failure arrays are not accepted capture data.
 Four-probe interpolation and 32-frame averaging also failed at least one gate.
 A no-fog diagnostic did not remove all variation; production fog remains on.
 
+`0895546f` adds opt-in `--static-samples` for button-triggered sweeps. Every native
+input is retained, averaged parents are explicitly derived, and independent
+audits reject changed state, overlapping blocks and altered pixels. Defaults and
+numerical thresholds remain unchanged. 468 regression tests passed; 28 stereo
+tests passed after the final join check. The 384-frame native diagnostic at
+`.control-tower/runs/sewer-native-384-20260906` exited 0 with all runtime states
+verified. Three disjoint 128-sample means pass average-change gates but fail p99
+(0.002847 versus 0.002). It is not accepted static data; no Unreal job remains.
+
 The user owes controlled white-wall beacon captures for hardware calibration.
 That debt does not block software fixes. NAS remains strictly read-only.
 Authoritative workflow notes: `docs/teach_stereo_capture_workflows.md`.
