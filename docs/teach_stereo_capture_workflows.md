@@ -198,6 +198,11 @@ applying AO before the temporal filter, with possible moving-object streaking.
 The preset retains short-range AO, lighting energy, unfixed jitter and the
 earlier 8-pixel offline probe spacing. It is not enabled for sequence rendering.
 Await runtime evidence before promoting this option to the static workflow.
+Result: the temporal-AO probe also exited 1 at initial 0% after 120 captures,
+with roughly 0.5–0.7% relative MAE. The slight improvement does not pass the
+unchanged gates. Neither diagnostic preset is a production fix. Engine source
+also exposes stochastic (one-probe) versus bilinear (four-probe) interpolation;
+that remains a candidate to investigate, not a demonstrated solution.
 
 Capture-workflow check-in checkpoint: the full suite passed 461 tests in
 77.024 seconds; all 47 launcher tests then passed after adding direct and

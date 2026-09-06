@@ -1,6 +1,70 @@
 # Current Status
 
+## Current goal checkpoint: check-ins and stereo workflows (2026-09-06)
+
+The user authorized direct implementation and organized check-ins, not a push.
+Current commits: `95ae579e` source capture backend; `767b39ad` Poly Haven;
+`9bd5ab3a` prior helper cleanup; `277055c4` CLID/stereo workflows;
+`b1c783dc` existing lightweight Tower configuration. Harness memory/log curation
+and full runtime qualification remain unfinished.
+
+`spear sequence teach/render` and `spear sweep` are implemented. A three-pose
+real-RHI stereo/MCAP/video smoke passed; no full-length or physical-controller
+acceptance is claimed. Latest full checkpoint: 461 tests, followed by 47 launcher
+tests. Static dark-state convergence failed both default and denser sampling.
+The AO-before-temporal-filter diagnostic at
+`.control-tower/runs/sewer-quality-v2-temporal-ao-probe-20260906` also failed
+initial 0% convergence after 120 captures (about 0.5–0.7% relative MAE).
+Owned processes exited; retained failure arrays are not accepted capture data.
+
+The user owes controlled white-wall beacon captures for hardware calibration.
+That debt does not block software fixes. NAS remains strictly read-only.
+Authoritative workflow notes: `docs/teach_stereo_capture_workflows.md`.
+
+## Historical v1 sewer static data delivery — acceptance superseded (2026-09-06)
+
+Later review invalidated the original static-quality acceptance: dark references
+disagreed and convergence coverage was incomplete. The 550 RAW files remain
+legacy exploratory data, not v2-accepted captures. The original report below is
+retained as historical context only; it does not override this correction.
+
+The accepted target spec is five diverse authored views at 1920x1200 stereo
+using the measured rig: 11 light levels from 0 through 100, with 3400 cd at
+level 100 derived from 3400 lux at 1 m; 60° full cone; ambient scale 0.1;
+fixed 12 dB at 1/2/4/8/16 ms; 275 stereo pairs / 550 RAW images, plus the
+untouched original overscanned FP16 RGBA parents. The intended representation
+is ideal, noise-free, uncalibrated synthetic DN with scale 4096 at 4 ms,
+parallel left eye, root-left authored pose, and the light at the eye midpoint.
+NAS was read-only and commits were not authorized at the original delivery.
+The prior mono 900-frame delivery remains untouched.
+
+The source-editor plugin and capture pipeline were repaired, built, and verified
+against real Vulkan/RHI output. Bound chart preflight `chart-preflight-direct19`
+passed calibrated projection/transform, asymmetric stereo chart, fixed-light
+stability, and Lumen on-to-off residual gates. The accepted dataset is
+`.control-tower/runs/sewer-stereo-scenes-20260906/full-direct02`: status
+`complete`, 110 FP16 eye parents, 275 stereo pairs, and 550 uint16 RGGB images.
+An independent read-only re-audit checked hashes, parent recomputation,
+geometry/projection, stereo synchronization, intensity, exposure ratios,
+clipping, freeze, and residual lighting and returned `verdict: pass`. The full
+433-test suite passes. Failed/obsolete attempts remain clearly marked and are
+not accepted evidence. NAS inputs were read-only and no commit was created.
+
+The interactive browser is served from tmux session `sewer-stereo-http` at
+`http://100.90.92.76:8768/` while that host/session remains alive. For future
+generated-dataset inspection, bind a Python HTTP server to `0.0.0.0` (or the
+current `tailscale0` address), verify localhost HTTP 200, and report the current
+100.x Tailscale URL rather than assuming a permanent address.
+
+## Beacon realism: original video and Lumen RAW companion delivered (2026-09-06)
+
+User explicitly authorized the separate Lumen scene-linear mode and exact delivered movie trajectory in RAW. Completed900/900 poses,1920x1280 mono, nominal30fps/30seconds, camera63HFOV/beacon60fullcone. Float16RGBA originals and fixedgain4096 RGGB16 are saved under `.control-tower/runs/beacon-realism-20260906/lumen_movie01`. All900 pass independent hash/mosaic/runtime/pose audit. Original movie runtime positions match exactly; maximum angular component delta0.000848deg. Strict no-history CLID is unchanged and rejects the new mode. NAS stayed read-only; no commits or source asset saves.
+
+Comparison and downloads: `http://100.90.92.76:8767/raw-comparison.html` (same running Tailscale HTTP server). Both new MP4s full-decode900frames; Bayer-only ZIP2.73GB CRC/hash verified, Float16 parents separately linked. VLM checked11 distributed/adjacent frames and decoded comparison600. Display differences are explicit: original auto-exposure versus fixed +4EV/filmic/sRGB developed RAW; no imageAA causes rougher fine edges. RAW is renderer-derived, not native/calibrated sensor data. Packaged asymmetric-chart orientation is still unverified. Full419 tests pass. Detailed evidence: [beacon realism memory](../../memory/beacon-realism-20260906.md). No simulation or encoding job remains; HTTP server stays available.
+
 ## Operating Baseline
+
+September6 continuation: opt-in strict-RAW main-view texture warmup remains available. The subsequent user-approved Lumen RAW companion is delivered above; the prior decision blocker is resolved. Stereo workflows are implemented but remain under qualification as described in the current checkpoint.
 
 - Control Tower bootstrap is initialized.
 - Graph-backed memory is enabled through `.control-tower/state/decision-graph/`.
@@ -10,6 +74,12 @@
 - Inspector is not a default route; use only for requested review/QA or high-risk changes.
 - Scout is reserved for research during deep technical discussions.
 - Commit policy recorded 2026-06-25: do not create commits, check-ins, or route Git-master to commit unless the user explicitly asks for a commit/check-in. Git-master can still inspect repository status, review diffs, and report Git risks when requested; creating a commit requires explicit user authorization.
+
+## Remote CLID Dashboard Inspection
+
+- When the user requests remote inspection of generated CLID user-test dashboards, serve them over the current `tailscale0` 100.x IPv4 rather than assuming a permanent address. The reusable copy-paste procedure is in [`docs/CLID_USER_TEST_GUIDE.md`](../../../docs/CLID_USER_TEST_GUIDE.md).
+- Verified on 2026-09-04: dashboard root `/mnt/share/local/eph/infinigen-worlds/_spear_ue_builds/user-test-dashboards/20260904T175659Z-raw-capture-dashboards` was served at `http://100.90.92.76:8765/` by Python `http.server` in tmux session `spear-clid-dashboards-20260904T185928Z/server`; both dashboard pages and representative PGM/PPM assets returned HTTP 200.
+- Remote access requires an inspecting peer authorized on the same Tailscale tailnet. Availability lasts only while the host and tmux/session process remain alive; attach/restart commands and run evidence are documented in the guide and `.control-tower/runs/serve-clid-dashboards-20260904T185928Z/`.
 
 ## Post-Purge Source State
 
@@ -21,7 +91,7 @@
 
 ## Public Environment Ledger
 
-- `docs/environment_ledger.json` lists 7 public non-licensed environments plus 3 local licensed Fab aliases:
+- `docs/environment_ledger.json` lists 8 public non-licensed environments plus 5 local licensed Fab aliases:
 - `apartment_0000`
 - `infinigen_indoors_0000`
 - `cafeteria_500sqft_v2`
@@ -29,10 +99,9 @@
 - `infinigen_1dcacf23`
 - `infinigen_189cc130`
 - `infinigen_189cc130_realistic`
-- `shopping_mall_scene` is local-only licensed Fab content, not a public/shareable environment.
-- `public_parking` is local-only licensed Fab content under ignored `Content/Fab/Public_Parking_3D_Model`, not a public/shareable environment.
-- `industrial_studio` is local-only licensed Fab content under ignored `Content/Fab/Modern_Industrial_Studio_Interior_3D_Model`, not a public/shareable environment.
-- `docs/world_ledger.md` now uses concise `--default` / `--beacon` commands, includes the 2026-07-18 active local Fab package snapshot, and omits `CollegeCafeteria` / `JapaneseOffice` public rows.
+- `infinigen_189cc130_polyhaven_v1` is listed for launcher convenience and included in the active local package for user runtime retry; package coverage and launcher dry-run passed, but do not treat it as runtime-validated or screenshot visually validated.
+- `shopping_mall_scene`, `public_parking`, `industrial_studio`, `sewer`, and `museum` are local-only licensed Fab content, not public/shareable environments.
+- `docs/world_ledger.md` now uses concise `--default` / `--beacon` commands, includes the active local package snapshot, and omits `CollegeCafeteria` / `JapaneseOffice` public rows.
 
 ## Local Fab Shopping Mall
 
@@ -47,7 +116,7 @@
 - Inspector accepted the later 2026-07-18 `shopping_mall_scene` 300-frame `repeat --beacon` render-history validation: frame `0271` comparison/stats support no globally over-bright replay, metadata preserved JSON-safe startup-warmup/post-process/runtime-lighting fields, while localized emissive saturation and sequence-wide perceptual coverage remain caveats.
 - The `/tmp/shopping_mall_replay_beacon_x2` repeat output was bad because `repeat --beacon` still captured RGB through the off-screen scene-capture path, which did not match the live viewport under realistic/beacon lighting.
 - Final Inspector approval on 2026-07-18 accepts the cleaned fix output at `/tmp/shopping_mall_replay_beacon_x2_viewport_clean`: command exit `0`, RGB capture source `viewport`, HighResShot capture, FOV applied (`63.0` requested), 433 canonical PNGs covering `frame_0000.png` through `frame_0432.png`, zero suffixed HighResShot duplicates, zero hidden temp PNGs, and non-empty `rgb.mp4` present.
-- The later 2026-07-18 active full-ledger local package includes `shopping_mall_scene`; all generated paks, inventories, and screenshots from local Fab runs remain local-only licensed Fab evidence and must not be treated as clean public package evidence.
+- The then-active 2026-07-18 full-ledger local package included `shopping_mall_scene`; all generated paks, inventories, and screenshots from local Fab runs remain local-only licensed Fab evidence and must not be treated as clean public package evidence.
 
 ## Local Fab Public Parking And Industrial Studio
 
@@ -59,9 +128,19 @@
 - Launcher-style live readiness passed for both aliases, but visual quality, navigation, collision, and image-capture validation remain pending.
 - `public_parking` still has an unresolved collision caveat: Experimenter reported `simple_collision_count=0` for `parking_new` despite component collision being enabled.
 
+## Local Vendor Detective Office And Home Interior
+
+- `detective_office` resolves to `/Game/Detective_Office/Maps/NewMap`; `home_interior` resolves to `/Game/Home_Interior/Maps/Home_Interior`.
+- Both aliases use direct `--map-path` launcher arguments, are visible by default, and are currently `editor-load-validated-needs-runtime-validation` after read-only Unreal commandlet loads on 2026-08-08.
+- Detective Office loaded with 1,172 actors and one `NetworkPlayerStart`; Home Interior loaded with 280 actors and zero PlayerStarts. Neither map has a map-specific GameMode override.
+- Cook/package, packaged startup, runtime startup, user visual, collision, navigation, and simulation validation remain open for both. Home Interior specifically requires runtime fallback-spawn validation.
+- The vendor payload roots are ignored/untracked; `Home_Interior.tmp0` remains present and untouched.
+
 ## Launcher State
 
 - `tools/spear-run` supports `spear live ENV --default` for normal no-flashlight launch and `spear live ENV --beacon` for realistic flashlight launch.
+- As of 2026-08-09, `spear live` and `spear record` also accept mutually exclusive `--editor` / `--game` backend flags. `--editor` validates the configured Linux UnrealEditor executable and `SpearSim.uproject`, then launches the runner with editor game mode; packaged game mode remains the default.
+- Builder dry-run evidence verified editor command construction, record support, backend conflict/missing-path validation, and unchanged camera passthrough. This is launcher/source evidence only; no Unreal process was launched and no editor runtime or visual QA claim follows.
 - `--setting` remains deprecated compatibility. Prefer `--default` and `--beacon` in current guidance.
 - Scout dry-run validation passed for `cafeteria_500sqft_v2 --default` and `cafeteria_500sqft_v2 --beacon`.
 
@@ -82,18 +161,84 @@
 
 ## Package State
 
-- `docs/environment_ledger.json` active package is now `full_ledger_local_fab_public_parking_industrial_studio_linux_2026-07-18`.
-- Archive and staged Linux paks match sha256 `19bfd7e93c83032890888ec7fbfa9cd51a72cb1114feee78bf4f12f885c2e89b`, size `4740691081` bytes, `entry_count` `17471`, and target count `10`.
-- The active package includes all 10 scoped ledger aliases, including local licensed Fab `shopping_mall_scene`, `public_parking`, and `industrial_studio`.
-- Inspector approved the package_artifact normalization cleanup: every active-package environment with nested `package_artifact` now matches `active_package` for package_version, sha256, size_bytes, and entry_count.
-- Do not share `Standalone-Development/Linux` or staged/archive paks as clean public evidence until a public non-licensed recook is restored after the local Fab work.
+- `docs/environment_ledger.json` active package is `infinigen_helper_repair_20260808T041354Z`, verified at `2026-08-08T04:28:10Z`; the ledger reports 20,916 pak entries and 13 requested target maps, not an exact total map count.
+- Archive and staged Linux paks match SHA-256 `35e3ece909396b4c6233e17757521bacc4f3ef80fb44ae3e3dc2cd28a49caad0` and size `8327644106` bytes; both contain the explicitly requested Sewerage and Museum map payloads.
+- `tools/spear-run live sewer --default` and `tools/spear-run live museum --default` each completed packaged startup, world selection, RPC/client initialization, player/debug-camera creation, one-frame warmup, and camera FOV reporting before intentional SIGINT cleanup.
+- The user visually inspected Sewer and Museum on 2026-08-08 and confirmed both environments look good. This records bounded user visual QA alongside packaged startup readiness; it is not formal image-metric validation.
+- Movement, collision, and navigation remain explicitly unverified for both environments; do not claim scale or player-start certification.
+- Sewer emitted 746 repeated nonfatal Nanite/translucent-material warnings; retain these as nonfatal technical debt and a visual-fidelity risk despite the user's visual approval.
+- The package is local-only evidence because it includes licensed content; do not share it as a clean public package.
+
+## Sewer And Museum Integration
+
+- `sewer` is `/Game/ASewerage/Maps/Sewerage`; `museum` is `/Game/Museum/Maps/Demo`.
+- Infinigen was involved only because 31 malformed helper assets blocked the project-wide cook; Sewer and Museum do not depend on Infinigen.
+- The authorized repair removed 52 empty helper actors from four maps and deleted the 31 malformed helper assets after backup. Five canonical Infinigen maps still load.
+- Final recovery proof passed guard `28/28` and isolated restore `35/35`; protected state was unchanged, and Inspector gave final approval.
+- Current QA status: packaged startup plus user visual approval on 2026-08-08; movement, collision, and navigation validation remain open.
+
+## Validated Sewer mono RAW milestone (2026-09-05)
+
+- Inspector independently approved the authoritative production output at `/mnt/share/local/eph/infinigen-worlds/_spear_ue_builds/sewer-595-final-20260905T010121Z/output_retry` for production RAW runtime integrity.
+- The output contains exactly 595 contiguous mono frames and 595 matching sidecars. The contract is 1920x1280 RGGB16LE, fixed exposure, HFOV 63, square-pixel aspect 1.5, `k=1`/reference and runtime intensity 1500, inner/outer readbacks 26/30, and synchronized transaction evidence on every frame.
+- Strict validation and Inspector approval passed. All 1,192 `output-hashes.sha256` entries verified. Metadata SHA-256: `5a098207de9866815cbb48a6ab513b411934bdc9b48fdeb847217b4f6f0fe5aa`; immutable trajectory/path SHA-256: `73cfd332bf1cc89d3401e9477b5ea6ff03ad2e6331428416a2dfdf589b895521`; manifest SHA-256: `6dea8db5d4c862315eaaadd8b00fab628d41746ad5ed36785209c91ca4c2edc5`.
+- Nominal 10 Hz is timestamp cadence, not measured wall-clock throughput. Stereo is explicitly future work: implement and separately validate the existing `camera_rigs[]` and per-eye synchronized-transaction seam.
+- The accepted capture log contains 1,712 Nanite/translucent `M_CrackDecalMaster` warnings. Track these as a visual-fidelity follow-up; they do not imply RAW integrity failure. Report: http://100.90.92.76:8766/ . The 113through root lacks a standalone still, so the report references manifest/MCAP rather than a direct image comparison.
 
 ## External World Store
 
 - Transcript `019f6dfd` records external world storage at `~/Dataspace/infinigen-worlds/infinigen-worlds -> /mnt/share/local/eph/infinigen-worlds`, with 5038 files, resolving local world symlinks, shareable `Content/SPEAR/Scenes`, and private licensed dirs stored outside tracked Git.
 - Scout did not independently inspect the external path. Treat the world-store layout as transcript-confirmed until Tower/Experimenter directly revalidates it.
 
+## Poly Haven Infinigen 189cc130 Lookdev
+
+- Builder, Experimenter, and Inspector completed the Poly Haven material lookdev pipeline for `/Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_polyhaven_v1` on 2026-07-22.
+- The source map `/Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic` was protected and not saved or modified. Evidence from `.control-tower/runs/polyhaven_infinigen_189cc130_reapply_20260722T193647Z`: `save_results.source_map=false`, `map_state.source_was_saved=false`, and unchanged source `.umap` size/mtime before and after.
+- Material validation passed at the editor asset/material-slot level: dry-run, apply, assignment summary, and persisted target material probe all exited `0`.
+- Apply/probe evidence records 26 texture entries, 7 material instances, and 143 persisted target-map Poly Haven slots: walls=72, wood_furniture=52, ceilings=7, fabric=6, dark_electronics_metal_glass=3, lamp_shade=2, floors=1.
+- The earlier `lamp_shade` overmatch was fixed and validated; only two DeskLamp/Lampshade slots remain assigned.
+- Screenshot visual validation remains blocked, not passed. Full offscreen editor loaded the target map, but `QUIT_EDITOR` occurred before deferred `HighResShot` produced a screenshot or `visual_smoke_report.json`.
+- Inspector approved 2026-07-24 package coverage for `infinigen_189cc130_polyhaven_v1` user runtime retry: archive/staged paks match and contain .umap/.uexp entries for all 10 prior active aliases plus the Poly Haven alias, and launcher dry-run resolves the alias to `/Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_polyhaven_v1`.
+- Do not claim live runtime screenshot QA or visual QA for `infinigen_189cc130_polyhaven_v1` until a separate runtime/screenshot visual validation run succeeds.
+
 ## Validation Snapshot
+
+## CLID acceptance update (2026-09-04)
+
+- The isolated UE 5.5.4 source build and SpearSimEditor compilation completed successfully. Source-built real-Vulkan acceptance is complete for attempt4 (one frame), the 100-frame repeated-pose static soak, and the 40-frame changing-pose run.
+- The 40-frame run passed 40/40 frames, 1,440 verified getter records, synchronized consecutive identities, unique observed poses and raw payloads, and 123/123 artifact hashes. The 100-frame soak passed 3,600 verified getter records and 303/303 artifact hashes.
+- The runs declare 10 Hz timestamps/video cadence; they do not measure wall-clock 10 Hz. Moving-run end-to-end throughput was 1.536890478 frames/second including startup, encoding, and shutdown, with no per-frame wall-clock capture timestamps.
+- Standalone dashboards and exact user commands are documented in [`docs/CLID_USER_TEST_GUIDE.md`](../../../docs/CLID_USER_TEST_GUIDE.md). Dashboard evidence is inspection-only; it is not a CLID data or image-quality certification.
+- Remaining packaged blocker: corrupt licensed CyberMarket `T_CokeBattery_N`; no fresh package exists. User must redownload/reinstall Cyberpunk Market/AzovStal through Fab/Epic, or provide a clean `T_CokeBattery_N.uasset` / provenance-matching `T_CokeBattery_N.png` with MD5 `a2f4c0da2b65e04f2dd26a2735c228f4`.
+- Packaged asymmetric orientation/CFA remains blocked by that asset. Auxiliary structured production collection acceptance remains a separate unproven gate. The recurring 2,293,760-byte Vulkan ImageRT warning is teardown-only and unchanged across one, 40, and 100 frames; it does not establish long-duration memory stability without in-run GPU-memory telemetry.
+
+## UE source-editor raw acceptance (attempt4, 2026-09-04)
+
+- Inspector independently approved attempt4 for source-editor, real-Vulkan raw runtime acceptance. The authoritative run is `.control-tower/runs/20260904T165815Z-shared-transaction-attempt4/`; its attempt-specific engine/RHI/shutdown evidence is `logs/raw-capture.log` (with `logs/raw-sockets-processes.log` and zero exit files), not the archived `logs/SpearSim-engine.log`.
+- Both completed capture components share `engine_frame_identity=463` and `capture_transaction_identity=3`; each has valid component-local `capture_serial=3`. The source build exited 0, raw harness exited 0, and no Unreal or harness process remained after orderly shutdown (`final_status=zombie`, TCP 30000 clear).
+- The 2,276,832-byte payload is `/mnt/share/local/eph/infinigen-worlds/_spear_ue_builds/20260904T165815Z-shared-transaction-attempt4/raw-capture-attempt4/frames/raw_bayer/frame_0000.bayer16le`, SHA-256 `f24e94cb64827ffe3e47bb47e90feda90ac2cc4dae29701d35d1780be8c3a7fe`; its sidecar is the adjacent `.json` (14,948 bytes, SHA-256 `7e740662227d1d3796bdd7f7d58d99c6d179db37eb1c190f693c7f432fbcf46d`) and `metadata.json` is 35,224 bytes (SHA-256 `4715ef3d685e9e8a17c86fdde7ff0a92ac655e7fb249a357fccf1b93762151d0`). Policy is synthetic Bayer RGGB, top-left R, little-endian, top-to-bottom, with no gamma/tone mapping/white balance/normalization.
+- All 36 CLID runtime getters were verified on both components: `GetRuntimeAlwaysPersistRenderingState`, `GetRuntimeBufferingModeDeclaration`, `GetRuntimeCameraCutAppliedToCompletedCapture`, `GetRuntimeCaptureEveryFrame`, `GetRuntimeCaptureExposureScale`, `GetRuntimeCaptureOnMovement`, `GetRuntimeCapturePreExposure`, `GetRuntimeCaptureSerial`, `GetRuntimeCaptureSourceDeclaration`, `GetRuntimeCaptureTransactionIdentity`, `GetRuntimeChannelDataTypeDeclaration`, `GetRuntimeCLIDRawConfigurationValid`, `GetRuntimeEngineFrameIdentity`, `GetRuntimeRenderTargetForceLinearGamma`, `GetRuntimeFOVAngle`, `GetRuntimeHeight`, `GetRuntimeManualExposureConfigured`, `GetRuntimeReadbackBufferHeight`, `GetRuntimeNumChannelsPerPixel`, `GetRuntimeReadbackOrientationDeclaration`, `GetRuntimeOverrideTextureRenderTargetForceLinearGamma`, `GetRuntimeOverrideTextureRenderTargetFormat`, `GetRuntimeOverrideTextureRenderTargetGamma`, `GetRuntimeOverrideTextureRenderTargetSRGB`, `GetRuntimePixelFormatDeclaration`, `GetRuntimePostProcessBlendWeight`, `GetRuntimePostProcessConfigurationIntentValid`, `GetRuntimePreExposureDisabled`, `GetRuntimeReadPixelData`, `GetRuntimeRenderTargetFormatDeclaration`, `GetRuntimeReadbackRowPitchBytes`, `GetRuntimeRenderTargetSRGB`, `GetRuntimeRenderTargetGamma`, `GetRuntimeTemporalStateDisabled`, `GetRuntimeUseSceneViewExtension`, and `GetRuntimeWidth`.
+- Strict joins pass: `capture_pre_exposure=1` and `capture_exposure_scale=1` (`1 == 1/1`), and `height=888 == mapped_buffer_height=888`. Runtime declarations include `SCS_SceneColorHDR`, `RTF_RGBA16f`, `PF_FloatRGBA`, camera cut applied, temporal state disabled, and `always_persist_rendering_state=false`. The renderer module build artifact `libUnrealEditor-SpUnrealTypes.so` is SHA-256 `44bba1d47401ce67104503c0f81ac69e54433c058938be6103423dd600b371b3`.
+- This is source-editor real-RHI acceptance only for the one-frame attempt4 gate; moving-pose and static-soak gates are recorded above. It does not close packaged-runtime acceptance, empirical asymmetric-chart orientation/CFA, or auxiliary structured-channel production acceptance. The orientation getter is verified only as the declaration `unverified_requires_packaged_asymmetric_chart`; RGGB/top-left-R remains policy pending the packaged asymmetric chart.
+- Evidence-integrity warning: archived `logs/SpearSim-engine.log` is stale from `20260904T161212Z-bp-camera-regen-raw` and must not be cited for attempt4. `logs/raw-capture.log` is authoritative for live Vulkan/RHI identity (NVIDIA RTX PRO 4000 Blackwell, API 1.4.312, NVIDIA driver) and shutdown. A single Vulkan ImageRT teardown warning was nonfatal; repeated-capture soak remains untested.
+
+## CLID Runtime Repair And Package Blocker (2026-08-09)
+
+### Collection orchestration completion
+
+- The strict CLID collection orchestration slice is complete and Inspector-approved. `tools/spear-run collect --dry-run` supports at least two environments and exactly four canonical ambient/source conditions per environment, with deterministic command reconstruction, portable path/schema parity, atomic condition-level manifests, checksum/tamper-resistant resume, and external attempt-authority provenance.
+- Exact Experimenter evidence is retained in `.control-tower/runs/clid_two_environment_smoke_20260809T082018Z/`: 8/8 planned commands and all dry-run assertions passed; source-off uses `k=0.0`, source-on uses `k=0.5`; no Unreal or replay process launched.
+- Inspector follow-up validation: 293 tests completed, 292 passed, 1 optional skip. This is a source/schema/launcher dry-run gate, not a runtime collection or CLID data acceptance result. The preferred non-CyberMarket preview environment is bundled `apartment_0000`.
+- Non-mutating `record` and `repeat` dry-runs validated command construction without launching Unreal. Any interactive trajectory or replay run must be labeled preview-only unless a valid path and runtime evidence are produced.
+- The current camera contract is 1282x888 with approximately 45.999272-degree effective VFOV and 0.05-degree tolerance. The retained two-environment smoke artifact uses obsolete 1280x887 geometry and must not be reused as current interface evidence.
+- `--production-raw` safely exits 2 before output creation because no verified scene-linear BayerRG16/no-demosaic backend exists. Current format truth remains `preview_only_final_tone_png`; PNG previews are not paper-compliant CLID input.
+
+- Builder implemented the CLID runtime lifecycle, typed readback, FOV/viewport, planar isolation, and bounded teardown repairs. Inspector approved the runtime handoff; fresh validation reported 245 tests with 1 skipped. This is source/UHT/compiled-target evidence only; packaged runtime validation is not complete.
+- A fresh UHT pass and packaged-target compilation exposed the new `GetSpotLightOuterConeAngle`, `GetSpotLightIntensity`, and `GetRuntimeCLIDIsolationShowFlagsConfigured` UFunctions. The clean cook then failed before staging/package creation on `/Game/CyberMarket/Textures/T_CokeBattery_N`.
+- The CyberMarket blocker is corrupt embedded source mip data: payload/in-buffer size `0` for an expected `67,108,864` bytes, producing `TryDecompressData` and `LockMipReadOnly` errors. No fresh package exists; do not reuse a stale package for acceptance.
+- Bounded local recovery was exhausted safely. `ResavePackages` could not recover the asset and temporarily emitted a 7,935-byte invalid package; the original 19,849,270-byte asset was restored byte-for-byte (SHA-256 `342a1421680dbad23e2b660bb10f3142e974e68ecb07bb3555499cb3298f8645`, `cmp` exit 0). No local Fab/Epic VaultCache or authoritative source duplicate was found.
+- Package provenance identifies `AzovStal/Source/CokeBattery/Textures/T_CokeBattery_N.png`, recorded MD5 `a2f4c0da2b65e04f2dd26a2735c228f4`. Current blocker/next action: interactively redownload Cyberpunk Market/AzovStal from Fab/Epic (or add it to a temporary UE 5.5-compatible project), then verify provenance and replace only this asset before a bounded cook retry.
+- Existing rendered PNG evidence is not paper-compliant CLID data. Keep it distinct from future acceptance of scene-linear BayerRG16/no-demosaic input and do not infer the latter from PNG renders.
 
 - Teach-repeat non-runtime Inspector review passed. Static/lightweight validation covered launcher command construction, path schema behavior, parser behavior, RGB/MP4 render flow by inspection, Python compilation, and unittests.
 - The follow-up finite-float cleanup for `render_recorded_path.py --fps` and `--fov-degrees` was accepted by Inspector; focused parser probes and `python -m unittest tests.test_teach_repeat_path` passed.
@@ -107,14 +252,42 @@
 - Inspector validations passed after the 2026-07-18 package_artifact normalization: `docs/environment_ledger.json` JSON parse, focused active-package consistency check, `python -m unittest tests.test_spear_launcher` with 22 tests, and live dry-runs for `public_parking` and `industrial_studio`.
 - Earlier Scout validations passed: `docs/environment_ledger.json` JSON parse, whitespace/diff check, `tests.test_spear_launcher` 17 tests, `tools/spear-run env list`, and dry-runs for `cafeteria_500sqft_v2 --default` and `--beacon`.
 - Transcript `019f6dfd` records full unittest discovery passing 110 tests after the purge, but Scout did not rerun full discovery.
+- Inspector approved `infinigen_189cc130_polyhaven_v1` as applied/material-validated on 2026-07-22. The approval covers source-map protection, fixed `lamp_shade` assignment precision, and persisted target-map material counts; it does not cover screenshot visual QA or live runtime validation.
+- Inspector approved `infinigen_189cc130_polyhaven_v1` package coverage for user runtime retry on 2026-07-24. The environment ledger now exposes it as a launcher alias resolving by `--map-path` to `/Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_polyhaven_v1` with active package metadata.
 
 ## Current Next Best Action
+
+### Imported-session update (2026-08-09)
+
+- The CLID raw backend source work is now materially ahead of the prior status: strict synthetic Bayer policy, fail-closed validators, exact getter provenance, exact submission identity, and submission-owned GPU staging were implemented and Inspector-reviewed.
+- The exact UE5.5.4 patch passes a no-fuzz/no-offset dry-run at SHA-256 `3c2324a89d274fd9f610155952c8e1d66d94e1852e4b7c308120e75343a298a6`. This is source-level evidence only.
+- Experimenter verified the installed engine is a promoted/precompiled distribution and cannot rebuild the patched Engine/Renderer modules. It was restored to all six pinned unpatched hashes; do not use it for patched runtime claims.
+- A separate shallow UE 5.5.4 source checkout was provisioned on 2026-09-04 at `/home/yashturkar/UnrealEngine-5.5.4-source`, tag `5.5.4-release`, commit `2d53fcab0066b1f16dd956b227720841cad0f6f7`. All six pinned patch bases matched, the zero-fuzz patch dry-run passed, and the patched source build plus SpearSimEditor compilation completed successfully. The promoted installed engine remains unchanged.
+- The source tag is non-promoted and reports a different changelist from the protected promoted installation. It is suitable for the separately authorized source-build path because the exact pinned file hashes match; do not claim compiled-engine or runtime validation yet.
+- The independent CyberMarket corrupt-mip cook blocker remains open. No fresh package or packaged production CLID acceptance exists; source-built real-Vulkan acceptance is complete as described above.
+
+### Git integration review (2026-09-04)
+
+- Read-only Git-master review found 854 uncommitted status entries: 43 modified, 31 deleted, and 780 untracked; no staged changes. The substantive cluster is CLID/raw-linear capture plus planar calibration, with Control Tower state, Unreal/LFS assets, and generated artifacts mixed into the worktree.
+- Local `HEAD` is `97a8a9ab`; local `origin/main` is `a1606fa8`; configured `upstream/main` is `7439b07d`. Upstream has no merge-base with local `HEAD`, so this is unrelated-history migration, not an ordinary rebase. No Git refs, index, commit, rebase, or push were changed by the review.
+- Recommended migration is selective and isolated. Highest-value candidates are upstream showflag parity `836f050a` and editor/RPC lifecycle hardening `8d00a0bd`; RHI statistics `f798c3fe`, collision/body setup `26ab271d`, and targeted build fixes are conditional. Preserve local CLID, flashlight, teach-repeat, dataset, launcher, environment-ledger, and Control Tower work.
+
+### Active CLID collection program (2026-08-09)
+
+- The active user-approved goal is autonomous, safe, restartable collection of teleoperation trajectories across environments, automated replay under four ambient/source-light conditions, CLID-compatible inverse-rendering outputs, and complete verification/provenance. Durable contract: [`docs/CLID_COLLECTION_CONTRACT.md`](../../../docs/CLID_COLLECTION_CONTRACT.md).
+- Authoritative evidence: fixed exposure and scene-linear/raw input; 160 static multi-intensity scenes at 25-percent increments; moving sequences at 10 Hz with source `k=0.5`; no official v1 preprocessing/file contract. Keep `static_clid_groups` separate from `sequence_runs`.
+- CLID predicts ambient RGB, scalar light contribution, and learned global light color. Geometry/material channels remain auxiliary unless separately trained.
+- Source-built scene-linear/raw RGB acceptance and the one-frame, static-soak, and changing-pose runtime evidence gates are complete. Do not describe this as end-to-end CLID acceptance: packaged acceptance, asymmetric orientation/CFA, and auxiliary structured production acceptance remain open.
+- The remaining packaged-runtime blocker is independent: corrupt CyberMarket `T_CokeBattery_N` source mip data means no fresh package exists.
+- The only remaining package is stale (the fresh `Standalone-Development` package is absent); runtime collection against it cannot establish patched-renderer, pre-exposure, scene-linear Bayer, or production acceptance.
 
 - For teach-repeat, rerun with injected or manual camera movement before treating the saved path or KITTI trajectory output as navigation-quality validation.
 - For dataset export, run a future smoke on a moving path with known nonzero object/semantic diversity before claiming semantic-content richness; current exact smoke validates export mechanics on 3 static poses and all-zero object IDs only.
 - For dynamic datasets requiring frame-perfect RGB/structured alignment, prefer scene-capture RGB or run a constrained Unreal repeat smoke before relying on viewport HighResShot outputs; the viewport path is live-faithful but records `same_unreal_frame=false`.
 - Separate source cleanliness from package shareability in all Tower responses.
-- Source state is purged at `a1606fa8` for the current tracked tree, with 7 public non-licensed ledger environments and no tracked `.umap` or licensed content dirs.
+- Source state was purged at `a1606fa8` with 7 public non-licensed ledger environments and no tracked `.umap` or licensed content dirs; the current ledger now has 8 public non-licensed aliases, including package-covered/material-validated `infinigen_189cc130_polyhaven_v1`.
 - For public_parking and industrial_studio, run visual/image-capture validation before treating either alias as visually validated; verify or author public_parking collision if walking, physics, or navmesh behavior matters.
 - Before sharing a cooked package as clean public evidence, restore/recook and verify the public non-licensed ledger maps after the local Fab paks are no longer the active package.
 - Before declaring public cleanup strict-complete, decide whether remaining Control Tower run artifacts and old helper-script history containing case-insensitive college/japanese-office references are acceptable operational history or require a second targeted purge.
+- For `infinigen_189cc130_polyhaven_v1`, the next action is user runtime retry with `tools/spear-run live infinigen_189cc130_polyhaven_v1 --default`; fix or rerun the screenshot path before claiming visual QA, because screenshot validation remains blocked by early `QUIT_EDITOR` before deferred `HighResShot`.
+- For sewer and museum, run separate movement/collision/navigation probes and visual QA before claiming simulation or visual certification; preserve the current startup-only limitation.
