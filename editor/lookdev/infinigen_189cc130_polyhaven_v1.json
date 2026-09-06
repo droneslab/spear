@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0.0",
+  "name": "infinigen_189cc130_polyhaven_v1",
+  "provider": "polyhaven",
+  "license": "CC0",
+  "api_note": "Uses https://api.polyhaven.com/files/{asset_id} with a SPEAR-specific User-Agent; live API use should visibly credit Poly Haven in user-facing tools.",
+  "raw_cache_root": "/mnt/share/local/eph/materials/polyhaven",
+  "import_root": "/Game/SPEAR/MaterialLibrary/PolyHaven",
+  "source_map_path": "/Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_realistic",
+  "target_map_path": "/Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_polyhaven_v1",
+  "resolution": "1k",
+  "file_format": "jpg",
+  "materials": [
+    {
+      "category": "walls",
+      "asset_id": "painted_plaster_wall",
+      "display_name": "Painted Plaster Wall",
+      "material_instance": "MI_PH_PaintedPlasterWall_Walls"
+    },
+    {
+      "category": "ceilings",
+      "asset_id": "ceiling_interior",
+      "display_name": "Ceiling Interior",
+      "material_instance": "MI_PH_CeilingInterior_Ceilings"
+    },
+    {
+      "category": "floors",
+      "asset_id": "wood_floor",
+      "display_name": "Wood Floor",
+      "material_instance": "MI_PH_WoodFloor_Floors"
+    },
+    {
+      "category": "wood_furniture",
+      "asset_id": "wood_planks_grey",
+      "display_name": "Wood Planks Grey",
+      "material_instance": "MI_PH_WoodPlanksGrey_Furniture"
+    },
+    {
+      "category": "fabric",
+      "asset_id": "rough_linen",
+      "display_name": "Rough Linen",
+      "material_instance": "MI_PH_RoughLinen_Fabric"
+    },
+    {
+      "category": "lamp_shade",
+      "asset_id": "rough_linen",
+      "display_name": "Rough Linen",
+      "material_instance": "MI_PH_RoughLinen_LampShade"
+    },
+    {
+      "category": "dark_electronics_metal_glass",
+      "asset_id": "metal_plate",
+      "display_name": "Metal Plate",
+      "material_instance": "MI_PH_MetalPlate_DarkElectronicsMetalGlass"
+    }
+  ],
+  "assignment_rules": [
+    {
+      "category": "lamp_shade",
+      "tokens": ["desklampfactory", "lamp shade", "lampshade"]
+    },
+    {
+      "category": "dark_electronics_metal_glass",
+      "tokens": ["monitorfactory", "monitor", "screen", "display", "television", "tv", "electronic", "electronics", "computer", "keyboard", "metal", "metallic", "window glass", "windowglass", "windowpane", "glass pane"]
+    },
+    {
+      "category": "fabric",
+      "tokens": ["rugfactory", "rug", "mattressfactory", "mattress", "pillowfactory", "pillow", "comforterfactory", "comforter", "blanketfactory", "blanket", "towelfactory", "towel", "fabric", "cloth", "cushion", "sofa"]
+    },
+    {
+      "category": "wood_furniture",
+      "tokens": ["bedfactory", "deskfactory", "shelf", "bookcase", "kitchencabinet", "cabinet", "table", "chair", "wood", "furniture"]
+    },
+    {
+      "category": "ceilings",
+      "tokens": ["ceiling"]
+    },
+    {
+      "category": "floors",
+      "tokens": ["floor"]
+    },
+    {
+      "category": "walls",
+      "tokens": ["wall", "plaster"]
+    }
+  ]
+}
