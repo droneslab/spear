@@ -239,6 +239,13 @@ def export_parent(root, dataset_name, location, power_percent, eye, linear_rgb, 
                            "normalization": None, "noise_model": None},
             "capture_provenance": provenance}
         meta_path = folder / f"{stem}_metadata.json"
+        integration = provenance.get('sample_integration')
+        if integration is not None:
+            metadata['renderer_original']['role'] = 'last native constituent, not the integrated mean'
+            metadata['derivation']['sample_integration'] = integration
+            metadata['derivation']['chain'] = ['native_renderer_constituents',
+                'calibrated_lens_warp_each', 'per_sample_FP16', 'FP64_arithmetic_mean_to_FP16',
+                'RGGB_sampling', 'exposure_scaling']
         meta_path.write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n")
         outputs.append({"raw": str(raw_path.relative_to(root)), "metadata": str(meta_path.relative_to(root)),
                         "metadata_sha256": sha256_file(meta_path)})
@@ -279,6 +286,10 @@ def audit_parent_record(root, record, warp=None):
                 metadata["renderer_original"]["sha256"] != record["renderer_original_sha256"]):
             raise ValueError("Child metadata does not identify its renderer original")
         provenance = record["capture_provenance"]
+        if metadata.get('derivation',{}).get('sample_integration') != provenance.get('sample_integration'):
+            raise ValueError('Child integration provenance mismatch')
+        if provenance.get('sample_integration') is not None and metadata['renderer_original'].get('role') != 'last native constituent, not the integrated mean':
+            raise ValueError('Integrated parent mislabels representative original')
         expected_stem = canonical_stem(provenance["dataset_name"],
             provenance["power_percent"], metadata["capture"]["exposure_us"], provenance["eye"])
         if Path(output["raw"]).stem != expected_stem:
@@ -313,8 +324,16 @@ def audit_parent_record(root, record, warp=None):
         clipped += int(np.count_nonzero(actual == 65535))
     if tuple(observed_exposures) != EXPOSURES_US:
         raise ValueError("Exposure ladder is incomplete, duplicated, or reordered")
+    integration = record['capture_provenance'].get('sample_integration')
+    if integration is not None and warp is None:
+        raise ValueError('Integrated parent requires its calibrated warp')
     if warp is not None:
-        derived = warp_linear_rgb(original, warp).astype("<f2")
+        if integration is not None:
+            from integrated_stereo_capture import audit_block
+            derived = audit_block(root,integration,record['capture_provenance']['eye'],warp,
+                                  record['capture_provenance'],record['renderer_original_sha256'])
+        else:
+            derived = warp_linear_rgb(original, warp).astype("<f2")
         if not np.array_equal(derived, linear):
             raise ValueError("Distorted parent does not derive from renderer original")
     return {"raw_checked": len(record["outputs"]), "clipped": clipped}
@@ -332,12 +351,20 @@ def validate_parent_key_matrix(records, location_ids, powers=LIGHT_LEVELS):
     return expected
 
 
-def _audit_gate_artifacts(root, groups):
+def _audit_gate_artifacts(root, groups, warps=None):
     for eyes in groups.values():
-        for files in eyes.values():
+        for eye, files in eyes.items():
             for prefix in ("renderer_original", "warped"):
                 if sha256_file(root / files[prefix]) != files[f"{prefix}_sha256"]:
                     raise ValueError("Gate evidence hash mismatch")
+            if files.get('sample_integration') is not None:
+                if warps is None:
+                    raise ValueError('Integrated gate requires calibrated warps')
+                from integrated_stereo_capture import audit_block
+                derived = audit_block(root, files['sample_integration'], eye, warps[eye],
+                    files['runtime_record'], files['renderer_original_sha256'])
+                if not np.array_equal(derived, np.load(root / files['warped'], allow_pickle=False)):
+                    raise ValueError('Gate pixels do not derive from native constituents')
 
 
 def audit_dataset(root):
@@ -527,6 +554,11 @@ def audit_quality_evidence(root, manifest):
     """Recompute every state and reverse sweep from durable pixels, not pass flags."""
     root = Path(root)
     policy = manifest['resolved_capture_policy']
+    warps = None
+    if policy.get('native_samples_per_capture', 1) > 1:
+        calibration = load_calibration(root)
+        warps = {eye: lens_warp(calibration['cameras']['flir_'+eye], manifest['overscan'])
+                 for eye in ('left', 'right')}
     expected = {(loc['id'], power) for loc in manifest['locations']
                 for power in manifest['light_levels_percent']}
     for name, value in policy.get('offline_lumen_cvars', {}).items():
@@ -557,7 +589,18 @@ def audit_quality_evidence(root, manifest):
                     raise ValueError('World time advanced during convergence/repeat')
         if set(groups) != {'0', '1', '2'} or not max(3, policy['lumen_settle_captures']) <= record['captures'] <= policy['max_settle_captures']:
             raise ValueError('Invalid convergence window')
-        _audit_gate_artifacts(root, groups)
+        for i, frame in enumerate(runtime):
+            for eye in ('left', 'right'):
+                files = groups[str(i)][eye]
+                integration = frame.get('sample_integration')
+                if (integration != files.get('sample_integration') or
+                        (integration or {}).get('sample_count', 1) != policy.get('native_samples_per_capture', 1) or
+                        (integration is not None and files.get('runtime_record') != frame)):
+                    raise ValueError('Gate integration does not join runtime/policy')
+        _audit_gate_artifacts(root, groups, warps)
+        if warps is not None:
+            from integrated_stereo_capture import require_disjoint_blocks
+            require_disjoint_blocks(root, [frame['sample_integration'] for frame in runtime])
         for eye in ('left', 'right'):
             frames = [np.load(root / groups[str(i)][eye]['warped'], allow_pickle=False) for i in range(3)]
             if not all(quality.stable(quality.metrics(frames[a], frames[b]), policy)
@@ -572,13 +615,13 @@ def audit_quality_evidence(root, manifest):
     for residual in residuals.values():
         # The off-reference is not part of the ascending/descending matrix.
         # Verify its durable pixels too, before using them as a baseline.
-        _audit_gate_artifacts(root, residual['artifacts'])
+        _audit_gate_artifacts(root, residual['artifacts'], warps)
     repeats = manifest['repeat_evidence']
     if len(repeats) != len(expected) or {(r['location'], r['power_percent']) for r in repeats} != expected:
         raise ValueError('Incomplete reverse sweep')
     for record in repeats:
         loc, power = record['location'], record['power_percent']
-        _audit_gate_artifacts(root, {'repeat': record['artifacts']})
+        _audit_gate_artifacts(root, {'repeat': record['artifacts']}, warps)
         for eye in ('left', 'right'):
             parent = parents[(loc, power, eye)]
             a = np.load(root / parent['parent'], allow_pickle=False)
@@ -666,7 +709,7 @@ label{display:grid;gap:8px;font-weight:600}select,input{width:100%}.value{color:
 <p class="note">1920×1200 previews: DN/65535, gamma 1/2.2, default 1× brightness; no per-image normalization. Optional brightness operates on the 8-bit preview, not RAW. Magenta marks original RGGB samples at 65535, not display clipping. Synthetic ideal sensor; hardware beam/radiometric calibration pending.</p>
 <p class="note" id="acceptance"></p>
 </main><script>
-const dataset=""" + json.dumps(manifest["dataset_name"]) + ",powers=" + json.dumps(manifest["light_levels_percent"]) + ",exposures=" + json.dumps(list(EXPOSURES_US)) + ",statistics=" + json.dumps(statistics) + ",contract=" + json.dumps(manifest.get('contract_version', 'legacy')) + """;
+const dataset=""" + json.dumps(manifest["dataset_name"]) + ",powers=" + json.dumps(manifest["light_levels_percent"]) + ",exposures=" + json.dumps(list(EXPOSURES_US)) + ",statistics=" + json.dumps(statistics) + ",contract=" + json.dumps(manifest.get('contract_version', manifest.get('contract', 'legacy'))) + """;
 document.getElementById('acceptance').textContent='Capture contract: '+contract+' — viewer availability is not an acceptance verdict. Legacy v1 captures lack the new convergence/repeat gates.';
 document.getElementById('power').max=powers.length-1;
 document.getElementById('power').value=Math.min(5,powers.length-1);

@@ -83,6 +83,10 @@ def run_sweep(session, pose, output, policy, dataset_name='sim'):
     if output.exists():
         raise ValueError('Sweep output already exists')
     output.mkdir(parents=True)
+    samples = policy.get('native_samples_per_capture', 1)
+    if samples != 1:
+        from integrated_stereo_capture import IntegratedStereoCapture
+        session = IntegratedStereoCapture(session, output, samples)
     (output/'gate_evidence').mkdir()
     (output/'calibration').mkdir()
     rig_source = Path(session.calibration['source'])
@@ -111,6 +115,9 @@ def run_sweep(session, pose, output, policy, dataset_name='sim'):
                 np.save(path,np.asarray(array,dtype='<f2'),allow_pickle=False)
                 result[eye][prefix] = str(path.relative_to(output))
                 result[eye][prefix+'_sha256'] = stereo.sha256_file(path)
+            if 'sample_integration' in record:
+                result[eye]['sample_integration'] = record['sample_integration']
+                result[eye]['runtime_record'] = record
         return result
 
     def settled(power, sweep):
@@ -188,6 +195,17 @@ class StaticSweepController:
         policy_args = static.parse_args(['--stage','preflight','--output-dir',str(self.output),
             '--user-config',str(config_path),'--capture-binary',config.SPEAR.INSTANCE.EDITOR_EXECUTABLE])
         self.policy = static._resolved_capture_policy(policy_args)
+        samples = getattr(args, 'static_samples', 1)
+        if samples != 1:
+            if not 2 <= samples <= 512:
+                raise ValueError('Static sampling requires 1 or 2..512 samples')
+            self.policy['native_samples_per_capture'] = samples
+            # Three independent blocks, not overlapping moving averages. The
+            # numerical thresholds stay unchanged; bound diagnostic disk use.
+            self.policy['lumen_settle_captures'] = 3
+            self.policy['max_settle_captures'] = 8
+            source = Path(__file__).with_name('integrated_stereo_capture.py')
+            self.policy['implementation_sha256'][str(source)] = stereo.sha256_file(source)
         self.policy['render_dependencies_sha256'] = static._render_dependencies(policy_args)
         self.policy['live_config_sha256'] = hashlib.sha256(config.dump().encode()).hexdigest()
         self.policy['implementation_sha256'][str(Path(__file__))] = stereo.sha256_file(__file__)

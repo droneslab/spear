@@ -38,6 +38,26 @@ hide this with preview brightness, fabricated hardware metadata, or relaxed
 software acceptance thresholds. Renderer stability is a separate software
 issue; wall data is not a prerequisite for investigating that issue.
 
+## Experimental static sampling (not yet runtime-qualified)
+
+The static sweep accepts `--static-samples N` (1 by default, up to 512), passed
+through `spear sweep sewer --output-dir LOCAL -- --static-samples N`.
+For N greater than one, every capture is an independent block of native stereo
+readbacks at a frozen pose, world time, projection and light state. Each native
+FP16 RGBA array is retained under `integration_inputs`, with hashes and runtime
+records. The calibrated warped FP16 samples are averaged using FP64 accumulation
+and saved as a derived FP16 parent. The separately saved representative original
+is the last native constituent, **not** the average. This is renderer sampling,
+not a hardware exposure/noise model or a change to the exposure ladder.
+
+The existing numerical thresholds remain unchanged. Three independent blocks
+must agree; the experimental cap is eight blocks per light state. The auditor
+recomputes means from native constituents and rejects overlapping convergence
+blocks, changed state, mismatched metadata or tampered pixels. This can consume
+hundreds of GB per pose; it remains opt-in until real-renderer qualification.
+The earlier 32-sample diagnostic failed the p99 stability gate. A successful
+pixel-derivation test does not establish lighting convergence or hardware accuracy.
+
 ## ROS2 export contract implemented so far
 
 `examples/flashlight/stereo_sequence_io.py` writes MCAP ROS2 bags, using

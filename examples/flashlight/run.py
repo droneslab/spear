@@ -137,6 +137,8 @@ parser.add_argument("--pose-output-file", default=os.path.realpath(os.path.join(
 parser.add_argument("--record-path", action="store_true")
 parser.add_argument('--static-sweep-dir', help='Controller capture key runs a complete static stereo sweep here')
 parser.add_argument('--static-rig-dir', default='/home/yashturkar/Downloads/camera-rig_20260816_145419')
+parser.add_argument('--static-samples', type=int, choices=range(1, 513), default=1,
+                    metavar='1..512', help='Experimental static-only native sample mean; retains all inputs, not hardware exposure integration')
 parser.add_argument("--path-output-file", default=os.path.realpath(os.path.join(os.path.dirname(__file__), "teleop_camera_path.json")))
 parser.add_argument("--path-sample-period-seconds", type=float, default=1.0 / 30.0)
 parser.add_argument("--idle-period-seconds", type=float, default=0.5)
