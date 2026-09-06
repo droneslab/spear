@@ -157,9 +157,12 @@ def _resolved_capture_policy(args):
         "implementation_sha256": {str(path.relative_to(repo)): capture_hash(path) for path in source_paths}}
 
 
-def _render_dependencies(args):
+def _render_dependencies(args, config=None):
     """Bind real renderer libraries, plugin binaries, shaders, and source assets."""
-    config = spear.get_config(user_config_files=args.user_config)
+    # configure_system normalizes some *_STRING fields into dictionaries.
+    # An active instance's resolved dump cannot be remerged into raw defaults.
+    if config is None:
+        config = spear.get_config(user_config_files=args.user_config)
     executable = Path(config.SPEAR.INSTANCE.EDITOR_EXECUTABLE).resolve()
     if config.SPEAR.LAUNCH_MODE != 'editor' or Path(args.capture_binary).resolve() != executable:
         raise ValueError('--capture-binary must be the configured source UnrealEditor executable, not a plugin')

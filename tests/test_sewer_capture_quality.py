@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 
 import cv2
@@ -23,6 +24,15 @@ def policy():
 
 
 class QualityTests(unittest.TestCase):
+    def test_active_config_is_not_remerged_for_dependency_binding(self):
+        args = SimpleNamespace(user_config=['normalized.yaml'], capture_binary='/wrong/UnrealEditor')
+        config = SimpleNamespace(SPEAR=SimpleNamespace(LAUNCH_MODE='editor',
+            INSTANCE=SimpleNamespace(EDITOR_EXECUTABLE='/actual/UnrealEditor')))
+        with mock.patch.object(runner.spear, 'get_config', side_effect=AssertionError('must not remerge')) as get:
+            with self.assertRaisesRegex(ValueError, 'configured source UnrealEditor'):
+                runner._render_dependencies(args, config=config)
+            get.assert_not_called()
+
     def test_bounded_sampling_and_interactive_qualification_arguments(self):
         common = ['--stage', 'preflight', '--output-dir', '/tmp/unused',
             '--user-config', 'unused', '--capture-binary', 'unused', '--diagnostic-location', 'corridor']

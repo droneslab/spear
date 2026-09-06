@@ -209,7 +209,7 @@ class StaticSweepController:
             self.policy['max_settle_captures'] = 8
             source = Path(__file__).with_name('integrated_stereo_capture.py')
             self.policy['implementation_sha256'][str(source)] = stereo.sha256_file(source)
-        self.policy['render_dependencies_sha256'] = static._render_dependencies(policy_args)
+        self.policy['render_dependencies_sha256'] = static._render_dependencies(policy_args, config=config)
         self.policy['live_config_sha256'] = hashlib.sha256(config.dump().encode()).hexdigest()
         self.policy['implementation_sha256'][str(Path(__file__))] = stereo.sha256_file(__file__)
         settings_source = Path(__file__).with_name('static_render_settings.py')
