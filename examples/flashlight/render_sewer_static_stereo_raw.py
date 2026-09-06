@@ -431,6 +431,10 @@ def run(args):
             handler_args.static_offline_quality = args.temporal_ao_quality
             before = {}
             with instance.begin_frame():
+                # Match normal 50% beacon teleoperation. Restoring an already
+                # dark light would not exercise the user-facing transition.
+                spot.SetIntensity(NewIntensity=1700.)
+                spot.SetVisibility(bNewVisibility=True, bPropagateToChildren=True)
                 for name in resolved_policy['offline_lumen_cvars']:
                     before[name] = replay.flashlight_live.try_read_console_variable_int(game, name)
                 prior_light = dict(intensity=spot.get_property_value('Intensity', as_value=True),
