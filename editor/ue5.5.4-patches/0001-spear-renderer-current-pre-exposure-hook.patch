@@ -1,0 +1,173 @@
+diff --git a/Engine/Source/Runtime/Engine/Public/SceneViewExtension.h b/Engine/Source/Runtime/Engine/Public/SceneViewExtension.h
+--- a/Engine/Source/Runtime/Engine/Public/SceneViewExtension.h
++++ b/Engine/Source/Runtime/Engine/Public/SceneViewExtension.h
+@@ -85,6 +85,7 @@ class FSceneViewFamily;
+ struct FMinimalViewInfo;
+ struct FSceneViewProjectionData;
+ class FRDGBuilder;
++class FRDGTexture;
+ struct FPostProcessingInputs;
+ struct FPostProcessMaterialInputs;
+ struct FScreenPassTexture;
+@@ -155,6 +156,22 @@ public:
+ 	 */
+ 	virtual void PreRenderView_RenderThread(FRDGBuilder& GraphBuilder, FSceneView& InView) {}
+ 
++	/**
++	 * Called on the render thread immediately after FViewInfo::UpdatePreExposure
++	 * and before InitRHIResources constructs the view uniform buffer. The scalar
++	 * is the renderer-current FViewInfo::PreExposure for this exact view.
++	 */
++	virtual void PostUpdatePreExposure_RenderThread(
++		FRDGBuilder& GraphBuilder, const FSceneView& InView, float RendererCurrentPreExposure) {}
++
++	/**
++	 * Called once for a tagged, single-view scene capture after every write to
++	 * its exact output texture has been ordered in the capture's RDG graph.
++	 */
++	virtual void PostSceneCapture_RenderThread(
++		FRDGBuilder& GraphBuilder, const FSceneView& InView,
++		FRDGTexture* ExactOutputTexture) {}
++
+ 	/**
+ 	 * Called on render thread prior to initializing views.
+ 	 */
+@@ -237,6 +254,9 @@ protected:
+ 	virtual bool IsActiveThisFrame_Internal(const FSceneViewExtensionContext& Context) const { return true; }
+ };
+ 
++// Compile-time contract consumed by SPEAR. An unpatched or upgraded engine
++// must fail closed instead of silently accepting unavailable exposure evidence.
++#define SPEAR_UE55_RENDERER_CURRENT_PRE_EXPOSURE_HOOK 1
+ 
+ 
+ /**
+diff --git a/Engine/Source/Runtime/Engine/Public/SceneView.h b/Engine/Source/Runtime/Engine/Public/SceneView.h
+--- a/Engine/Source/Runtime/Engine/Public/SceneView.h
++++ b/Engine/Source/Runtime/Engine/Public/SceneView.h
+@@ -1684,8 +1684,25 @@ public:
+ 	/**  Stereo aspects of the shader pipeline based on this view's shader platform */
+ 	UE::StereoRenderUtils::FStereoShaderAspects Aspects;
+ 
++	/**
++	 * Immutable identity copied from the exact USceneCaptureComponent submission
++	 * that constructed this view. Zero identifies every unsupported/non-capture path.
++	 */
++	uint64 GetSceneCaptureViewSubmissionIdentity() const
++	{
++		return SceneCaptureViewSubmissionIdentity;
++	}
++
+ protected:
+ 	friend class FSceneRenderer;
++	friend class FScene;
++
++	void SetSceneCaptureViewSubmissionIdentity(uint64 InIdentity)
++	{
++		check(InIdentity != 0 && SceneCaptureViewSubmissionIdentity == 0);
++		SceneCaptureViewSubmissionIdentity = InIdentity;
++	}
++	uint64 SceneCaptureViewSubmissionIdentity = 0;
+ 
+ 	/** Some views get cloned for certain renders, like shadows (see FViewInfo::CreateSnapshot()). If that's the case, this will point to the view this one originates from */
+ 	const FSceneView* SnapshotOriginView = nullptr;
+diff --git a/Engine/Source/Runtime/Engine/Classes/Components/SceneCaptureComponent.h b/Engine/Source/Runtime/Engine/Classes/Components/SceneCaptureComponent.h
+--- a/Engine/Source/Runtime/Engine/Classes/Components/SceneCaptureComponent.h
++++ b/Engine/Source/Runtime/Engine/Classes/Components/SceneCaptureComponent.h
+@@ -230,6 +230,12 @@ public:
+ 	/** To leverage a component's bOwnerNoSee/bOnlyOwnerSee properties, the capture view requires an "owner". Override this to set a "ViewActor" for the scene. */
+ 	virtual const AActor* GetViewOwner() const { return nullptr; }
+ 
++	/**
++	 * Optional per-submission identity copied into the exact scene-capture view.
++	 * The default zero makes unmodified and unsupported capture paths fail closed.
++	 */
++	virtual uint64 GetSceneCaptureViewSubmissionIdentity() const { return 0; }
++
+ 	static ENGINE_API void AddReferencedObjects(UObject* InThis, FReferenceCollector& Collector);
+ 
+ 	static ENGINE_API void UpdateDeferredCaptures(FSceneInterface* Scene);
+diff --git a/Engine/Source/Runtime/Renderer/Private/SceneCaptureRendering.cpp b/Engine/Source/Runtime/Renderer/Private/SceneCaptureRendering.cpp
+--- a/Engine/Source/Runtime/Renderer/Private/SceneCaptureRendering.cpp
++++ b/Engine/Source/Runtime/Renderer/Private/SceneCaptureRendering.cpp
+@@ -484,6 +484,16 @@ static void UpdateSceneCaptureContentDeferred_RenderThread(
+ 			FGenerateMips::Execute(GraphBuilder, SceneRenderer->FeatureLevel, OutputTexture, GenerateMipsParams);
+ 		}
+ 
++		if (SceneRenderer->Views.Num() == 1 &&
++			SceneRenderer->Views[0].GetSceneCaptureViewSubmissionIdentity() != 0)
++		{
++			const FSceneView& ExactView = SceneRenderer->Views[0];
++			for (const FSceneViewExtensionRef& ViewExtension : SceneRenderer->ViewFamily.ViewExtensions)
++			{
++				ViewExtension->PostSceneCapture_RenderThread(GraphBuilder, ExactView, OutputTexture);
++			}
++		}
++
+ 		GraphBuilder.Execute();
+ 	}
+ 
+@@ -585,6 +595,16 @@ static void UpdateSceneCaptureContentMobile_RenderThread(
+ 			FGenerateMips::Execute(GraphBuilder, SceneRenderer->FeatureLevel, OutputTexture, GenerateMipsParams);
+ 		}
+ 
++		if (SceneRenderer->Views.Num() == 1 &&
++			SceneRenderer->Views[0].GetSceneCaptureViewSubmissionIdentity() != 0)
++		{
++			const FSceneView& ExactView = SceneRenderer->Views[0];
++			for (const FSceneViewExtensionRef& ViewExtension : SceneRenderer->ViewFamily.ViewExtensions)
++			{
++				ViewExtension->PostSceneCapture_RenderThread(GraphBuilder, ExactView, OutputTexture);
++			}
++		}
++
+ 		GraphBuilder.Execute();
+ 	}
+ 
+@@ -1381,6 +1401,17 @@ void FScene::UpdateSceneCaptureContents(USceneCaptureComponent2D* CaptureCompone
+ 
+ 		check(SceneRenderer != nullptr);
+ 
++		// Bind the component's currently armed submission to the one exact view
++		// constructed for this capture. Shared render targets and other view
++		// families cannot acquire this identity.
++		const uint64 ViewSubmissionIdentity =
++			CaptureComponent->GetSceneCaptureViewSubmissionIdentity();
++		if (ViewSubmissionIdentity != 0 && SceneRenderer->Views.Num() == 1)
++		{
++			SceneRenderer->Views[0].SetSceneCaptureViewSubmissionIdentity(
++				ViewSubmissionIdentity);
++		}
++
+ 		// When bIsMultipleSceneCapture is true, set bIsFirstSceneRenderer to false, which tells the scene renderer it can skip RHI resource flush, saving performance
+ 		bool bIsMultipleSceneCapture = CaptureComponent->SetFrameUpdated();
+ 		SceneRenderer->bIsFirstSceneRenderer = !bIsMultipleSceneCapture;
+diff --git a/Engine/Source/Runtime/Renderer/Private/SceneVisibility.cpp b/Engine/Source/Runtime/Renderer/Private/SceneVisibility.cpp
+--- a/Engine/Source/Runtime/Renderer/Private/SceneVisibility.cpp
++++ b/Engine/Source/Runtime/Renderer/Private/SceneVisibility.cpp
+@@ -5746,7 +5746,11 @@ void FDeferredShadingSceneRenderer::BeginInitViews(
+ 			FViewInfo& View = Views[ViewIndex];
+ 			// Set the pre-exposure before initializing the constant buffers.
+ 			View.UpdatePreExposure();
++			for (const FSceneViewExtensionRef& ViewExtension : ViewFamily.ViewExtensions)
++			{
++				ViewExtension->PostUpdatePreExposure_RenderThread(GraphBuilder, View, View.PreExposure);
++			}
+ 
+ 			// Initialize the view's RHI resources.
+ 			UpdateHairResources(GraphBuilder, View);
+ 			View.InitRHIResources();
+diff --git a/Engine/Source/Runtime/Renderer/Private/MobileShadingRenderer.cpp b/Engine/Source/Runtime/Renderer/Private/MobileShadingRenderer.cpp
+--- a/Engine/Source/Runtime/Renderer/Private/MobileShadingRenderer.cpp
++++ b/Engine/Source/Runtime/Renderer/Private/MobileShadingRenderer.cpp
+@@ -673,6 +673,10 @@ void FMobileSceneRenderer::InitViews(
+ 		FViewInfo& View = Views[ViewIndex];
+ 		
+ 		View.UpdatePreExposure();
++		for (const FSceneViewExtensionRef& ViewExtension : ViewFamily.ViewExtensions)
++		{
++			ViewExtension->PostUpdatePreExposure_RenderThread(GraphBuilder, View, View.PreExposure);
++		}
+ 
+ 		// Initialize the view's RHI resources.
+ 		View.InitRHIResources();

@@ -13,6 +13,14 @@ height = 512
 fov_angle = 90.0
 spatial_supersampling_factor = 2
 
+# The production CLID raw component is generated at its canonical collection
+# geometry. Runtime alignment must preserve this 63-degree horizontal FOV; at
+# 1282x888 it yields the required effective 46-degree vertical FOV (within the
+# collection tolerance) while keeping both Bayer dimensions even.
+clid_raw_width = 1282
+clid_raw_height = 888
+clid_raw_fov_angle = 63.0
+
 engine_show_flag_settings = {}
 
 #
@@ -174,6 +182,30 @@ blueprint_desc = \
     "blueprint_dir": "/SpContent/Blueprints",
     "component_descs":
     [
+        {
+            "name": "linear_scene_color_hdr_fp16_",
+            "width": clid_raw_width,
+            "height": clid_raw_height,
+            "fov_angle": clid_raw_fov_angle,
+            "num_channels_per_pixel": 4,
+            "channel_data_type": unreal.SpArrayDataType.FLOAT16,
+            "capture_source": unreal.SceneCaptureSource.SCS_SCENE_COLOR_HDR,
+            "use_scene_view_extension": True,
+            "read_pixel_data": True,
+            "buffering_mode": unreal.SpBufferingMode.SINGLE_BUFFERED,
+            "capture_every_frame": False,
+            "capture_on_movement": False,
+            "always_persist_rendering_state": False,
+            "post_process_blend_weight": 0.0,
+            "override_texture_render_target_format": True,
+            "texture_render_target_format": unreal.TextureRenderTargetFormat.RTF_RGBA16F,
+            "override_texture_render_target_srgb": True,
+            "texture_render_target_srgb": False,
+            "override_texture_render_target_force_linear_gamma": True,
+            "texture_render_target_force_linear_gamma": True,
+            "override_texture_render_target_gamma": True,
+            "texture_render_target_gamma": 1.0
+        },
         {
             "name": "final_tone_curve_hdr_",
             "width": width,
@@ -530,6 +562,24 @@ if __name__ == "__main__":
 
         if "use_scene_view_extension" in component_desc:
             sp_scene_capture_component_2d.set_editor_property(name="use_scene_view_extension", value=component_desc["use_scene_view_extension"])
+
+        if "read_pixel_data" in component_desc:
+            sp_scene_capture_component_2d.set_editor_property(name="read_pixel_data", value=component_desc["read_pixel_data"])
+
+        if "buffering_mode" in component_desc:
+            sp_scene_capture_component_2d.set_editor_property(name="buffering_mode", value=component_desc["buffering_mode"])
+
+        if "capture_every_frame" in component_desc:
+            sp_scene_capture_component_2d.set_editor_property(name="capture_every_frame", value=component_desc["capture_every_frame"])
+
+        if "capture_on_movement" in component_desc:
+            sp_scene_capture_component_2d.set_editor_property(name="capture_on_movement", value=component_desc["capture_on_movement"])
+
+        if "always_persist_rendering_state" in component_desc:
+            sp_scene_capture_component_2d.set_editor_property(name="always_persist_rendering_state", value=component_desc["always_persist_rendering_state"])
+
+        if "post_process_blend_weight" in component_desc:
+            sp_scene_capture_component_2d.set_editor_property(name="post_process_blend_weight", value=component_desc["post_process_blend_weight"])
 
         # SpSceneCaptureComponent2D properties for texture render target (optional)
 

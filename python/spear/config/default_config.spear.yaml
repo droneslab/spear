@@ -142,6 +142,9 @@ SPEAR:
 
     # Sleep for this amount of time in-between checks to see if the Unreal instance has exited.
     REQUEST_EXIT_UNREAL_INSTANCE_SLEEP_TIME_SECONDS: 1.0
+    # Do not let an owned Unreal process block Instance.close() indefinitely.
+    REQUEST_EXIT_UNREAL_INSTANCE_TIMEOUT_SECONDS: 10.0
+    FORCE_TERMINATE_UNREAL_INSTANCE_TIMEOUT_SECONDS: 2.0
 
   # Print debug info when calling UnrealObject functions.
   UNREAL_OBJECT:

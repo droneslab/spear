@@ -44,6 +44,14 @@ class Instance():
             self._config.freeze()
 
         spear.log("    Creating instance with launch mode: ", self._config.SPEAR.LAUNCH_MODE)
+        if (not spear.__can_import_unreal__
+                and not spear.__can_import_spear_ext__
+                and self._config.SPEAR.LAUNCH_MODE in ["editor", "game"]):
+            raise RuntimeError(
+                "Cannot launch Unreal from external Python because neither the native "
+                "spear_ext client nor Unreal's embedded Python module is available. "
+                "Use a supported CPython environment with spear_ext installed, or run "
+                "the script inside Unreal Python.")
         if spear.__can_import_unreal__ or self._config.SPEAR.LAUNCH_MODE == "none":
             pass
         elif self._config.SPEAR.LAUNCH_MODE == "editor":
@@ -636,11 +644,14 @@ class Instance():
         # we can't call the "request_exit" and "terminate" entry points to close the Unreal instance. So we
         # terminate the Unreal instance first, and then terminate the client afterwards.
 
-        if force:
-            self._force_kill_unreal_instance()
-        else:
-            self._request_terminate_unreal_instance()
-        self._terminate_client(verbose=True, log_prefix="    ")
+        try:
+            if force:
+                self._force_kill_unreal_instance()
+            else:
+                self._request_terminate_unreal_instance()
+        finally:
+            # Client teardown must not be skipped if graceful or forced process shutdown fails.
+            self._terminate_client(verbose=True, log_prefix="    ")
 
 
     #
@@ -1018,22 +1029,68 @@ class Instance():
         if spear.__can_import_unreal__ or self._config.SPEAR.LAUNCH_MODE == "none":
             pass
         elif self._config.SPEAR.LAUNCH_MODE in ["editor", "game"]:        
+            graceful_request_error = None
             try:
                 self.step()
                 self.engine_globals_service.request_exit(immediate_shutdown=False)
                 self._engine_service.terminate() # EngineService must be explicitly terminated, needs to be the last entry point that gets called
-            except:
-                pass # no need to log exception because this case is expected when the instance is no longer running
-            try:
-                status = self._process.status()
-            except psutil.NoSuchProcess:
-                status = None
-            while status in expected_process_status_values:
-                time.sleep(self._config.SPEAR.INSTANCE.REQUEST_EXIT_UNREAL_INSTANCE_SLEEP_TIME_SECONDS)
+            except Exception as e:
+                graceful_request_error = e
+                spear.log("        Graceful shutdown request did not complete: ", repr(e))
+
+            sleep_seconds = float(
+                self._config.SPEAR.INSTANCE.REQUEST_EXIT_UNREAL_INSTANCE_SLEEP_TIME_SECONDS)
+            timeout_seconds = float(
+                self._config.SPEAR.INSTANCE.REQUEST_EXIT_UNREAL_INSTANCE_TIMEOUT_SECONDS)
+            deadline = time.monotonic() + max(timeout_seconds, 0.0)
+            status = None
+            while True:
                 try:
                     status = self._process.status()
                 except psutil.NoSuchProcess:
+                    status = None
                     break
+                if status not in expected_process_status_values:
+                    break
+                if time.monotonic() >= deadline:
+                    break
+                time.sleep(min(sleep_seconds, max(deadline - time.monotonic(), 0.0)))
+
+            if status in expected_process_status_values:
+                spear.log(
+                    "        Unreal process did not exit within ", timeout_seconds,
+                    " seconds; terminating owned process pid=", self._process.pid,
+                    ", last_status=", status,
+                    ", graceful_request_error=", repr(graceful_request_error))
+                try:
+                    self._process.terminate()
+                except psutil.NoSuchProcess:
+                    status = None
+                except Exception as e:
+                    spear.log("        Owned-process terminate failed: ", repr(e))
+
+                force_timeout_seconds = float(
+                    self._config.SPEAR.INSTANCE.FORCE_TERMINATE_UNREAL_INSTANCE_TIMEOUT_SECONDS)
+                force_deadline = time.monotonic() + max(force_timeout_seconds, 0.0)
+                while status in expected_process_status_values and time.monotonic() < force_deadline:
+                    time.sleep(min(sleep_seconds, max(force_deadline - time.monotonic(), 0.0)))
+                    try:
+                        status = self._process.status()
+                    except psutil.NoSuchProcess:
+                        status = None
+                        break
+                if status in expected_process_status_values:
+                    spear.log(
+                        "        Owned process remained alive after terminate; killing pid=",
+                        self._process.pid, ", last_status=", status)
+                    try:
+                        self._process.kill()
+                    except psutil.NoSuchProcess:
+                        pass
+                    except Exception as e:
+                        spear.log("        Owned-process kill failed: ", repr(e))
+            else:
+                spear.log("        Unreal process shutdown completed gracefully; final_status=", status)
         else:
             assert False
 

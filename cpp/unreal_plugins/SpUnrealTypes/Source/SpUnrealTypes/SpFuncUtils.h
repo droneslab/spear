@@ -9,6 +9,7 @@
 #include <Kismet/BlueprintFunctionLibrary.h>
 #include <Misc/FeedbackContext.h> // GWarn
 #include <UObject/Object.h>       // UObject
+#include <Components/SpotLightComponent.h>
 
 #include "SpCore/Assert.h"
 #include "SpCore/Std.h"
@@ -22,6 +23,27 @@ class USpFuncUtils : public UBlueprintFunctionLibrary
 {
     GENERATED_BODY()
 public:
+    UFUNCTION(BlueprintCallable, Category="SPEAR")
+    static float GetSpotLightInnerConeAngle(USpotLightComponent* SpotLightComponent)
+    {
+        SP_ASSERT(SpotLightComponent);
+        return SpotLightComponent->InnerConeAngle;
+    }
+
+    UFUNCTION(BlueprintCallable, Category="SPEAR")
+    static float GetSpotLightOuterConeAngle(USpotLightComponent* SpotLightComponent)
+    {
+        SP_ASSERT(SpotLightComponent);
+        return SpotLightComponent->OuterConeAngle;
+    }
+
+    UFUNCTION(BlueprintCallable, Category="SPEAR")
+    static float GetSpotLightIntensity(USpotLightComponent* SpotLightComponent)
+    {
+        SP_ASSERT(SpotLightComponent);
+        return SpotLightComponent->Intensity;
+    }
+
     UFUNCTION(BlueprintCallable, Category="SPEAR")
     static int64 ToHandleFromObject(UObject* Object)
     {

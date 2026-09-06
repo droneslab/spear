@@ -100,13 +100,18 @@ class GameRenderingService(RenderingService):
 
     def get_current_viewport_desc(self, only_get_pose=False):
         player_controller = self._gameplay_statics.GetPlayerController(PlayerIndex=0)
-        pov = player_controller.PlayerCameraManager.ViewTarget.POV.get()
-        get_fov_angle = getattr(player_controller.PlayerCameraManager, "GetFOVAngle", None)
+        pov = player_controller.get_property_value(
+            property_name="PlayerCameraManager.ViewTarget.POV",
+            as_value=True)
+        player_camera_manager = player_controller.get_property_value(
+            property_name="PlayerCameraManager",
+            as_unreal_object="APlayerCameraManager")
+        get_fov_angle = getattr(player_camera_manager, "GetFOVAngle", None)
         if callable(get_fov_angle):
             fov_degrees = get_fov_angle()
         else:
             try:
-                fov_degrees = player_controller.PlayerCameraManager.call("GetFOVAngle", as_value=True)
+                fov_degrees = player_camera_manager.call("GetFOVAngle", as_value=True)
             except Exception:
                 fov_degrees = pov["fOV"]
 
