@@ -53,6 +53,8 @@ def parse_args(argv=None):
     parser.add_argument('--diagnostic-location', help='Single-location diagnostic, --stage preflight only; cannot authorize full capture')
     parser.add_argument('--diagnostic-native-frames',type=int,default=0,
                         help='Save a bounded native dark-state series instead of attempting preflight acceptance')
+    parser.add_argument('--diagnostic-disable-volumetric-fog',action='store_true',
+                        help='Native-series component isolation ONLY; not a production lighting mode')
     parser.add_argument("--dark-relative-threshold", type=float, default=.05)
     parser.add_argument("--repeat-relative-threshold", type=float, default=.03)
     parser.add_argument("--residual-threshold", type=float, default=.015,
@@ -87,6 +89,8 @@ def parse_args(argv=None):
     if args.diagnostic_native_frames and (not args.diagnostic_location or args.stage != 'preflight'
             or not 3 <= args.diagnostic_native_frames <= 512):
         parser.error('Native diagnostic requires one preflight location and 3..512 frames')
+    if args.diagnostic_disable_volumetric_fog and not args.diagnostic_native_frames:
+        parser.error('Fog isolation requires a native sampling diagnostic')
     return args
 
 
@@ -109,14 +113,18 @@ def _resolved_capture_policy(args):
                          or node.name not in ('write_browser', '_preview_png')]
             return hashlib.sha256(ast.dump(tree).encode()).hexdigest()
         return stereo.sha256_file(path)
+    offline_cvars = dict(quality.BILINEAR_PROBE_CVARS if args.bilinear_probe_quality else
+                         quality.TEMPORAL_AO_CVARS if args.temporal_ao_quality else
+                         quality.DENSE_OFFLINE_CVARS if args.dense_lumen_quality else
+                         quality.OFFLINE_CVARS if args.offline_lumen_quality else {})
+    if args.diagnostic_disable_volumetric_fog:
+        offline_cvars['r.VolumetricFog'] = 0
     return {
         "quality_version": 2,
-        "offline_lumen_cvars": (quality.BILINEAR_PROBE_CVARS if args.bilinear_probe_quality else
-                                quality.TEMPORAL_AO_CVARS if args.temporal_ao_quality else
-                                quality.DENSE_OFFLINE_CVARS if args.dense_lumen_quality else
-                                quality.OFFLINE_CVARS if args.offline_lumen_quality else {}),
+        "offline_lumen_cvars": offline_cvars,
         "diagnostic_location": args.diagnostic_location,
         "diagnostic_native_frames": args.diagnostic_native_frames,
+        "diagnostic_disable_volumetric_fog": args.diagnostic_disable_volumetric_fog,
         "physical_light_properties": quality.LIGHT_PROPERTIES,
         "map_path": "/Game/ASewerage/Maps/Sewerage",
         "overscan": args.overscan, "startup_frames": args.startup_frames,

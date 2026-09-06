@@ -256,6 +256,24 @@ No block size passed all unchanged numerical gates. In particular, the
 32-sample mean-relative check passed but its p99 and changed-fraction checks
 did not. Do not promote averaging to a production fix from these results.
 
+Spatial inspection of `sampling_spatial_diagnostic.png` shows the residual
+concentrated near bright cyan fixtures/hazy regions, not uniformly across the
+image. Its +6 EV display gain is diagnostic only. All 96 runtime records were
+independently checked for unchanged applied geometry/projection/light, frozen
+time, unique transactions and paired engine frames. This supports investigating
+rendering noise rather than camera movement, but does not identify one renderer
+component conclusively.
+
+Fog isolation is running in `.control-tower/runs/sewer-fog-isolation-20260906`:
+24 native stereo samples with `r.VolumetricFog=0`, explicitly diagnostic-only.
+The normal full-route sequence keeps fog enabled. Isolation uses RPC 31001,
+shared-memory initial ID 1000000000, a separate temp directory and absolute log
+path; both ports 30000/31001 and ample GPU headroom were checked. The source
+runner verifies the fog CVar readback and rejects fog isolation outside native
+diagnostics. Eleven quality tests pass. No production fog removal is proposed.
+The full-route run's 29 bound Python implementation hashes match commit
+`778b3073`, independently verified before starting the isolated experiment.
+
 1. Integrate a reusable calibrated stereo capture session with live controller
    capture and recorded-path replay; preserve RAW parent and readback evidence.
 2. Resolve the dark-state rendering acceptance issue; do not bypass the v2 gates.

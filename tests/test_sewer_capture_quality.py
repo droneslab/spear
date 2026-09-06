@@ -30,6 +30,13 @@ class QualityTests(unittest.TestCase):
         with mock.patch('sys.stderr'), self.assertRaises(SystemExit):
             runner.parse_args(['--stage','preflight','--output-dir','/tmp/unused',
                 '--user-config','unused','--capture-binary','unused','--diagnostic-native-frames','96'])
+        with mock.patch('sys.stderr'), self.assertRaises(SystemExit):
+            runner.parse_args(['--stage','preflight','--output-dir','/tmp/unused',
+                '--user-config','unused','--capture-binary','unused','--diagnostic-disable-volumetric-fog'])
+        args = runner.parse_args(['--stage','preflight','--output-dir','/tmp/unused',
+            '--user-config','unused','--capture-binary','unused','--diagnostic-native-frames','24',
+            '--diagnostic-location','corridor','--diagnostic-disable-volumetric-fog'])
+        self.assertEqual(runner._resolved_capture_policy(args)['offline_lumen_cvars'],{'r.VolumetricFog':0})
 
     def test_offline_quality_does_not_change_physical_light_policy(self):
         args = runner.parse_args(['--stage', 'preflight', '--output-dir', '/tmp/unused',
