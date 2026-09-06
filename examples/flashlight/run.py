@@ -19,6 +19,7 @@ if FLASHLIGHT_DIR not in sys.path:
     sys.path.insert(0, FLASHLIGHT_DIR)
 
 import flashlight_profiles
+import camera_calibration
 import path_recording
 
 
@@ -75,6 +76,14 @@ MAPS = {
 }
 
 parser = argparse.ArgumentParser()
+launch_backend_group = parser.add_mutually_exclusive_group()
+launch_backend_group.add_argument(
+    "--editor", dest="launch_backend", action="store_const", const="editor", default="game")
+launch_backend_group.add_argument(
+    "--game", dest="launch_backend", action="store_const", const="game")
+parser.add_argument("--editor-executable", default=None)
+parser.add_argument("--editor-uproject", default=None)
+parser.add_argument("--editor-launch-mode", choices=["editor", "game"], default=None)
 parser.add_argument("--map", choices=sorted(MAPS.keys()), default=None)
 parser.add_argument("--map-path", default=None)
 parser.add_argument("--resx", type=int, default=None)
@@ -84,8 +93,12 @@ parser.add_argument("--camera-vfov", type=float, default=None)
 parser.add_argument("--intensity", type=float, default=None)
 parser.add_argument("--attenuation-radius", type=float, default=None)
 parser.add_argument("--indirect-lighting-intensity", type=float, default=None)
-parser.add_argument("--inner-cone-angle", type=float, default=None)
-parser.add_argument("--outer-cone-angle", type=float, default=None)
+parser.add_argument(
+    "--inner-cone-angle", type=float, default=None,
+    help="Unreal spotlight inner half-angle in degrees.")
+parser.add_argument(
+    "--outer-cone-angle", type=float, default=None,
+    help="Unreal spotlight outer half-angle in degrees; full cone FOV is twice this value.")
 parser.add_argument("--source-radius", type=float, default=None)
 parser.add_argument("--soft-source-radius", type=float, default=None)
 flashlight_profiles.add_flashlight_profile_args(parser)
@@ -122,6 +135,8 @@ parser.add_argument("--intensity-trigger-deadzone", type=float, default=DEFAULT_
 parser.add_argument("--intensity-log-period-seconds", type=float, default=0.25)
 parser.add_argument("--pose-output-file", default=os.path.realpath(os.path.join(os.path.dirname(__file__), "camera_poses.jsonl")))
 parser.add_argument("--record-path", action="store_true")
+parser.add_argument('--static-sweep-dir', help='Controller capture key runs a complete static stereo sweep here')
+parser.add_argument('--static-rig-dir', default='/home/yashturkar/Downloads/camera-rig_20260816_145419')
 parser.add_argument("--path-output-file", default=os.path.realpath(os.path.join(os.path.dirname(__file__), "teleop_camera_path.json")))
 parser.add_argument("--path-sample-period-seconds", type=float, default=1.0 / 30.0)
 parser.add_argument("--idle-period-seconds", type=float, default=0.5)
@@ -130,10 +145,37 @@ parser.add_argument("--idle-period-seconds", type=float, default=0.5)
 def parse_args(argv=None):
     raw_argv = sys.argv[1:] if argv is None else list(argv)
     args = parser.parse_args(argv)
+    if args.static_sweep_dir:
+        if args.record_path:
+            parser.error('Static sweeps and continuous path recording are separate workflows')
+        resolved = os.path.realpath(args.static_sweep_dir)
+        if resolved == '/mnt/share/nas' or resolved.startswith('/mnt/share/nas/'):
+            parser.error('NAS is read-only; static sweeps require local output')
+        if args.launch_backend != 'editor':
+            parser.error('Static sweeps require the patched source editor')
+        args.capture_poses = True
+    for enabled, filename in ((args.record_path, args.path_output_file),
+                              (args.capture_poses, args.pose_output_file)):
+        if enabled:
+            resolved = os.path.realpath(filename)
+            if resolved == '/mnt/share/nas' or resolved.startswith('/mnt/share/nas/'):
+                parser.error('NAS is read-only; record paths and poses to local storage')
     try:
         flashlight_profiles.apply_profile_to_args(args=args, argv=raw_argv)
     except ValueError as exc:
         parser.error(str(exc))
+    if args.static_sweep_dir and args.flashlight_profile != 'beacon_physical_60':
+        parser.error('Static sweeps require the physical beacon profile')
+
+    editor_options = {
+        "--editor-executable": args.editor_executable,
+        "--editor-uproject": args.editor_uproject,
+        "--editor-launch-mode": args.editor_launch_mode,
+    }
+    if args.launch_backend != "editor" and any(value is not None for value in editor_options.values()):
+        parser.error(
+            f"{', '.join(flag for flag, value in editor_options.items() if value is not None)} "
+            "requires --editor")
 
     if args.aim_yaw_min_degrees > args.aim_yaw_max_degrees:
         parser.error("--aim-yaw-min-degrees must be less than or equal to --aim-yaw-max-degrees")
@@ -154,12 +196,16 @@ def parse_args(argv=None):
         if value is not None and (not math.isfinite(value) or not 0.0 < value < 180.0):
             parser.error(f"{flag_name} must be finite and in (0, 180)")
     if args.camera_hfov is not None and args.camera_vfov is not None and args.resx is not None and args.resy is not None:
-        requested_aspect_ratio = math.tan(math.radians(args.camera_hfov * 0.5)) / math.tan(math.radians(args.camera_vfov * 0.5))
-        window_aspect_ratio = args.resx / args.resy
-        if abs(requested_aspect_ratio - window_aspect_ratio) / requested_aspect_ratio > 0.005:
-            parser.error(
-                "--camera-hfov/--camera-vfov are inconsistent with --resx/--resy. "
-                f"Requested aspect is {requested_aspect_ratio:.6f}, window aspect is {window_aspect_ratio:.6f}.")
+        try:
+            camera_calibration.resolve_camera_model(
+                width=args.resx,
+                height=args.resy,
+                camera_hfov=args.camera_hfov,
+                camera_vfov=args.camera_vfov,
+                width_constrained=True,
+                height_constrained=True)
+        except ValueError as exc:
+            parser.error(str(exc))
     if not math.isfinite(args.intensity) or args.intensity < 0.0:
         parser.error("--intensity must be a finite non-negative value")
     if args.intensity_adjust_rate is None:
@@ -243,17 +289,19 @@ def get_camera_fov_state(game, player_controller, target_hfov=None, target_vfov=
             * camera_aspect_ratio
             / viewport_aspect_ratio))
     set_fov_applied = False
-    for property_name in (
-            "PlayerCameraManager.ViewTarget.POV.fOV",
-            "PlayerCameraManager.ViewTarget.POV.firstPersonFOV"):
-        try:
-            player_controller.set_property_value(property_name, internal_fov_degrees)
-            set_fov_applied = True
-        except Exception:
-            pass
+    if not isinstance(player_controller, spear.UnrealObject):
+        for property_name in (
+                "PlayerCameraManager.ViewTarget.POV.fOV",
+                "PlayerCameraManager.ViewTarget.POV.firstPersonFOV"):
+            try:
+                player_controller.set_property_value(property_name, internal_fov_degrees)
+                set_fov_applied = True
+            except Exception:
+                pass
     if not set_fov_applied:
+        player_camera_manager = materialize_player_camera_manager(player_controller)
         set_fov_applied = try_call_method(
-            player_controller.PlayerCameraManager,
+            player_camera_manager,
             "SetFOV",
             NewFOV=internal_fov_degrees)
     if not set_fov_applied:
@@ -275,15 +323,19 @@ def get_camera_fov_state(game, player_controller, target_hfov=None, target_vfov=
             / camera_aspect_ratio))
     effective_vfov = math.degrees(
         2.0 * math.atan(math.tan(math.radians(effective_hfov * 0.5)) / viewport_aspect_ratio))
-    state.update({
+    requested_state = {
         "requested_hfov": target_hfov,
         "requested_vfov": target_vfov,
         "internal_fov_degrees": internal_fov_degrees,
-        "fov_degrees": internal_fov_degrees,
-        "hfov": effective_hfov,
-        "vfov": effective_vfov,
         "applied": set_fov_applied,
-    })
+    }
+    if set_fov_applied:
+        requested_state.update({
+            "fov_degrees": internal_fov_degrees,
+            "hfov": effective_hfov,
+            "vfov": effective_vfov,
+        })
+    state.update(requested_state)
     return state
 
 
@@ -467,7 +519,60 @@ def attach_light_to_pawn(light, pawn):
     assert attached
 
 
+def materialize_player_camera_manager(player_controller):
+    """Get the nested manager through SPEAR's typed property API, never proxy getattr."""
+    if player_controller is None:
+        return None
+    try:
+        get_property_value = object.__getattribute__(player_controller, "get_property_value")
+    except (AttributeError, TypeError):
+        return None
+    try:
+        return get_property_value(
+            property_name="PlayerCameraManager",
+            as_unreal_object="APlayerCameraManager")
+    except Exception:
+        return None
+
+
+def _get_spear_unreal_function_names(obj):
+    """Return reflected function names for a SPEAR UnrealObject without invoking __getattr__."""
+    if not isinstance(obj, spear.UnrealObject):
+        return None
+    try:
+        derived_state = object.__getattribute__(obj, "derived_state")
+    except (AttributeError, TypeError):
+        return set()
+    if not isinstance(derived_state, dict):
+        return set()
+    unqualified = derived_state.get("unqualified_function_descs")
+    qualified = derived_state.get("qualified_function_descs")
+    if not isinstance(unqualified, dict) or not isinstance(qualified, dict):
+        return set()
+    return set(unqualified) | set(qualified)
+
+
 def try_call_method(obj, method_name, **kwargs):
+    if obj is None:
+        return False
+
+    # UnrealObject.__getattr__ constructs a property proxy for unknown names. In a
+    # packaged build that construction can ask Unreal to resolve a nonexistent
+    # property and abort the process, so consult the already-loaded function table
+    # and use the explicit call API instead of probing attributes.
+    unreal_function_names = _get_spear_unreal_function_names(obj)
+    if unreal_function_names is not None:
+        if method_name not in unreal_function_names:
+            return False
+        if not flashlight_profiles.has_proven_ue55_reflected_signature(method_name, kwargs):
+            return False
+        try:
+            call = object.__getattribute__(obj, "call")
+            call(function_name=method_name, args=kwargs)
+            return True
+        except Exception:
+            return False
+
     def try_reflected_call():
         call = getattr(obj, "call", None)
         if call is None:
@@ -503,6 +608,9 @@ def try_call_method(obj, method_name, **kwargs):
 
 
 def try_set_float_property(obj, property_names, value):
+    if isinstance(obj, spear.UnrealObject):
+        return False
+
     for property_name in property_names:
         set_editor_property = getattr(obj, "set_editor_property", None)
         if set_editor_property is not None:
@@ -550,7 +658,11 @@ def apply_spot_light_shape_controls(spot_light_component, args):
 
 
 def disable_scene_lights(game):
-    disabled_components = 0
+    evidence = {
+        "discovered_components": 0,
+        "verified_isolated_components": 0,
+        "components": [],
+    }
     actors = game.unreal_service.find_actors()
 
     for actor in actors:
@@ -560,10 +672,51 @@ def disable_scene_lights(game):
             include_from_child_actors=True)
 
         for light_component in light_components:
-            light_component.SetVisibility(bNewVisibility=False, bPropagateToChildren=True)
-            disabled_components += 1
+            evidence["discovered_components"] += 1
+            requested = try_call_method(
+                light_component, "SetVisibility",
+                bNewVisibility=False, bPropagateToChildren=True)
+            readback = {"state": "unverified", "method": None, "actual": None}
+            for method_name in ("IsVisible", "GetVisibleFlag"):
+                try:
+                    method = getattr(light_component, method_name)
+                    actual = method()
+                except Exception:
+                    try:
+                        actual = light_component.call(
+                            function_name=method_name, args={}, as_value=True)
+                    except Exception:
+                        continue
+                readback = {
+                    "state": "verified", "method": method_name,
+                    "actual": bool(actual.get() if hasattr(actual, "get") else actual)}
+                break
+            if readback["state"] != "verified":
+                for property_name in ("bVisible", "Visible", "visible"):
+                    try:
+                        actual = getattr(light_component, property_name)
+                        actual = actual.get() if hasattr(actual, "get") else actual
+                    except Exception:
+                        continue
+                    readback = {
+                        "state": "verified", "property": property_name,
+                        "actual": bool(actual)}
+                    break
+            isolated = bool(
+                requested and readback.get("state") == "verified"
+                and readback.get("actual") is False)
+            evidence["components"].append({
+                "index": evidence["discovered_components"] - 1,
+                "visibility_disable_dispatched": bool(requested),
+                "visibility_readback": readback,
+                "verified_isolated": isolated,
+            })
+            if isolated:
+                evidence["verified_isolated_components"] += 1
 
-    return disabled_components
+    evidence["all_discovered_components_verified_isolated"] = (
+        evidence["verified_isolated_components"] == evidence["discovered_components"])
+    return evidence
 
 
 def try_scale_light_component_intensity(light_component, intensity_scale):
@@ -689,6 +842,29 @@ def build_config(args, user_config_files=None):
         user_config_files = [os.path.realpath(os.path.join(os.path.dirname(__file__), "user_config.yaml"))]
     config = spear.get_config(user_config_files=user_config_files)
     config.defrost()
+    if args.launch_backend == "editor":
+        if args.editor_executable is None:
+            raise ValueError("--editor requires --editor-executable")
+        if args.editor_uproject is None:
+            raise ValueError("--editor requires --editor-uproject")
+        if args.editor_launch_mode is None:
+            raise ValueError("--editor requires --editor-launch-mode")
+        editor_executable = os.path.realpath(args.editor_executable)
+        editor_uproject = os.path.realpath(args.editor_uproject)
+        if not os.path.isfile(editor_executable):
+            raise ValueError(
+                f"Editor executable does not exist or is not a file: {editor_executable}")
+        if not os.access(editor_executable, os.X_OK):
+            raise ValueError(f"Editor executable is not executable: {editor_executable}")
+        if not os.path.isfile(editor_uproject):
+            raise ValueError(
+                f"Editor uproject does not exist or is not a file: {editor_uproject}")
+        if not editor_uproject.endswith(".uproject"):
+            raise ValueError(f"Editor uproject must end with .uproject: {editor_uproject}")
+        config.SPEAR.LAUNCH_MODE = "editor"
+        config.SPEAR.INSTANCE.EDITOR_EXECUTABLE = editor_executable
+        config.SPEAR.INSTANCE.EDITOR_UPROJECT = editor_uproject
+        config.SPEAR.INSTANCE.EDITOR_LAUNCH_MODE = args.editor_launch_mode
     ensure_legacy_sp_core_ini_config_values(config=config)
     apply_auto_exposure_config(config=config, args=args)
     apply_realistic_live_renderer_config(config=config, args=args)
@@ -878,6 +1054,40 @@ def apply_live_spot_light_ray_traced_shadow_intent(
     return state
 
 
+def apply_physical_beacon_exposure(game, player_controller, args):
+    """Unlock authored fixed exposure for the opt-in photographic beacon.
+
+    RAW/manual capture keeps its fixed exposure contract. Changes are runtime
+    only; source map post-process assets are never saved by this path.
+    """
+    if getattr(args, "flashlight_profile", None) != "beacon_physical_60" or args.disable_auto_exposure:
+        return {"applied": False}
+    values = {
+        "AutoExposureMethod": "AEM_Histogram", "AutoExposureMinBrightness": -6.,
+        "AutoExposureMaxBrightness": 16., "AutoExposureBias": 0.,
+        "AutoExposureLowPercent": 70., "AutoExposureHighPercent": 90.,
+        "AutoExposureSpeedUp": 3., "AutoExposureSpeedDown": 1.,
+        "BloomIntensity": .15, "BloomDirtMaskIntensity": 0.,
+    }
+    evidence = []
+    for volume in game.unreal_service.find_actors_by_class(uclass="APostProcessVolume"):
+        before = volume.get_property_value("Settings", as_value=True)
+        for field, value in values.items():
+            # FPostProcessSettings declarations audited in UE5.5 Engine/Scene.h.
+            volume.set_property_value("Settings.bOverride_" + field, True)
+            volume.set_property_value("Settings." + field, value)
+        after = volume.get_property_value("Settings", as_value=True)
+        keys = {field[0].lower() + field[1:] for field in values}
+        evidence.append({"before": {k: v for k, v in before.items() if k in keys},
+                         "after": {k: v for k, v in after.items() if k in keys}})
+    for command in ("r.EyeAdaptationQuality 2", "r.DefaultFeature.AutoExposure 1",
+                    "r.Shadow.Virtual.OnePassProjection.MaxLightsPerPixel 32"):
+        if not try_execute_console_command(game, player_controller, command):
+            raise RuntimeError(f"Could not configure photographic beacon: {command}")
+    return {"applied": True, "requested": values, "volumes": evidence,
+            "note": "Runtime display exposure; not a sensor calibration or RAW exposure change."}
+
+
 def apply_live_runtime_render_config(game, player_controller, args):
     state = {
         "disable_auto_exposure": bool(args.disable_auto_exposure),
@@ -941,6 +1151,7 @@ def apply_live_runtime_render_config(game, player_controller, args):
     ]
     if should_request_hardware_ray_tracing(args=args):
         state["hardware_ray_tracing"]["readback"] = read_hardware_ray_tracing_runtime_state(game=game)
+    state["physical_beacon_exposure"] = apply_physical_beacon_exposure(game, player_controller, args)
     return state
 
 
@@ -984,10 +1195,14 @@ if __name__ == "__main__":
     args = parse_args()
     resolved_map_path = get_resolved_map_path(args=args)
     recorded_path_document = None
+    sweep_controller = None
     path_session_start_time = None
     next_path_sample_time = None
 
-    config = build_config(args=args)
+    try:
+        config = build_config(args=args)
+    except ValueError as exc:
+        parser.error(str(exc))
     spear.configure_system(config=config)
     instance = spear.Instance(config=config)
     game = instance.get_game()
@@ -1104,7 +1319,15 @@ if __name__ == "__main__":
         spear.log("Scene light state: ", scene_light_state)
         spear.log("Realistic live renderer retains Lumen GI/reflections/material response: ", is_realistic_live_mode(args=args))
         if not args.disable_flashlight:
-            spear.log("Flashlight cone angles: ", args.inner_cone_angle, " inner, ", args.outer_cone_angle, " outer")
+            spear.log(
+                "Flashlight cone angles (Unreal half / derived full degrees): inner ",
+                args.inner_cone_angle,
+                " / ",
+                args.inner_cone_angle * 2.0,
+                ", outer ",
+                args.outer_cone_angle,
+                " / ",
+                args.outer_cone_angle * 2.0)
             spear.log("Flashlight source radii: ", args.source_radius, " source, ", args.soft_source_radius, " soft source")
             spear.log("Flashlight source radius controls applied: ", light_shape_state)
             spear.log("Flashlight profile: ", args.flashlight_profile_desc)
@@ -1153,6 +1376,10 @@ if __name__ == "__main__":
             spear.log("Pose capture enabled. Press Enter in this terminal or press the capture key on the controller to save the current camera pose.")
             spear.log("Capture key: ", args.capture_key)
             spear.log("Pose output file: ", args.pose_output_file)
+        if args.static_sweep_dir:
+            from interactive_static_sweep import StaticSweepController
+            sweep_controller = StaticSweepController(instance,game,args,config,spot_light_component)
+            spear.log('Static stereo sweeps enabled. Press ',args.capture_key,' (Y/Triangle) or Enter; wait for completion before moving again.')
         if args.record_path:
             recorded_path_document = path_recording.make_recorded_path_document(
                 args=args,
@@ -1193,8 +1420,9 @@ if __name__ == "__main__":
             path_sample_desc = None
             if args.capture_poses:
                 if sys.stdin in select.select([sys.stdin], [], [], 0.0)[0]:
-                    sys.stdin.readline()
-                    should_capture_pose = True
+                    # EOF is readable too; a detached terminal must not trigger
+                    # repeated captures. An actual Enter press returns '\n'.
+                    should_capture_pose = bool(sys.stdin.readline())
 
             with instance.begin_frame():
                 player_controller = get_player_controller(game=game)
@@ -1288,6 +1516,18 @@ if __name__ == "__main__":
                 spear.log("Flashlight visible: ", flashlight_visible)
 
             if should_capture_pose:
+                if sweep_controller is not None:
+                    with instance.begin_frame():
+                        sweep_pose = get_viewport_pose(game=game)
+                    with instance.end_frame():
+                        pass
+                    try:
+                        sweep_output = sweep_controller.capture(sweep_pose)
+                        spear.log('Static sweep saved: ',str(sweep_output))
+                    except Exception as exc:
+                        spear.log('Static sweep FAILED; diagnostic data retained: ',repr(exc))
+                    previous_poll_time = time.monotonic()
+                    continue
                 pose_name = "waypoint_" + str(pose_index).zfill(3)
                 pose_index += 1
                 with instance.begin_frame():

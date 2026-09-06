@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import copy
 from dataclasses import dataclass
+import hashlib
 import json
 import math
 import os
@@ -25,6 +26,7 @@ if FLASHLIGHT_DIR not in sys.path:
     sys.path.insert(0, FLASHLIGHT_DIR)
 
 import flashlight_profiles
+import camera_calibration
 
 
 INPUT_POLL_PERIOD_SECONDS = 1.0 / 60.0
@@ -46,9 +48,10 @@ r.DefaultFeature.LocalExposure.HighlightContrastScale=0
 r.DefaultFeature.LocalExposure.ShadowContrastScale=0
 """
 DEFAULT_INNER_CONE_ANGLE = 2.0
-DEFAULT_OUTER_CONE_ANGLE = 60.0
+DEFAULT_OUTER_CONE_ANGLE = 30.0
 DEFAULT_SOURCE_RADIUS = 12.0
 DEFAULT_SOFT_SOURCE_RADIUS = 80.0
+_capture_transaction_identity = 0
 
 DETERMINISTIC_ORBIT_RENDER_ENGINE_INI = """[/Script/Engine.RendererSettings]
 r.DefaultFeature.AntiAliasing=0
@@ -128,9 +131,41 @@ MAPS = {
 
 RGB_CAPTURE_PROFILE_FINAL_TONE_CURVE = "final_tone_curve_hdr"
 RGB_CAPTURE_PROFILE_LIGHTING_ONLY = "lighting_only_post_process_input_2"
+RGB_CAPTURE_PROFILE_LINEAR_SCENE_COLOR_HDR_FP16 = "linear_scene_color_hdr_fp16"
 
 FINAL_TONE_CURVE_RGB_COMPONENT_LONG_NAME = "DefaultSceneRoot.final_tone_curve_hdr_"
 SCENE_OFF_LIGHTING_ONLY_RGB_COMPONENT_LONG_NAME = "DefaultSceneRoot.lighting_only_post_process_input_2_"
+LINEAR_SCENE_COLOR_HDR_FP16_COMPONENT_LONG_NAME = "DefaultSceneRoot.linear_scene_color_hdr_fp16_"
+
+PRODUCTION_RAW_GENERATED_COMPONENT_CONTRACT = {
+    "long_name": LINEAR_SCENE_COLOR_HDR_FP16_COMPONENT_LONG_NAME,
+    "width": 1282,
+    "height": 888,
+    "fov_angle": 63.0,
+    "capture_source": "SCS_SceneColorHDR",
+    "render_target_format": "RTF_RGBA16f",
+    "pixel_format": "PF_FloatRGBA",
+    "channel_data_type": "Float16",
+    "num_channels_per_pixel": 4,
+    "srgb": False,
+    "force_linear_gamma": True,
+    "target_gamma": 1.0,
+    "override_render_target_format": True,
+    "override_render_target_srgb": True,
+    "override_render_target_force_linear_gamma": True,
+    "override_render_target_gamma": True,
+    "use_scene_view_extension": True,
+    "capture_every_frame": False,
+    "capture_on_movement": False,
+    "always_persist_rendering_state": False,
+    "post_process_blend_weight": 0.0,
+    "buffering_mode": "SingleBuffered",
+    "read_pixel_data": True,
+    "temporal_state_disabled": True,
+}
+
+SYNTHETIC_BAYER_POLICY_VERSION = "spear.synthetic_bayer.v1"
+SYNTHETIC_BAYER_PROVENANCE = "renderer_scene_color_hdr_then_rggb_sample"
 
 CAPTURE_COMPONENT_DESCS = [
     {
@@ -158,13 +193,96 @@ SCENE_OFF_CAPTURE_COMPONENT_DESCS = [
     },
 ]
 
+PRODUCTION_RAW_CAPTURE_COMPONENT_DESCS = [
+    {
+        "name": "rgb",
+        "long_name": PRODUCTION_RAW_GENERATED_COMPONENT_CONTRACT["long_name"],
+        "capture_profile": RGB_CAPTURE_PROFILE_LINEAR_SCENE_COLOR_HDR_FP16,
+        "production_raw": True,
+        "capture_source": PRODUCTION_RAW_GENERATED_COMPONENT_CONTRACT["capture_source"],
+        "render_target_format": PRODUCTION_RAW_GENERATED_COMPONENT_CONTRACT["render_target_format"],
+        "pixel_format": PRODUCTION_RAW_GENERATED_COMPONENT_CONTRACT["pixel_format"],
+        "channel_data_type": PRODUCTION_RAW_GENERATED_COMPONENT_CONTRACT["channel_data_type"],
+        "num_channels_per_pixel": PRODUCTION_RAW_GENERATED_COMPONENT_CONTRACT["num_channels_per_pixel"],
+        "apply_post_process_volumes": False,
+    },
+    {"name": "depth_meters", "long_name": "DefaultSceneRoot.sp_depth_meters_"},
+]
 
-def get_capture_component_descs(scene_off_lighting_isolation=False):
+
+def get_capture_component_descs(scene_off_lighting_isolation=False, production_raw=False):
+    if production_raw:
+        return [dict(component_desc) for component_desc in PRODUCTION_RAW_CAPTURE_COMPONENT_DESCS]
     component_descs = (
         SCENE_OFF_CAPTURE_COMPONENT_DESCS
         if scene_off_lighting_isolation
         else CAPTURE_COMPONENT_DESCS)
     return [dict(component_desc) for component_desc in component_descs]
+
+
+def make_synthetic_bayer_policy(fixed_global_gain, optional_preview=False):
+    gain = float(fixed_global_gain)
+    if not math.isfinite(gain) or gain <= 0.0:
+        raise ValueError("fixed global Bayer gain must be finite and positive")
+    return {
+        "policy_version": SYNTHETIC_BAYER_POLICY_VERSION,
+        "provenance": SYNTHETIC_BAYER_PROVENANCE,
+        "source": "SCS_SceneColorHDR/PF_FloatRGBA/Float16x4",
+        "fixed_global_gain": gain,
+        "black_level": 0,
+        "white_level": 65535,
+        "rounding": "round_half_up_nonnegative",
+        "cfa_pattern": "RGGB",
+        "cfa_origin": "top_left_R",
+        "byte_order": "little_endian",
+        "row_order": "top_to_bottom",
+        "even_dimension_policy": "require_even_width_and_height",
+        "normalization": "none",
+        "white_balance": "none",
+        "gamma": "none",
+        "tone_mapping": "none",
+        "optional_preview": bool(optional_preview),
+    }
+
+
+def pack_scene_linear_rgb_to_rggb16le(rgb, fixed_global_gain, require_even=True):
+    """Pure fixed-gain synthetic mosaicking; returns samples, bytes, and accounting."""
+    image = np.asarray(rgb)
+    if image.ndim != 3 or image.shape[2] < 3:
+        raise ValueError("scene-linear RGB input must have shape HxWxC with C >= 3")
+    height, width = image.shape[:2]
+    if height <= 0 or width <= 0:
+        raise ValueError("scene-linear RGB input dimensions must be positive")
+    if require_even and (height % 2 or width % 2):
+        raise ValueError("production Bayer output requires even width and height")
+    values = np.asarray(image[:, :, :3], dtype=np.float64)
+    if not np.all(np.isfinite(values)):
+        raise ValueError("scene-linear RGB input must contain only finite values")
+    gain = float(fixed_global_gain)
+    if not math.isfinite(gain) or gain <= 0.0:
+        raise ValueError("fixed global Bayer gain must be finite and positive")
+    selected = np.empty((height, width), dtype=np.float64)
+    selected[0::2, 0::2] = values[0::2, 0::2, 0]
+    selected[0::2, 1::2] = values[0::2, 1::2, 1]
+    selected[1::2, 0::2] = values[1::2, 0::2, 1]
+    selected[1::2, 1::2] = values[1::2, 1::2, 2]
+    nonnegative = np.maximum(selected, 0.0)
+    quantized_unclipped = np.floor(nonnegative * gain + 0.5)
+    saturation_mask = quantized_unclipped >= 65535.0
+    samples = np.minimum(quantized_unclipped, 65535.0).astype(np.uint16)
+    little_endian = np.ascontiguousarray(samples.astype("<u2", copy=False))
+    payload = little_endian.tobytes(order="C")
+    return {
+        "samples": little_endian,
+        "payload": payload,
+        "width": int(width),
+        "height": int(height),
+        "negative_input_count": int(np.count_nonzero(selected < 0.0)),
+        "saturation_count": int(np.count_nonzero(saturation_mask)),
+        "sample_count": int(height * width),
+        "payload_size_bytes": len(payload),
+        "sha256": hashlib.sha256(payload).hexdigest(),
+    }
 
 
 def get_rgb_capture_component_desc(component_descs):
@@ -260,6 +378,9 @@ DEFAULT_ORBIT_SPEC_FILE = os.path.realpath(os.path.join(os.path.dirname(__file__
 DEFAULT_LIGHT_SETTINGS_FILE = os.path.realpath(os.path.join(os.path.dirname(__file__), "light_settings.example.json"))
 DEFAULT_OUTPUT_DIR = os.path.realpath(os.path.join(os.path.dirname(__file__), "orbit_collection_output"))
 LIGHT_SETTING_NAME_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
+PLAYER_CAMERA_MANAGER_CLASS = "APlayerCameraManager"
+PLANAR_CALIBRATION_TARGET_MESH = "/Engine/BasicShapes/Cube.Cube"
+PLANAR_CALIBRATION_TARGET_MATERIAL = "/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"
 
 
 @dataclass
@@ -278,12 +399,22 @@ def parse_args(argv=None):
     parser.add_argument("--width", type=int, default=1280)
     parser.add_argument("--height", type=int, default=720)
     parser.add_argument("--fps", type=float, default=24.0)
-    parser.add_argument("--fov-degrees", type=float, default=80.0)
+    parser.add_argument("--camera-hfov", type=float, default=camera_calibration.DEFAULT_CAMERA_HFOV_DEGREES)
+    parser.add_argument("--camera-vfov", type=float, default=camera_calibration.DEFAULT_CAMERA_VFOV_DEGREES)
+    parser.add_argument(
+        "--fov-degrees",
+        type=float,
+        default=None,
+        help="Deprecated compatibility option; interpreted as horizontal FOV and derives vertical FOV from output aspect.")
     parser.add_argument("--intensity", type=float, default=None)
     parser.add_argument("--attenuation-radius", type=float, default=None)
     parser.add_argument("--indirect-lighting-intensity", type=float, default=None)
-    parser.add_argument("--inner-cone-angle", type=float, default=None)
-    parser.add_argument("--outer-cone-angle", type=float, default=None)
+    parser.add_argument(
+        "--inner-cone-angle", type=float, default=None,
+        help="Unreal spotlight inner half-angle in degrees.")
+    parser.add_argument(
+        "--outer-cone-angle", type=float, default=None,
+        help="Unreal spotlight outer half-angle in degrees; full cone FOV is twice this value.")
     parser.add_argument("--source-radius", type=float, default=None)
     parser.add_argument("--soft-source-radius", type=float, default=None)
     flashlight_profiles.add_flashlight_profile_args(parser)
@@ -326,8 +457,19 @@ def parse_args(argv=None):
     parser.add_argument("--depth-visualization-min-meters", type=float, default=None)
     parser.add_argument("--depth-visualization-max-meters", type=float, default=None)
     parser.add_argument("--depth-visualization-max-samples", type=int, default=DEFAULT_DEPTH_VISUALIZATION_MAX_SAMPLES)
+    parser.add_argument(
+        "--planar-calibration-target",
+        action="store_true",
+        help=(
+            "Spawn an Engine BasicShapeMaterial plane perpendicular to a fixed camera pose for beam "
+            "calibration; its appearance is runtime-unverified."))
+    parser.add_argument("--planar-target-distance-cm", type=float, default=500.0)
+    parser.add_argument("--planar-target-width-cm", type=float, default=1000.0)
+    parser.add_argument("--planar-target-height-cm", type=float, default=1000.0)
+    parser.add_argument("--planar-target-thickness-cm", type=float, default=1.0)
     raw_argv = sys.argv[1:] if argv is None else list(argv)
     args = parser.parse_args(argv)
+    args._explicit_cli_flags = flashlight_profiles.get_explicit_cli_flags(raw_argv)
     try:
         flashlight_profiles.apply_profile_to_args(args=args, argv=raw_argv)
     except ValueError as exc:
@@ -341,8 +483,13 @@ def parse_args(argv=None):
         parser.error("--height must be positive")
     if args.fps <= 0.0:
         parser.error("--fps must be positive")
-    if args.fov_degrees <= 0.0:
-        parser.error("--fov-degrees must be positive")
+    if args.fov_degrees is not None and (
+            not math.isfinite(args.fov_degrees) or not 0.0 < args.fov_degrees < 180.0):
+        parser.error("--fov-degrees must be finite and in (0, 180)")
+    for field_name, flag_name in (("camera_hfov", "--camera-hfov"), ("camera_vfov", "--camera-vfov")):
+        value = getattr(args, field_name)
+        if not math.isfinite(value) or not 0.0 < value < 180.0:
+            parser.error(f"{flag_name} must be finite and in (0, 180)")
     if not math.isfinite(args.intensity) or args.intensity < 0.0:
         parser.error("--intensity must be a finite non-negative value")
     if not math.isfinite(args.attenuation_radius) or args.attenuation_radius <= 0.0:
@@ -353,6 +500,8 @@ def parse_args(argv=None):
         parser.error("--inner-cone-angle must be a finite non-negative value")
     if not math.isfinite(args.outer_cone_angle) or args.outer_cone_angle < args.inner_cone_angle:
         parser.error("--outer-cone-angle must be finite and greater than or equal to --inner-cone-angle")
+    if args.outer_cone_angle >= 90.0:
+        parser.error("--outer-cone-angle is an Unreal half-angle and must be less than 90 degrees")
     if not math.isfinite(args.source_radius) or args.source_radius < 0.0:
         parser.error("--source-radius must be a finite non-negative value")
     if not math.isfinite(args.soft_source_radius) or args.soft_source_radius < 0.0:
@@ -397,6 +546,52 @@ def parse_args(argv=None):
         parser.error("--depth-visualization-min-meters must be less than --depth-visualization-max-meters")
     if args.depth_visualization_max_samples <= 0:
         parser.error("--depth-visualization-max-samples must be positive")
+    for field_name, flag_name in (
+            ("planar_target_distance_cm", "--planar-target-distance-cm"),
+            ("planar_target_width_cm", "--planar-target-width-cm"),
+            ("planar_target_height_cm", "--planar-target-height-cm"),
+            ("planar_target_thickness_cm", "--planar-target-thickness-cm")):
+        value = getattr(args, field_name)
+        if not math.isfinite(value) or value <= 0.0:
+            parser.error(f"{flag_name} must be a finite positive value")
+
+    legacy_fov = args.fov_degrees if "--fov-degrees" in args._explicit_cli_flags else None
+    try:
+        args.camera_model = camera_calibration.resolve_camera_model(
+            width=args.width,
+            height=args.height,
+            camera_hfov=None if legacy_fov is not None else args.camera_hfov,
+            camera_vfov=None if legacy_fov is not None else args.camera_vfov,
+            legacy_fov_degrees=legacy_fov,
+            width_constrained="--width" in args._explicit_cli_flags,
+            height_constrained="--height" in args._explicit_cli_flags)
+    except ValueError as exc:
+        parser.error(str(exc))
+    args.width = args.camera_model["width"]
+    args.height = args.camera_model["height"]
+    if args.planar_calibration_target:
+        required_width = 2.0 * args.planar_target_distance_cm * math.tan(math.radians(
+            max(args.camera_model["effective_hfov_degrees"] * 0.5, args.outer_cone_angle)))
+        required_height = 2.0 * args.planar_target_distance_cm * math.tan(math.radians(
+            max(args.camera_model["effective_vfov_degrees"] * 0.5, args.outer_cone_angle)))
+        if args.planar_target_width_cm < required_width or args.planar_target_height_cm < required_height:
+            parser.error(
+                "planar target dimensions must cover both the camera frustum and flashlight outer cone at "
+                f"the requested distance (minimum {required_width:.3f} x {required_height:.3f} cm)")
+        horizontal_half_angle = math.radians(args.camera_model["effective_hfov_degrees"] * 0.5)
+        vertical_half_angle = math.radians(args.camera_model["effective_vfov_degrees"] * 0.5)
+        diagonal_half_angle = math.atan(math.hypot(
+            math.tan(horizontal_half_angle),
+            math.tan(vertical_half_angle)))
+        required_attenuation_half_angle = min(
+            math.radians(args.outer_cone_angle),
+            diagonal_half_angle)
+        required_slant_range = (
+            args.planar_target_distance_cm / math.cos(required_attenuation_half_angle))
+        if required_slant_range > args.attenuation_radius:
+            parser.error(
+                "flashlight attenuation radius must reach the required off-axis planar footprint "
+                f"(minimum {required_slant_range:.3f} cm)")
 
     return args
 
@@ -538,7 +733,39 @@ def attach_light_to_pawn(light, pawn):
     assert attached
 
 
+def _get_spear_unreal_function_names(obj):
+    """Return cached reflected names without triggering UnrealObject.__getattr__."""
+    if not isinstance(obj, spear.UnrealObject):
+        return None
+    try:
+        derived_state = object.__getattribute__(obj, "derived_state")
+    except (AttributeError, TypeError):
+        return set()
+    if not isinstance(derived_state, dict):
+        return set()
+    unqualified = derived_state.get("unqualified_function_descs")
+    qualified = derived_state.get("qualified_function_descs")
+    if not isinstance(unqualified, dict) or not isinstance(qualified, dict):
+        return set()
+    return set(unqualified) | set(qualified)
+
+
 def try_call_method(obj, method_name, **kwargs):
+    if obj is None:
+        return False
+    unreal_function_names = _get_spear_unreal_function_names(obj)
+    if unreal_function_names is not None:
+        if method_name not in unreal_function_names:
+            return False
+        if not flashlight_profiles.has_proven_ue55_reflected_signature(method_name, kwargs):
+            return False
+        try:
+            call = object.__getattribute__(obj, "call")
+            call(function_name=method_name, args=kwargs)
+            return True
+        except Exception:
+            return False
+
     method = getattr(obj, method_name, None)
     if method is None:
         call = getattr(obj, "call", None)
@@ -562,6 +789,12 @@ def try_call_method(obj, method_name, **kwargs):
 
 
 def try_set_float_property(obj, property_names, value):
+    if isinstance(obj, spear.UnrealObject):
+        # SPEAR exposes cached UFunction descriptors but no equivalent property
+        # descriptor table. Candidate property names are therefore not safe to
+        # probe in packaged builds; callers must retain an unverified result.
+        return False
+
     for property_name in property_names:
         set_editor_property = getattr(obj, "set_editor_property", None)
         if set_editor_property is not None:
@@ -735,6 +968,8 @@ def disable_scene_lighting(game):
 
 
 def try_scale_light_component_intensity(light_component, intensity_scale):
+    if isinstance(light_component, spear.UnrealObject):
+        return False
     try:
         intensity = light_component.Intensity
         if hasattr(intensity, "get"):
@@ -972,6 +1207,16 @@ def find_vector_in_hit_result(hit_result):
     return None
 
 
+def find_hit_result(trace_result):
+    if not isinstance(trace_result, dict):
+        return None
+    for key, value in trace_result.items():
+        normalized_key = re.sub(r"[^a-z0-9]", "", key.lower())
+        if normalized_key in {"outhit", "hit", "hitresult"}:
+            return value
+    return None
+
+
 def get_visibility_trace_channel(game):
     try:
         engine_types = game.get_unreal_object(uclass="UEngineTypes")
@@ -1004,17 +1249,71 @@ def try_line_trace_target(game, viewport_desc, ray_distance):
         return None
 
     did_hit = bool(result.get("ReturnValue", False)) if isinstance(result, dict) else False
-    hit_result = None
-    if did_hit:
-        for key, value in result.items():
-            normalized_key = re.sub(r"[^a-z0-9]", "", key.lower())
-            if normalized_key in {"outhit", "hit", "hitresult"}:
-                hit_result = value
-                break
+    hit_result = find_hit_result(result) if did_hit else None
     hit_point = find_vector_in_hit_result(hit_result) if did_hit else None
     if hit_point is None:
         return None
     return to_plain_dict(hit_point)
+
+
+def verify_clear_planar_footprint(game, camera_location, camera_rotation,
+                                  distance_cm, half_angle_degrees, sectors=36):
+    """Trace and retain auditable center/perimeter evidence before target spawn."""
+    start = vector_to_numpy(camera_location)
+    forward = forward_vector_from_rotation(camera_rotation)
+    reference_up = np.array([0.0, 0.0, 1.0], dtype=np.float64)
+    if abs(float(np.dot(forward, reference_up))) > 0.99:
+        reference_up = np.array([0.0, 1.0, 0.0], dtype=np.float64)
+    right = np.cross(reference_up, forward)
+    right /= np.linalg.norm(right)
+    up = np.cross(forward, right)
+    footprint_radius = float(distance_cm) * math.tan(math.radians(half_angle_degrees))
+    endpoints = [start + forward * float(distance_cm)]
+    endpoints.extend(
+        start + forward * float(distance_cm) + footprint_radius * (
+            math.cos(2.0 * math.pi * index / sectors) * right
+            + math.sin(2.0 * math.pi * index / sectors) * up)
+        for index in range(sectors))
+    try:
+        library = game.get_unreal_object(uclass="UKismetSystemLibrary")
+        trace_channel = get_visibility_trace_channel(game=game)
+        traces = []
+        for trace_index, endpoint in enumerate(endpoints):
+            result = library.call("LineTraceSingle", args={
+                "Start": numpy_to_vector(start), "End": numpy_to_vector(endpoint),
+                "TraceChannel": trace_channel, "bTraceComplex": True,
+                "ActorsToIgnore": [], "DrawDebugType": "None", "bIgnoreSelf": True,
+                "TraceColor": {"R": 1.0, "G": 0.0, "B": 0.0, "A": 1.0},
+                "TraceHitColor": {"R": 0.0, "G": 1.0, "B": 0.0, "A": 1.0},
+                "DrawTime": 0.0}, as_dict=True)
+            if not isinstance(result, dict):
+                raise TypeError("line trace did not return a result object")
+            return_values = [value for key, value in result.items()
+                             if re.sub(r"[^a-z0-9]", "", key.lower()) == "returnvalue"]
+            if len(return_values) != 1:
+                raise KeyError("line trace ReturnValue readback is absent or ambiguous")
+            did_hit = bool(return_values[0])
+            traces.append({
+                "trace_index": trace_index,
+                "role": "center" if trace_index == 0 else "perimeter",
+                "sector_index": None if trace_index == 0 else trace_index - 1,
+                "start": numpy_to_vector(start),
+                "end": numpy_to_vector(endpoint),
+                "clear": not did_hit,
+                "hit_result": (
+                    to_json_metadata_value(find_hit_result(result)) if did_hit else None),
+            })
+        clear_trace_count = sum(trace["clear"] for trace in traces)
+        return {
+            "contract_version": "spear.planar_footprint_visibility.v2",
+            "verified": clear_trace_count == len(traces), "trace_count": len(traces),
+            "clear_trace_count": clear_trace_count, "center_and_perimeter_sectors": sectors,
+            "outer_half_angle_degrees": float(half_angle_degrees),
+            "distance_cm": float(distance_cm), "traces": traces}
+    except Exception as exc:
+        return {"contract_version": "spear.planar_footprint_visibility.v2",
+                "verified": False, "trace_count": 0, "clear_trace_count": 0,
+                "reason": f"footprint visibility tracing failed: {exc}"}
 
 
 def select_or_fallback_target(game, viewport_desc, fallback_target_distance, ray_distance):
@@ -1084,15 +1383,24 @@ def build_orbit_poses(start_camera_location, target_point, orbit_radius, frame_c
     ]
 
 
-def make_viewport_desc(location, rotation, width, height, fov_degrees):
+def make_viewport_desc(location, rotation, width, height, fov_degrees=None, camera_model=None):
+    if camera_model is None:
+        camera_model = camera_calibration.resolve_camera_model(
+            width=width,
+            height=height,
+            legacy_fov_degrees=fov_degrees,
+            width_constrained=True,
+            height_constrained=True)
     return {
         "viewport_size_x": int(width),
         "viewport_size_y": int(height),
         "camera_location": location,
         "camera_rotation": rotation,
         "is_perspective": True,
-        "fov_degrees": float(fov_degrees),
-        "aspect_ratio": float(width) / float(height),
+        "fov_degrees": float(camera_model["unreal_fov_degrees"]),
+        "fov_x_degrees": float(camera_model["effective_hfov_degrees"]),
+        "fov_y_degrees": float(camera_model["effective_vfov_degrees"]),
+        "aspect_ratio": float(camera_model["effective_aspect_ratio"]),
         "ortho_width": None,
         "post_process_volumes": [],
     }
@@ -1102,7 +1410,11 @@ def make_orbit_spec(args, map_path, start_viewport_desc, target_point, target_wa
     start_camera_location = to_plain_dict(start_viewport_desc["camera_location"])
     target_point = to_plain_dict(target_point)
     radius = float(np.linalg.norm(vector_to_numpy(start_camera_location) - vector_to_numpy(target_point)))
-    fov_degrees = float(start_viewport_desc.get("fov_degrees", args.fov_degrees))
+    camera_model = getattr(args, "camera_model", camera_calibration.resolve_camera_model(
+        width=args.width,
+        height=args.height,
+        camera_hfov=args.camera_hfov,
+        camera_vfov=args.camera_vfov))
     return {
         "schema_version": "1.0.0",
         "map": args.map,
@@ -1119,7 +1431,10 @@ def make_orbit_spec(args, map_path, start_viewport_desc, target_point, target_wa
         "width": int(args.width),
         "height": int(args.height),
         "image_size": {"width": int(args.width), "height": int(args.height)},
-        "fov_degrees": fov_degrees,
+        "camera_hfov": camera_model["requested_hfov_degrees"],
+        "camera_vfov": camera_model["requested_vfov_degrees"],
+        "camera": to_plain_dict(camera_model),
+        "fov_degrees": camera_model["unreal_fov_degrees"],
         "light_baseline_settings": {
             "name": "baseline",
             "enabled": bool(command.enabled),
@@ -1282,6 +1597,11 @@ def validate_orbit_spec(orbit_spec):
         parse_positive_int(value=orbit_spec["height"], context="Orbit spec height")
     if "fov_degrees" in orbit_spec and parse_finite_float(orbit_spec["fov_degrees"], "Orbit spec fov_degrees") <= 0.0:
         raise ValueError("Orbit spec fov_degrees must be positive.")
+    for key, label in (("camera_hfov", "horizontal"), ("camera_vfov", "vertical")):
+        if key in orbit_spec:
+            value = parse_finite_float(orbit_spec[key], f"Orbit spec {key}")
+            if not 0.0 < value < 180.0:
+                raise ValueError(f"Orbit spec camera {label} FOV must be in (0, 180).")
     validate_light_setting_desc(
         setting=orbit_spec["light_baseline_settings"],
         context="Orbit spec light_baseline_settings")
@@ -1474,7 +1794,11 @@ def write_setting_metadata(
         flashlight_settings=None,
         render_lighting_mode=None,
         scene_off_lighting_isolation_requested=False,
-        render_diagnostics=None):
+        render_diagnostics=None,
+        camera_model=None,
+        render_dimensions=None,
+        orbit_provenance=None,
+        planar_calibration_target=None):
     deterministic_capture = get_deterministic_capture_metadata(
         component_descs=component_descs,
         disable_render_history=disable_render_history)
@@ -1503,6 +1827,19 @@ def write_setting_metadata(
         "deterministic_capture_components": deterministic_capture["components"],
         "scene_off_lighting_isolation": scene_off_lighting_isolation,
     }
+    if camera_model is not None:
+        metadata["camera"] = to_plain_dict(camera_model)
+        metadata["camera_light_coverage"] = camera_calibration.centered_cone_coverage(
+            hfov_degrees=camera_model["effective_hfov_degrees"],
+            vfov_degrees=camera_model["effective_vfov_degrees"],
+            inner_half_angle_degrees=flashlight_settings["inner_cone_angle"],
+            outer_half_angle_degrees=flashlight_settings["outer_cone_angle"])
+    if render_dimensions is not None:
+        metadata["render"] = to_plain_dict(render_dimensions)
+    if orbit_provenance is not None:
+        metadata["orbit"] = to_plain_dict(orbit_provenance)
+    if planar_calibration_target is not None:
+        metadata["planar_calibration_target"] = to_plain_dict(planar_calibration_target)
     if render_diagnostics is not None:
         metadata["render_diagnostics"] = to_plain_dict(render_diagnostics)
     metadata_file = os.path.join(setting_dir, "metadata.json")
@@ -1711,14 +2048,37 @@ def write_depth_viridis_frames(depth_frame_files, frame_dir, min_depth, max_dept
         cv2.imwrite(os.path.join(frame_dir, f"frame_{frame_index:04d}.png"), depth_frame)
 
 
-def capture_scene(camera_components, disable_render_history=True):
+def capture_scene(camera_components, disable_render_history=True, component_descs=None):
+    """Capture every component under one transaction when CLID raw is present.
+
+    A production-raw request enables the renderer identity extension on every
+    component during setup. Every raw and auxiliary component is therefore
+    armed with the same transaction identity before its CaptureScene call.
+    """
+    global _capture_transaction_identity
+    _capture_transaction_identity += 1
+    if component_descs is None:
+        component_descs = [{} for _ in camera_components]
+    if len(component_descs) != len(camera_components):
+        raise ValueError("component_descs must correspond one-to-one with camera_components")
+    transaction_members = any(
+        desc.get("production_raw") for desc in component_descs)
     for component in camera_components:
         if disable_render_history:
             component.bCameraCutThisFrame = True
+        if transaction_members:
+            if not try_call_method(
+                    component, "PrepareCLIDCapture",
+                    CaptureTransactionIdentity=_capture_transaction_identity):
+                raise RuntimeError(
+                    "Capture transaction member lacks PrepareCLIDCapture")
+    for component in camera_components:
         component.CaptureScene()
 
 
 def unwrap_property_value(value):
+    if isinstance(value, spear.UnrealObject):
+        return value
     if not isinstance(value, dict) and hasattr(value, "get"):
         try:
             return value.get()
@@ -1727,11 +2087,36 @@ def unwrap_property_value(value):
     return value
 
 
+def materialize_player_camera_manager(player_controller):
+    """Materialize the nested manager with its known class, without proxy getattr.
+
+    Calling ``getattr(controller, "PlayerCameraManager")`` creates a nested SPEAR
+    property proxy.  A subsequent untyped ``get()`` asks packaged Unreal to resolve
+    the pointed-to object's static class before the nested UObject handle is safely
+    materialized.  Requesting the property by name with its known UObject class
+    avoids that packaged-only assertion path.
+    """
+    if player_controller is None:
+        return None
+    try:
+        get_property_value = object.__getattribute__(player_controller, "get_property_value")
+    except (AttributeError, TypeError):
+        return None
+    try:
+        return get_property_value(
+            property_name="PlayerCameraManager",
+            as_unreal_object=PLAYER_CAMERA_MANAGER_CLASS)
+    except Exception:
+        return None
+
+
 def get_mapping_or_attr_value(obj, key):
     if isinstance(obj, dict):
         if key not in obj:
             raise AttributeError(key)
         return obj[key]
+    if isinstance(obj, spear.UnrealObject):
+        raise AttributeError(key)
     if hasattr(obj, "get_editor_property"):
         return obj.get_editor_property(key)
     return getattr(obj, key)
@@ -1759,6 +2144,8 @@ def set_mapping_or_attr_value(obj, key, value):
             raise AttributeError(key)
         obj[key] = value
         return True
+    if isinstance(obj, spear.UnrealObject):
+        raise AttributeError(key)
     if hasattr(obj, "set_editor_property"):
         try:
             obj.set_editor_property(name=key, value=value)
@@ -1818,13 +2205,798 @@ def set_boolean_property_with_readback(obj, property_names, value):
     return False, attempts
 
 
+def read_runtime_property(obj, property_names):
+    """Read one Unreal proxy/reflected property without treating a request as proof."""
+    if obj is None:
+        return {"state": "unverified", "property": None, "actual": None, "reason": "object-unavailable"}
+    if isinstance(obj, spear.UnrealObject):
+        return {
+            "state": "unverified",
+            "property": None,
+            "actual": None,
+            "reason": "optional-property-not-declared-by-spear-proxy",
+            "attempted_properties": list(property_names),
+        }
+    for property_name in property_names:
+        get_property_value = getattr(obj, "get_property_value", None)
+        if get_property_value is not None:
+            for call in (
+                    lambda: get_property_value(property_name),
+                    lambda: get_property_value(property_name=property_name)):
+                try:
+                    return {
+                        "state": "verified",
+                        "property": property_name,
+                        "actual": to_json_metadata_value(unwrap_property_value(call())),
+                    }
+                except Exception:
+                    pass
+        value = try_get_mapping_or_attr_value(obj=obj, key=property_name)
+        if value is not None:
+            return {
+                "state": "verified",
+                "property": property_name,
+                "actual": to_json_metadata_value(value),
+            }
+    return {
+        "state": "unverified",
+        "property": None,
+        "actual": None,
+        "reason": "property-not-exposed-by-spear-proxy",
+        "attempted_properties": list(property_names),
+    }
+
+
+def read_runtime_method(obj, method_names, **kwargs):
+    if obj is None:
+        return {"state": "unverified", "method": None, "actual": None, "reason": "object-unavailable"}
+    unreal_function_names = _get_spear_unreal_function_names(obj)
+    if unreal_function_names is not None:
+        try:
+            call = object.__getattribute__(obj, "call")
+        except (AttributeError, TypeError):
+            call = None
+        for method_name in method_names:
+            if method_name not in unreal_function_names or call is None:
+                continue
+            if not flashlight_profiles.has_proven_ue55_reflected_signature(method_name, kwargs):
+                continue
+            try:
+                return {
+                    "state": "verified",
+                    "method": method_name,
+                    "actual": to_json_metadata_value(unwrap_property_value(
+                        call(function_name=method_name, args=kwargs, as_value=True))),
+                }
+            except Exception:
+                continue
+        return {
+            "state": "unverified",
+            "method": None,
+            "actual": None,
+            "reason": "method-not-exposed-by-spear-proxy",
+            "attempted_methods": list(method_names),
+        }
+    for method_name in method_names:
+        method = getattr(obj, method_name, None)
+        if method is None:
+            continue
+        try:
+            return {
+                "state": "verified",
+                "method": method_name,
+            "actual": to_json_metadata_value(unwrap_property_value(method(**kwargs))),
+            }
+        except Exception:
+            continue
+    return {
+        "state": "unverified",
+        "method": None,
+        "actual": None,
+        "reason": "method-not-exposed-by-spear-proxy",
+        "attempted_methods": list(method_names),
+    }
+
+
+CLID_RAW_RUNTIME_METHODS = {
+    "configuration_valid": "GetRuntimeCLIDRawConfigurationValid",
+    "read_pixel_data": "GetRuntimeReadPixelData",
+    "capture_source": "GetRuntimeCaptureSourceDeclaration",
+    "render_target_format": "GetRuntimeRenderTargetFormatDeclaration",
+    "pixel_format": "GetRuntimePixelFormatDeclaration",
+    "channel_data_type": "GetRuntimeChannelDataTypeDeclaration",
+    "num_channels_per_pixel": "GetRuntimeNumChannelsPerPixel",
+    "width": "GetRuntimeWidth", "height": "GetRuntimeHeight",
+    "fov_angle": "GetRuntimeFOVAngle",
+    "srgb": "GetRuntimeRenderTargetSRGB",
+    "force_linear_gamma": "GetRuntimeRenderTargetForceLinearGamma",
+    "target_gamma": "GetRuntimeRenderTargetGamma",
+    "override_render_target_format": "GetRuntimeOverrideTextureRenderTargetFormat",
+    "override_render_target_srgb": "GetRuntimeOverrideTextureRenderTargetSRGB",
+    "override_render_target_force_linear_gamma": "GetRuntimeOverrideTextureRenderTargetForceLinearGamma",
+    "override_render_target_gamma": "GetRuntimeOverrideTextureRenderTargetGamma",
+    "use_scene_view_extension": "GetRuntimeUseSceneViewExtension",
+    "capture_every_frame": "GetRuntimeCaptureEveryFrame",
+    "capture_on_movement": "GetRuntimeCaptureOnMovement",
+    "always_persist_rendering_state": "GetRuntimeAlwaysPersistRenderingState",
+    "post_process_blend_weight": "GetRuntimePostProcessBlendWeight",
+    "buffering_mode": "GetRuntimeBufferingModeDeclaration",
+    "pre_exposure_disabled": "GetRuntimePreExposureDisabled",
+    "manual_exposure_configured": "GetRuntimeManualExposureConfigured",
+    "post_process_configuration_intent_valid": "GetRuntimePostProcessConfigurationIntentValid",
+    "temporal_state_disabled": "GetRuntimeTemporalStateDisabled",
+    "row_pitch_bytes": "GetRuntimeReadbackRowPitchBytes",
+    "mapped_buffer_height": "GetRuntimeReadbackBufferHeight",
+    "orientation": "GetRuntimeReadbackOrientationDeclaration",
+    "engine_frame_identity": "GetRuntimeEngineFrameIdentity",
+    "capture_serial": "GetRuntimeCaptureSerial",
+    "capture_transaction_identity": "GetRuntimeCaptureTransactionIdentity",
+    "camera_cut_applied": "GetRuntimeCameraCutAppliedToCompletedCapture",
+    "capture_pre_exposure": "GetRuntimeCapturePreExposure",
+    "capture_exposure_scale": "GetRuntimeCaptureExposureScale",
+}
+
+
+def collect_clid_raw_runtime_evidence(component):
+    return {
+        "contract_version": "spear.clid_raw_runtime_evidence.v1",
+        "provenance": SYNTHETIC_BAYER_PROVENANCE,
+        "readbacks": {
+            key: read_runtime_method(component, (method_name,))
+            for key, method_name in CLID_RAW_RUNTIME_METHODS.items()
+        },
+    }
+
+
+def validate_generated_production_raw_component(component, component_desc):
+    """Fail closed unless the persistent BP component matches its source contract."""
+    expected_long_name = PRODUCTION_RAW_GENERATED_COMPONENT_CONTRACT["long_name"]
+    if component is None:
+        raise RuntimeError(
+            f"BP_CameraSensor is missing required generated component {expected_long_name}")
+    if component_desc.get("long_name") != expected_long_name:
+        raise RuntimeError(
+            "Production raw descriptor does not target the canonical generated component")
+
+    method_names = {
+        "width": "GetRuntimeWidth",
+        "height": "GetRuntimeHeight",
+        "fov_angle": "GetRuntimeFOVAngle",
+        "capture_source": "GetRuntimeCaptureSourceDeclaration",
+        "render_target_format": "GetRuntimeRenderTargetFormatDeclaration",
+        "channel_data_type": "GetRuntimeChannelDataTypeDeclaration",
+        "num_channels_per_pixel": "GetRuntimeNumChannelsPerPixel",
+        "srgb": "GetRuntimeRenderTargetSRGB",
+        "force_linear_gamma": "GetRuntimeRenderTargetForceLinearGamma",
+        "target_gamma": "GetRuntimeRenderTargetGamma",
+        "override_render_target_format": "GetRuntimeOverrideTextureRenderTargetFormat",
+        "override_render_target_srgb": "GetRuntimeOverrideTextureRenderTargetSRGB",
+        "override_render_target_force_linear_gamma": "GetRuntimeOverrideTextureRenderTargetForceLinearGamma",
+        "override_render_target_gamma": "GetRuntimeOverrideTextureRenderTargetGamma",
+        "use_scene_view_extension": "GetRuntimeUseSceneViewExtension",
+        "capture_every_frame": "GetRuntimeCaptureEveryFrame",
+        "capture_on_movement": "GetRuntimeCaptureOnMovement",
+        "always_persist_rendering_state": "GetRuntimeAlwaysPersistRenderingState",
+        "post_process_blend_weight": "GetRuntimePostProcessBlendWeight",
+        "buffering_mode": "GetRuntimeBufferingModeDeclaration",
+        "read_pixel_data": "GetRuntimeReadPixelData",
+        "temporal_state_disabled": "GetRuntimeTemporalStateDisabled",
+    }
+    observed = {}
+    for key, method_name in method_names.items():
+        readback = read_runtime_method(component, (method_name,))
+        if readback.get("state") != "verified":
+            raise RuntimeError(
+                f"Generated production raw component property is unverifiable: {key}")
+        observed[key] = readback.get("actual")
+
+    for key, actual in observed.items():
+        expected = PRODUCTION_RAW_GENERATED_COMPONENT_CONTRACT[key]
+        if not values_match(actual_value=actual, expected_value=expected):
+            raise RuntimeError(
+                f"Generated production raw component mismatch for {key}: expected "
+                f"{expected!r}, observed {actual!r}")
+    return observed
+
+
+def validate_initialized_production_raw_component(
+        evidence, expected_width=None, expected_height=None,
+        expected_fov_angle=None):
+    """Fail closed on every applicable initialized production-raw readback."""
+    if not isinstance(evidence, dict) or evidence.get(
+            "contract_version") != "spear.clid_raw_runtime_evidence.v1":
+        raise RuntimeError("Initialized production raw runtime evidence is invalid")
+    if evidence.get("provenance") != SYNTHETIC_BAYER_PROVENANCE:
+        raise RuntimeError("Initialized production raw runtime evidence has incorrect provenance")
+    readbacks = evidence.get("readbacks")
+    if not isinstance(readbacks, dict) or set(readbacks) != set(CLID_RAW_RUNTIME_METHODS):
+        raise RuntimeError("Initialized production raw runtime evidence fields are incomplete")
+
+    expected = {
+        key: value
+        for key, value in PRODUCTION_RAW_GENERATED_COMPONENT_CONTRACT.items()
+        if key != "long_name"
+    }
+    expected.update({
+        "configuration_valid": True,
+        "pre_exposure_disabled": True,
+        "manual_exposure_configured": True,
+        "post_process_configuration_intent_valid": True,
+    })
+    # The generated Blueprint owns safe canonical defaults, while the rendering
+    # service may resize/recalibrate the component before Initialize. Validate
+    # the initialized runtime state against that explicit capture request.
+    if expected_width is not None:
+        expected["width"] = int(expected_width)
+    if expected_height is not None:
+        expected["height"] = int(expected_height)
+    if expected_fov_angle is not None:
+        expected["fov_angle"] = float(expected_fov_angle)
+    observed = {}
+    for key, expected_value in expected.items():
+        readback = readbacks.get(key)
+        if (not isinstance(readback, dict)
+                or set(readback) != {"state", "method", "actual"}):
+            raise RuntimeError(
+                f"Initialized production raw component property is unverifiable: {key}")
+        if readback.get("state") != "verified":
+            raise RuntimeError(
+                f"Initialized production raw component property is unverifiable: {key}")
+        if readback.get("method") != CLID_RAW_RUNTIME_METHODS[key]:
+            raise RuntimeError(
+                f"Initialized production raw component getter provenance mismatched: {key}")
+        observed[key] = readback.get("actual")
+        if not values_match(
+                actual_value=observed[key], expected_value=expected_value):
+            raise RuntimeError(
+                f"Initialized production raw component mismatch for {key}: expected "
+                f"{expected_value!r}, observed {observed[key]!r}")
+    return observed
+
+
+def validate_clid_raw_runtime_evidence(evidence, width, height):
+    if not isinstance(evidence, dict) or evidence.get(
+            "contract_version") != "spear.clid_raw_runtime_evidence.v1":
+        raise ValueError("unsupported CLID raw runtime evidence contract")
+    if evidence.get("provenance") != SYNTHETIC_BAYER_PROVENANCE:
+        raise ValueError("CLID raw runtime evidence has incorrect provenance")
+    readbacks = evidence.get("readbacks")
+    if not isinstance(readbacks, dict) or set(readbacks) != set(CLID_RAW_RUNTIME_METHODS):
+        raise ValueError("CLID raw runtime evidence fields are incomplete")
+    values = {}
+    for key, readback in readbacks.items():
+        if (not isinstance(readback, dict)
+                or set(readback) != {"state", "method", "actual"}
+                or readback.get("state") != "verified"):
+            raise ValueError(f"CLID raw runtime state is unverifiable: {key}")
+        if readback.get("method") != CLID_RAW_RUNTIME_METHODS[key]:
+            raise ValueError(
+                f"CLID raw runtime getter provenance mismatched for {key}: "
+                f"expected {CLID_RAW_RUNTIME_METHODS[key]!r}, observed "
+                f"{readback.get('method')!r}")
+        values[key] = readback.get("actual")
+    expected = {
+        "configuration_valid": True, "read_pixel_data": True,
+        "capture_source": "SCS_SceneColorHDR",
+        "render_target_format": "RTF_RGBA16f", "pixel_format": "PF_FloatRGBA",
+        "channel_data_type": "Float16", "num_channels_per_pixel": 4,
+        "width": int(width), "height": int(height),
+        "fov_angle": PRODUCTION_RAW_GENERATED_COMPONENT_CONTRACT["fov_angle"],
+        "srgb": False,
+        "force_linear_gamma": True, "target_gamma": 1.0,
+        "override_render_target_format": True,
+        "override_render_target_srgb": True,
+        "override_render_target_force_linear_gamma": True,
+        "override_render_target_gamma": True,
+        "use_scene_view_extension": True,
+        "capture_every_frame": False, "capture_on_movement": False,
+        "always_persist_rendering_state": False,
+        "post_process_blend_weight": 0.0, "buffering_mode": "SingleBuffered",
+        "pre_exposure_disabled": True, "manual_exposure_configured": True,
+        "post_process_configuration_intent_valid": True, "temporal_state_disabled": True,
+        "camera_cut_applied": True,
+    }
+    for key, expected_value in expected.items():
+        if values[key] != expected_value:
+            raise ValueError(
+                f"CLID raw runtime evidence mismatch for {key}: expected "
+                f"{expected_value!r}, observed {values[key]!r}")
+    row_pitch = values["row_pitch_bytes"]
+    if isinstance(row_pitch, bool) or not isinstance(row_pitch, int) or row_pitch < int(width) * 8:
+        raise ValueError("CLID raw row pitch is invalid for Float16x4")
+    mapped_height = values["mapped_buffer_height"]
+    if (isinstance(mapped_height, bool) or not isinstance(mapped_height, int)
+            or mapped_height < int(height)):
+        raise ValueError("CLID raw mapped buffer height is invalid")
+    frame_identity = values["engine_frame_identity"]
+    if isinstance(frame_identity, bool) or not isinstance(frame_identity, int) or frame_identity < 0:
+        raise ValueError("CLID raw engine frame identity is invalid")
+    for name in ("capture_serial", "capture_transaction_identity"):
+        value = values[name]
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise ValueError(f"CLID raw {name} is invalid")
+    for name in ("capture_pre_exposure", "capture_exposure_scale"):
+        scalar = values[name]
+        if (isinstance(scalar, bool) or not isinstance(scalar, (int, float))
+                or not math.isfinite(float(scalar)) or float(scalar) <= 0.0):
+            raise ValueError(f"CLID raw capture-time {name} is unverified")
+    # capture_exposure_scale is derived evidence, defined by the contract as
+    # exactly 1 / renderer-observed capture_pre_exposure.
+    if not math.isclose(
+            float(values["capture_exposure_scale"]),
+            1.0 / float(values["capture_pre_exposure"]),
+            rel_tol=1.0e-6, abs_tol=1.0e-9):
+        raise ValueError(
+            "CLID raw derived capture_exposure_scale is inconsistent with "
+            "renderer-observed capture_pre_exposure")
+    if values["orientation"] == "row_0_top_left_rows_top_to_bottom":
+        raise ValueError("CLID raw orientation is only a hardcoded declaration")
+    return values
+
+
+def read_viewport_pov_property(player_controller, property_names):
+    if player_controller is None:
+        return {"state": "unverified", "property": None, "actual": None, "reason": "object-unavailable"}
+    if isinstance(player_controller, spear.UnrealObject):
+        return {
+            "state": "unverified",
+            "property": None,
+            "actual": None,
+            "reason": "optional-POV-property-not-declared-by-spear-proxy",
+            "attempted_properties": list(property_names),
+        }
+    try:
+        get_property_value = object.__getattribute__(player_controller, "get_property_value")
+        pov = get_property_value(
+            property_name="PlayerCameraManager.ViewTarget.POV",
+            as_value=True)
+    except Exception:
+        pov = None
+    if isinstance(pov, dict):
+        key_by_lower = {str(key).lower(): key for key in pov}
+        for property_name in property_names:
+            key = key_by_lower.get(property_name.lower())
+            if key is not None:
+                return {
+                    "state": "verified",
+                    "property": f"PlayerCameraManager.ViewTarget.POV.{key}",
+                    "actual": to_json_metadata_value(pov[key]),
+                }
+    return {
+        "state": "unverified",
+        "property": None,
+        "actual": None,
+        "reason": "POV-struct-property-not-exposed",
+        "attempted_properties": list(property_names),
+    }
+
+
+def _finite_actual(readback):
+    if readback.get("state") != "verified":
+        return None
+    try:
+        value = float(readback["actual"])
+    except (TypeError, ValueError):
+        return None
+    return value if math.isfinite(value) else None
+
+
+def make_numeric_runtime_verdict(requested, effective, readback, tolerance):
+    actual = _finite_actual(readback)
+    result = {
+        # Some camera contracts intentionally derive a quantity instead of
+        # requesting it independently (for example vertical FOV in the
+        # square-pixel preserve-HFOV model).  Keep that distinction in the
+        # evidence while still comparing runtime truth against the resolved
+        # effective value below.
+        "requested": None if requested is None else float(requested),
+        "effective_analytic": float(effective),
+        "actual_readback": actual,
+        "readback": readback,
+        "delta_from_effective": None,
+        "tolerance": float(tolerance),
+        "verdict": "unverified",
+    }
+    if actual is not None:
+        result["delta_from_effective"] = actual - float(effective)
+        result["verdict"] = (
+            "pass" if abs(result["delta_from_effective"]) <= float(tolerance) else "fail")
+    return result
+
+
+def read_world_transform(actor, *, camera_manager=False):
+    location_methods = (
+        ("GetCameraLocation", "K2_GetActorLocation")
+        if camera_manager else
+        ("K2_GetActorLocation", "GetActorLocation"))
+    rotation_methods = (
+        ("GetCameraRotation", "K2_GetActorRotation")
+        if camera_manager else
+        ("K2_GetActorRotation", "GetActorRotation"))
+    location = read_runtime_method(actor, location_methods)
+    rotation = read_runtime_method(actor, rotation_methods)
+    verified = location["state"] == "verified" and rotation["state"] == "verified"
+    return {
+        "state": "verified" if verified else "unverified",
+        "location": location,
+        "rotation": rotation,
+    }
+
+
+def _xyz_array(value):
+    try:
+        return vector_to_numpy(value)
+    except Exception:
+        return None
+
+
+def _rotation_array(value):
+    try:
+        return np.asarray(rotation_to_pitch_yaw_roll(value), dtype=np.float64)
+    except Exception:
+        return None
+
+
+def make_transform_delta(camera_transform, light_transform, translation_tolerance, rotation_tolerance):
+    camera_location = _xyz_array(camera_transform["location"].get("actual"))
+    light_location = _xyz_array(light_transform["location"].get("actual"))
+    camera_rotation = _rotation_array(camera_transform["rotation"].get("actual"))
+    light_rotation = _rotation_array(light_transform["rotation"].get("actual"))
+    result = {
+        "translation_delta_unreal_units": None,
+        "translation_distance_unreal_units": None,
+        "rotation_delta_degrees": None,
+        "wrapped_euler_component_norm_degrees": None,
+        "translation_tolerance_unreal_units": float(translation_tolerance),
+        "rotation_tolerance_degrees": float(rotation_tolerance),
+        "translation_verdict": "unverified",
+        "rotation_verdict": "unverified",
+        "colocation_verdict": "unverified",
+    }
+    if camera_location is not None and light_location is not None:
+        delta = light_location - camera_location
+        distance = float(np.linalg.norm(delta))
+        result["translation_delta_unreal_units"] = numpy_to_vector(delta)
+        result["translation_distance_unreal_units"] = distance
+        result["translation_verdict"] = "pass" if distance <= translation_tolerance else "fail"
+    if camera_rotation is not None and light_rotation is not None:
+        delta = (light_rotation - camera_rotation + 180.0) % 360.0 - 180.0
+        distance = float(np.linalg.norm(delta))
+        result["rotation_delta_degrees"] = {
+            "Pitch": float(delta[0]), "Yaw": float(delta[1]), "Roll": float(delta[2])}
+        result["wrapped_euler_component_norm_degrees"] = distance
+        result["rotation_verdict"] = "pass" if distance <= rotation_tolerance else "fail"
+    if result["translation_verdict"] != "unverified" and result["rotation_verdict"] != "unverified":
+        result["colocation_verdict"] = (
+            "pass" if result["translation_verdict"] == result["rotation_verdict"] == "pass" else "fail")
+    return result
+
+
+def transform_desc_as_readback(transform_desc):
+    if not isinstance(transform_desc, dict):
+        return read_world_transform(None)
+    return {
+        "state": "verified",
+        "location": {"state": "verified", "source": "effective-analytic", "actual": transform_desc.get("location")},
+        "rotation": {"state": "verified", "source": "effective-analytic", "actual": transform_desc.get("rotation")},
+    }
+
+
+def collect_runtime_optics_readback(
+        *,
+        capture_path,
+        camera_model,
+        width,
+        height,
+        spotlight_component,
+        light_actor,
+        requested_camera_transform,
+        requested_light_transform=None,
+        viewport_player_controller=None,
+        scene_capture_component=None,
+        scene_camera_actor=None,
+        runtime_readback_api=None,
+        viewport_desc=None,
+        fov_tolerance_degrees=0.1,
+        aspect_tolerance=1.0e-6,
+        transform_translation_tolerance=1.0e-3,
+        transform_rotation_tolerance_degrees=1.0e-3,
+        requested_outer_half_angle_degrees=None,
+        requested_inner_half_angle_degrees=None):
+    if capture_path not in {"viewport", "scene-capture"}:
+        raise ValueError(f"Unsupported runtime readback capture path: {capture_path}")
+    if capture_path == "viewport":
+        camera_manager = materialize_player_camera_manager(viewport_player_controller)
+        fov_readback = read_runtime_method(camera_manager, ("GetFOVAngle",))
+        if fov_readback["state"] != "verified":
+            fov_readback = read_viewport_pov_property(
+                viewport_player_controller, ("fOV", "FOV", "firstPersonFOV"))
+        if fov_readback["state"] != "verified":
+            fov_readback = read_runtime_property(viewport_player_controller, (
+                "PlayerCameraManager.ViewTarget.POV.FOV",
+                "PlayerCameraManager.ViewTarget.POV.fOV",
+                "PlayerCameraManager.ViewTarget.POV.firstPersonFOV"))
+        if fov_readback["state"] != "verified":
+            fov_readback = read_runtime_property(camera_manager, ("FOVAngle",))
+        if viewport_desc is not None:
+            fov_readback = {
+                "state": "verified", "source": "GameRenderingService.get_current_viewport_desc",
+                "actual": viewport_desc["fov_x_degrees"]}
+            aspect_readback = {
+                "state": "verified", "source": "GameRenderingService.get_current_viewport_desc",
+                "actual": viewport_desc["viewport_size_x"] / viewport_desc["viewport_size_y"]}
+        else:
+            aspect_readback = read_viewport_pov_property(
+                viewport_player_controller, ("aspectRatio", "AspectRatio"))
+        if aspect_readback["state"] != "verified":
+            aspect_readback = read_runtime_property(viewport_player_controller, (
+                "PlayerCameraManager.ViewTarget.POV.AspectRatio",
+                "PlayerCameraManager.ViewTarget.POV.aspectRatio"))
+        constrained_readback = read_viewport_pov_property(
+            viewport_player_controller,
+            ("bConstrainAspectRatio", "constrainAspectRatio"))
+        if constrained_readback["state"] != "verified":
+            constrained_readback = read_runtime_property(viewport_player_controller, (
+                "PlayerCameraManager.ViewTarget.POV.bConstrainAspectRatio",
+                "PlayerCameraManager.ViewTarget.POV.constrainAspectRatio"))
+        camera_transform = read_world_transform(camera_manager, camera_manager=True)
+        actual_width = None if viewport_desc is None else int(viewport_desc["viewport_size_x"])
+        actual_height = None if viewport_desc is None else int(viewport_desc["viewport_size_y"])
+        dimensions = {
+            "width": {"requested": int(width), "actual_readback": actual_width,
+                      "verdict": "unverified" if actual_width is None else "pass" if actual_width == int(width) else "fail"},
+            "height": {"requested": int(height), "actual_readback": actual_height,
+                       "verdict": "unverified" if actual_height is None else "pass" if actual_height == int(height) else "fail"},
+        }
+    else:
+        fov_readback = read_runtime_method(scene_capture_component, ("GetRuntimeFOVAngle",))
+        if fov_readback["state"] != "verified" and not isinstance(scene_capture_component, spear.UnrealObject):
+            fov_readback = read_runtime_property(scene_capture_component, ("FOVAngle", "fov_angle"))
+        aspect_readback = {"state": "verified", "property": "derived-from-runtime-dimensions", "actual": None}
+        constrained_readback = {
+            "state": "unverified", "property": None, "actual": None,
+            "reason": "scene-capture uses component FOV and render-target dimensions rather than viewport constrained-aspect"}
+        width_readback = read_runtime_method(scene_capture_component, ("GetRuntimeWidth",))
+        height_readback = read_runtime_method(scene_capture_component, ("GetRuntimeHeight",))
+        if width_readback["state"] != "verified" and not isinstance(scene_capture_component, spear.UnrealObject):
+            width_readback = read_runtime_property(scene_capture_component, ("Width", "width", "SizeX"))
+        if height_readback["state"] != "verified" and not isinstance(scene_capture_component, spear.UnrealObject):
+            height_readback = read_runtime_property(scene_capture_component, ("Height", "height", "SizeY"))
+        width_actual = _finite_actual(width_readback)
+        height_actual = _finite_actual(height_readback)
+        dimensions = {
+            "width": {
+                "requested": int(width), "actual_readback": width_actual, "readback": width_readback,
+                "delta": None if width_actual is None else width_actual - int(width),
+                "verdict": "unverified" if width_actual is None else "pass" if width_actual == int(width) else "fail"},
+            "height": {
+                "requested": int(height), "actual_readback": height_actual, "readback": height_readback,
+                "delta": None if height_actual is None else height_actual - int(height),
+                "verdict": "unverified" if height_actual is None else "pass" if height_actual == int(height) else "fail"},
+        }
+        if width_actual and height_actual:
+            aspect_readback["actual"] = width_actual / height_actual
+        else:
+            aspect_readback = {
+                "state": "unverified", "property": None, "actual": None,
+                "reason": "scene-capture runtime dimensions unavailable"}
+        camera_transform = read_world_transform(scene_camera_actor)
+    fov = make_numeric_runtime_verdict(
+        camera_model["requested_hfov_degrees"],
+        camera_model["effective_hfov_degrees"],
+        fov_readback,
+        fov_tolerance_degrees)
+    aspect = make_numeric_runtime_verdict(
+        camera_model["requested_aspect_ratio"],
+        camera_model["effective_aspect_ratio"],
+        aspect_readback,
+        aspect_tolerance)
+    actual_hfov = _finite_actual(fov_readback)
+    actual_aspect = _finite_actual(aspect_readback)
+    actual_vfov = None
+    if actual_hfov is not None and actual_aspect is not None and actual_aspect > 0.0:
+        actual_vfov = math.degrees(2.0 * math.atan(
+            math.tan(math.radians(actual_hfov * 0.5)) / actual_aspect))
+    vertical_fov = make_numeric_runtime_verdict(
+        camera_model["requested_vfov_degrees"],
+        camera_model["effective_vfov_degrees"],
+        {"state": "verified" if actual_vfov is not None else "unverified",
+         "source": "derived-from-runtime-hfov-and-aspect", "actual": actual_vfov},
+        fov_tolerance_degrees)
+    constrained_actual = (
+        bool(constrained_readback["actual"])
+        if constrained_readback.get("state") == "verified" else None)
+    constrained_aspect = {
+        "requested": capture_path == "viewport",
+        "actual_readback": constrained_actual,
+        "readback": constrained_readback,
+        "verdict": (
+            "unverified" if constrained_actual is None else
+            "pass" if constrained_actual is True else "fail"),
+    }
+    inner_requested = (
+        float(requested_inner_half_angle_degrees)
+        if requested_inner_half_angle_degrees is not None else None)
+    inner_readback = read_runtime_method(
+        runtime_readback_api,
+        ("GetSpotLightInnerConeAngle",),
+        SpotLightComponent=spotlight_component) if runtime_readback_api is not None and spotlight_component is not None else {
+            "state": "unverified", "method": None, "actual": None,
+            "reason": "typed-spotlight-readback-unavailable"}
+    if inner_readback["state"] != "verified" and not isinstance(spotlight_component, spear.UnrealObject):
+        inner_readback = read_runtime_property(spotlight_component, ("InnerConeAngle", "inner_cone_angle"))
+    inner_actual = _finite_actual(inner_readback)
+    outer_requested = (
+        float(requested_outer_half_angle_degrees)
+        if requested_outer_half_angle_degrees is not None else None)
+    outer_readback = read_runtime_method(
+        runtime_readback_api,
+        ("GetSpotLightOuterConeAngle",),
+        SpotLightComponent=spotlight_component) if runtime_readback_api is not None and spotlight_component is not None else {
+            "state": "unverified", "method": None, "actual": None,
+            "reason": "typed-spotlight-readback-unavailable"}
+    if outer_readback["state"] != "verified" and not isinstance(spotlight_component, spear.UnrealObject):
+        outer_readback = read_runtime_property(spotlight_component, ("OuterConeAngle", "outer_cone_angle"))
+    outer_actual = _finite_actual(outer_readback)
+    inner_verdict = (
+        "unverified" if inner_actual is None or inner_requested is None else
+        "pass" if abs(inner_actual - inner_requested) <= fov_tolerance_degrees else "fail")
+    outer_verdict = (
+        "unverified" if outer_actual is None or outer_requested is None else
+        "pass" if abs(outer_actual - outer_requested) <= fov_tolerance_degrees else "fail")
+    cone = {
+        "semantics": "Unreal InnerConeAngle and OuterConeAngle are half-angles; full cones are twice the readbacks.",
+        "requested_inner_half_angle_degrees": inner_requested,
+        "requested_inner_full_angle_degrees": None if inner_requested is None else inner_requested * 2.0,
+        "actual_inner_half_angle_degrees": inner_actual,
+        "actual_inner_full_angle_degrees": None if inner_actual is None else inner_actual * 2.0,
+        "inner_delta_half_angle_degrees": None if inner_actual is None or inner_requested is None else inner_actual - inner_requested,
+        "inner_readback": inner_readback,
+        "inner_verdict": inner_verdict,
+        "requested_outer_half_angle_degrees": outer_requested,
+        "requested_outer_full_angle_degrees": None if outer_requested is None else outer_requested * 2.0,
+        "effective_analytic_outer_half_angle_degrees": outer_requested,
+        "effective_analytic_outer_full_angle_degrees": None if outer_requested is None else outer_requested * 2.0,
+        "actual_outer_half_angle_degrees": outer_actual,
+        "actual_outer_full_angle_degrees": None if outer_actual is None else outer_actual * 2.0,
+        "delta_half_angle_degrees": None if outer_actual is None or outer_requested is None else outer_actual - outer_requested,
+        "tolerance_degrees": float(fov_tolerance_degrees),
+        "readback": outer_readback,
+        "outer_verdict": outer_verdict,
+        "verdict": (
+            outer_verdict if inner_requested is None else
+            "pass" if inner_verdict == outer_verdict == "pass" else
+            "fail" if "fail" in (inner_verdict, outer_verdict) else "unverified"),
+    }
+    light_transform = read_world_transform(light_actor)
+    transform_delta = make_transform_delta(
+        camera_transform=camera_transform,
+        light_transform=light_transform,
+        translation_tolerance=transform_translation_tolerance,
+        rotation_tolerance=transform_rotation_tolerance_degrees)
+    analytic_transform_delta = make_transform_delta(
+        camera_transform=transform_desc_as_readback(requested_camera_transform),
+        light_transform=transform_desc_as_readback(requested_light_transform),
+        translation_tolerance=transform_translation_tolerance,
+        rotation_tolerance=transform_rotation_tolerance_degrees)
+    camera_requested_transform_delta = make_transform_delta(
+        transform_desc_as_readback(requested_camera_transform), camera_transform,
+        translation_tolerance=transform_translation_tolerance,
+        rotation_tolerance=transform_rotation_tolerance_degrees)
+    light_requested_transform_delta = make_transform_delta(
+        transform_desc_as_readback(requested_light_transform), light_transform,
+        translation_tolerance=transform_translation_tolerance,
+        rotation_tolerance=transform_rotation_tolerance_degrees)
+    return {
+        "capture_path": capture_path,
+        "camera": {
+            "horizontal_fov_degrees": fov,
+            "effective_vertical_fov_degrees": vertical_fov,
+            "aspect_ratio": aspect,
+            "constrained_aspect": constrained_aspect,
+            "dimensions": dimensions,
+            "requested_transform": to_json_metadata_value(requested_camera_transform),
+            "actual_world_transform": camera_transform,
+        },
+        "spotlight_cone": cone,
+        "light": {
+            "requested_transform": to_json_metadata_value(requested_light_transform),
+            "actual_world_transform": light_transform,
+        },
+        "effective_analytic_camera_to_light_transform_delta": analytic_transform_delta,
+        "camera_to_light_transform_delta": transform_delta,
+        "requested_to_actual_camera_transform_delta": camera_requested_transform_delta,
+        "requested_to_actual_light_transform_delta": light_requested_transform_delta,
+    }
+
+
+def collect_runtime_optics_readback_in_frame(instance, game=None, **kwargs):
+    with instance.begin_frame():
+        if game is not None:
+            kwargs["runtime_readback_api"] = game.get_unreal_object(uclass="USpFuncUtils")
+            if kwargs.get("capture_path") == "viewport":
+                kwargs["viewport_desc"] = game.rendering_service.get_current_viewport_desc(
+                    only_get_pose=False)
+        readback = collect_runtime_optics_readback(**kwargs)
+    # A final single-step boundary leaves EngineService in request_begin_next_frame,
+    # where worker pings and close-time steps are illegal. Finish into idle instead.
+    with instance.end_frame(single_step=False):
+        pass
+    return readback
+
+
+def cleanup_render_resources(
+        instance,
+        game,
+        camera_components,
+        camera_sensor,
+        flashlight,
+        planar_target_actor):
+    errors = []
+
+    def attempt(operation, fn):
+        try:
+            fn()
+        except Exception as exc:
+            errors.append({"operation": operation, "error": repr(exc)})
+
+    try:
+        with instance.begin_frame():
+            pass
+        with instance.end_frame(single_step=False):
+            for index, component in enumerate(camera_components):
+                attempt(f"camera_components[{index}].terminate_sp_funcs", component.terminate_sp_funcs)
+                attempt(f"camera_components[{index}].Terminate", component.Terminate)
+            if camera_sensor is not None:
+                attempt("camera_sensor.destroy_actor", lambda: game.unreal_service.destroy_actor(actor=camera_sensor))
+            if flashlight is not None:
+                attempt("flashlight.destroy_actor", lambda: game.unreal_service.destroy_actor(actor=flashlight))
+            if planar_target_actor is not None:
+                attempt("planar_target_actor.destroy_actor", lambda: game.unreal_service.destroy_actor(actor=planar_target_actor))
+    except Exception as exc:
+        errors.append({"operation": "frame-safe-resource-cleanup", "error": repr(exc)})
+    return errors
+
+
 def configure_deterministic_capture_component(component):
     state = {
         "always_persist_rendering_state_disabled": False,
         "always_persist_rendering_state_attempts": [],
         "dynamic_global_illumination_override_disabled": False,
         "reflection_override_disabled": False,
+        "camera_cut_verified": False,
+        "typed_configuration_applied": False,
     }
+
+    if isinstance(component, spear.UnrealObject):
+        state["typed_configuration_applied"] = try_call_method(
+            component, "ConfigureCLIDIsolation")
+        persist = read_runtime_method(component, ("GetRuntimeAlwaysPersistRenderingState",))
+        camera_cut = read_runtime_method(component, ("GetRuntimeCameraCutThisFrame",))
+        gi = read_runtime_method(component, ("GetRuntimeDynamicGlobalIlluminationDisabled",))
+        reflection = read_runtime_method(component, ("GetRuntimeReflectionDisabled",))
+        show_flags = read_runtime_method(
+            component, ("GetRuntimeCLIDIsolationShowFlagsConfigured",))
+        state.update({
+            "always_persist_rendering_state_disabled": (
+                persist["state"] == "verified" and persist["actual"] is False),
+            "camera_cut_verified": (
+                camera_cut["state"] == "verified" and camera_cut["actual"] is True),
+            "dynamic_global_illumination_override_disabled": (
+                gi["state"] == "verified" and gi["actual"] is True),
+            "reflection_override_disabled": (
+                reflection["state"] == "verified" and reflection["actual"] is True),
+            "show_flags_configured": (
+                show_flags["state"] == "verified" and show_flags["actual"] is True),
+            "typed_readbacks": {
+                "always_persist_rendering_state": persist,
+                "camera_cut_this_frame": camera_cut,
+                "dynamic_global_illumination_disabled": gi,
+                "reflection_disabled": reflection,
+                "show_flags_configured": show_flags,
+            },
+        })
+        return state
 
     (
         state["always_persist_rendering_state_disabled"],
@@ -1900,6 +3072,8 @@ def try_disable_show_flag_object_methods(show_flags, show_flag_name):
 
 
 def try_set_show_flag_settings_property(component, property_name, show_flag_settings):
+    if isinstance(component, spear.UnrealObject):
+        return False
     if try_set_mapping_or_attr_value(obj=component, key=property_name, value=show_flag_settings):
         return True
     set_property_value = getattr(component, "set_property_value", None)
@@ -1928,6 +3102,15 @@ def configure_scene_off_capture_show_flags(component):
         "show_flag_methods_enabled": [],
         "show_flag_methods_unverified": [],
     }
+    if isinstance(component, spear.UnrealObject):
+        state["typed_configuration_applied"] = try_call_method(
+            component, "ConfigureCLIDIsolation")
+        readback = read_runtime_method(
+            component, ("GetRuntimeCLIDIsolationShowFlagsConfigured",))
+        state["typed_readback"] = readback
+        state["configured"] = (
+            readback["state"] == "verified" and readback["actual"] is True)
+        return state
 
     show_flag_setting_variants = (
         ("pascal", make_scene_off_show_flag_settings("ShowFlagName", "Enabled")),
@@ -2021,6 +3204,39 @@ def get_render_image_size(args, orbit_spec):
     return int(width), int(height)
 
 
+def get_render_camera_model(args, orbit_spec):
+    width, height = get_render_image_size(args=args, orbit_spec=orbit_spec)
+    explicit_flags = getattr(args, "_explicit_cli_flags", set())
+    if "--fov-degrees" in explicit_flags:
+        camera_hfov = None
+        camera_vfov = None
+        legacy_fov = args.fov_degrees
+    elif "--camera-hfov" in explicit_flags or "--camera-vfov" in explicit_flags:
+        camera_hfov = args.camera_hfov
+        camera_vfov = args.camera_vfov
+        legacy_fov = None
+    elif orbit_spec.get("camera_hfov") is not None or orbit_spec.get("camera_vfov") is not None:
+        camera_hfov = orbit_spec.get("camera_hfov", camera_calibration.DEFAULT_CAMERA_HFOV_DEGREES)
+        camera_vfov = orbit_spec.get("camera_vfov", camera_calibration.DEFAULT_CAMERA_VFOV_DEGREES)
+        legacy_fov = None
+    elif orbit_spec.get("fov_degrees") is not None:
+        camera_hfov = None
+        camera_vfov = None
+        legacy_fov = orbit_spec["fov_degrees"]
+    else:
+        camera_hfov = args.camera_hfov
+        camera_vfov = args.camera_vfov
+        legacy_fov = None
+    return camera_calibration.resolve_camera_model(
+        width=width,
+        height=height,
+        camera_hfov=camera_hfov,
+        camera_vfov=camera_vfov,
+        legacy_fov_degrees=legacy_fov,
+        width_constrained="--width" in explicit_flags,
+        height_constrained="--height" in explicit_flags)
+
+
 def setup_camera_sensor(
         game,
         width,
@@ -2030,51 +3246,94 @@ def setup_camera_sensor(
         scene_off_lighting_isolation=False,
         apply_post_process_volumes=False,
         component_descs_override=None,
+        production_raw=False,
         stable_name="Debug/OrbitCollectionCameraSensor"):
     bp_camera_sensor_uclass = game.unreal_service.load_class(
         uclass="AActor",
         name="/SpContent/Blueprints/BP_CameraSensor.BP_CameraSensor_C")
     camera_sensor = game.unreal_service.spawn_actor(uclass=bp_camera_sensor_uclass)
-    game.unreal_service.set_stable_name_for_actor(actor=camera_sensor, stable_name=stable_name)
+    try:
+        game.unreal_service.set_stable_name_for_actor(actor=camera_sensor, stable_name=stable_name)
 
-    component_descs = (
-        [dict(component_desc) for component_desc in component_descs_override]
-        if component_descs_override is not None
-        else get_capture_component_descs(scene_off_lighting_isolation=scene_off_lighting_isolation))
-    camera_components = []
-    for component_desc in component_descs:
-        component = game.unreal_service.get_component_by_name(
-            actor=camera_sensor,
-            component_name=component_desc["long_name"],
-            uclass="USpSceneCaptureComponent2D")
-        component_desc["component"] = component
-        camera_components.append(component)
+        component_descs = (
+            [dict(component_desc) for component_desc in component_descs_override]
+            if component_descs_override is not None
+            else get_capture_component_descs(
+                scene_off_lighting_isolation=scene_off_lighting_isolation,
+                production_raw=production_raw))
+        camera_components = []
+        for component_desc in component_descs:
+            try:
+                component = game.unreal_service.get_component_by_name(
+                    actor=camera_sensor,
+                    component_name=component_desc["long_name"],
+                    uclass="USpSceneCaptureComponent2D")
+            except Exception as exc:
+                if component_desc.get("production_raw"):
+                    raise RuntimeError(
+                        "BP_CameraSensor is missing required generated component "
+                        f"{component_desc['long_name']}") from exc
+                raise
+            if component_desc.get("production_raw"):
+                component_desc["generated_component_contract"] = (
+                    validate_generated_production_raw_component(
+                        component=component,
+                        component_desc=component_desc))
+                component_desc["component_generation"] = "generated_blueprint_component"
+            component_desc["component"] = component
+            camera_components.append(component)
 
-    game.rendering_service.align_camera_with_viewport(
-        camera_sensor=camera_sensor,
-        camera_components=camera_components,
-        viewport_desc=initial_viewport_desc,
-        widths=[width for _ in camera_components],
-        heights=[height for _ in camera_components],
-        post_processing_components=(
-            get_post_processing_capture_components(component_descs)
-            if apply_post_process_volumes
-            else None))
+        game.rendering_service.align_camera_with_viewport(
+            camera_sensor=camera_sensor,
+            camera_components=camera_components,
+            viewport_desc=initial_viewport_desc,
+            widths=[width for _ in camera_components],
+            heights=[height for _ in camera_components],
+            post_processing_components=(
+                get_post_processing_capture_components(component_descs)
+                if apply_post_process_volumes
+                else None))
 
-    for component_desc, component in zip(component_descs, camera_components):
-        component.BufferingMode = "SingleBuffered"
-        component.bCaptureEveryFrame = False
-        component.bCaptureOnMovement = False
-        component.Initialize()
-        component.initialize_sp_funcs()
-        if disable_render_history:
-            component_desc["deterministic_capture_state"] = configure_deterministic_capture_component(
-                component=component)
-        if scene_off_lighting_isolation:
-            component_desc["scene_off_lighting_isolation_state"] = configure_scene_off_capture_show_flags(
-                component=component)
+        for component_desc, component in zip(component_descs, camera_components):
+            component.BufferingMode = "SingleBuffered"
+            component.bCaptureEveryFrame = False
+            component.bCaptureOnMovement = False
+            # A production-raw request validates every returned buffer as one
+            # renderer-frame transaction, so auxiliary components need the
+            # same renderer identity latch as the raw component.
+            if production_raw:
+                component.bUseSceneViewExtension = True
+            if component_desc.get("production_raw"):
+                if not try_call_method(component, "ConfigureCLIDRawLinearCapture"):
+                    raise RuntimeError(
+                        "Dedicated CLID raw component lacks ConfigureCLIDRawLinearCapture")
+            component.Initialize()
+            component.initialize_sp_funcs()
+            if component_desc.get("production_raw"):
+                raw_runtime_evidence = collect_clid_raw_runtime_evidence(component)
+                component_desc["initialized_component_contract"] = (
+                    validate_initialized_production_raw_component(
+                        raw_runtime_evidence,
+                        expected_width=width,
+                        expected_height=height,
+                        expected_fov_angle=initial_viewport_desc.get(
+                            "fov_degrees",
+                            PRODUCTION_RAW_GENERATED_COMPONENT_CONTRACT["fov_angle"])))
+                component_desc["raw_runtime_evidence"] = raw_runtime_evidence
+            elif disable_render_history:
+                component_desc["deterministic_capture_state"] = configure_deterministic_capture_component(
+                    component=component)
+            if scene_off_lighting_isolation:
+                component_desc["scene_off_lighting_isolation_state"] = configure_scene_off_capture_show_flags(
+                    component=component)
 
-    return camera_sensor, component_descs, camera_components
+        return camera_sensor, component_descs, camera_components
+    except Exception:
+        try:
+            game.unreal_service.destroy_actor(actor=camera_sensor)
+        except Exception:
+            pass
+        raise
 
 
 def capture_orbit_frame(
@@ -2113,7 +3372,8 @@ def capture_orbit_frame(
             set_light_enabled(spot_light_component=spot_light_component, command=command)
         capture_scene(
             camera_components=camera_components,
-            disable_render_history=disable_render_history)
+            disable_render_history=disable_render_history,
+            component_descs=component_descs)
     with instance.end_frame(single_step=True):
         for component_desc in component_descs:
             data_bundle = component_desc["component"].read_pixels()
@@ -2154,6 +3414,85 @@ def discard_warmup_captures(
             disable_render_history=disable_render_history,
             read_pixel_data=False,
             apply_post_process_volumes=apply_post_process_volumes)
+
+
+def capture_on_off_off_leakage_sequence(
+        instance,
+        game,
+        camera_sensor,
+        camera_components,
+        component_descs,
+        viewport_desc,
+        width,
+        height,
+        flashlight,
+        spot_light_component,
+        on_command,
+        disable_render_history,
+        output_dir=None):
+    """Capture the transition that can reveal temporal light leakage."""
+    commands = (
+        ("on", on_command),
+        ("first_off", LightCommand(False, 0.0, on_command.yaw_offset_degrees, on_command.pitch_offset_degrees)),
+        ("second_off", LightCommand(False, 0.0, on_command.yaw_offset_degrees, on_command.pitch_offset_degrees)),
+    )
+    states = []
+    rgb_desc = get_rgb_capture_component_desc(component_descs=component_descs)
+    if output_dir is not None:
+        os.makedirs(output_dir, exist_ok=True)
+    for label, state_command in commands:
+        component_data = capture_orbit_frame(
+            instance=instance,
+            game=game,
+            camera_sensor=camera_sensor,
+            camera_components=camera_components,
+            component_descs=component_descs,
+            viewport_desc=viewport_desc,
+            width=width,
+            height=height,
+            flashlight=flashlight,
+            spot_light_component=spot_light_component,
+            command=state_command,
+            disable_render_history=disable_render_history,
+            read_pixel_data=True)
+        rgb = visualize_rgb(data=component_data["rgb"], capture_profile=rgb_desc.get("capture_profile"))
+        frame_file = None
+        if output_dir is not None:
+            frame_file = os.path.join(output_dir, f"{label}.png")
+            cv2.imwrite(frame_file, rgb)
+        with instance.begin_frame():
+            readback_api = game.get_unreal_object(uclass="USpFuncUtils")
+            intensity_readback = read_runtime_method(
+                readback_api,
+                ("GetSpotLightIntensity",),
+                SpotLightComponent=spot_light_component)
+            cone_readback = read_runtime_method(
+                readback_api,
+                ("GetSpotLightOuterConeAngle",),
+                SpotLightComponent=spot_light_component)
+        with instance.end_frame(single_step=False):
+            pass
+        states.append({
+            "state": label,
+            "requested_enabled": bool(state_command.enabled),
+            "requested_intensity": float(state_command.intensity),
+            "actual_intensity_readback": intensity_readback,
+            "actual_outer_cone_readback": cone_readback,
+            "rgb_file": frame_file,
+            "rgb_mean": float(np.mean(rgb)),
+            "rgb_max": int(np.max(rgb)),
+            "rgb_nonzero_fraction": float(np.count_nonzero(rgb) / rgb.size),
+        })
+    # Restore the render setting after collecting diagnostic transition frames.
+    with instance.begin_frame():
+        set_light_enabled(spot_light_component=spot_light_component, command=on_command)
+    with instance.end_frame(single_step=False):
+        pass
+    return {
+        "sequence": "on-first_off-second_off",
+        "states": states,
+        "temporal_leakage_measurable": True,
+    }
 
 
 def get_warmup_capture_count(args):
@@ -2197,6 +3536,142 @@ def spawn_flashlight(game, location, rotation, args, command, stable_name):
         pass
     set_light_enabled(spot_light_component=spot_light_component, command=command)
     return flashlight, spot_light_component
+
+
+def get_direct_diagnostic_state(obj, name):
+    """Read state stored directly by this module without proxy attribute fallback."""
+    if obj is None:
+        return None
+    try:
+        return object.__getattribute__(obj, name)
+    except (AttributeError, TypeError):
+        return None
+
+
+def spawn_planar_calibration_target(game, camera_location, camera_rotation, args):
+    """Spawn a large calibration plane normal to the camera/light forward axis."""
+    visibility_evidence = verify_clear_planar_footprint(
+        game, camera_location, camera_rotation, args.planar_target_distance_cm,
+        args.outer_cone_angle)
+    camera_location_array = vector_to_numpy(camera_location)
+    forward = forward_vector_from_rotation(camera_rotation)
+    plane_surface_location = numpy_to_vector(
+        camera_location_array + forward * args.planar_target_distance_cm)
+    target_actor_center_location = numpy_to_vector(
+        camera_location_array + forward * (
+            args.planar_target_distance_cm + args.planar_target_thickness_cm * 0.5))
+    target_actor = game.unreal_service.spawn_actor(
+        uclass="AStaticMeshActor",
+        location=target_actor_center_location,
+        rotation=to_plain_dict(camera_rotation),
+        spawn_parameters={"SpawnCollisionHandlingOverride": "AlwaysSpawn"})
+    game.unreal_service.set_stable_name_for_actor(
+        actor=target_actor,
+        stable_name="Debug/PlanarBeamCalibrationTarget")
+    target_mesh = game.unreal_service.load_object(
+        uclass="UStaticMesh", name=PLANAR_CALIBRATION_TARGET_MESH)
+    target_material = game.unreal_service.load_object(
+        uclass="UMaterialInterface", name=PLANAR_CALIBRATION_TARGET_MATERIAL)
+    target_component = game.unreal_service.get_component_by_class(
+        actor=target_actor, uclass="UStaticMeshComponent")
+    target_component.SetMobility(NewMobility="Movable")
+    target_component.SetStaticMesh(NewMesh=target_mesh)
+    target_component.SetMaterial(ElementIndex=0, Material=target_material)
+    try_call_method(target_component, "SetCastShadow", NewCastShadow=False)
+    try_call_method(target_component, "SetCollisionEnabled", NewType="NoCollision")
+    target_actor.SetActorScale3D(NewScale3D={
+        "X": args.planar_target_thickness_cm / 100.0,
+        "Y": args.planar_target_width_cm / 100.0,
+        "Z": args.planar_target_height_cm / 100.0,
+    })
+    def assigned_asset_identity(expected_asset, expected_path, *, property_name=None,
+                                getter=None, **kwargs):
+        """Verify an assigned UObject by handle without non-reflected path calls."""
+        try:
+            if isinstance(target_component, spear.UnrealObject):
+                if property_name is not None:
+                    get_property_value = object.__getattribute__(
+                        target_component, "get_property_value")
+                    actual_handle = get_property_value(
+                        property_name=property_name, as_handle=True)
+                else:
+                    if getter not in _get_spear_unreal_function_names(target_component):
+                        raise TypeError(f"{getter} is not reflected by this SPEAR proxy")
+                    if not flashlight_profiles.has_proven_ue55_reflected_signature(
+                            getter, kwargs):
+                        raise TypeError(f"{getter} has no audited reflected signature")
+                    actual_handle = target_component.call(
+                        function_name=getter, args=kwargs, as_handle=True)
+                expected_handle = spear.to_handle(expected_asset)
+                matches = actual_handle == expected_handle
+            else:
+                if property_name is not None:
+                    value = get_mapping_or_attr_value(target_component, property_name)
+                else:
+                    value = getattr(target_component, getter)(**kwargs)
+                value = unwrap_property_value(value)
+                matches = value is expected_asset or value == expected_asset
+            if not matches:
+                return {
+                    "state": "verified", "source": property_name or getter,
+                    "actual": None, "matches_expected_handle": False,
+                }
+            return {
+                "state": "verified", "source": property_name or getter,
+                "actual": expected_path, "matches_expected_handle": True,
+            }
+        except Exception as exc:
+            return {
+                "state": "unverified", "source": property_name or getter,
+                "actual": None, "matches_expected_handle": False,
+                "reason": f"runtime asset identity readback failed: {exc}",
+            }
+
+    transform_readback = read_world_transform(target_actor)
+    scale_readback = read_runtime_method(target_actor, ("GetActorScale3D",))
+    runtime_realization = {
+        "mesh": assigned_asset_identity(
+            target_mesh, PLANAR_CALIBRATION_TARGET_MESH, property_name="StaticMesh"),
+        "material": assigned_asset_identity(
+            target_material, PLANAR_CALIBRATION_TARGET_MATERIAL,
+            getter="GetMaterial", ElementIndex=0),
+        "actor_world_transform": transform_readback,
+        "actor_scale": scale_readback,
+    }
+    runtime_realization["verified"] = bool(
+        runtime_realization["mesh"].get("actual") == PLANAR_CALIBRATION_TARGET_MESH
+        and runtime_realization["material"].get("actual") == PLANAR_CALIBRATION_TARGET_MATERIAL
+        and transform_readback.get("state") == "verified"
+        and scale_readback.get("state") == "verified")
+    return target_actor, {
+        "enabled": True,
+        "generation": "runtime-static-mesh-actor",
+        "mesh": PLANAR_CALIBRATION_TARGET_MESH,
+        "material": PLANAR_CALIBRATION_TARGET_MATERIAL,
+        "runtime_realization": runtime_realization,
+        "surface": "Engine BasicShapeMaterial; uniform untextured calibration surface",
+        "surface_uniformity_evidence": {
+            "verified": runtime_realization["material"].get("actual")
+            == PLANAR_CALIBRATION_TARGET_MATERIAL,
+            "basis": "runtime material identity matches the fixed calibration material contract"},
+        "footprint_visibility_evidence": visibility_evidence,
+        "camera_pose_is_stable": True,
+        "camera_location": to_plain_dict(camera_location),
+        "camera_rotation": to_plain_dict(camera_rotation),
+        "plane_surface_center_location": plane_surface_location,
+        "target_actor_center_location": target_actor_center_location,
+        "target_rotation": to_plain_dict(camera_rotation),
+        "camera_to_plane_distance_cm": float(args.planar_target_distance_cm),
+        "camera_to_actor_center_distance_cm": float(
+            args.planar_target_distance_cm + args.planar_target_thickness_cm * 0.5),
+        "width_cm": float(args.planar_target_width_cm),
+        "height_cm": float(args.planar_target_height_cm),
+        "thickness_cm": float(args.planar_target_thickness_cm),
+        "orientation": "local X normal is collinear with camera/light forward axis; local Y/Z span the plane",
+        "intervening_geometry": "center plus 36 perimeter visibility traces recorded before target spawn",
+        "asset_policy": "runtime generated from packaged Engine assets; no .umap is created or modified",
+        "capture_encoding": "rendered RGB, not Bayer sensor raw",
+    }
 
 
 def restore_teleop_pose(instance, pawn, player_controller, viewport_desc, light, command):
@@ -2286,10 +3761,20 @@ def run_teleop(args):
         spear.log("Select target key: ", args.select_key)
         spear.log("Preview orbit key: ", args.orbit_key)
         spear.log("Flashlight profile: ", args.flashlight_profile)
-        spear.log("Flashlight cone angles: ", args.inner_cone_angle, " inner, ", args.outer_cone_angle, " outer")
+        spear.log(
+            "Flashlight cone angles (Unreal half / derived full degrees): inner ",
+            args.inner_cone_angle,
+            " / ",
+            args.inner_cone_angle * 2.0,
+            ", outer ",
+            args.outer_cone_angle,
+            " / ",
+            args.outer_cone_angle * 2.0)
         spear.log("Flashlight source radii: ", args.source_radius, " source, ", args.soft_source_radius, " soft source")
-        spear.log("Flashlight shadow controls applied: ", getattr(spot_light_component, "_spear_light_shadow_state", None))
-        spear.log("Flashlight inverse-square controls applied: ", getattr(spot_light_component, "_spear_light_inverse_square_state", None))
+        spear.log("Flashlight shadow controls applied: ", get_direct_diagnostic_state(
+            spot_light_component, "_spear_light_shadow_state"))
+        spear.log("Flashlight inverse-square controls applied: ", get_direct_diagnostic_state(
+            spot_light_component, "_spear_light_inverse_square_state"))
         spear.log("Flashlight indirect lighting intensity: ", args.indirect_lighting_intensity)
         spear.log("Flashlight toggle key: ", args.toggle_key)
         spear.log("Orbit spec file: ", args.orbit_spec_file)
@@ -2438,7 +3923,8 @@ def settle_render_state(instance, num_frames):
 def run_render_group(args, orbit_spec, light_settings, scene_lights_enabled):
     cv2 = import_cv2()
 
-    width, height = get_render_image_size(args=args, orbit_spec=orbit_spec)
+    camera_model = get_render_camera_model(args=args, orbit_spec=orbit_spec)
+    width, height = camera_model["width"], camera_model["height"]
     fps = get_render_value(args=args, orbit_spec=orbit_spec, arg_name="--fps", spec_key="fps", cast=float)
     duration_seconds = get_render_value(
         args=args,
@@ -2447,9 +3933,6 @@ def run_render_group(args, orbit_spec, light_settings, scene_lights_enabled):
         spec_key="orbit_duration_seconds",
         cast=float)
     frame_count = max(int(round(duration_seconds * fps)), 1)
-    fov_degrees = float(orbit_spec.get("fov_degrees", args.fov_degrees))
-    if was_arg_supplied("--fov-degrees"):
-        fov_degrees = args.fov_degrees
 
     warmup_capture_count = get_warmup_capture_count(args=args)
     max_num_frames = len(light_settings) * (frame_count + warmup_capture_count + 2) + warmup_capture_count + 8
@@ -2467,6 +3950,8 @@ def run_render_group(args, orbit_spec, light_settings, scene_lights_enabled):
     camera_components = []
     flashlight = None
     spot_light_component = None
+    planar_target_actor = None
+    planar_target_metadata = None
     scene_light_state = {
         "components": 0,
         "visibility_disabled": 0,
@@ -2484,17 +3969,21 @@ def run_render_group(args, orbit_spec, light_settings, scene_lights_enabled):
             " for settings: ",
             [setting["name"] for setting in light_settings])
         start_pose = orbit_spec["start_camera_pose"]
-        first_location, first_rotation = build_orbit_pose(
-            start_camera_location=start_pose["camera_location"],
-            target_point=orbit_spec["target_point"],
-            orbit_radius=orbit_spec["orbit_radius"],
-            alpha=0.0)
+        if args.planar_calibration_target:
+            first_location = to_plain_dict(start_pose["camera_location"])
+            first_rotation = to_plain_dict(start_pose["camera_rotation"])
+        else:
+            first_location, first_rotation = build_orbit_pose(
+                start_camera_location=start_pose["camera_location"],
+                target_point=orbit_spec["target_point"],
+                orbit_radius=orbit_spec["orbit_radius"],
+                alpha=0.0)
         initial_viewport_desc = make_viewport_desc(
             location=first_location,
             rotation=first_rotation,
             width=width,
             height=height,
-            fov_degrees=fov_degrees)
+            camera_model=camera_model)
         initial_light_setup = get_initial_render_light_setup(args=args, light_settings=light_settings)
         flashlight_ever_spawned = False
         flashlight_ever_enabled = False
@@ -2520,6 +4009,12 @@ def run_render_group(args, orbit_spec, light_settings, scene_lights_enabled):
                     args.scene_light_intensity_scale)
                 if skipped_components > 0:
                     spear.log("Skipped scene light components without scalable intensity: ", skipped_components)
+            if args.planar_calibration_target:
+                planar_target_actor, planar_target_metadata = spawn_planar_calibration_target(
+                    game=game,
+                    camera_location=first_location,
+                    camera_rotation=first_rotation,
+                    args=args)
             camera_sensor, component_descs, camera_components = setup_camera_sensor(
                 game=game,
                 width=width,
@@ -2540,12 +4035,23 @@ def run_render_group(args, orbit_spec, light_settings, scene_lights_enabled):
         with instance.end_frame(single_step=True):
             pass
 
-        spear.log("Flashlight cone angles: ", args.inner_cone_angle, " inner, ", args.outer_cone_angle, " outer")
+        spear.log(
+            "Flashlight cone angles (Unreal half / derived full degrees): inner ",
+            args.inner_cone_angle,
+            " / ",
+            args.inner_cone_angle * 2.0,
+            ", outer ",
+            args.outer_cone_angle,
+            " / ",
+            args.outer_cone_angle * 2.0)
+        spear.log("Camera calibration: ", camera_model)
         spear.log("Flashlight source radii: ", args.source_radius, " source, ", args.soft_source_radius, " soft source")
         spear.log("Flashlight profile: ", args.flashlight_profile)
         spear.log("Flashlight render lighting mode: ", args.render_lighting_mode)
-        spear.log("Flashlight shadow controls applied: ", getattr(spot_light_component, "_spear_light_shadow_state", None))
-        spear.log("Flashlight inverse-square controls applied: ", getattr(spot_light_component, "_spear_light_inverse_square_state", None))
+        spear.log("Flashlight shadow controls applied: ", get_direct_diagnostic_state(
+            spot_light_component, "_spear_light_shadow_state"))
+        spear.log("Flashlight inverse-square controls applied: ", get_direct_diagnostic_state(
+            spot_light_component, "_spear_light_inverse_square_state"))
         spear.log("Flashlight indirect lighting intensity: ", args.indirect_lighting_intensity)
         spear.log("Initial render light setup: ", {
             "source": initial_light_setup["source"],
@@ -2568,11 +4074,17 @@ def run_render_group(args, orbit_spec, light_settings, scene_lights_enabled):
             disable_render_history=args.disable_render_history,
             num_captures=warmup_capture_count)
 
-        poses = build_orbit_poses(
-            start_camera_location=start_pose["camera_location"],
-            target_point=orbit_spec["target_point"],
-            orbit_radius=orbit_spec["orbit_radius"],
-            frame_count=frame_count)
+        if args.planar_calibration_target:
+            poses = [
+                (to_plain_dict(first_location), to_plain_dict(first_rotation))
+                for _ in range(frame_count)
+            ]
+        else:
+            poses = build_orbit_poses(
+                start_camera_location=start_pose["camera_location"],
+                target_point=orbit_spec["target_point"],
+                orbit_radius=orbit_spec["orbit_radius"],
+                frame_count=frame_count)
 
         for setting in light_settings:
             command = command_from_setting(setting=setting, default_intensity=args.intensity)
@@ -2638,7 +4150,20 @@ def run_render_group(args, orbit_spec, light_settings, scene_lights_enabled):
                 flashlight_settings=flashlight_profiles.get_resolved_flashlight_settings(args),
                 render_lighting_mode=args.render_lighting_mode,
                 scene_off_lighting_isolation_requested=should_apply_scene_off_lighting_isolation(args=args),
-                render_diagnostics=render_diagnostics)
+                render_diagnostics=render_diagnostics,
+                camera_model=camera_model,
+                render_dimensions={
+                    "width": width,
+                    "height": height,
+                    "fps": fps,
+                    "frame_count": frame_count,
+                },
+                orbit_provenance={
+                    "map": orbit_spec.get("map"),
+                    "map_path": orbit_spec.get("map_path"),
+                    "orbit_spec_file": os.path.realpath(args.orbit_spec_file),
+                },
+                planar_calibration_target=planar_target_metadata)
             spear.log("Wrote render metadata: ", metadata_file)
 
             spear.log("Discarding warm-up captures after light setting change: ", warmup_capture_count)
@@ -2666,7 +4191,7 @@ def run_render_group(args, orbit_spec, light_settings, scene_lights_enabled):
                     rotation=rotation,
                     width=width,
                     height=height,
-                    fov_degrees=fov_degrees)
+                    camera_model=camera_model)
                 component_data = capture_orbit_frame(
                     instance=instance,
                     game=game,
@@ -2701,17 +4226,60 @@ def run_render_group(args, orbit_spec, light_settings, scene_lights_enabled):
                 if frame_index % max(int(round(fps)), 1) == 0:
                     spear.log("Rendered frame ", frame_index + 1, "/", frame_count, " for ", setting["name"])
 
+            leakage_sequence = None
+            if args.planar_calibration_target and setting_spawns_flashlight and command.enabled:
+                leakage_sequence = capture_on_off_off_leakage_sequence(
+                    instance=instance,
+                    game=game,
+                    camera_sensor=camera_sensor,
+                    camera_components=camera_components,
+                    component_descs=component_descs,
+                    viewport_desc=viewport_desc,
+                    width=width,
+                    height=height,
+                    flashlight=flashlight,
+                    spot_light_component=spot_light_component,
+                    on_command=command,
+                    disable_render_history=args.disable_render_history,
+                    output_dir=os.path.join(setting_dir, "frames", "leakage_on_off_off"))
+
             rgb_luma_diagnostics = compute_rgb_luma_diagnostics(
                 frame_dir=frame_dirs["rgb"],
                 frame_count=frame_count)
             residual_scene_off_illumination = get_residual_scene_off_illumination_diagnostics(
                 render_diagnostics=render_diagnostics,
                 rgb_luma_diagnostics=rgb_luma_diagnostics)
+            runtime_optics_readback = collect_runtime_optics_readback_in_frame(
+                instance=instance,
+                game=game,
+                capture_path="scene-capture",
+                camera_model=camera_model,
+                width=width,
+                height=height,
+                spotlight_component=spot_light_component,
+                light_actor=flashlight,
+                requested_camera_transform={
+                    "location": viewport_desc["camera_location"],
+                    "rotation": viewport_desc["camera_rotation"],
+                },
+                requested_light_transform={
+                    "location": viewport_desc["camera_location"],
+                    "rotation": build_light_rotation(
+                        camera_rotation=viewport_desc["camera_rotation"],
+                        command=command),
+                },
+                scene_capture_component=get_rgb_capture_component_desc(
+                    component_descs=component_descs)["component"],
+                scene_camera_actor=camera_sensor,
+                requested_outer_half_angle_degrees=args.outer_cone_angle,
+                requested_inner_half_angle_degrees=args.inner_cone_angle)
             update_setting_metadata(
                 metadata_file=metadata_file,
                 updates={
                     "rgb_luma_diagnostics": rgb_luma_diagnostics,
                     "residual_scene_off_illumination": residual_scene_off_illumination,
+                    "runtime_optics_readback": runtime_optics_readback,
+                    "spotlight_temporal_leakage_sequence": leakage_sequence,
                 })
             spear.log("RGB luma diagnostics for ", setting["name"], ": ", rgb_luma_diagnostics)
 
@@ -2754,19 +4322,14 @@ def run_render_group(args, orbit_spec, light_settings, scene_lights_enabled):
             spear.log("Wrote frames: ", os.path.join(setting_dir, "frames"))
 
     finally:
-        if instance.is_running():
-            with instance.begin_frame():
-                pass
-            with instance.end_frame(single_step=True):
-                for component in camera_components:
-                    component.terminate_sp_funcs()
-                    component.Terminate()
-                if camera_sensor is not None:
-                    game.unreal_service.destroy_actor(actor=camera_sensor)
-                if flashlight is not None:
-                    game.unreal_service.destroy_actor(actor=flashlight)
-            instance.step()
-
+        for cleanup_error in cleanup_render_resources(
+                instance=instance,
+                game=game,
+                camera_components=camera_components,
+                camera_sensor=camera_sensor,
+                flashlight=flashlight,
+                planar_target_actor=planar_target_actor):
+            spear.log("Orbit cleanup warning: ", cleanup_error)
         instance.close()
         spear.log("Done.")
 

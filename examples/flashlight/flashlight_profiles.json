@@ -1,7 +1,54 @@
 {
   "schema_version": "1.0.0",
-  "default_profile": "real_handheld_16in_16in",
+  "default_profile": "clid_collection_60_full",
   "profiles": {
+    "beacon_physical_60": {
+      "description": "Reference-informed 60-degree beacon: explicit candela units, inverse-square distance response, physical bounce and no camera-local fog veil. Intensity is a visual starting point, not measured hardware calibration.",
+      "intensity": 300.0,
+      "intensity_units": "Candelas",
+      "volumetric_scattering_intensity": 0.0,
+      "attenuation_radius": 3000.0,
+      "indirect_lighting_intensity": 1.0,
+      "inner_cone_angle": 26.0,
+      "outer_cone_angle": 30.0,
+      "source_radius": 2.0,
+      "soft_source_radius": 2.0,
+      "cast_shadows": true,
+      "cast_dynamic_shadows": true,
+      "contact_shadows": true,
+      "use_inverse_squared_falloff": true,
+      "contact_shadow_length": 0.25
+    },
+    "clid_collection_60_full": {
+      "description": "Collection-calibrated colocated flashlight with the approved 52 degree fully bright inner cone (26 degree Unreal half-angle) and strict 60 degree outer cutoff (30 degree Unreal half-angle).",
+      "intensity": 1500.0,
+      "attenuation_radius": 650.0,
+      "indirect_lighting_intensity": 0.25,
+      "inner_cone_angle": 26.0,
+      "outer_cone_angle": 30.0,
+      "source_radius": 2.0,
+      "soft_source_radius": 12.0,
+      "cast_shadows": true,
+      "cast_dynamic_shadows": true,
+      "contact_shadows": true,
+      "use_inverse_squared_falloff": false,
+      "contact_shadow_length": 0.25
+    },
+    "clid_planar_calibration_60_full": {
+      "description": "Lower-intensity calibration profile for a perpendicular Engine BasicShapeMaterial planar target with runtime-unverified appearance, using a 58 degree fully bright inner cone (29 degree Unreal half-angle) and strict 60 degree outer cutoff (30 degree Unreal half-angle).",
+      "intensity": 250.0,
+      "attenuation_radius": 650.0,
+      "indirect_lighting_intensity": 0.0,
+      "inner_cone_angle": 29.0,
+      "outer_cone_angle": 30.0,
+      "source_radius": 2.0,
+      "soft_source_radius": 12.0,
+      "cast_shadows": true,
+      "cast_dynamic_shadows": true,
+      "contact_shadows": true,
+      "use_inverse_squared_falloff": false,
+      "contact_shadow_length": 0.25
+    },
     "real_handheld_16in_16in": {
       "description": "Natural handheld flashlight matched to a 16 inch diameter beam at 16 inches.",
       "beam": {
@@ -22,7 +69,7 @@
       "contact_shadow_length": 0.25
     },
     "realistic_live_flashlight": {
-      "description": "Stable live profile for dim cafeteria teleop with inverse-square flashlight falloff, Lumen bounce, direct shadows, and contact shadows.",
+      "description": "Stable live profile for dim cafeteria teleop with a 58 degree fully bright inner cone, strict 60 degree outer cutoff, inverse-square flashlight falloff, Lumen bounce, direct shadows, and contact shadows.",
       "beam": {
         "diameter": 16.0,
         "distance": 16.0,
@@ -31,7 +78,8 @@
       "intensity": 800.0,
       "attenuation_radius": 600.0,
       "indirect_lighting_intensity": 0.35,
-      "inner_cone_angle": 16.0,
+      "inner_cone_angle": 29.0,
+      "outer_cone_angle": 30.0,
       "source_radius": 2.0,
       "soft_source_radius": 10.0,
       "cast_shadows": true,
@@ -46,7 +94,7 @@
       "attenuation_radius": 650.0,
       "indirect_lighting_intensity": 0.0,
       "inner_cone_angle": 2.0,
-      "outer_cone_angle": 60.0,
+      "outer_cone_angle": 30.0,
       "source_radius": 12.0,
       "soft_source_radius": 80.0,
       "cast_shadows": true,
@@ -71,7 +119,7 @@
       "contact_shadow_length": 0.35
     },
     "realistic_live_flashlight_2x": {
-      "description": "Twice-bright realistic live cafeteria flashlight with inverse-square falloff, Lumen bounce, direct shadows, and contact shadows.",
+      "description": "Twice-bright realistic live cafeteria flashlight with a 58 degree fully bright inner cone, strict 60 degree outer cutoff, inverse-square falloff, Lumen bounce, direct shadows, and contact shadows.",
       "beam": {
         "diameter": 16.0,
         "distance": 16.0,
@@ -80,7 +128,8 @@
       "intensity": 1600.0,
       "attenuation_radius": 600.0,
       "indirect_lighting_intensity": 0.35,
-      "inner_cone_angle": 16.0,
+      "inner_cone_angle": 29.0,
+      "outer_cone_angle": 30.0,
       "source_radius": 2.0,
       "soft_source_radius": 10.0,
       "cast_shadows": true,

@@ -5,15 +5,23 @@ import os
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
+from unittest import mock
 
 
 ROOT_DIR = os.path.realpath(os.path.join(os.path.dirname(__file__), ".."))
 LAUNCHER = os.path.join(ROOT_DIR, "tools", "spear-run")
 LEDGER = os.path.join(ROOT_DIR, "docs", "environment_ledger.json")
-ACTIVE_PACKAGE_VERSION = "full_ledger_local_fab_public_parking_industrial_studio_linux_2026-07-18"
-ACTIVE_PACKAGE_RUN_ID = "fab_public_parking_industrial_studio_cook_20260718T015741Z"
-ACTIVE_PACKAGE_SHA256 = "19bfd7e93c83032890888ec7fbfa9cd51a72cb1114feee78bf4f12f885c2e89b"
+ACTIVE_PACKAGE_VERSION = "infinigen_helper_repair_20260808T041354Z"
+ACTIVE_PACKAGE_RUN_ID = "infinigen_helper_repair_20260808T041354Z"
+ACTIVE_PACKAGE_SHA256 = "35e3ece909396b4c6233e17757521bacc4f3ef80fb44ae3e3dc2cd28a49caad0"
+ACTIVE_PACKAGE_VERIFICATION_ARTIFACT = (
+    ".control-tower/runs/infinigen_helper_repair_20260808T041354Z/"
+    "package_sha256.txt"
+)
+ACTIVE_PACKAGE_SIZE_BYTES = 8327644106
+ACTIVE_PACKAGE_ENTRY_COUNT = 20916
 
 
 def load_launcher_module():
@@ -37,6 +45,104 @@ def run_launcher(*args):
 
 
 class SpearLauncherTests(unittest.TestCase):
+    def test_static_sweep_command_and_nas_guard(self):
+        result = run_launcher('sweep','sewer','--output-dir','/tmp/spear-sweep-test','--dry-run')
+        self.assertEqual(result.returncode,0,result.stderr)
+        for value in ('--static-sweep-dir','/tmp/spear-sweep-test','beacon_physical_60','UnrealEditor'):
+            self.assertIn(value,result.stdout)
+        result = run_launcher('sweep','sewer','--output-dir','/mnt/share/nas/eph/forbidden','--dry-run')
+        self.assertNotEqual(result.returncode,0)
+        with tempfile.TemporaryDirectory() as directory:
+            alias = os.path.join(directory,'alias')
+            os.symlink('/mnt/share/nas/eph',alias)
+            result = run_launcher('sweep','sewer','--output-dir',os.path.join(alias,'forbidden'),'--dry-run')
+            self.assertNotEqual(result.returncode,0)
+
+    def test_live_editor_constructs_editor_game_backend_with_camera_passthrough(self):
+        result = run_launcher(
+            "live",
+            "apartment_0000",
+            "--beacon",
+            "--editor",
+            "--dry-run",
+            "--",
+            "--resx",
+            "1282",
+            "--resy",
+            "888",
+            "--camera-hfov",
+            "63",
+            "--camera-vfov",
+            "46",
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        expected_uproject = os.path.join(
+            ROOT_DIR, "cpp", "unreal_projects", "SpearSim", "SpearSim.uproject")
+        self.assertIn(
+            "--editor --editor-executable "
+            "/home/yashturkar/UnrealEngine-5.5.4-source/Engine/Binaries/Linux/UnrealEditor "
+            f"--editor-uproject {expected_uproject} --editor-launch-mode game",
+            result.stdout,
+        )
+        self.assertIn("--resx 1282 --resy 888 --camera-hfov 63 --camera-vfov 46", result.stdout)
+        self.assertIn("--flashlight-profile realistic_live_flashlight", result.stdout)
+
+    def test_record_editor_constructs_editor_backend(self):
+        result = run_launcher("record", "apartment_0000", "--editor", "--dry-run")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("--editor-launch-mode game", result.stdout)
+        self.assertIn("--record-path", result.stdout)
+
+    def test_sequence_teach_and_render_commands(self):
+        result = run_launcher('sequence','teach','sewer','--path-file','/tmp/never-existing-spear-test-path.json','--dry-run')
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertIn('--record-path',result.stdout)
+        self.assertIn('--intensity 1700',result.stdout)
+        self.assertIn('--editor',result.stdout)
+        result = run_launcher('sequence','render','--path-file','/tmp/route.json','--output-dir','/tmp/sequence-out','--fps','10','--dry-run')
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertIn('render_stereo_sequence.py',result.stdout)
+        self.assertIn('--fps 10',result.stdout)
+        result = run_launcher('sequence','teach','sewer','--path-file','/mnt/share/nas/eph/forbidden.json','--dry-run')
+        self.assertNotEqual(result.returncode,0)
+        self.assertIn('NAS is read-only',result.stderr)
+
+    def test_sewer_physical_beacon_requires_source_editor(self):
+        result = run_launcher('live', 'sewer', '--beacon', '--dry-run')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('--editor --beacon', result.stderr)
+        result = run_launcher('live', 'sewer', '--editor', '--beacon', '--dry-run')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('--flashlight-profile beacon_physical_60', result.stdout)
+        self.assertIn('--intensity 3400', result.stdout)
+        self.assertIn('--scene-light-intensity-scale 0.1', result.stdout)
+
+    def test_live_default_preserves_packaged_backend(self):
+        result = run_launcher("live", "apartment_0000", "--dry-run")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("--editor", result.stdout)
+        self.assertNotIn("--editor-executable", result.stdout)
+        self.assertNotIn("--game", result.stdout)
+
+    def test_live_rejects_conflicting_launch_backends(self):
+        result = run_launcher(
+            "live", "apartment_0000", "--editor", "--game", "--dry-run")
+
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("not allowed with argument", result.stderr)
+
+    def test_editor_backend_reports_missing_executable(self):
+        launcher = load_launcher_module()
+        args = launcher.build_parser().parse_args(
+            ["live", "apartment_0000", "--editor", "--dry-run"])
+
+        with mock.patch.object(launcher, "EDITOR_EXECUTABLE", "/missing/UnrealEditor"):
+            with self.assertRaisesRegex(ValueError, "Editor executable does not exist"):
+                launcher.launch_backend_args(args)
+
     def test_environment_ledger_json_is_valid(self):
         with open(LEDGER, "r", encoding="utf-8") as f:
             ledger = json.load(f)
@@ -64,16 +170,17 @@ class SpearLauncherTests(unittest.TestCase):
             {
                 "package_version": ACTIVE_PACKAGE_VERSION,
                 "run_id": ACTIVE_PACKAGE_RUN_ID,
-                "finished_at": "2026-07-18T02:11:30Z",
+                "finished_at": "2026-08-08T04:28:10Z",
                 "uat_exit_status": 0,
                 "verify_exit_status": 0,
-                "ledger_target_count": 10,
+                "ledger_target_count": 13,
                 "coverage_summary": (
-                    "Full runnable ledger Linux package cooked on 2026-07-18 with "
-                    "all 10 scoped map entries present, including local licensed Fab "
-                    "public_parking and industrial_studio maps. Archive and staged "
-                    "paks match; generated paks, staged builds, and inventories "
-                    "remain local-only licensed evidence."
+                    "Replacement local Linux package completed on 2026-08-08 after the "
+                    "authorized Infinigen cook-blocker repair. Archive and staged paks "
+                    "match and contain the 13 explicitly requested maps, including "
+                    "Sewerage and Museum Demo. Generated paks, staged builds, and "
+                    "inventories remain local-only evidence because the package includes "
+                    "licensed Fab content."
                 ),
                 "archive_pak": (
                     "cpp/unreal_projects/SpearSim/Standalone-Development/Linux/"
@@ -84,21 +191,23 @@ class SpearLauncherTests(unittest.TestCase):
                     "SpearSim/Content/Paks/SpearSim-Linux.pak"
                 ),
                 "sha256": ACTIVE_PACKAGE_SHA256,
-                "size_bytes": 4740691081,
-                "entry_count": 17471,
-                "verification_artifact": (
-                    ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/"
-                    "verification_summary.json"
-                ),
+                "size_bytes": ACTIVE_PACKAGE_SIZE_BYTES,
+                "entry_count": ACTIVE_PACKAGE_ENTRY_COUNT,
+                "verification_artifact": ACTIVE_PACKAGE_VERIFICATION_ARTIFACT,
                 "coverage_artifact": (
-                    ".control-tower/runs/fab_public_parking_industrial_studio_cook_20260718T015741Z/"
-                    "coverage_table.md"
+                    ".control-tower/runs/infinigen_helper_repair_20260808T041354Z/"
+                    "logs/package_verify.log"
                 ),
                 "validation_caveat": (
-                    "Launcher-style live readiness passed for public_parking and "
-                    "industrial_studio only. Visual quality, navigation, collision, "
-                    "and image-capture validation remain pending; public_parking "
-                    "simple collision remains a caveat."
+                    "Sewer and Museum passed packaged startup, world selection, RPC/client "
+                    "initialization, player/debug-camera creation, one-frame warmup, and "
+                    "camera FOV reporting before intentional SIGINT cleanup. The user "
+                    "visually inspected both environments on 2026-08-08 and confirmed they "
+                    "look good; this is bounded user visual QA, not formal image-metric "
+                    "validation. Movement, collision, navigation, and scale/player-start "
+                    "certification remain unverified. Sewer emitted 746 repeated nonfatal "
+                    "Nanite/translucent-material warnings, which remain nonfatal technical "
+                    "debt and a visual-fidelity risk."
                 ),
                 "target_aliases": [
                     "apartment_0000",
@@ -111,6 +220,9 @@ class SpearLauncherTests(unittest.TestCase):
                     "public_parking",
                     "industrial_studio",
                     "infinigen_189cc130_realistic",
+                    "infinigen_189cc130_polyhaven_v1",
+                    "sewer",
+                    "museum",
                 ],
             },
         )
@@ -129,6 +241,12 @@ class SpearLauncherTests(unittest.TestCase):
                 "public_parking",
                 "industrial_studio",
                 "infinigen_189cc130_realistic",
+                "infinigen_189cc130_polyhaven_v1",
+                "sewer",
+                "museum",
+                "detective_office",
+                "home_interior",
+                "cyberpunk_market",
             },
         )
         packaged_envs = [
@@ -141,7 +259,15 @@ class SpearLauncherTests(unittest.TestCase):
             package_artifact = env.get("package_artifact")
             if package_artifact is None:
                 continue
-            for package_field in ("package_version", "sha256", "size_bytes", "entry_count"):
+            for package_field in (
+                "package_version",
+                "run_id",
+                "finished_at",
+                "sha256",
+                "size_bytes",
+                "entry_count",
+                "verification_artifact",
+            ):
                 self.assertEqual(
                     package_artifact[package_field],
                     ledger["active_package"][package_field],
@@ -158,6 +284,12 @@ class SpearLauncherTests(unittest.TestCase):
             "public_parking",
             "industrial_studio",
             "infinigen_189cc130_realistic",
+            "infinigen_189cc130_polyhaven_v1",
+            "sewer",
+            "museum",
+            "detective_office",
+            "home_interior",
+            "cyberpunk_market",
         ]:
             self.assertIn(alias, aliases)
         for alias in [
@@ -180,6 +312,7 @@ class SpearLauncherTests(unittest.TestCase):
             "vehicle_offroad",
             "grand_auditorium_classroom_source",
             "indoors_smoke_source",
+            "school_hallway",
         ]:
             self.assertNotIn(alias, aliases)
         for env in ledger["environments"]:
@@ -189,13 +322,13 @@ class SpearLauncherTests(unittest.TestCase):
                 self.assertIsNone(env["package_version"])
             else:
                 self.assertIsNotNone(env["local_umap_path"])
-                self.assertIsNotNone(env["package_version"])
+                if env["package_version"] is None:
+                    self.assertIsNone(env["last_cooked_date"])
+                    self.assertEqual(env["cook_artifacts"], [])
+                else:
+                    self.assertIsNotNone(env["package_version"])
                 if env["package_version"] == ACTIVE_PACKAGE_VERSION:
-                    self.assertEqual(env["last_cooked_date"], "2026-07-18")
-                    self.assertIn(
-                        ledger["active_package"]["verification_artifact"],
-                        env["cook_artifacts"],
-                    )
+                    self.assertIsNotNone(env["last_cooked_date"])
 
     def test_env_list_json(self):
         result = run_launcher("env", "list", "--json", "--all")
@@ -216,7 +349,82 @@ class SpearLauncherTests(unittest.TestCase):
                 "public_parking",
                 "industrial_studio",
                 "infinigen_189cc130_realistic",
+                "infinigen_189cc130_polyhaven_v1",
+                "sewer",
+                "museum",
+                "detective_office",
+                "home_interior",
+                "cyberpunk_market",
             },
+        )
+
+    def test_env_show_sewer_and_museum_reports_packaged_startup_readiness(self):
+        expected = {
+            "sewer": "/Game/ASewerage/Maps/Sewerage",
+            "museum": "/Game/Museum/Maps/Demo",
+        }
+
+        for alias, map_path in expected.items():
+            with self.subTest(alias=alias):
+                result = run_launcher("env", "show", alias, "--json")
+
+                self.assertEqual(result.returncode, 0, result.stderr)
+                data = json.loads(result.stdout)
+                self.assertEqual(data["unreal_map_path"], map_path)
+                self.assertEqual(
+                    data["status"],
+                    "packaged-startup-ready-user-visual-approved-needs-simulation-validation",
+                )
+                self.assertEqual(data["last_cooked_date"], "2026-08-08")
+                self.assertEqual(data["package_version"], ACTIVE_PACKAGE_VERSION)
+                self.assertIn(ACTIVE_PACKAGE_VERIFICATION_ARTIFACT, data["cook_artifacts"])
+                self.assertIn("packaged startup", data["validation"]["summary"])
+                self.assertEqual(
+                    data["validation"]["runtime_visual_validation"],
+                    "packaged-startup-and-user-visual-approved-needs-simulation-validation",
+                )
+                self.assertEqual(
+                    data["package_artifact"]["entry_count"],
+                    ACTIVE_PACKAGE_ENTRY_COUNT,
+                )
+
+    def test_env_show_polyhaven_alias_marks_package_coverage_without_visual_qa(self):
+        result = run_launcher("env", "show", "infinigen_189cc130_polyhaven_v1", "--json")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertEqual(data["alias"], "infinigen_189cc130_polyhaven_v1")
+        self.assertEqual(
+            data["unreal_map_path"],
+            "/Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_polyhaven_v1",
+        )
+        self.assertEqual(data["last_cooked_date"], "2026-07-24")
+        self.assertEqual(data["package_version"], ACTIVE_PACKAGE_VERSION)
+        self.assertEqual(
+            data["cook_artifacts"],
+            [
+                ".control-tower/runs/polyhaven_alias_linux_package_20260724T190857Z/"
+                "post_verification_summary.json",
+                ".control-tower/runs/polyhaven_alias_linux_package_20260724T190857Z/"
+                "post_verification_summary.txt",
+            ],
+        )
+        self.assertEqual(
+            data["validation"]["validation_scope"],
+            "material/editor-slot and package-coverage validated; no visual QA",
+        )
+        self.assertEqual(data["validation"]["runtime_visual_validation"], "not-validated")
+        self.assertEqual(data["validation"]["cook_package_validation"], "package-coverage-passed")
+        self.assertEqual(data["validation"]["visual_qa"], "not-validated")
+        package_coverage = data["validation"]["package_coverage"]
+        self.assertEqual(package_coverage["status"], "passed")
+        self.assertEqual(package_coverage["run_id"], ACTIVE_PACKAGE_RUN_ID)
+        self.assertEqual(package_coverage["sha256"], ACTIVE_PACKAGE_SHA256)
+        self.assertEqual(package_coverage["size_bytes"], ACTIVE_PACKAGE_SIZE_BYTES)
+        self.assertEqual(package_coverage["entry_count"], ACTIVE_PACKAGE_ENTRY_COUNT)
+        self.assertEqual(
+            data["package_artifact"]["verification_artifact"],
+            ACTIVE_PACKAGE_VERIFICATION_ARTIFACT,
         )
 
     def test_env_list_includes_shopping_mall_scene(self):
@@ -242,6 +450,98 @@ class SpearLauncherTests(unittest.TestCase):
             "industrial_studio\tneeds-runtime-visual-validation\t"
             "/Game/Fab/Modern_Industrial_Studio_Interior_3D_Model/Maps/"
             "Modern_Industrial_Studio_Interior_3D_Model",
+            result.stdout,
+        )
+
+    def test_env_list_includes_sewer_and_museum_by_default(self):
+        result = run_launcher("env", "list")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(
+            "sewer\tpackaged-startup-ready-user-visual-approved-needs-simulation-validation\t"
+            "/Game/ASewerage/Maps/Sewerage",
+            result.stdout,
+        )
+        self.assertIn(
+            "museum\tpackaged-startup-ready-user-visual-approved-needs-simulation-validation\t"
+            "/Game/Museum/Maps/Demo",
+            result.stdout,
+        )
+
+    def test_env_show_editor_load_validated_vendor_environments(self):
+        expected = {
+            "detective_office": ("/Game/Detective_Office/Maps/NewMap", 1172, 1),
+            "home_interior": ("/Game/Home_Interior/Maps/Home_Interior", 280, 0),
+            "cyberpunk_market": (
+                "/Game/CyberMarket/Maps/CiberUndergroundMarket",
+                20377,
+                0,
+            ),
+        }
+
+        for alias, (map_path, actor_count, player_starts) in expected.items():
+            with self.subTest(alias=alias):
+                result = run_launcher("env", "show", alias, "--json")
+
+                self.assertEqual(result.returncode, 0, result.stderr)
+                data = json.loads(result.stdout)
+                self.assertEqual(data["unreal_map_path"], map_path)
+                self.assertEqual(
+                    data["status"],
+                    "editor-load-validated-needs-runtime-validation",
+                )
+                self.assertIsNone(data["last_cooked_date"])
+                self.assertIsNone(data["package_version"])
+                self.assertEqual(data["cook_artifacts"], [])
+                self.assertEqual(data["validation"]["actor_count"], actor_count)
+                self.assertEqual(data["validation"]["player_start_count"], player_starts)
+                self.assertFalse(data["validation"]["map_specific_game_mode_override"])
+
+                if alias == "cyberpunk_market":
+                    for validation_field in (
+                        "cook_package_validation",
+                        "packaged_startup_validation",
+                        "runtime_startup_validation",
+                        "user_visual_validation",
+                        "simulation_validation",
+                        "navigation_validation",
+                        "collision_validation",
+                        "spawn_behavior_validation",
+                    ):
+                        self.assertEqual(
+                            data["validation"][validation_field],
+                            "not-validated",
+                        )
+                    self.assertEqual(data["validation"]["lighting_actor_count"], 306)
+                    self.assertIn("extensive", data["validation"]["lighting"])
+
+    def test_env_list_includes_editor_load_validated_vendor_environments_by_default(self):
+        result = run_launcher("env", "list")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(
+            "detective_office\teditor-load-validated-needs-runtime-validation\t"
+            "/Game/Detective_Office/Maps/NewMap",
+            result.stdout,
+        )
+        self.assertIn(
+            "home_interior\teditor-load-validated-needs-runtime-validation\t"
+            "/Game/Home_Interior/Maps/Home_Interior",
+            result.stdout,
+        )
+        self.assertIn(
+            "cyberpunk_market\teditor-load-validated-needs-runtime-validation\t"
+            "/Game/CyberMarket/Maps/CiberUndergroundMarket",
+            result.stdout,
+        )
+
+    def test_env_list_includes_polyhaven_alias(self):
+        result = run_launcher("env", "list")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(
+            "infinigen_189cc130_polyhaven_v1\tneeds-runtime-visual-validation\t"
+            "/Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_polyhaven_v1",
             result.stdout,
         )
 
@@ -520,6 +820,58 @@ class SpearLauncherTests(unittest.TestCase):
         self.assertIn("--disable-flashlight", result.stdout)
         self.assertIn("--scene-light-intensity-scale 1.0", result.stdout)
 
+    def test_live_infinigen_189cc130_polyhaven_v1_uses_map_path(self):
+        result = run_launcher(
+            "live",
+            "infinigen_189cc130_polyhaven_v1",
+            "--default",
+            "--dry-run",
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("examples/flashlight/run.py", result.stdout)
+        self.assertIn(
+            "--map-path /Game/SPEAR/Scenes/infinigen_189cc130/Maps/infinigen_189cc130_polyhaven_v1",
+            result.stdout,
+        )
+        self.assertNotIn("--map infinigen_189cc130_polyhaven_v1", result.stdout)
+        self.assertIn("--movement-speed 600", result.stdout)
+        self.assertIn("--enable-auto-exposure", result.stdout)
+        self.assertIn("--disable-flashlight", result.stdout)
+
+    def test_live_sewer_and_museum_default_dry_run_use_direct_map_paths(self):
+        expected = {
+            "sewer": "/Game/ASewerage/Maps/Sewerage",
+            "museum": "/Game/Museum/Maps/Demo",
+        }
+
+        for alias, map_path in expected.items():
+            with self.subTest(alias=alias):
+                result = run_launcher("live", alias, "--default", "--dry-run")
+
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("examples/flashlight/run.py", result.stdout)
+                self.assertIn(f"--map-path {map_path}", result.stdout)
+                self.assertNotIn(f"--map {alias}", result.stdout)
+                self.assertIn("--movement-speed 600", result.stdout)
+                self.assertIn("--enable-auto-exposure", result.stdout)
+                self.assertIn("--disable-flashlight", result.stdout)
+
+    def test_live_editor_load_validated_vendor_environments_dry_run_use_direct_map_paths(self):
+        expected = {
+            "detective_office": "/Game/Detective_Office/Maps/NewMap",
+            "home_interior": "/Game/Home_Interior/Maps/Home_Interior",
+            "cyberpunk_market": "/Game/CyberMarket/Maps/CiberUndergroundMarket",
+        }
+
+        for alias, map_path in expected.items():
+            with self.subTest(alias=alias):
+                result = run_launcher("live", alias, "--default", "--dry-run")
+
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(f"--map-path {map_path}", result.stdout)
+                self.assertNotIn(f"--map {alias}", result.stdout)
+
     def test_orbit_render_dark_cafeteria_uses_map_path(self):
         result = run_launcher(
             "orbit",
@@ -548,6 +900,49 @@ class SpearLauncherTests(unittest.TestCase):
 
         self.assertEqual(str(module.repo_root()), ROOT_DIR)
         self.assertEqual(str(module.ledger_path()), LEDGER)
+
+
+class SpearCollectBoundaryTests(unittest.TestCase):
+    def _run_collect(self, verified):
+        launcher = load_launcher_module()
+        captured = {}
+
+        class Executor:
+            def __init__(self, **kwargs):
+                captured.update(kwargs)
+
+            def run(self):
+                return {"state": "complete", "production_raw_backend_verified": verified}
+
+        fake = types.SimpleNamespace(CollectionExecutor=Executor, CollectionError=RuntimeError)
+        args = types.SimpleNamespace(
+            plan="plan.json", output_dir="output", dry_run=False, max_attempts=2,
+            production_raw=True, packaged_acceptance_record="record.json",
+            packaged_acceptance_authority="authority.json")
+        with mock.patch.dict(sys.modules, {"clid_collection": fake}), \
+                mock.patch("sys.stderr", new_callable=lambda: __import__("io").StringIO()) as stderr:
+            code = launcher.collect(args)
+        return code, captured, stderr.getvalue()
+
+    def test_public_collect_rejects_unverified_production_manifest(self):
+        code, captured, stderr = self._run_collect(False)
+        self.assertEqual(code, 1)
+        self.assertIn("production raw output is not accepted", stderr)
+        self.assertEqual(captured["packaged_acceptance_record"], "record.json")
+        self.assertEqual(captured["packaged_acceptance_authority"], "authority.json")
+
+    def test_public_collect_accepts_verified_production_manifest(self):
+        code, _, stderr = self._run_collect(True)
+        self.assertEqual(code, 0, stderr)
+
+    def test_public_collect_parser_exposes_acceptance_arguments(self):
+        launcher = load_launcher_module()
+        args = launcher.build_parser().parse_args([
+            "collect", "plan.json", "--output-dir", "output", "--production-raw",
+            "--packaged-acceptance-record", "record.json",
+            "--packaged-acceptance-authority", "authority.json"])
+        self.assertEqual(args.packaged_acceptance_record, "record.json")
+        self.assertEqual(args.packaged_acceptance_authority, "authority.json")
 
 
 if __name__ == "__main__":

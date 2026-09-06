@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0.0",
+  "source": ".control-tower/runs/sewer-595-trajectory-preflight-20260905T005000Z/map-inspection.json",
+  "selection_status": "authored-camera candidates; semantic labels require Experimenter visual preflight",
+  "locations": [
+    {"id":"corridor","label":"Corridor","authored_camera":"Camera01","location":{"x":99.53274339036984,"y":434.12642315557315,"z":413.91158029231974},"rotation":{"pitch":0.4730861038797223,"yaw":-169.94692982871695,"roll":0.0}},
+    {"id":"near-wall","label":"Near wall","authored_camera":"Camera12","location":{"x":-3457.1752962904307,"y":-1681.6629867630932,"z":679.4832375761677},"rotation":{"pitch":1.273087438094827,"yaw":-106.14694509511811,"roll":1.1671541042550578e-13}},
+    {"id":"reflective-water","label":"Reflective water","authored_camera":"Camera9","location":{"x":-1700.3727843963222,"y":-1742.7707467003702,"z":695.1815092390311},"rotation":{"pitch":-40.52691442915251,"yaw":-121.94694042888865,"roll":5.858139494254854e-14}},
+    {"id":"clutter-pipes","label":"Clutter / pipes","authored_camera":"Camera8","location":{"x":-3082.2913868603096,"y":-1551.4320972432447,"z":483.90223840717294},"rotation":{"pitch":-11.72691416689298,"yaw":41.053061745322,"roll":1.6241780869916266e-14}},
+    {"id":"larger-chamber","label":"Larger chamber","authored_camera":"Camera7","location":{"x":19.150924121276013,"y":-3094.234429840204,"z":466.8963155639251},"rotation":{"pitch":-0.5269137228380032,"yaw":125.25306286479561,"roll":4.525027343159983e-14}}
+  ]
+}

@@ -174,6 +174,14 @@ def make_recording_settings(args, map_path):
             "disable_scene_lights": bool(args.disable_scene_lights),
             "scene_light_intensity_scale": float(args.scene_light_intensity_scale),
             "flashlight_profile": to_plain_dict(getattr(args, "flashlight_profile_desc", None)),
+            "flashlight_cone": {
+                "unreal_inner_half_angle_degrees": float(args.inner_cone_angle),
+                "unreal_outer_half_angle_degrees": float(args.outer_cone_angle),
+                "inner_full_cone_fov_degrees": float(args.inner_cone_angle) * 2.0,
+                "outer_full_cone_fov_degrees": float(args.outer_cone_angle) * 2.0,
+                "inner_cone_role": "fully-bright-core-boundary",
+                "outer_cone_role": "outer-support-cutoff",
+            },
         },
         "camera_overrides": {
             "resx": args.resx,

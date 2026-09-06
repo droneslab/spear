@@ -232,6 +232,31 @@ scene-capture sensor path. Override this explicitly with
 warmup, post-process volume inheritance, selected RGB source, viewport
 screenshot diagnostics, and JSON-safe runtime lighting readbacks.
 
+### Launching live or record through UnrealEditor
+
+By default, `spear live` and `spear record` use the packaged
+`Standalone-Development` game executable. On the configured Linux development
+machine, pass `--editor` to launch the same workflow through the Unreal
+Editor executable with `SpearSim.uproject` and editor launch mode `game`:
+
+```console
+tools/spear-run live apartment_0000 --beacon --editor -- \
+  --resx 1282 \
+  --resy 888 \
+  --camera-hfov 63 \
+  --camera-vfov 46
+```
+
+The `--editor` and `--game` backend options are mutually exclusive. `--game`
+explicitly selects the packaged backend and is equivalent to the default when
+neither option is supplied. The editor backend validates that the configured
+UnrealEditor executable and `cpp/unreal_projects/SpearSim/SpearSim.uproject`
+exist and that the executable is runnable before starting. The same backend
+flags are available on `record`; camera and other runner arguments after `--`
+are passed through unchanged. This launcher path has been validated by dry-run
+command construction; it does not by itself establish an Unreal runtime or
+visual QA result.
+
 Repeat can also write Hypersim-like structured capture scaffolding when a JSON
 dataset config is passed through to `render_recorded_path.py`. The repository
 includes a small example config:

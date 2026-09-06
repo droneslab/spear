@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spear-sim.org/schemas/sewer_beacon_workflow.schema.json",
+  "title": "SPEAR mono Sewer 60-degree beacon workflow",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "schema_version", "document_type", "camera", "beacon", "calibration", "sequence", "production_raw", "display_preview", "static_bayer_reference_policy", "future_stereo_extension"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "schema_version": {"const": "1.0.0"},
+    "document_type": {"const": "sewer_beacon_workflow"},
+    "camera": {
+      "type": "object", "additionalProperties": false,
+      "required": ["mode", "width", "height", "pixel_aspect_ratio", "preserve_hfov_degrees", "effective_vfov_degrees", "projection", "truth_note"],
+      "properties": {
+        "mode": {"const": "mono"}, "width": {"const": 1920}, "height": {"const": 1280},
+        "pixel_aspect_ratio": {"const": 1}, "preserve_hfov_degrees": {"const": 63},
+        "effective_vfov_degrees": {"type": "number", "minimum": 44.443354693, "maximum": 44.443354694},
+        "projection": {"const": "unreal_symmetric_perspective_constrained_aspect"},
+        "truth_note": {"type": "string", "minLength": 1}
+      }
+    },
+    "beacon": {
+      "type": "object", "additionalProperties": false,
+      "required": ["profile", "outer_half_angle_degrees", "outer_full_angle_degrees", "baseline_inner_half_angle_degrees", "selected_inner_half_angle_degrees", "inner_half_angle_sweep_degrees", "approved_selection", "reference_intensity", "radial_light_function"],
+      "properties": {
+        "profile": {"const": "clid_collection_60_full"}, "outer_half_angle_degrees": {"const": 30},
+        "outer_full_angle_degrees": {"const": 60}, "baseline_inner_half_angle_degrees": {"const": 29},
+        "selected_inner_half_angle_degrees": {"const": 26},
+        "inner_half_angle_sweep_degrees": {"const": [29, 28, 27, 26]},
+        "approved_selection": {
+          "type": "object", "additionalProperties": false,
+          "required": ["contract_version", "verdict", "selected_inner_half_angle_degrees", "mean_local_transition_width_10_90_degrees", "distance_width_spread_degrees"],
+          "properties": {
+            "contract_version": {"const": "spear.sewer_planar_matrix.v3"},
+            "verdict": {"const": "pass"},
+            "selected_inner_half_angle_degrees": {"const": 26},
+            "mean_local_transition_width_10_90_degrees": {"const": 2.561945533956589},
+            "distance_width_spread_degrees": {"const": 0.0064294508902946745}
+          }
+        },
+        "reference_intensity": {"const": 1500},
+        "radial_light_function": {
+          "type": "object", "additionalProperties": false,
+          "required": ["enabled", "model", "parameters", "outer_support_half_angle_degrees", "note"],
+          "properties": {"enabled": {"type": "boolean"}, "model": {"const": "piecewise_monotone_angular_gain"}, "parameters": {"type": "array"}, "outer_support_half_angle_degrees": {"const": 30}, "note": {"type": "string"}}
+        }
+      }
+    },
+    "calibration": {"type": "object", "required": ["target", "profile", "reference_intensity", "distances_cm", "paired_beacon_off_on", "fixed_exposure", "scene_lights_disabled", "indirect_lighting_disabled", "measurement_domain", "clipped_samples_masked", "attenuation_radius_cm", "maximum_slant_range_fraction", "selection_quality", "required_runtime_readbacks", "required_metrics"], "properties": {"target": {"const": "neutral_perpendicular_planar"}, "profile": {"const": "clid_planar_calibration_60_full"}, "reference_intensity": {"type": "number", "exclusiveMinimum": 0, "maximum": 250}, "distances_cm": {"const": [300, 400, 500]}, "paired_beacon_off_on": {"const": true}, "fixed_exposure": {"const": true}, "scene_lights_disabled": {"const": true}, "indirect_lighting_disabled": {"const": true}, "measurement_domain": {"const": "quantized_synthetic_rggb16le_code_delta"}, "clipped_samples_masked": {"const": true}, "attenuation_radius_cm": {"type": "number", "minimum": 1924.5008972987525}, "maximum_slant_range_fraction": {"const": 0.3}, "selection_quality": {"type": "object", "additionalProperties": false, "required": ["maximum_saturation_ratio", "minimum_valid_bin_fraction", "minimum_radial_bin_valid_sample_fraction", "minimum_radial_bin_valid_sample_count", "minimum_observable_sector_valid_sample_fraction", "minimum_observable_sector_valid_sample_count", "maximum_monotonic_upstep", "maximum_azimuthal_normalized_variance", "maximum_centroid_offset_fraction", "maximum_distance_width_spread_degrees"], "properties": {"maximum_saturation_ratio": {"type": "number", "minimum": 0}, "minimum_valid_bin_fraction": {"type": "number", "minimum": 0, "maximum": 1}, "minimum_radial_bin_valid_sample_fraction": {"type": "number", "minimum": 0, "maximum": 1}, "minimum_radial_bin_valid_sample_count": {"type": "integer", "minimum": 1}, "minimum_observable_sector_valid_sample_fraction": {"type": "number", "minimum": 0, "maximum": 1}, "minimum_observable_sector_valid_sample_count": {"type": "integer", "minimum": 1}, "maximum_monotonic_upstep": {"type": "number", "minimum": 0}, "maximum_azimuthal_normalized_variance": {"type": "number", "minimum": 0}, "maximum_centroid_offset_fraction": {"type": "number", "minimum": 0}, "maximum_distance_width_spread_degrees": {"type": "number", "minimum": 0}}}, "required_runtime_readbacks": {"type": "array", "minItems": 1, "uniqueItems": true}, "required_metrics": {"type": "array", "minItems": 1, "uniqueItems": true}}, "additionalProperties": false},
+    "sequence": {"type": "object", "additionalProperties": false, "required": ["map_path", "frame_count", "nominal_cadence_hz", "source_k", "optional_k0_diagnostic_replay", "path_file", "note"], "properties": {"map_path": {"const": "/Game/ASewerage/Maps/Sewerage"}, "frame_count": {"const": 595}, "nominal_cadence_hz": {"const": 10}, "source_k": {"const": 1}, "optional_k0_diagnostic_replay": {"type": "boolean"}, "path_file": {"type": ["string", "null"]}, "note": {"type": "string"}}},
+    "production_raw": {"type": "object", "additionalProperties": false, "required": ["format_truth", "encoding", "byte_order", "cfa_pattern", "cfa_origin", "fixed_global_gain", "fixed_exposure", "per_frame_sidecars", "per_frame_sha256", "fail_closed"], "properties": {"format_truth": {"const": "renderer_scene_color_hdr_then_rggb_sample"}, "encoding": {"const": "synthetic_rggb16le"}, "byte_order": {"const": "little_endian"}, "cfa_pattern": {"const": "RGGB"}, "cfa_origin": {"const": "top_left_R"}, "fixed_global_gain": {"type": "number", "exclusiveMinimum": 0}, "fixed_exposure": {"const": true}, "per_frame_sidecars": {"const": true}, "per_frame_sha256": {"const": true}, "fail_closed": {"const": true}}},
+    "display_preview": {"type": "object", "additionalProperties": false, "required": ["reference_domain", "acceptance_domain", "label", "reference_root"], "properties": {"reference_domain": {"const": "113through_auto_exposed_bgr8_realized_k1"}, "acceptance_domain": {"const": "simulated_auto_exposed_tone_mapped_bgr8_display_only"}, "label": {"type": "string", "pattern": "DISPLAY ONLY"}, "reference_root": {"type": "string"}}},
+    "static_bayer_reference_policy": {"type": "object", "additionalProperties": false, "required": ["allowed_diagnostics", "forbidden_claims"], "properties": {"allowed_diagnostics": {"const": ["fixed_exposure_monotonicity", "black_level", "saturation", "cfa_channel_response", "normalized_response"]}, "forbidden_claims": {"const": ["spatial_registration", "pixelwise_equivalence"]}}},
+    "future_stereo_extension": {"type": "object", "additionalProperties": false, "required": ["implemented", "extension_seam", "note"], "properties": {"implemented": {"const": false}, "extension_seam": {"type": "string", "minLength": 1}, "note": {"type": "string", "pattern": "Stereo"}}}
+  }
+}

@@ -24,6 +24,13 @@ cpp/unreal_projects/SpearSim/Content/JapaneseOffice/
 cpp/unreal_projects/SpearSim/Content/Shopping_Mall_Scene/
 cpp/unreal_projects/SpearSim/Content/Fab/Public_Parking_3D_Model/
 cpp/unreal_projects/SpearSim/Content/Fab/Modern_Industrial_Studio_Interior_3D_Model/
+cpp/unreal_projects/SpearSim/Content/ASewerage/
+cpp/unreal_projects/SpearSim/Content/Museum/
+cpp/unreal_projects/SpearSim/Content/Detective_Office/
+cpp/unreal_projects/SpearSim/Content/Home_Interior/
+cpp/unreal_projects/SpearSim/Content/CyberMarket/
+cpp/unreal_projects/SpearSim/Content/__ExternalActors__/CyberMarket/
+cpp/unreal_projects/SpearSim/Content/__ExternalObjects__/CyberMarket/
 cpp/unreal_projects/SpearSim/Content/Kujiale
 cpp/unreal_projects/SpearSim/Content/LevelPrototyping
 cpp/unreal_projects/SpearSim/Content/Megascans
@@ -103,3 +110,6 @@ examples/flashlight/japanese_office_actors.json
 .control-tower/runs/**/*.mp4
 .control-tower/runs/**/*.npy
 .control-tower/runs/**/*.log
+.control-tower/runs/**/bag/
+.control-tower/runs/**/*.mcap
+.control-tower/runs/**/*.db3

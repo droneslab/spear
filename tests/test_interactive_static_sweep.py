@@ -1,0 +1,138 @@
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT/'python'), str(ROOT/'examples/flashlight')]
+import interactive_static_sweep as sweep
+
+
+class InteractiveSweepTests(unittest.TestCase):
+    def test_audit_requires_unique_stereo_transactions_and_complete_matrix(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            calibration = dict(source_sha256='test',cameras=dict(flir_left={},flir_right={}),
+                               root_camera='flir_left',transform_convention='test',
+                               R_left_to_right=[],T_left_to_right_m=[])
+            parents = [dict(capture_provenance=dict(location='scene',power_percent=p,eye=e,
+                transaction_identity=p+1,engine_frame_identities=dict(left=p,right=p)))
+                for p in sweep.stereo.LIGHT_LEVELS for e in ('left','right')]
+            manifest = dict(contract='spear.interactive_static_sweep.v1',status='complete',
+                locations=[dict(id='scene')],light_levels_percent=list(sweep.stereo.LIGHT_LEVELS),
+                parents=parents,calibration=calibration,overscan=1.12,
+                geometry_evidence=dict(records=[]))
+            pose = dict(location=dict(x=0,y=0,z=0),rotation=dict(pitch=0,yaw=0,roll=0))
+            rig = {name:pose for name in ('left','right','light')}
+            manifest['geometry_evidence']['records'] = [dict(
+                actual_eye_transforms={e:sweep.static.orbit.transform_desc_as_readback(pose)
+                                       for e in ('left','right')},
+                actual_light_transform=sweep.static.orbit.transform_desc_as_readback(pose))]
+            def write():
+                (root/'manifest.json').write_text(sweep.json.dumps(manifest))
+            with mock.patch.object(sweep.stereo,'load_calibration',return_value=calibration), \
+                 mock.patch.object(sweep.stereo,'lens_warp',return_value={}), \
+                 mock.patch.object(sweep.stereo,'stereo_eye_poses',return_value=rig), \
+                 mock.patch.object(sweep.quality,'require_frozen'), \
+                 mock.patch.object(sweep.stereo,'audit_quality_evidence'), \
+                 mock.patch.object(sweep.stereo,'audit_parent_record',return_value=dict(raw_checked=5)):
+                write()
+                self.assertEqual(sweep.audit_sweep(root)['raw_images'],110)
+                parents[1]['capture_provenance']['transaction_identity'] = 99
+                write()
+                with self.assertRaisesRegex(ValueError,'transaction mismatch'):
+                    sweep.audit_sweep(root)
+                parents[1]['capture_provenance']['transaction_identity'] = 1
+                parents[0]['capture_provenance']['engine_frame_identities']['right'] = 99
+                write()
+                with self.assertRaisesRegex(ValueError,'engine frame mismatch'):
+                    sweep.audit_sweep(root)
+                parents[0]['capture_provenance']['engine_frame_identities']['right'] = 0
+                manifest['geometry_evidence']['records'][0]['actual_light_transform']['location']['actual'] = dict(x=100,y=0,z=0)
+                write()
+                with self.assertRaisesRegex(ValueError,'rig pose'):
+                    sweep.audit_sweep(root)
+                parents.pop()
+                write()
+                with self.assertRaisesRegex(ValueError,'parent matrix'):
+                    sweep.audit_sweep(root)
+
+    def controller(self, root):
+        controller = sweep.StaticSweepController.__new__(sweep.StaticSweepController)
+        controller.instance = mock.MagicMock()
+        controller.game = mock.MagicMock()
+        controller.args = object()
+        controller.calibration = {}
+        controller.policy = {}
+        controller.output = root
+        controller.counter = 0
+        controller.live_spot = mock.MagicMock()
+        controller.live_spot.get_property_value.side_effect = [1700., True]
+        return controller
+
+    def test_restores_live_light_and_realtime_after_success_or_failure(self):
+        for failure in (None, RuntimeError('capture failed'), KeyboardInterrupt()):
+            with self.subTest(failure=failure), tempfile.TemporaryDirectory() as directory:
+                controller = self.controller(Path(directory))
+                with mock.patch.object(sweep, 'StereoCaptureSession') as factory, \
+                     mock.patch.object(sweep, 'run_sweep', side_effect=failure, return_value='result') as run:
+                    desc = dict(camera_location=dict(X=1,Y=2,Z=3),
+                                camera_rotation=dict(Pitch=4,Yaw=5,Roll=6))
+                    if failure is None:
+                        self.assertEqual(controller.capture(desc), 'result')
+                    else:
+                        with self.assertRaises(type(failure)):
+                            controller.capture(desc)
+                    session = factory.return_value
+                    session.set_paused.assert_called_once_with(True)
+                    session.close.assert_called_once()
+                    controller.live_spot.SetIntensity.assert_has_calls([
+                        mock.call(NewIntensity=0.), mock.call(NewIntensity=1700.)])
+                    controller.live_spot.SetVisibility.assert_has_calls([
+                        mock.call(bNewVisibility=False,bPropagateToChildren=True),
+                        mock.call(bNewVisibility=True,bPropagateToChildren=True)])
+                    self.assertEqual(controller.instance.end_frame.call_args,
+                                     mock.call(single_step=False))
+                    controller.instance.close.assert_not_called()
+                    self.assertEqual(run.call_args.args[1]['location'], dict(x=1,y=2,z=3))
+
+    def test_partial_open_failure_still_restores_light(self):
+        with tempfile.TemporaryDirectory() as directory:
+            controller = self.controller(Path(directory))
+            with mock.patch.object(sweep,'StereoCaptureSession') as factory:
+                factory.return_value.open.side_effect = RuntimeError('open failed')
+                with self.assertRaisesRegex(RuntimeError,'open failed'):
+                    controller.capture(dict(camera_location={},camera_rotation={}))
+                factory.return_value.close.assert_called_once()
+                self.assertEqual(controller.live_spot.SetIntensity.call_args,
+                                 mock.call(NewIntensity=1700.))
+
+    def test_failed_convergence_is_durable_not_complete(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rig = root/'rig.json'
+            rig.write_text('{}')
+            session = mock.MagicMock()
+            session.calibration = dict(source=str(rig),source_sha256=sweep.stereo.sha256_file(rig))
+            session.warps = dict(left=dict(overscan=1.12))
+            pixels = {eye:np.zeros((2,2,3),dtype=np.float16) for eye in ('left','right')}
+            frame = (pixels,dict(marker='runtime evidence'),pixels)
+            failure = sweep.quality.ConvergenceError(3,[frame]*3,[])
+            with mock.patch.object(sweep.quality,'converge',side_effect=failure), \
+                 mock.patch.object(sweep.stereo,'write_browser') as browser:
+                with self.assertRaises(sweep.quality.ConvergenceError):
+                    sweep.run_sweep(session,{},root/'out',dict(main_view_warmup_frames=1))
+                manifest = sweep.json.loads((root/'out/manifest.json').read_text())
+                self.assertEqual(manifest['status'],'failed')
+                self.assertEqual(len(manifest['failed_convergence']['runtime_records']),3)
+                self.assertEqual(len(list((root/'out/gate_evidence').glob('*.npy'))),12)
+                browser.assert_not_called()
+                with self.assertRaisesRegex(ValueError,'not complete'):
+                    sweep.audit_sweep(root/'out')
+
+
+if __name__ == '__main__':
+    unittest.main()

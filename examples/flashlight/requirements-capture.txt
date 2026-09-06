@@ -1,0 +1,2 @@
+# Offline ROS2 MCAP writing/reading; no ROS daemon or ROS installation required.
+rosbags==0.11.3

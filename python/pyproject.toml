@@ -28,6 +28,8 @@ dependencies = [
     "yacs==0.1.8"]
 
 [project.optional-dependencies]
+capture = [
+    "rosbags==0.11.3"]          # synthetic stereo ROS2/MCAP export
 editor = [
     "msgpack-rpc-python==0.4.1",
     "trimesh==4.4.0"]            # editor/export_unreal_geometry.py

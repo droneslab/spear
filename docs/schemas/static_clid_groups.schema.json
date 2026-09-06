@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spear-sim.org/schemas/static_clid_groups.schema.json",
+  "title": "SPEAR static CLID groups",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "document_type", "raw_contract", "groups"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "document_type": {"const": "static_clid_groups"},
+    "raw_contract": {"$ref": "#/$defs/rawContract"},
+    "groups": {"type": "array", "minItems": 1, "uniqueItems": true, "$comment": "Draft 2020-12 cannot express selected-field uniqueness for group_id, (environment_id,map_identity,pose_sha256), or member paths across structurally different groups. Dependency-free runtime semantic validation enforces these invariants.", "items": {"$ref": "#/$defs/group"}}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "rawContract": {
+      "type": "object", "additionalProperties": false,
+      "required": ["policy_version", "encoding", "provenance", "source", "scene_linear", "cfa_pattern", "cfa_origin", "byte_order", "demosaiced", "fixed_exposure", "fixed_global_gain", "black_level", "white_level", "rounding", "normalization", "white_balance", "gamma", "tone_mapping"],
+      "properties": {
+        "policy_version": {"const": "spear.synthetic_bayer.v1"},
+        "encoding": {"const": "synthetic_rggb16le"},
+        "provenance": {"const": "renderer_scene_color_hdr_then_rggb_sample"},
+        "source": {"const": "SCS_SceneColorHDR/PF_FloatRGBA/Float16x4"},
+        "scene_linear": {"const": true}, "cfa_pattern": {"const": "RGGB"},
+        "cfa_origin": {"const": "top_left_R"}, "byte_order": {"const": "little_endian"},
+        "demosaiced": {"const": false}, "fixed_exposure": {"const": true},
+        "fixed_global_gain": {"type": "number", "exclusiveMinimum": 0},
+        "black_level": {"const": 0}, "white_level": {"const": 65535},
+        "rounding": {"const": "round_half_up_nonnegative"},
+        "normalization": {"const": "none"}, "white_balance": {"const": "none"},
+        "gamma": {"const": "none"}, "tone_mapping": {"const": "none"}
+      }
+    },
+    "member": {
+      "type": "object", "additionalProperties": false,
+      "required": ["k", "role", "path", "sha256"],
+      "properties": {
+        "k": {"enum": [0, 0.25, 0.5, 0.75, 1]},
+        "role": {"enum": ["ambient_target", "source_input"]},
+        "path": {"$ref": "#/$defs/portableRelativePath"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      },
+      "allOf": [
+        {"if": {"properties": {"k": {"const": 0}}}, "then": {"properties": {"role": {"const": "ambient_target"}}}},
+        {"if": {"properties": {"k": {"enum": [0.25, 0.5, 0.75, 1]}}}, "then": {"properties": {"role": {"const": "source_input"}}}}
+      ]
+    },
+    "portableRelativePath": {
+      "type": "string", "minLength": 1,
+      "pattern": "^(?![\\u0009-\\u000D\\u001C-\\u0020\\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000]+$)(?![A-Za-z]:)(?!/)(?![\\s\\S]*[\\u0000-\\u001F\\u007F\\u2028\\u2029])(?!.*//)(?!.*(?:^|/)\\.\\.?(?:/|$))(?!.*\\\\)(?!.*\\/$).+$"
+    },
+    "group": {
+      "type": "object", "additionalProperties": false,
+      "required": ["group_id", "environment_id", "map_identity", "pose_sha256", "fixed_exposure", "ambient_member_k", "members"],
+      "properties": {
+        "group_id": {"type": "string", "minLength": 1}, "environment_id": {"type": "string", "minLength": 1}, "map_identity": {"type": "string", "minLength": 1},
+        "pose_sha256": {"$ref": "#/$defs/sha256"}, "fixed_exposure": {"const": true}, "ambient_member_k": {"const": 0},
+        "members": {"type": "array", "minItems": 5, "maxItems": 5, "uniqueItems": true, "items": {"$ref": "#/$defs/member"}}
+      },
+      "allOf": [
+        {"properties": {"members": {"contains": {"type": "object", "properties": {"k": {"const": 0}}, "required": ["k"]}, "minContains": 1, "maxContains": 1}}},
+        {"properties": {"members": {"contains": {"type": "object", "properties": {"k": {"const": 0.25}}, "required": ["k"]}, "minContains": 1, "maxContains": 1}}},
+        {"properties": {"members": {"contains": {"type": "object", "properties": {"k": {"const": 0.5}}, "required": ["k"]}, "minContains": 1, "maxContains": 1}}},
+        {"properties": {"members": {"contains": {"type": "object", "properties": {"k": {"const": 0.75}}, "required": ["k"]}, "minContains": 1, "maxContains": 1}}},
+        {"properties": {"members": {"contains": {"type": "object", "properties": {"k": {"const": 1}}, "required": ["k"]}, "minContains": 1, "maxContains": 1}}}
+      ]
+    }
+  }
+}

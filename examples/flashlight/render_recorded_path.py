@@ -6,12 +6,24 @@
 from __future__ import annotations
 
 import argparse
+import copy
+import ctypes
+import errno
+import hashlib
 import json
 import math
 import os
 import re
 import shutil
+import stat
 import sys
+import time
+import uuid
+
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - exercised only on unsupported platforms.
+    fcntl = None
 
 import numpy as np
 
@@ -20,6 +32,7 @@ if FLASHLIGHT_DIR not in sys.path:
     sys.path.insert(0, FLASHLIGHT_DIR)
 
 import flashlight_profiles
+import camera_calibration
 import path_recording
 import run as flashlight_live
 import run_orbit_collection as orbit_collection
@@ -27,6 +40,14 @@ import spear
 
 
 DEFAULT_OUTPUT_DIR = os.path.realpath(os.path.join(os.path.dirname(__file__), "recorded_path_output"))
+OUTPUT_OWNER_MARKER = ".spear-recorded-path-output.json"
+OUTPUT_OWNER_ID = "spear.render-recorded-path.v1"
+OUTPUT_OWNER_THREAT_MODEL = (
+    "Protections cover accidental wrong paths and cooperating SPEAR render processes "
+    "using the output lock. They are not cryptographic or an adversarial filesystem "
+    "boundary. Deliberate same-principal marker forgery, lock bypass, or mutation of "
+    "private staging, quarantine, or child names is outside scope.")
+OUTPUT_LOCK_SUFFIX = ".spear-output.lock"
 RENDER_HISTORY_BOOLEAN_FLAGS = {"--disable-render-history", "--enable-render-history"}
 RGB_CAPTURE_SOURCE_AUTO = "auto"
 RGB_CAPTURE_SOURCE_SCENE_CAPTURE = "scene-capture"
@@ -37,12 +58,57 @@ CAPTURE_SYNCHRONIZATION_VIEWPORT_HIGHRES_FINAL_POSE = "viewport-highres-shot-fin
 CAPTURE_SYNCHRONIZATION_RGB_ONLY = "rgb-only"
 HIGH_RES_SCREENSHOT_SUFFIX_DIGITS = 5
 VIEWPORT_SCREENSHOT_WAIT_FRAMES = 8
+VIEWPORT_SCREENSHOT_TIMEOUT_SECONDS = 10.0
+VIEWPORT_SCREENSHOT_POLL_INTERVAL_SECONDS = 0.05
+VIEWPORT_SCREENSHOT_MAX_WAIT_FRAMES = 240
+VIEWPORT_SCREENSHOT_FRESHNESS_SLACK_SECONDS = 1.0
 DATASET_CONFIG_SCHEMA_VERSION = "1.0.0"
 KITTI_CAMERA_FROM_UNREAL_CAMERA = np.array([
     [0.0, 1.0, 0.0],
     [0.0, 0.0, -1.0],
     [1.0, 0.0, 0.0],
 ], dtype=np.float64)
+
+
+def _canonical_runtime_pose(readback, frame_index):
+    try:
+        transform = readback["camera"]["actual_world_transform"]
+        if transform.get("state") != "verified":
+            raise ValueError("camera transform state is not verified")
+        location = orbit_collection.vector_to_numpy(transform["location"]["actual"])
+        rotation = orbit_collection.rotation_to_pitch_yaw_roll(transform["rotation"]["actual"])
+        values = list(location) + list(rotation)
+        if not all(math.isfinite(float(value)) for value in values):
+            raise ValueError("camera transform contains non-finite values")
+    except (KeyError, TypeError, ValueError) as exc:
+        raise RuntimeError(
+            f"Frame {frame_index} has no verified observed camera pose: {exc}") from exc
+    return {
+        "camera_location": {
+            "X": round(float(location[0]), 6), "Y": round(float(location[1]), 6),
+            "Z": round(float(location[2]), 6)},
+        "camera_rotation": {
+            "Pitch": round((float(rotation[0]) + 180.0) % 360.0 - 180.0, 6),
+            "Yaw": round((float(rotation[1]) + 180.0) % 360.0 - 180.0, 6),
+            "Roll": round((float(rotation[2]) + 180.0) % 360.0 - 180.0, 6)},
+    }
+
+
+def make_observed_pose_evidence(runtime_readbacks):
+    hashes = []
+    poses = []
+    for index, readback in enumerate(runtime_readbacks):
+        pose = _canonical_runtime_pose(readback, index)
+        poses.append(pose)
+        encoded = json.dumps(
+            pose, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        hashes.append(hashlib.sha256(encoded).hexdigest())
+    return {
+        "state": "verified",
+        "source": "runtime_world_transform_readback",
+        "pose_hashes": hashes,
+        "poses": poses,
+    }
 
 
 def _channel_descriptor(
@@ -203,12 +269,34 @@ for _desc in STRUCTURED_NATIVE_CHANNEL_DESCS + STRUCTURED_DERIVED_CHANNEL_DESCS:
 def parse_args(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--path-file", required=True)
+    parser.add_argument("--user-config", action="append", default=None,
+                        help="SPEAR user YAML config; repeat to layer source-editor/runtime settings.")
     parser.add_argument("--map", choices=sorted(flashlight_live.MAPS.keys()), default=None)
     parser.add_argument("--map-path", default=None)
     parser.add_argument("--width", type=int, default=None)
     parser.add_argument("--height", type=int, default=None)
     parser.add_argument("--fps", type=float, default=None)
-    parser.add_argument("--fov-degrees", type=float, default=None)
+    parser.add_argument(
+        "--camera-hfov",
+        type=float,
+        default=camera_calibration.DEFAULT_CAMERA_HFOV_DEGREES)
+    parser.add_argument(
+        "--camera-vfov",
+        type=float,
+        default=camera_calibration.DEFAULT_CAMERA_VFOV_DEGREES)
+    parser.add_argument("--effective-aspect-contract", default=None)
+    parser.add_argument(
+        "--square-pixel-preserve-hfov",
+        action="store_true",
+        help=(
+            "Keep explicit width/height and horizontal FOV, deriving truthful "
+            "vertical FOV from square pixels. This cannot be combined with "
+            "--camera-vfov or deprecated --fov-degrees."))
+    parser.add_argument(
+        "--fov-degrees",
+        type=float,
+        default=None,
+        help="Deprecated compatibility option; interpreted as horizontal FOV and derives vertical FOV from output aspect.")
     parser.add_argument("--output-dir", default=DEFAULT_OUTPUT_DIR)
     parser.add_argument("--keep-existing-output", action="store_true")
     parser.add_argument("--max-frames", type=int, default=None)
@@ -216,8 +304,12 @@ def parse_args(argv=None):
     parser.add_argument("--intensity", type=float, default=None)
     parser.add_argument("--attenuation-radius", type=float, default=None)
     parser.add_argument("--indirect-lighting-intensity", type=float, default=None)
-    parser.add_argument("--inner-cone-angle", type=float, default=None)
-    parser.add_argument("--outer-cone-angle", type=float, default=None)
+    parser.add_argument(
+        "--inner-cone-angle", type=float, default=None,
+        help="Unreal spotlight inner half-angle in degrees.")
+    parser.add_argument(
+        "--outer-cone-angle", type=float, default=None,
+        help="Unreal spotlight outer half-angle in degrees; full cone FOV is twice this value.")
     parser.add_argument("--source-radius", type=float, default=None)
     parser.add_argument("--soft-source-radius", type=float, default=None)
     flashlight_profiles.add_flashlight_profile_args(parser)
@@ -243,8 +335,47 @@ def parse_args(argv=None):
             "RGB source for repeat renders. auto uses the live game viewport for realistic beacon replay "
             "and the scene-capture sensor otherwise."))
     parser.add_argument("--settle-frames", type=int, default=2)
+    parser.add_argument(
+        "--viewport-screenshot-timeout-seconds",
+        type=float,
+        default=VIEWPORT_SCREENSHOT_TIMEOUT_SECONDS)
+    parser.add_argument(
+        "--viewport-screenshot-poll-interval-seconds",
+        type=float,
+        default=VIEWPORT_SCREENSHOT_POLL_INTERVAL_SECONDS)
+    parser.add_argument("--sequence-run-id", default=None)
+    parser.add_argument("--condition-id", default=None)
+    parser.add_argument("--ambient-state", choices=["on", "off"], default=None)
+    parser.add_argument("--source-state", choices=["on", "off"], default=None)
+    parser.add_argument("--source-k", type=float, default=None)
+    parser.add_argument("--calibrated-reference-intensity", type=float, default=None)
+    parser.add_argument("--exposure-contract-intent", default=None)
+    parser.add_argument(
+        "--format-truth",
+        choices=["preview_only_final_tone_png", "renderer_scene_color_hdr_then_rggb_sample"],
+        default=None)
+    parser.add_argument(
+        "--rgb-format",
+        choices=["preview_only_final_tone_png", "bayer_rggb16le"],
+        default="preview_only_final_tone_png")
+    parser.add_argument("--synthetic-bayer-fixed-global-gain", type=float, default=4096.0)
+    parser.add_argument("--raw-preview", action="store_true")
+    parser.add_argument(
+        "--raw-main-view-warmup-frames", type=int, default=0,
+        help="Opt-in RAW texture-streaming warmup at each recorded pose; does not enable RAW temporal history or Lumen.")
+    parser.add_argument(
+        "--planar-calibration-target", action="store_true",
+        help="Spawn the deterministic neutral planar target at the first replay pose.")
+    parser.add_argument("--planar-target-distance-cm", type=float, default=500.0)
+    parser.add_argument("--planar-target-width-cm", type=float, default=1400.0)
+    parser.add_argument("--planar-target-height-cm", type=float, default=1000.0)
+    parser.add_argument("--planar-target-thickness-cm", type=float, default=1.0)
+    parser.add_argument("--plan-digest", default=None)
+    parser.add_argument("--input-digest", default=None)
+    parser.add_argument("--attempt-nonce", default=None)
     raw_argv = sys.argv[1:] if argv is None else list(argv)
     args = parser.parse_args(argv)
+    args._explicit_cli_flags = flashlight_profiles.get_explicit_cli_flags(raw_argv)
     try:
         flashlight_profiles.apply_profile_to_args(args=args, argv=raw_argv)
     except ValueError as exc:
@@ -265,8 +396,17 @@ def parse_args(argv=None):
             not math.isfinite(args.fps) or args.fps <= 0.0):
         parser.error("--fps must be a finite positive value")
     if args.fov_degrees is not None and (
-            not math.isfinite(args.fov_degrees) or args.fov_degrees <= 0.0):
-        parser.error("--fov-degrees must be a finite positive value")
+            not math.isfinite(args.fov_degrees) or not 0.0 < args.fov_degrees < 180.0):
+        parser.error("--fov-degrees must be a finite positive value in (0, 180)")
+    if args.square_pixel_preserve_hfov and (
+            "--camera-vfov" in explicit_flags or "--fov-degrees" in explicit_flags):
+        parser.error(
+            "--square-pixel-preserve-hfov cannot be combined with "
+            "--camera-vfov or --fov-degrees")
+    for field_name, flag_name in (("camera_hfov", "--camera-hfov"), ("camera_vfov", "--camera-vfov")):
+        value = getattr(args, field_name)
+        if not math.isfinite(value) or not 0.0 < value < 180.0:
+            parser.error(f"{flag_name} must be finite and in (0, 180)")
     if args.max_frames is not None and args.max_frames <= 0:
         parser.error("--max-frames must be positive")
     if not math.isfinite(args.intensity) or args.intensity < 0.0:
@@ -292,6 +432,45 @@ def parse_args(argv=None):
         parser.error("--startup-warmup-seconds must be a finite non-negative value")
     if args.settle_frames < 0:
         parser.error("--settle-frames must be non-negative")
+    if args.raw_main_view_warmup_frames < 0:
+        parser.error("--raw-main-view-warmup-frames must be non-negative")
+    if args.raw_main_view_warmup_frames and args.rgb_format != "bayer_rggb16le":
+        parser.error("--raw-main-view-warmup-frames requires bayer_rggb16le")
+    if not math.isfinite(args.viewport_screenshot_timeout_seconds) or args.viewport_screenshot_timeout_seconds <= 0.0:
+        parser.error("--viewport-screenshot-timeout-seconds must be a finite positive value")
+    if not math.isfinite(args.viewport_screenshot_poll_interval_seconds) or args.viewport_screenshot_poll_interval_seconds < 0.0:
+        parser.error("--viewport-screenshot-poll-interval-seconds must be a finite non-negative value")
+    if args.source_k is not None and (not math.isfinite(args.source_k) or args.source_k < 0.0):
+        parser.error("--source-k must be a finite non-negative value")
+    if args.calibrated_reference_intensity is not None and (
+            not math.isfinite(args.calibrated_reference_intensity)
+            or args.calibrated_reference_intensity < 0.0):
+        parser.error("--calibrated-reference-intensity must be a finite non-negative value")
+    if (not math.isfinite(args.synthetic_bayer_fixed_global_gain)
+            or args.synthetic_bayer_fixed_global_gain <= 0.0):
+        parser.error("--synthetic-bayer-fixed-global-gain must be finite and positive")
+    for name in ("planar_target_distance_cm", "planar_target_width_cm",
+                 "planar_target_height_cm", "planar_target_thickness_cm"):
+        if not math.isfinite(getattr(args, name)) or getattr(args, name) <= 0.0:
+            parser.error(f"--{name.replace('_', '-')} must be finite and positive")
+    if args.planar_calibration_target and not args.disable_scene_lights:
+        parser.error("planar calibration requires --disable-scene-lights")
+    if args.planar_calibration_target:
+        required_slant_range = args.planar_target_distance_cm / math.cos(
+            math.radians(args.outer_cone_angle))
+        if args.attenuation_radius < required_slant_range:
+            parser.error(
+                "--attenuation-radius must cover the planar target center and "
+                f"outer-cone footprint edge ({required_slant_range:.6f} cm required)")
+    if args.rgb_format == "bayer_rggb16le":
+        if args.rgb_capture_source not in (None, RGB_CAPTURE_SOURCE_SCENE_CAPTURE):
+            parser.error("bayer_rggb16le requires --rgb-capture-source scene-capture")
+        if args.format_truth not in (None, "renderer_scene_color_hdr_then_rggb_sample"):
+            parser.error("bayer_rggb16le requires renderer synthetic Bayer format truth")
+        if not args.disable_render_history:
+            parser.error("bayer_rggb16le requires --disable-render-history")
+    elif args.format_truth == "renderer_scene_color_hdr_then_rggb_sample":
+        parser.error("renderer synthetic Bayer format truth requires --rgb-format bayer_rggb16le")
     return args
 
 
@@ -319,7 +498,7 @@ def get_render_width(args, recorded_path):
     camera = get_first_sample_camera(recorded_path=recorded_path)
     if camera.get("viewport_size_x") is not None:
         return int(camera["viewport_size_x"])
-    return 1280
+    return 1282
 
 
 def get_render_height(args, recorded_path):
@@ -340,22 +519,83 @@ def get_render_fov_degrees(args, recorded_path):
     return 80.0
 
 
+def get_render_camera_model(args, recorded_path):
+    explicit_flags = getattr(args, "_explicit_cli_flags", set())
+    camera_override_flags = {
+        "--width", "--height", "--camera-hfov", "--camera-vfov", "--fov-degrees",
+        "--square-pixel-preserve-hfov"}
+    # A replay with no camera-related override is a compatibility replay: retain
+    # the dimensions and horizontal optics stored by teach/recording workflows.
+    # The calibrated 63x46 defaults apply as soon as a camera override is given.
+    if not (camera_override_flags & explicit_flags):
+        legacy_fov = get_render_fov_degrees(args=args, recorded_path=recorded_path)
+    else:
+        legacy_fov = args.fov_degrees if "--fov-degrees" in explicit_flags else None
+    camera_hfov = None if legacy_fov is not None else args.camera_hfov
+    camera_vfov = None if legacy_fov is not None else args.camera_vfov
+    width = get_render_width(args=args, recorded_path=recorded_path)
+    height = get_render_height(args=args, recorded_path=recorded_path)
+    if args.square_pixel_preserve_hfov:
+        model = camera_calibration.resolve_square_pixel_horizontal_fov_model(
+            width=width, height=height,
+            horizontal_fov_degrees=args.camera_hfov)
+    else:
+        model = camera_calibration.resolve_camera_model(
+            width=width,
+            height=height,
+            camera_hfov=camera_hfov,
+            camera_vfov=camera_vfov,
+            legacy_fov_degrees=legacy_fov,
+            width_constrained=("--width" in explicit_flags or not (camera_override_flags & explicit_flags)),
+            height_constrained=("--height" in explicit_flags or not (camera_override_flags & explicit_flags)))
+    if getattr(args, "rgb_format", "preview_only_final_tone_png") == "bayer_rggb16le":
+        if "--width" in explicit_flags or "--height" in explicit_flags:
+            if model["width"] % 2 or model["height"] % 2:
+                raise ValueError(
+                    "Explicit production Bayer dimensions must both be even.")
+        elif model["width"] % 2 or model["height"] % 2:
+            even_height = model["height"] + (model["height"] % 2)
+            model = camera_calibration.resolve_camera_model(
+                width=model["width"], height=even_height,
+                camera_hfov=args.camera_hfov, camera_vfov=args.camera_vfov,
+                width_constrained=False, height_constrained=True)
+            if model["width"] % 2 or model["height"] % 2:
+                raise ValueError(
+                    "Unable to derive even production Bayer dimensions from requested optics.")
+    return model
+
+
 def get_render_fps(args, recorded_path):
     if args.fps is not None:
         return float(args.fps)
     return path_recording.get_sample_frame_rate(document=recorded_path, fallback=30.0)
 
 
-def make_viewport_desc_from_sample(sample, width, height, fov_degrees, post_process_volumes=None):
+def make_viewport_desc_from_sample(
+        sample,
+        width,
+        height,
+        fov_degrees=None,
+        post_process_volumes=None,
+        camera_model=None):
     camera = path_recording.get_sample_camera(sample=sample)
+    if camera_model is None:
+        camera_model = camera_calibration.resolve_camera_model(
+            width=width,
+            height=height,
+            legacy_fov_degrees=fov_degrees,
+            width_constrained=True,
+            height_constrained=True)
     return {
         "viewport_size_x": int(width),
         "viewport_size_y": int(height),
         "camera_location": path_recording.to_plain_dict(camera["camera_location"]),
         "camera_rotation": path_recording.to_plain_dict(camera["camera_rotation"]),
         "is_perspective": bool(camera.get("is_perspective", True)),
-        "fov_degrees": float(fov_degrees),
-        "aspect_ratio": float(width) / float(height),
+        "fov_degrees": float(camera_model["unreal_fov_degrees"]),
+        "fov_x_degrees": float(camera_model["effective_hfov_degrees"]),
+        "fov_y_degrees": float(camera_model["effective_vfov_degrees"]),
+        "aspect_ratio": float(camera_model["effective_aspect_ratio"]),
         "ortho_width": camera.get("ortho_width"),
         "post_process_volumes": list(post_process_volumes or []),
     }
@@ -932,15 +1172,18 @@ def calculate_replay_benchmarking_max_num_frames(
         settle_frames,
         rgb_capture_source,
         structured_enabled,
-        extra_margin=16):
+        viewport_screenshot_max_wait_frames=VIEWPORT_SCREENSHOT_MAX_WAIT_FRAMES,
+        extra_margin=16,
+        raw_main_view_warmup_frames=0):
     settle_frame_count = max(int(settle_frames), 0)
     startup_warmup_frame_count = max(int(startup_warmup_frames), 0)
     frame_count = max(int(frame_count), 0)
     rgb_capture_frames_per_sample = (
-        VIEWPORT_SCREENSHOT_WAIT_FRAMES + 4
+        int(viewport_screenshot_max_wait_frames) + 4
         if rgb_capture_source == RGB_CAPTURE_SOURCE_VIEWPORT
         else 2)
-    per_sample_frames = settle_frame_count + rgb_capture_frames_per_sample
+    per_sample_frames = (settle_frame_count + rgb_capture_frames_per_sample
+                         + max(int(raw_main_view_warmup_frames), 0))
     warmup_frames = startup_warmup_frame_count + settle_frame_count
     if structured_enabled:
         per_sample_frames += 2
@@ -948,14 +1191,42 @@ def calculate_replay_benchmarking_max_num_frames(
     return frame_count * per_sample_frames + warmup_frames + max(int(extra_margin), 0)
 
 
+def make_replay_orchestration_setup(
+        frame_count,
+        startup_warmup_frames,
+        settle_frames,
+        rgb_capture_source,
+        structured_enabled,
+        raw_main_view_warmup_frames=0):
+    """Build pre-Unreal capture metadata and its bounded engine-frame budget."""
+    return {
+        "capture_synchronization": make_capture_synchronization_metadata(
+            rgb_capture_source=rgb_capture_source,
+            structured_enabled=structured_enabled),
+        "max_num_frames": calculate_replay_benchmarking_max_num_frames(
+            frame_count=frame_count,
+            startup_warmup_frames=startup_warmup_frames,
+            settle_frames=settle_frames,
+            rgb_capture_source=rgb_capture_source,
+            structured_enabled=structured_enabled,
+            raw_main_view_warmup_frames=raw_main_view_warmup_frames,
+            viewport_screenshot_max_wait_frames=VIEWPORT_SCREENSHOT_MAX_WAIT_FRAMES),
+    }
+
+
 def build_config(args, recorded_path, width, height, max_num_frames):
-    config = spear.get_config(user_config_files=[os.path.realpath(os.path.join(os.path.dirname(__file__), "user_config.yaml"))])
+    config = spear.get_config(user_config_files=(getattr(args, "user_config", None) or
+        [os.path.realpath(os.path.join(os.path.dirname(__file__), "user_config.yaml"))]))
     config.defrost()
     flashlight_live.ensure_legacy_sp_core_ini_config_values(config=config)
     flashlight_live.apply_auto_exposure_config(config=config, args=args)
     flashlight_live.apply_realistic_live_renderer_config(config=config, args=args)
     config.SPEAR.INSTANCE.COMMAND_LINE_ARGS.resx = int(width)
     config.SPEAR.INSTANCE.COMMAND_LINE_ARGS.resy = int(height)
+    if (get_rgb_capture_source(args=args) == RGB_CAPTURE_SOURCE_VIEWPORT
+            or getattr(args, "raw_main_view_warmup_frames", 0)):
+        # Offscreen SDL otherwise clamps the viewport to the host desktop.
+        config.SPEAR.INSTANCE.COMMAND_LINE_ARGS.forceres = None
     config.SP_SERVICES.INITIALIZE_ENGINE_SERVICE.OVERRIDE_BENCHMARKING = True
     config.SP_SERVICES.INITIALIZE_ENGINE_SERVICE.BENCHMARKING = True
     config.SP_SERVICES.INITIALIZE_ENGINE_SERVICE.BENCHMARKING_MAX_NUM_FRAMES = int(max_num_frames)
@@ -967,11 +1238,413 @@ def build_config(args, recorded_path, width, height, max_num_frames):
     return config
 
 
+def _find_repository_root(start_path):
+    current = os.path.abspath(start_path)
+    while True:
+        if os.path.exists(os.path.join(current, ".git")):
+            return os.path.realpath(current)
+        parent = os.path.dirname(current)
+        if parent == current:
+            return None
+        current = parent
+
+
+def _path_has_symlink_component(path):
+    current = os.path.abspath(path)
+    parts = current.split(os.sep)
+    probe = os.sep
+    for part in parts:
+        if not part:
+            continue
+        probe = os.path.join(probe, part)
+        if os.path.lexists(probe) and os.path.islink(probe):
+            return True
+    return False
+
+
+class OutputLock:
+    """Cooperative whole-render lock for one final output path.
+
+    This is an advisory Linux lock. It coordinates SPEAR processes that use this
+    entry point; it does not prevent the same principal from bypassing the lock
+    and mutating output, staging, quarantine, or child paths directly.
+    """
+
+    def __init__(self, output_dir, run_id=None):
+        self.output_dir = validate_output_path_safety(output_dir=output_dir)
+        self.run_id = run_id or uuid.uuid4().hex
+        basename = os.path.basename(self.output_dir)
+        self.lock_file = os.path.join(
+            os.path.dirname(self.output_dir),
+            f".{basename}{OUTPUT_LOCK_SUFFIX}")
+        self._fd = None
+
+    def acquire(self):
+        if not sys.platform.startswith("linux") or fcntl is None:
+            raise OSError(
+                errno.ENOTSUP,
+                "Recorded-path output locking requires Linux fcntl.flock support")
+        flags = (
+            os.O_RDWR | os.O_CREAT | getattr(os, "O_CLOEXEC", 0)
+            | getattr(os, "O_NOFOLLOW", 0))
+        fd = os.open(self.lock_file, flags, 0o600)
+        try:
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
+                raise ValueError(f"Output lock path is not a regular file: {self.lock_file}")
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                os.lseek(fd, 0, os.SEEK_SET)
+                holder = os.read(fd, 4096).decode("utf-8", errors="replace").strip()
+                detail = holder or "holder identity unavailable"
+                raise RuntimeError(
+                    f"Output is locked by another SPEAR render: {self.output_dir}; {detail}") from exc
+            identity = json.dumps({
+                "output_realpath": self.output_dir,
+                "pid": os.getpid(),
+                "run_id": self.run_id,
+            }, sort_keys=True).encode("utf-8") + b"\n"
+            os.ftruncate(fd, 0)
+            os.lseek(fd, 0, os.SEEK_SET)
+            os.write(fd, identity)
+            os.fsync(fd)
+        except Exception:
+            os.close(fd)
+            raise
+        self._fd = fd
+        return self
+
+    def release(self):
+        if self._fd is None:
+            return
+        fd = self._fd
+        self._fd = None
+        try:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+        finally:
+            os.close(fd)
+
+    def __enter__(self):
+        return self.acquire()
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        self.release()
+
+
+def validate_output_path_safety(output_dir):
+    absolute = os.path.abspath(output_dir)
+    real = os.path.realpath(absolute)
+    home = os.path.realpath(os.path.expanduser("~"))
+    repository_root = _find_repository_root(os.path.dirname(__file__))
+    protected = {os.path.realpath(os.sep), home}
+    if repository_root is not None:
+        protected.add(repository_root)
+    if _path_has_symlink_component(absolute) or absolute != real:
+        raise ValueError(f"Refusing output path with a symlink component or escape: {output_dir}")
+    for protected_path in protected:
+        if real == protected_path or os.path.commonpath([protected_path, real]) == real:
+            raise ValueError(f"Refusing broad or protected output directory: {output_dir}")
+    return real
+
+
+def validate_output_dir_for_overwrite(
+        output_dir,
+        *,
+        expected_output_realpath=None,
+        expected_identity=None):
+    real = validate_output_path_safety(output_dir=output_dir)
+    if expected_identity is not None:
+        actual_stat = os.lstat(real)
+        actual_identity = (actual_stat.st_dev, actual_stat.st_ino)
+        if actual_identity != expected_identity:
+            raise ValueError(
+                f"Refusing output directory whose identity changed during quarantine: {output_dir}")
+    marker_file = os.path.join(real, OUTPUT_OWNER_MARKER)
+    if not os.path.isfile(marker_file) or os.path.islink(marker_file):
+        raise ValueError(
+            f"Refusing to delete unowned existing output directory: {output_dir}. "
+            f"Expected run-owned marker {OUTPUT_OWNER_MARKER}.")
+    try:
+        with open(marker_file, "r", encoding="utf-8") as f:
+            marker = json.load(f)
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"Refusing output directory with invalid ownership marker: {output_dir}") from exc
+    marker_realpath = real if expected_output_realpath is None else expected_output_realpath
+    if marker.get("owner") != OUTPUT_OWNER_ID or marker.get("output_realpath") != marker_realpath:
+        raise ValueError(
+            f"Refusing output directory whose ownership marker does not match: {output_dir}. "
+            f"Marker threat model: {OUTPUT_OWNER_THREAT_MODEL}")
+    return real
+
+
+def _write_output_owner_marker_fd(directory_fd, output_realpath):
+    marker_fd = os.open(
+        OUTPUT_OWNER_MARKER,
+        os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0),
+        0o600,
+        dir_fd=directory_fd)
+    with os.fdopen(marker_fd, "w", encoding="utf-8") as f:
+        json.dump({
+            "owner": OUTPUT_OWNER_ID,
+            "output_realpath": output_realpath,
+            "threat_model": OUTPUT_OWNER_THREAT_MODEL,
+        }, f, indent=2, sort_keys=True)
+        f.write("\n")
+
+
+def write_output_owner_marker(output_dir, output_realpath=None):
+    real = os.path.realpath(output_dir)
+    marker_realpath = real if output_realpath is None else os.path.realpath(output_realpath)
+    directory_fd = os.open(
+        real, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0))
+    try:
+        _write_output_owner_marker_fd(directory_fd, marker_realpath)
+    finally:
+        os.close(directory_fd)
+    marker_file = os.path.join(real, OUTPUT_OWNER_MARKER)
+    return marker_file
+
+
+def _stat_identity(value):
+    return (value.st_dev, value.st_ino)
+
+
+def _open_directory_at(parent_fd, name):
+    return os.open(
+        name,
+        os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0),
+        dir_fd=parent_fd)
+
+
+def _read_and_validate_owner_marker_fd(directory_fd, expected_output_realpath):
+    try:
+        marker_fd = os.open(
+            OUTPUT_OWNER_MARKER,
+            os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0),
+            dir_fd=directory_fd)
+    except OSError as exc:
+        raise ValueError(
+            f"Refusing to delete unowned existing output directory. "
+            f"Expected run-owned marker {OUTPUT_OWNER_MARKER}.") from exc
+    try:
+        if not stat.S_ISREG(os.fstat(marker_fd).st_mode):
+            raise ValueError("Refusing output directory with invalid ownership marker")
+        with os.fdopen(marker_fd, "r", encoding="utf-8") as marker_stream:
+            marker_fd = None
+            marker = json.load(marker_stream)
+    except (OSError, ValueError) as exc:
+        raise ValueError("Refusing output directory with invalid ownership marker") from exc
+    finally:
+        if marker_fd is not None:
+            os.close(marker_fd)
+    if (marker.get("owner") != OUTPUT_OWNER_ID
+            or marker.get("output_realpath") != expected_output_realpath):
+        raise ValueError(
+            "Refusing output directory whose ownership marker does not match. "
+            f"Marker threat model: {OUTPUT_OWNER_THREAT_MODEL}")
+
+
+def _identity_paths_in_parent(parent_fd, parent_path, expected_identity):
+    paths = []
+    with os.scandir(parent_fd) as entries:
+        for entry in entries:
+            try:
+                if _stat_identity(entry.stat(follow_symlinks=False)) == expected_identity:
+                    paths.append(os.path.join(parent_path, entry.name))
+            except FileNotFoundError:
+                continue
+    return paths
+
+
+def _root_name_matches(parent_fd, name, expected_identity):
+    try:
+        return _stat_identity(os.stat(name, dir_fd=parent_fd, follow_symlinks=False)) == expected_identity
+    except FileNotFoundError:
+        return False
+
+
+def _delete_directory_contents_fd(directory_fd):
+    """Recursively remove contents through pinned directory descriptors."""
+    with os.scandir(directory_fd) as entries:
+        names = [entry.name for entry in entries]
+    for name in names:
+        try:
+            entry_stat = os.stat(name, dir_fd=directory_fd, follow_symlinks=False)
+        except FileNotFoundError:
+            continue
+        if stat.S_ISDIR(entry_stat.st_mode):
+            child_fd = _open_directory_at(directory_fd, name)
+            try:
+                child_identity = _stat_identity(os.fstat(child_fd))
+                if child_identity != _stat_identity(entry_stat):
+                    raise ValueError(f"Directory entry changed identity during cleanup: {name}")
+                _delete_directory_contents_fd(child_fd)
+                if not _root_name_matches(directory_fd, name, child_identity):
+                    raise ValueError(f"Directory entry changed identity during cleanup: {name}")
+                os.rmdir(name, dir_fd=directory_fd)
+            finally:
+                os.close(child_fd)
+        else:
+            os.unlink(name, dir_fd=directory_fd)
+
+
+def _preserved_identity_description(parent_fd, parent_path, expected_identity):
+    paths = _identity_paths_in_parent(parent_fd, parent_path, expected_identity)
+    if paths:
+        return ", ".join(paths)
+    return "no discoverable pathname in the original parent (the opened expected inode was not a replacement)"
+
+
+def quarantine_and_delete_owned_output_dir(output_dir):
+    """Move a target out of its replaceable pathname before validating/deleting it.
+
+    Ownership markers prevent accidental or wrong-path deletion for cooperating
+    SPEAR processes. They are not an authentication mechanism and do not resist
+    deliberate same-principal marker forgery, lock bypass, or private-name mutation.
+    Failed validation never restores an inode found through a replaceable name;
+    expected data stays at the accurately reported discoverable path.
+    """
+    output_realpath = validate_output_path_safety(output_dir=output_dir)
+    parent = os.path.dirname(output_realpath)
+    basename = os.path.basename(output_realpath)
+    parent_fd = os.open(
+        parent, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0))
+    output_fd = None
+    quarantine_fd = None
+    try:
+        output_fd = _open_directory_at(parent_fd, basename)
+        expected_identity = _stat_identity(os.fstat(output_fd))
+        _read_and_validate_owner_marker_fd(output_fd, output_realpath)
+        quarantine_name = f".{basename}.spear-quarantine-{uuid.uuid4().hex}"
+        quarantine_path = os.path.join(parent, quarantine_name)
+        if not _publish_directory_no_replace(parent_fd, basename, quarantine_name):
+            raise ValueError(
+                "Refusing to quarantine output because the selected destination appeared; "
+                f"the destination and original output were left untouched: {quarantine_path}")
+        quarantine_fd = _open_directory_at(parent_fd, quarantine_name)
+        if _stat_identity(os.fstat(quarantine_fd)) != expected_identity:
+            preserved = _preserved_identity_description(parent_fd, parent, expected_identity)
+            raise ValueError(
+                "Refusing to delete quarantined output because the moved name does not identify "
+                f"the opened expected inode. Expected data remains at {preserved}; the object at "
+                f"{quarantine_path} was left untouched.")
+        validate_output_dir_for_overwrite(
+            output_dir=quarantine_path,
+            expected_output_realpath=output_realpath,
+            expected_identity=expected_identity)
+        if not _root_name_matches(parent_fd, quarantine_name, expected_identity):
+            preserved = _preserved_identity_description(parent_fd, parent, expected_identity)
+            raise ValueError(
+                "Refusing to delete quarantined output because its pathname changed identity after "
+                f"validation. Expected data remains at {preserved}; the replacement at "
+                f"{quarantine_path} was left untouched.")
+        _delete_directory_contents_fd(quarantine_fd)
+        if not _root_name_matches(parent_fd, quarantine_name, expected_identity):
+            preserved = _preserved_identity_description(parent_fd, parent, expected_identity)
+            raise ValueError(
+                "Refusing to remove the quarantine name because it no longer identifies the opened "
+                f"expected inode. Remaining expected data is at {preserved}; the replacement at "
+                f"{quarantine_path} was left untouched.")
+        os.rmdir(quarantine_name, dir_fd=parent_fd)
+        return quarantine_path
+    except Exception as exc:
+        if isinstance(exc, ValueError) and str(exc).startswith("Refusing to delete quarantined output because"):
+            raise
+        preserved = _preserved_identity_description(parent_fd, parent, expected_identity) if output_fd is not None else output_realpath
+        raise ValueError(
+            f"Refusing to delete output; expected data remains at {preserved}. "
+            "Any mismatched replacement was left untouched and was not restored as expected data. "
+            f"{exc}") from exc
+    finally:
+        if quarantine_fd is not None:
+            os.close(quarantine_fd)
+        if output_fd is not None:
+            os.close(output_fd)
+        os.close(parent_fd)
+
+
+def _publish_directory_no_replace(parent_fd, source_name, destination_name):
+    if sys.platform.startswith("linux"):
+        libc = ctypes.CDLL(None, use_errno=True)
+        renameat2 = getattr(libc, "renameat2", None)
+        if renameat2 is None:
+            raise OSError(errno.ENOTSUP, "atomic no-replace publication is unavailable")
+        renameat2.argtypes = [
+            ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+        renameat2.restype = ctypes.c_int
+        result = renameat2(
+            parent_fd, os.fsencode(source_name), parent_fd, os.fsencode(destination_name), 1)
+        if result == 0:
+            return True
+        error_number = ctypes.get_errno()
+        if error_number in (errno.EEXIST, errno.ENOTEMPTY):
+            return False
+        raise OSError(error_number, os.strerror(error_number), destination_name)
+    if os.name == "nt":
+        try:
+            os.rename(source_name, destination_name, src_dir_fd=parent_fd, dst_dir_fd=parent_fd)
+        except FileExistsError:
+            return False
+        return True
+    raise OSError(errno.ENOTSUP, "atomic no-replace publication is unavailable")
+
+
+def _build_and_publish_output_skeleton(output_dir):
+    parent = os.path.dirname(output_dir)
+    basename = os.path.basename(output_dir)
+    parent_fd = os.open(
+        parent, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0))
+    staging_fd = None
+    try:
+        while True:
+            staging_name = f".{basename}.spear-stage-{uuid.uuid4().hex}"
+            try:
+                os.mkdir(staging_name, mode=0o700, dir_fd=parent_fd)
+                break
+            except FileExistsError:
+                continue
+        staging_path = os.path.join(parent, staging_name)
+        staging_fd = _open_directory_at(parent_fd, staging_name)
+        staging_identity = _stat_identity(os.fstat(staging_fd))
+        os.mkdir("frames", mode=0o700, dir_fd=staging_fd)
+        frames_fd = _open_directory_at(staging_fd, "frames")
+        try:
+            os.mkdir("rgb", mode=0o700, dir_fd=frames_fd)
+        finally:
+            os.close(frames_fd)
+        _write_output_owner_marker_fd(staging_fd, output_dir)
+        if not _root_name_matches(parent_fd, staging_name, staging_identity):
+            raise ValueError(
+                f"Private staged output changed identity; it was preserved at {staging_path}.")
+        if not _publish_directory_no_replace(parent_fd, staging_name, basename):
+            raise ValueError(
+                f"Refusing to publish output because the final path appeared: {output_dir}. "
+                f"The replacement was left untouched; private staged tool output remains at {staging_path}.")
+        if not _root_name_matches(parent_fd, basename, staging_identity):
+            raise ValueError(
+                f"Published output identity could not be verified at {output_dir}; no further files were written.")
+        return os.path.join(output_dir, "frames", "rgb")
+    finally:
+        if staging_fd is not None:
+            os.close(staging_fd)
+        os.close(parent_fd)
+
+
 def prepare_output_dirs(output_dir, keep_existing_output):
+    output_dir = os.path.abspath(output_dir)
+    validate_output_path_safety(output_dir=output_dir)
+    output_existed = os.path.exists(output_dir)
+    if os.path.lexists(output_dir) and not os.path.isdir(output_dir):
+        raise ValueError(f"Output path exists but is not a directory: {output_dir}")
     if os.path.exists(output_dir) and not keep_existing_output:
-        shutil.rmtree(output_dir)
+        quarantine_and_delete_owned_output_dir(output_dir=output_dir)
+        output_existed = False
+    if not output_existed:
+        return _build_and_publish_output_skeleton(output_dir)
     frames_dir = os.path.join(output_dir, "frames", "rgb")
     os.makedirs(frames_dir, exist_ok=True)
+    # Never convert an arbitrary existing directory into a deletable, tool-owned
+    # directory merely because --keep-existing-output was used.
     return frames_dir
 
 
@@ -987,11 +1660,17 @@ def write_replay_metadata(
         rgb_capture_source,
         dataset_config=None,
         dataset_outputs=None,
-        capture_synchronization=None):
+        capture_synchronization=None,
+        observed_pose_evidence=None,
+        raw_frame_evidence=None,
+        planar_calibration_target=None):
     dataset_config = dataset_config or make_default_dataset_config()
     dataset_outputs = dataset_outputs or {}
-    output_channels = ["rgb"] + get_structured_output_channels(dataset_config=dataset_config)
+    production_raw = getattr(args, "rgb_format", "preview_only_final_tone_png") == "bayer_rggb16le"
+    output_channels = (["raw_bayer"] if production_raw else ["rgb"]) + get_structured_output_channels(
+        dataset_config=dataset_config)
     structured_output_channels = get_structured_output_channels(dataset_config=dataset_config)
+    camera_model = get_render_camera_model(args=args, recorded_path=recorded_path)
     metadata = {
         "schema_version": "1.0.0",
         "path_file": os.path.realpath(args.path_file),
@@ -1002,6 +1681,7 @@ def write_replay_metadata(
         "render": {
             "width": int(width),
             "height": int(height),
+            "camera": path_recording.to_plain_dict(camera_model),
             "fps": float(fps),
             "frame_count": int(frame_count),
             "output_channels": output_channels,
@@ -1011,8 +1691,16 @@ def write_replay_metadata(
             "disable_scene_lights": bool(args.disable_scene_lights),
             "scene_light_intensity_scale": float(args.scene_light_intensity_scale),
             "startup_warmup_seconds": float(get_replay_startup_warmup_seconds(args=args)),
+            "raw_main_view_streaming_warmup": {
+                "frames_per_sample": int(getattr(args, "raw_main_view_warmup_frames", 0)),
+                "enabled": bool(getattr(args, "raw_main_view_warmup_frames", 0)),
+                "note": "Main viewport follows recorded pose for texture residency; RAW component history/exposure settings are unchanged. Extra engine steps can advance animated scene content.",
+            },
             "live_lighting_mode": args.live_lighting_mode,
             "flashlight_profile": flashlight_profiles.get_resolved_flashlight_settings(args),
+            "camera_light_coverage": flashlight_profiles.get_camera_light_coverage(
+                camera_model=camera_model,
+                args=args),
             "capture_synchronization": path_recording.to_plain_dict(capture_synchronization),
         },
         "recording_settings": path_recording.to_plain_dict(recorded_path.get("recording_settings", {})),
@@ -1026,7 +1714,54 @@ def write_replay_metadata(
             },
             "outputs": path_recording.to_plain_dict(dataset_outputs),
         },
+        "collection_provenance": {
+            "sequence_run_id": getattr(args, "sequence_run_id", None),
+            "condition_id": getattr(args, "condition_id", None),
+            "ambient_state": getattr(args, "ambient_state", None),
+            "source_state": getattr(args, "source_state", None),
+            "source_k": getattr(args, "source_k", None),
+            "calibrated_reference_intensity": getattr(args, "calibrated_reference_intensity", None),
+            "exposure_contract_intent": getattr(args, "exposure_contract_intent", None),
+            "camera_intent": {
+                "requested_hfov_degrees": camera_model["requested_hfov_degrees"],
+                "requested_vfov_degrees": camera_model["requested_vfov_degrees"],
+                "effective_aspect_contract": (
+                    getattr(args, "effective_aspect_contract", None)
+                    or camera_model["conversion_method"]),
+            },
+            "cone_intent": {
+                "unreal_inner_half_angle_degrees": float(args.inner_cone_angle),
+                "unreal_outer_half_angle_degrees": float(args.outer_cone_angle),
+                "inner_full_cone_fov_degrees": float(args.inner_cone_angle) * 2.0,
+                "outer_full_cone_fov_degrees": float(args.outer_cone_angle) * 2.0,
+                "inner_cone_role": "fully-bright-core-boundary",
+                "outer_cone_role": "outer-support-cutoff",
+            },
+            "format_truth": getattr(args, "format_truth", None),
+            "plan_digest": getattr(args, "plan_digest", None),
+            "input_digest": getattr(args, "input_digest", None),
+            "attempt_nonce": getattr(args, "attempt_nonce", None),
+        },
+        "observed_pose_evidence": observed_pose_evidence or {
+            "state": "unavailable",
+            "source": "runtime_world_transform_readback",
+            "pose_hashes": [],
+            "poses": [],
+        },
     }
+    if planar_calibration_target is not None:
+        metadata["planar_calibration_target"] = path_recording.to_plain_dict(
+            planar_calibration_target)
+    if production_raw:
+        metadata["production_raw"] = {
+            "backend_requested": True,
+            "backend_runtime_verified": len(raw_frame_evidence or []) == int(frame_count),
+            "policy": orbit_collection.make_synthetic_bayer_policy(
+                args.synthetic_bayer_fixed_global_gain, args.raw_preview),
+            "frame_evidence": path_recording.to_plain_dict(raw_frame_evidence or []),
+            "provenance_limitation": (
+                "Renderer-derived synthetic Bayer; not native camera RAW and not an official CLID preprocessing format."),
+        }
     metadata_file = os.path.join(output_dir, "metadata.json")
     with open(metadata_file, "w", encoding="utf-8") as f:
         json.dump(metadata, f, indent=2, sort_keys=True)
@@ -1049,8 +1784,9 @@ def make_replay_runtime_metadata_updates(
             "frames": int(startup_warmup_frames),
         },
         "post_process_volume_inheritance": {
-            "requested": True,
-            "volume_count": int(len(post_process_volumes)),
+            "requested": args.rgb_format != "bayer_rggb16le",
+            "volume_count": (
+                0 if args.rgb_format == "bayer_rggb16le" else int(len(post_process_volumes))),
         },
         "flashlight_ray_traced_shadow_state": light_ray_traced_shadow_state,
     })
@@ -1061,29 +1797,77 @@ def set_replay_viewport_pose(pawn, player_controller, viewport_desc):
     player_controller.SetControlRotation(NewRotation=viewport_desc["camera_rotation"])
 
 
-def set_replay_camera_fov(player_controller, fov_degrees):
+def set_replay_camera_fov(player_controller, fov_degrees, camera_model=None, game=None):
+    is_spear_proxy = isinstance(player_controller, orbit_collection.spear.UnrealObject)
     state = {
         "requested": float(fov_degrees),
         "applied": False,
+        "command_dispatched": False,
+        "aspect_ratio_applied": False,
+        "readback": {
+            "state": "not-performed",
+            "runtime_readback_performed": False,
+        },
+        "optional_property_writes": (
+            "not-performed-for-spear-proxy" if is_spear_proxy else "attempted-for-python-object"),
     }
-    for property_name in (
-            "PlayerCameraManager.ViewTarget.POV.fOV",
-            "PlayerCameraManager.ViewTarget.POV.firstPersonFOV"):
-        try:
-            player_controller.set_property_value(property_name, float(fov_degrees))
-            state["applied"] = True
-        except Exception:
-            pass
-    player_camera_manager = getattr(player_controller, "PlayerCameraManager", None)
+    if camera_model is not None:
+        state.update({
+            "requested_hfov_degrees": camera_model["requested_hfov_degrees"],
+            "requested_vfov_degrees": camera_model["requested_vfov_degrees"],
+            "effective_hfov_degrees": camera_model["effective_hfov_degrees"],
+            "effective_vfov_degrees": camera_model["effective_vfov_degrees"],
+            "aspect_ratio": camera_model["effective_aspect_ratio"],
+            "conversion_method": camera_model["conversion_method"],
+            "tolerance": camera_model["tolerance"],
+        })
+        if not is_spear_proxy:
+            for property_name in (
+                    "PlayerCameraManager.ViewTarget.POV.aspectRatio",
+                    "PlayerCameraManager.ViewTarget.POV.AspectRatio"):
+                try:
+                    player_controller.set_property_value(
+                        property_name,
+                        float(camera_model["effective_aspect_ratio"]))
+                    state["aspect_ratio_applied"] = True
+                except Exception:
+                    pass
+        state["constrained_aspect_applied"] = False
+        if not is_spear_proxy:
+            for property_name in (
+                    "PlayerCameraManager.ViewTarget.POV.bConstrainAspectRatio",
+                    "PlayerCameraManager.ViewTarget.POV.constrainAspectRatio"):
+                try:
+                    player_controller.set_property_value(property_name, True)
+                    state["constrained_aspect_applied"] = True
+                except Exception:
+                    pass
+    if not is_spear_proxy:
+        for property_name in (
+                "PlayerCameraManager.ViewTarget.POV.fOV",
+                "PlayerCameraManager.ViewTarget.POV.firstPersonFOV"):
+            try:
+                player_controller.set_property_value(property_name, float(fov_degrees))
+                state["command_dispatched"] = True
+            except Exception:
+                pass
+    player_camera_manager = orbit_collection.materialize_player_camera_manager(player_controller)
     if player_camera_manager is not None:
-        state["applied"] = (
-            state["applied"]
+        if camera_model is not None and isinstance(player_camera_manager, spear.UnrealObject):
+            # UE5.5 APlayerCameraManager::UpdateViewTarget resets POV.AspectRatio
+            # from this reflected property each frame. Writing POV alone cannot
+            # persist the requested optics on the default spectator pawn.
+            player_camera_manager.set_property_value(
+                "DefaultAspectRatio", float(camera_model["effective_aspect_ratio"]))
+            state["aspect_ratio_applied"] = True
+        state["command_dispatched"] = (
+            state["command_dispatched"]
             or flashlight_live.try_call_method(
                 player_camera_manager,
                 "SetFOV",
                 NewFOV=float(fov_degrees)))
-    state["applied"] = (
-        state["applied"]
+    state["command_dispatched"] = (
+        state["command_dispatched"]
         or flashlight_live.try_call_method(
             player_controller,
             "ConsoleCommand",
@@ -1094,6 +1878,35 @@ def set_replay_camera_fov(player_controller, fov_degrees):
             "ConsoleCommand",
             Cmd=f"fov {float(fov_degrees)}",
             bWriteToLog=True))
+    if not state["command_dispatched"] and game is not None:
+        state["command_dispatched"] = flashlight_live.try_execute_console_command(
+            game=game,
+            player_controller=player_controller,
+            command=f"fov {float(fov_degrees)}")
+    return state
+
+
+def verify_replay_viewport_fov(game, viewport_desc, tolerance_degrees=0.1):
+    actual = game.rendering_service.get_current_viewport_desc(only_get_pose=False)
+    expected_hfov = float(viewport_desc["fov_x_degrees"])
+    actual_hfov = float(actual["fov_x_degrees"])
+    delta = actual_hfov - expected_hfov
+    state = {
+        "state": "verified",
+        "runtime_readback_performed": True,
+        "source": "GameRenderingService.get_current_viewport_desc",
+        "expected_hfov_degrees": expected_hfov,
+        "actual_hfov_degrees": actual_hfov,
+        "delta_hfov_degrees": delta,
+        "tolerance_degrees": float(tolerance_degrees),
+        "actual_width": int(actual["viewport_size_x"]),
+        "actual_height": int(actual["viewport_size_y"]),
+        "verdict": "pass" if abs(delta) <= tolerance_degrees else "fail",
+    }
+    state["dimensions_verdict"] = (
+        "pass" if state["actual_width"] == int(viewport_desc["viewport_size_x"])
+        and state["actual_height"] == int(viewport_desc["viewport_size_y"])
+        else "fail")
     return state
 
 
@@ -1145,19 +1958,25 @@ def run_live_viewport_warmup(
             command=command)
 
 
-def make_viewport_screenshot_request_file(frame_file):
-    frame_file = os.path.realpath(frame_file)
+def make_viewport_screenshot_request_file(frame_file, request_id=None):
+    frame_file = os.path.abspath(os.path.normpath(frame_file))
     frame_dir, frame_name = os.path.split(frame_file)
-    return os.path.join(frame_dir, f".spear_viewport_capture_{frame_name}")
+    request_prefix = ".spear_viewport_capture_"
+    if request_id is not None:
+        request_id = str(request_id)
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", request_id):
+            raise ValueError("Viewport screenshot request ID contains unsafe characters.")
+        request_prefix += f"{request_id}_"
+    return os.path.join(frame_dir, f"{request_prefix}{frame_name}")
 
 
 def make_high_res_screenshot_duplicate_file(frame_file, suffix_index=0):
-    root, ext = os.path.splitext(os.path.realpath(frame_file))
+    root, ext = os.path.splitext(os.path.abspath(os.path.normpath(frame_file)))
     return f"{root}{int(suffix_index):0{HIGH_RES_SCREENSHOT_SUFFIX_DIGITS}d}{ext}"
 
 
 def find_high_res_screenshot_duplicate_files(frame_file):
-    frame_file = os.path.realpath(frame_file)
+    frame_file = os.path.abspath(os.path.normpath(frame_file))
     frame_dir, frame_name = os.path.split(frame_file)
     if not os.path.isdir(frame_dir):
         return []
@@ -1175,34 +1994,91 @@ def make_viewport_screenshot_cleanup_state():
     return {
         "promoted_duplicate_files": [],
         "removed_duplicate_files": [],
+        "rejected_stale_files": [],
+        "rejected_non_regular_files": [],
     }
 
 
 def merge_viewport_screenshot_cleanup_state(target, source):
     target["promoted_duplicate_files"].extend(source.get("promoted_duplicate_files", []))
     target["removed_duplicate_files"].extend(source.get("removed_duplicate_files", []))
+    target["rejected_stale_files"].extend(source.get("rejected_stale_files", []))
+    target["rejected_non_regular_files"].extend(source.get("rejected_non_regular_files", []))
     return target
 
 
 def remove_high_res_screenshot_duplicates(frame_file):
     cleanup_state = make_viewport_screenshot_cleanup_state()
     for duplicate_file in find_high_res_screenshot_duplicate_files(frame_file=frame_file):
-        if os.path.exists(duplicate_file):
-            os.remove(duplicate_file)
-            cleanup_state["removed_duplicate_files"].append(os.path.realpath(duplicate_file))
+        try:
+            entry_stat = os.lstat(duplicate_file)
+        except FileNotFoundError:
+            continue
+        if not stat.S_ISREG(entry_stat.st_mode):
+            cleanup_state["rejected_non_regular_files"].append(duplicate_file)
+        if not stat.S_ISDIR(entry_stat.st_mode):
+            os.unlink(duplicate_file)
+            cleanup_state["removed_duplicate_files"].append(duplicate_file)
     return cleanup_state
 
 
-def normalize_high_res_screenshot_output(frame_file):
-    frame_file = os.path.realpath(frame_file)
+def _inspect_screenshot_entry(frame_file, not_before_time_ns=None):
+    try:
+        file_stat = os.lstat(frame_file)
+    except FileNotFoundError:
+        return {"exists": False, "valid": False, "stale": False, "regular": False}
+    regular = stat.S_ISREG(file_stat.st_mode)
+    fresh = not_before_time_ns is None or file_stat.st_mtime_ns >= int(not_before_time_ns)
+    return {
+        "exists": True,
+        "valid": regular and file_stat.st_size > 0 and fresh,
+        "stale": regular and not fresh,
+        "regular": regular,
+        "directory": stat.S_ISDIR(file_stat.st_mode),
+    }
+
+
+def _reject_or_remove_screenshot_entry(frame_file, cleanup_state):
+    """Inspect a lexical owned-directory entry before unlinking; never follow links."""
+    entry = _inspect_screenshot_entry(frame_file=frame_file)
+    if not entry["exists"]:
+        return True
+    if not entry["regular"]:
+        cleanup_state["rejected_non_regular_files"].append(frame_file)
+    if entry.get("directory"):
+        return False
+    os.unlink(frame_file)
+    return True
+
+
+def normalize_high_res_screenshot_output(frame_file, not_before_time_ns=None):
+    frame_file = os.path.abspath(os.path.normpath(frame_file))
     cleanup_state = make_viewport_screenshot_cleanup_state()
-    saved = os.path.exists(frame_file) and os.path.getsize(frame_file) > 0
+    entry = _inspect_screenshot_entry(
+        frame_file=frame_file,
+        not_before_time_ns=not_before_time_ns)
+    saved = entry["valid"]
+    if entry["stale"]:
+        cleanup_state["rejected_stale_files"].append(frame_file)
+        os.unlink(frame_file)
+    elif entry["exists"] and not entry["regular"]:
+        _reject_or_remove_screenshot_entry(frame_file, cleanup_state)
     duplicate_files = find_high_res_screenshot_duplicate_files(frame_file=frame_file)
     if not saved:
         for duplicate_file in duplicate_files:
-            if os.path.exists(duplicate_file) and os.path.getsize(duplicate_file) > 0:
+            duplicate_entry = _inspect_screenshot_entry(
+                frame_file=duplicate_file,
+                not_before_time_ns=not_before_time_ns)
+            if duplicate_entry["stale"]:
+                cleanup_state["rejected_stale_files"].append(duplicate_file)
+                os.unlink(duplicate_file)
+                continue
+            if duplicate_entry["exists"] and not duplicate_entry["regular"]:
+                _reject_or_remove_screenshot_entry(duplicate_file, cleanup_state)
+                continue
+            if duplicate_entry["valid"]:
                 os.replace(duplicate_file, frame_file)
-                cleanup_state["promoted_duplicate_files"].append(os.path.realpath(duplicate_file))
+                cleanup_state["promoted_duplicate_files"].append(duplicate_file)
                 saved = True
                 break
     if saved:
@@ -1215,18 +2091,20 @@ def normalize_high_res_screenshot_output(frame_file):
     }
 
 
-def finalize_viewport_screenshot_output(request_file, frame_file):
-    request_file = os.path.realpath(request_file)
-    frame_file = os.path.realpath(frame_file)
-    request_state = normalize_high_res_screenshot_output(frame_file=request_file)
+def finalize_viewport_screenshot_output(request_file, frame_file, not_before_time_ns=None):
+    request_file = os.path.abspath(os.path.normpath(request_file))
+    frame_file = os.path.abspath(os.path.normpath(frame_file))
+    request_state = normalize_high_res_screenshot_output(
+        frame_file=request_file,
+        not_before_time_ns=not_before_time_ns)
     cleanup_state = request_state["cleanup"]
     if not request_state["saved"]:
         return {
             "saved": False,
             "cleanup": cleanup_state,
         }
-    if os.path.exists(frame_file):
-        os.remove(frame_file)
+    if not _reject_or_remove_screenshot_entry(frame_file, cleanup_state):
+        return {"saved": False, "cleanup": cleanup_state}
     os.replace(request_file, frame_file)
     merge_viewport_screenshot_cleanup_state(
         cleanup_state,
@@ -1235,7 +2113,7 @@ def finalize_viewport_screenshot_output(request_file, frame_file):
         cleanup_state,
         remove_high_res_screenshot_duplicates(frame_file=frame_file))
     return {
-        "saved": os.path.exists(frame_file) and os.path.getsize(frame_file) > 0,
+        "saved": _inspect_screenshot_entry(frame_file=frame_file)["valid"],
         "cleanup": cleanup_state,
     }
 
@@ -1244,13 +2122,19 @@ def summarize_viewport_screenshot_cleanup(cleanup_state):
     return {
         "promoted_duplicate_count": len(cleanup_state.get("promoted_duplicate_files", [])),
         "removed_duplicate_count": len(cleanup_state.get("removed_duplicate_files", [])),
+        "rejected_stale_count": len(cleanup_state.get("rejected_stale_files", [])),
+        "rejected_non_regular_count": len(cleanup_state.get("rejected_non_regular_files", [])),
         "promoted_duplicate_files": cleanup_state.get("promoted_duplicate_files", []),
         "removed_duplicate_files": cleanup_state.get("removed_duplicate_files", []),
+        "rejected_stale_files": cleanup_state.get("rejected_stale_files", []),
+        "rejected_non_regular_files": cleanup_state.get("rejected_non_regular_files", []),
     }
 
 
-def make_viewport_screenshot_commands(frame_file, width, height):
-    screenshot_file = os.path.realpath(make_viewport_screenshot_request_file(frame_file=frame_file)).replace("\\", "/")
+def make_viewport_screenshot_commands(frame_file, width, height, request_file=None):
+    if request_file is None:
+        request_file = make_viewport_screenshot_request_file(frame_file=frame_file)
+    screenshot_file = os.path.abspath(os.path.normpath(request_file)).replace("\\", "/")
     return [
         f'HighResShot {int(width)}x{int(height)} filename="{screenshot_file}"',
     ]
@@ -1304,22 +2188,25 @@ def capture_viewport_boundary(
         game,
         player_controller,
         console_command=None,
-        structured_capture_context=None):
+        structured_capture_context=None,
+        replay_pose_context=None):
     boundary_state = {
         "console_command_applied": None,
         "structured_component_data": None,
     }
+    pose_context = replay_pose_context or structured_capture_context
     with instance.begin_frame():
-        if structured_capture_context is not None:
+        if pose_context is not None:
             set_replay_viewport_pose(
-                pawn=structured_capture_context["pawn"],
+                pawn=pose_context["pawn"],
                 player_controller=player_controller,
-                viewport_desc=structured_capture_context["viewport_desc"])
+                viewport_desc=pose_context["viewport_desc"])
             update_replay_flashlight_pose(
-                flashlight=structured_capture_context["flashlight"],
-                spot_light_component=structured_capture_context["spot_light_component"],
-                viewport_desc=structured_capture_context["viewport_desc"],
-                command=structured_capture_context["command"])
+                flashlight=pose_context["flashlight"],
+                spot_light_component=pose_context["spot_light_component"],
+                viewport_desc=pose_context["viewport_desc"],
+                command=pose_context["command"])
+        if structured_capture_context is not None:
             align_structured_scene_capture(
                 game=game,
                 camera_sensor=structured_capture_context["camera_sensor"],
@@ -1348,21 +2235,49 @@ def capture_viewport_boundary(
 def wait_for_viewport_screenshot(
         instance,
         frame_file,
-        max_wait_frames=VIEWPORT_SCREENSHOT_WAIT_FRAMES,
+        timeout_seconds=VIEWPORT_SCREENSHOT_TIMEOUT_SECONDS,
+        poll_interval_seconds=VIEWPORT_SCREENSHOT_POLL_INTERVAL_SECONDS,
+        max_wait_frames=VIEWPORT_SCREENSHOT_MAX_WAIT_FRAMES,
         boundary_callback=None,
-        latest_boundary_state=None):
+        latest_boundary_state=None,
+        not_before_time_ns=None,
+        monotonic_fn=time.monotonic,
+        sleep_fn=time.sleep):
+    timeout_seconds = float(timeout_seconds)
+    poll_interval_seconds = float(poll_interval_seconds)
+    max_wait_frames = int(max_wait_frames)
+    if timeout_seconds <= 0.0 or poll_interval_seconds < 0.0 or max_wait_frames < 0:
+        raise ValueError("Viewport screenshot wait policy is invalid.")
     cleanup_state = make_viewport_screenshot_cleanup_state()
-    for wait_frame in range(int(max_wait_frames) + 1):
-        output_state = normalize_high_res_screenshot_output(frame_file=frame_file)
+    started_at = monotonic_fn()
+    poll_attempts = 0
+    wait_frames = 0
+    timeout_reason = None
+    while True:
+        poll_attempts += 1
+        output_state = normalize_high_res_screenshot_output(
+            frame_file=frame_file,
+            not_before_time_ns=not_before_time_ns)
         merge_viewport_screenshot_cleanup_state(cleanup_state, output_state["cleanup"])
         if output_state["saved"]:
             return {
                 "saved": True,
-                "wait_frames": wait_frame,
+                "wait_frames": wait_frames,
+                "poll_attempts": poll_attempts,
+                "wait_duration_seconds": max(monotonic_fn() - started_at, 0.0),
+                "timeout_seconds": timeout_seconds,
+                "poll_interval_seconds": poll_interval_seconds,
+                "max_wait_frames": max_wait_frames,
+                "timeout_reason": None,
                 "cleanup": cleanup_state,
                 "boundary_state": latest_boundary_state,
             }
-        if wait_frame == max_wait_frames:
+        elapsed = max(monotonic_fn() - started_at, 0.0)
+        if elapsed >= timeout_seconds:
+            timeout_reason = "elapsed-time-limit"
+            break
+        if wait_frames >= max_wait_frames:
+            timeout_reason = "engine-frame-limit"
             break
         if boundary_callback is None:
             with instance.begin_frame():
@@ -1371,9 +2286,18 @@ def wait_for_viewport_screenshot(
                 pass
         else:
             latest_boundary_state = boundary_callback()
+        wait_frames += 1
+        if poll_interval_seconds > 0.0:
+            sleep_fn(min(poll_interval_seconds, max(timeout_seconds - elapsed, 0.0)))
     return {
         "saved": False,
-        "wait_frames": int(max_wait_frames),
+        "wait_frames": wait_frames,
+        "poll_attempts": poll_attempts,
+        "wait_duration_seconds": max(monotonic_fn() - started_at, 0.0),
+        "timeout_seconds": timeout_seconds,
+        "poll_interval_seconds": poll_interval_seconds,
+        "max_wait_frames": max_wait_frames,
+        "timeout_reason": timeout_reason,
         "cleanup": cleanup_state,
         "boundary_state": latest_boundary_state,
     }
@@ -1386,13 +2310,17 @@ def request_viewport_screenshot(
         frame_file,
         width,
         height,
-        structured_capture_context=None):
-    request_file = make_viewport_screenshot_request_file(frame_file=frame_file)
+        structured_capture_context=None,
+        replay_pose_context=None,
+        timeout_seconds=VIEWPORT_SCREENSHOT_TIMEOUT_SECONDS,
+        poll_interval_seconds=VIEWPORT_SCREENSHOT_POLL_INTERVAL_SECONDS):
+    request_id = uuid.uuid4().hex
+    request_file = make_viewport_screenshot_request_file(
+        frame_file=frame_file,
+        request_id=request_id)
     cleanup_state = make_viewport_screenshot_cleanup_state()
-    if os.path.exists(frame_file):
-        os.remove(frame_file)
-    if os.path.exists(request_file):
-        os.remove(request_file)
+    _reject_or_remove_screenshot_entry(frame_file, cleanup_state)
+    _reject_or_remove_screenshot_entry(request_file, cleanup_state)
     merge_viewport_screenshot_cleanup_state(
         cleanup_state,
         remove_high_res_screenshot_duplicates(frame_file=frame_file))
@@ -1400,13 +2328,21 @@ def request_viewport_screenshot(
         cleanup_state,
         remove_high_res_screenshot_duplicates(frame_file=request_file))
     attempts = []
-    for command in make_viewport_screenshot_commands(frame_file=frame_file, width=width, height=height):
+    for command in make_viewport_screenshot_commands(
+            frame_file=frame_file,
+            width=width,
+            height=height,
+            request_file=request_file):
+        request_started_time_ns = time.time_ns()
+        freshness_cutoff_time_ns = request_started_time_ns - int(
+            VIEWPORT_SCREENSHOT_FRESHNESS_SLACK_SECONDS * 1_000_000_000)
         command_boundary_state = capture_viewport_boundary(
             instance=instance,
             game=game,
             player_controller=player_controller,
             console_command=command,
-            structured_capture_context=structured_capture_context)
+            structured_capture_context=structured_capture_context,
+            replay_pose_context=replay_pose_context)
         wait_state = wait_for_viewport_screenshot(
             instance=instance,
             frame_file=request_file,
@@ -1415,23 +2351,38 @@ def request_viewport_screenshot(
                     instance=instance,
                     game=game,
                     player_controller=player_controller,
-                    structured_capture_context=structured_capture_context)
-                if structured_capture_context is not None
+                    structured_capture_context=structured_capture_context,
+                    replay_pose_context=replay_pose_context)
+                if replay_pose_context is not None or structured_capture_context is not None
                 else None),
-            latest_boundary_state=command_boundary_state)
+            latest_boundary_state=command_boundary_state,
+            timeout_seconds=timeout_seconds,
+            poll_interval_seconds=poll_interval_seconds,
+            not_before_time_ns=freshness_cutoff_time_ns)
         merge_viewport_screenshot_cleanup_state(cleanup_state, wait_state["cleanup"])
         output_state = finalize_viewport_screenshot_output(
             request_file=request_file,
-            frame_file=frame_file)
+            frame_file=frame_file,
+            not_before_time_ns=freshness_cutoff_time_ns)
         merge_viewport_screenshot_cleanup_state(cleanup_state, output_state["cleanup"])
         attempts.append({
             "method": VIEWPORT_RGB_CAPTURE_METHOD_HIGH_RES_SHOT,
             "command": command,
-            "request_file": os.path.realpath(request_file),
-            "output_file": os.path.realpath(frame_file),
+            "request_file": os.path.abspath(os.path.normpath(request_file)),
+            "request_id": request_id,
+            "output_file": os.path.abspath(os.path.normpath(frame_file)),
             "applied": command_boundary_state["console_command_applied"],
             "saved": output_state["saved"],
             "wait_frames": wait_state["wait_frames"],
+            "poll_attempts": wait_state["poll_attempts"],
+            "wait_duration_seconds": wait_state["wait_duration_seconds"],
+            "timeout_seconds": wait_state["timeout_seconds"],
+            "poll_interval_seconds": wait_state["poll_interval_seconds"],
+            "max_wait_frames": wait_state["max_wait_frames"],
+            "timeout_reason": wait_state["timeout_reason"],
+            "request_started_time_ns": request_started_time_ns,
+            "freshness_cutoff_time_ns": freshness_cutoff_time_ns,
+            "freshness_slack_seconds": VIEWPORT_SCREENSHOT_FRESHNESS_SLACK_SECONDS,
             "cleanup": summarize_viewport_screenshot_cleanup(cleanup_state),
             "structured_capture_frame_boundary": (
                 structured_capture_context is not None
@@ -1470,7 +2421,9 @@ def capture_replay_viewport_rgb_frame(
         command,
         frame_file,
         settle_frames,
-        structured_capture_context=None):
+        structured_capture_context=None,
+        timeout_seconds=VIEWPORT_SCREENSHOT_TIMEOUT_SECONDS,
+        poll_interval_seconds=VIEWPORT_SCREENSHOT_POLL_INTERVAL_SECONDS):
     step_live_viewport_frame(
         instance=instance,
         pawn=pawn,
@@ -1488,6 +2441,14 @@ def capture_replay_viewport_rgb_frame(
         spot_light_component=spot_light_component,
         command=command,
         frame_count=max(int(settle_frames), 0))
+    with instance.begin_frame():
+        fov_readback = verify_replay_viewport_fov(game=game, viewport_desc=viewport_desc)
+    with instance.end_frame(single_step=False):
+        pass
+    if fov_readback["verdict"] != "pass" or fov_readback["dimensions_verdict"] != "pass":
+        raise RuntimeError(
+            "Refusing HighResShot because live viewport optics do not match the requested calibration: "
+            f"{fov_readback}")
     screenshot_state = request_viewport_screenshot(
         instance=instance,
         game=game,
@@ -1495,11 +2456,21 @@ def capture_replay_viewport_rgb_frame(
         frame_file=frame_file,
         width=width,
         height=height,
-        structured_capture_context=structured_capture_context)
+        structured_capture_context=structured_capture_context,
+        replay_pose_context={
+            "pawn": pawn,
+            "viewport_desc": viewport_desc,
+            "flashlight": flashlight,
+            "spot_light_component": spot_light_component,
+            "command": command,
+        },
+        timeout_seconds=timeout_seconds,
+        poll_interval_seconds=poll_interval_seconds)
     if not screenshot_state["saved"]:
         raise RuntimeError(
             "Unable to save live viewport RGB frame. Screenshot attempts: "
             f"{screenshot_state['attempts']}")
+    screenshot_state["fov_readback"] = fov_readback
     return screenshot_state
 
 
@@ -1513,9 +2484,11 @@ def capture_replay_scene_capture_groups(
         flashlight,
         spot_light_component,
         command,
-        disable_render_history):
+        disable_render_history,
+        runtime_evidence_callback=None):
     group_data = {}
     camera_components = []
+    component_descs = []
     with instance.begin_frame():
         for group in capture_groups:
             align_structured_scene_capture(
@@ -1528,6 +2501,11 @@ def capture_replay_scene_capture_groups(
                 height=height,
                 apply_post_process_volumes=group["apply_post_process_volumes"])
             camera_components.extend(group["camera_components"])
+            component_descs.extend(group["component_descs"])
+            for component_desc in group["component_descs"]:
+                if component_desc.get("production_raw") and not orbit_collection.try_call_method(
+                        component_desc["component"], "ConfigureCLIDRawLinearCapture"):
+                    raise RuntimeError("Unable to re-arm CLID raw camera-cut state.")
         update_replay_flashlight_pose(
             flashlight=flashlight,
             spot_light_component=spot_light_component,
@@ -1535,11 +2513,30 @@ def capture_replay_scene_capture_groups(
             command=command)
         orbit_collection.capture_scene(
             camera_components=camera_components,
+            component_descs=component_descs,
             disable_render_history=disable_render_history)
+        if runtime_evidence_callback is not None:
+            group_data["_runtime_readback"] = runtime_evidence_callback()
     with instance.end_frame(single_step=True):
         for group in capture_groups:
             group_data[group["name"]] = read_capture_component_data(
                 component_descs=group["component_descs"])
+            for component_desc in group["component_descs"]:
+                if component_desc.get("production_raw"):
+                    group_data["_raw_capture_runtime_evidence"] = (
+                        orbit_collection.collect_clid_raw_runtime_evidence(
+                            component_desc["component"]))
+        group_data["_component_capture_identities"] = [
+            {
+                name: orbit_collection.read_runtime_method(component, (method,))
+                for name, method in (
+                    ("engine_frame_identity", "GetRuntimeEngineFrameIdentity"),
+                    ("capture_serial", "GetRuntimeCaptureSerial"),
+                    ("capture_transaction_identity", "GetRuntimeCaptureTransactionIdentity"),
+                )
+            }
+            for component in camera_components
+        ]
     return group_data
 
 
@@ -1550,7 +2547,8 @@ def cleanup_replay_resources(
         camera_sensor,
         structured_camera_components,
         structured_camera_sensor,
-        flashlight):
+        flashlight,
+        planar_target_actor=None):
     cleanup_errors = []
 
     def run_cleanup(label, cleanup_fn):
@@ -1562,26 +2560,12 @@ def cleanup_replay_resources(
                 "error": repr(exc),
             })
 
+    # Do not ping from request_begin_next_frame. Beginning the pending frame is the
+    # legal state transition and cleanup is attempted whenever resources exist.
     try:
-        instance_running = instance.is_running()
-    except Exception as exc:
-        cleanup_errors.append({
-            "operation": "instance.is_running",
-            "error": repr(exc),
-        })
-        instance_running = False
-
-    if instance_running:
-        try:
-            with instance.begin_frame():
-                pass
-        except Exception as exc:
-            cleanup_errors.append({
-                "operation": "instance.begin_frame",
-                "error": repr(exc),
-            })
-        try:
-            with instance.end_frame(single_step=True):
+        with instance.begin_frame():
+            pass
+        with instance.end_frame(single_step=False):
                 for component_index, component in enumerate(structured_camera_components):
                     run_cleanup(
                         f"structured_camera_components[{component_index}].terminate_sp_funcs",
@@ -1608,34 +2592,59 @@ def cleanup_replay_resources(
                     run_cleanup(
                         "flashlight.destroy_actor",
                         lambda: game.unreal_service.destroy_actor(actor=flashlight))
-        except Exception as exc:
-            cleanup_errors.append({
-                "operation": "instance.end_frame",
-                "error": repr(exc),
-            })
-        run_cleanup("instance.step", instance.step)
+                if planar_target_actor is not None:
+                    run_cleanup(
+                        "planar_target_actor.destroy_actor",
+                        lambda: game.unreal_service.destroy_actor(actor=planar_target_actor))
+    except Exception as exc:
+        cleanup_errors.append({
+            "operation": "frame-safe-resource-cleanup",
+            "error": repr(exc),
+        })
     run_cleanup("instance.close", instance.close)
     return cleanup_errors
 
 
-def run_render(args):
+def _run_render_locked(args):
     dataset_config = load_dataset_config(dataset_config_file=args.dataset_config)
+    if args.input_digest is not None:
+        digest_before = hashlib.sha256()
+        with open(args.path_file, "rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest_before.update(chunk)
+        if digest_before.hexdigest() != args.input_digest:
+            raise RuntimeError("Recorded path input digest mismatched before replay.")
     recorded_path = path_recording.read_recorded_path(path_file=args.path_file)
+    if args.input_digest is not None:
+        digest_after = hashlib.sha256()
+        with open(args.path_file, "rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest_after.update(chunk)
+        if digest_after.hexdigest() != args.input_digest:
+            raise RuntimeError("Recorded path mutated while it was being read.")
     samples = list(recorded_path["samples"])
     if args.max_frames is not None:
         samples = samples[:args.max_frames]
     if not samples:
         raise RuntimeError("Recorded path has no samples to render.")
 
-    width = get_render_width(args=args, recorded_path=recorded_path)
-    height = get_render_height(args=args, recorded_path=recorded_path)
-    fov_degrees = get_render_fov_degrees(args=args, recorded_path=recorded_path)
+    camera_model = get_render_camera_model(args=args, recorded_path=recorded_path)
+    width = camera_model["width"]
+    height = camera_model["height"]
+    fov_degrees = camera_model["unreal_fov_degrees"]
     fps = get_render_fps(args=args, recorded_path=recorded_path)
     rgb_capture_source = get_rgb_capture_source(args=args)
+    production_raw = args.rgb_format == "bayer_rggb16le"
+    raw_main_view_warmup_frames = int(getattr(args, "raw_main_view_warmup_frames", 0))
+    if production_raw and (width % 2 or height % 2):
+        raise RuntimeError("Production Bayer capture requires even width and height.")
     frame_count = len(samples)
     startup_warmup_frames = get_replay_startup_warmup_frame_count(args=args, fps=fps)
     map_path = get_recorded_map_path(args=args, recorded_path=recorded_path)
     frames_dir = prepare_output_dirs(output_dir=args.output_dir, keep_existing_output=args.keep_existing_output)
+    raw_frames_dir = os.path.join(args.output_dir, "frames", "raw_bayer")
+    if production_raw:
+        os.makedirs(raw_frames_dir, exist_ok=True)
     prepare_dataset_output_dirs(output_dir=args.output_dir, dataset_config=dataset_config)
     video_file = os.path.join(args.output_dir, "rgb.mp4")
     structured_channels = get_structured_output_channels(dataset_config=dataset_config)
@@ -1644,15 +2653,15 @@ def run_render(args):
     structured_enabled = bool(
         dataset_config.get("structured_channels", {}).get("enabled")
         and structured_capture_component_descs)
-    capture_synchronization = make_capture_synchronization_metadata(
-        rgb_capture_source=rgb_capture_source,
-        structured_enabled=structured_enabled)
-    max_num_frames = calculate_replay_benchmarking_max_num_frames(
+    orchestration_setup = make_replay_orchestration_setup(
         frame_count=frame_count,
         startup_warmup_frames=startup_warmup_frames,
         settle_frames=args.settle_frames,
         rgb_capture_source=rgb_capture_source,
-        structured_enabled=structured_enabled)
+        structured_enabled=structured_enabled,
+        raw_main_view_warmup_frames=raw_main_view_warmup_frames)
+    capture_synchronization = orchestration_setup["capture_synchronization"]
+    max_num_frames = orchestration_setup["max_num_frames"]
 
     config = build_config(
         args=args,
@@ -1669,6 +2678,8 @@ def run_render(args):
     structured_camera_components = []
     structured_component_descs = []
     flashlight = None
+    planar_target_actor = None
+    planar_target_metadata = None
     spot_light_component = None
     player_controller = None
     pawn = None
@@ -1682,11 +2693,15 @@ def run_render(args):
         "cleanup": {
             "promoted_duplicate_count": 0,
             "removed_duplicate_count": 0,
+            "rejected_stale_count": 0,
         },
         "screenshot_commands": [],
     }
     dataset_outputs = {}
     structured_observed_arrays = {}
+    raw_frame_evidence = []
+    runtime_optics_readback = None
+    runtime_pose_readbacks = []
 
     try:
         with instance.begin_frame():
@@ -1702,16 +2717,20 @@ def run_render(args):
                 sample=samples[0],
                 width=width,
                 height=height,
-                fov_degrees=fov_degrees,
+                camera_model=camera_model,
                 post_process_volumes=post_process_volumes)
             scene_light_state = {
-                "disabled_components": 0,
+                "isolation_requested": bool(args.disable_scene_lights),
+                "discovered_components": 0,
+                "verified_isolated_components": 0,
+                "components": [],
+                "all_discovered_components_verified_isolated": not args.disable_scene_lights,
                 "scaled_components": 0,
                 "skipped_components": 0,
                 "scale": args.scene_light_intensity_scale,
             }
             if args.disable_scene_lights:
-                scene_light_state["disabled_components"] = flashlight_live.disable_scene_lights(game=game)
+                scene_light_state.update(flashlight_live.disable_scene_lights(game=game))
             elif args.scene_light_intensity_scale != 1.0:
                 scaled_components, skipped_components = flashlight_live.scale_scene_light_intensities(
                     game=game,
@@ -1719,7 +2738,22 @@ def run_render(args):
                 scene_light_state["scaled_components"] = scaled_components
                 scene_light_state["skipped_components"] = skipped_components
 
+            if args.planar_calibration_target:
+                planar_target_actor, planar_target_metadata = (
+                    orbit_collection.spawn_planar_calibration_target(
+                        game=game,
+                        camera_location=initial_viewport_desc["camera_location"],
+                        camera_rotation=initial_viewport_desc["camera_rotation"],
+                        args=args))
+
             if rgb_capture_source == RGB_CAPTURE_SOURCE_SCENE_CAPTURE:
+                if production_raw and raw_main_view_warmup_frames:
+                    set_replay_camera_fov(
+                        player_controller=player_controller, fov_degrees=fov_degrees,
+                        camera_model=camera_model, game=game)
+                    set_replay_viewport_pose(
+                        pawn=pawn, player_controller=player_controller,
+                        viewport_desc=initial_viewport_desc)
                 camera_sensor, component_descs, camera_components = orbit_collection.setup_camera_sensor(
                     game=game,
                     width=width,
@@ -1727,12 +2761,15 @@ def run_render(args):
                     initial_viewport_desc=initial_viewport_desc,
                     disable_render_history=args.disable_render_history,
                     scene_off_lighting_isolation=False,
-                    apply_post_process_volumes=True)
+                    apply_post_process_volumes=not production_raw,
+                    production_raw=production_raw)
             else:
                 component_descs = []
                 viewport_capture_diagnostics["fov_state"] = set_replay_camera_fov(
                     player_controller=player_controller,
-                    fov_degrees=fov_degrees)
+                    fov_degrees=fov_degrees,
+                    camera_model=camera_model,
+                    game=game)
                 set_replay_viewport_pose(
                     pawn=pawn,
                     player_controller=player_controller,
@@ -1746,8 +2783,9 @@ def run_render(args):
                         initial_viewport_desc=initial_viewport_desc,
                         disable_render_history=args.disable_render_history,
                         scene_off_lighting_isolation=False,
-                        apply_post_process_volumes=True,
+                        apply_post_process_volumes=not production_raw,
                         component_descs_override=structured_capture_component_descs,
+                        production_raw=production_raw,
                         stable_name="Debug/RecordedPathStructuredCameraSensor"))
 
             command = orbit_collection.LightCommand(
@@ -1756,7 +2794,7 @@ def run_render(args):
                 yaw_offset_degrees=0.0,
                 pitch_offset_degrees=0.0)
             light_ray_traced_shadow_state = None
-            if not args.disable_flashlight:
+            if production_raw or not args.disable_flashlight:
                 flashlight, spot_light_component = orbit_collection.spawn_flashlight(
                     game=game,
                     location=initial_viewport_desc["camera_location"],
@@ -1786,7 +2824,7 @@ def run_render(args):
                 command=command,
                 disable_render_history=args.disable_render_history,
                 num_captures=startup_warmup_frames,
-                apply_post_process_volumes=True)
+                apply_post_process_volumes=not production_raw)
             orbit_collection.discard_warmup_captures(
                 instance=instance,
                 game=game,
@@ -1801,7 +2839,7 @@ def run_render(args):
                 command=command,
                 disable_render_history=args.disable_render_history,
                 num_captures=max(args.settle_frames, 0),
-                apply_post_process_volumes=True)
+                apply_post_process_volumes=not production_raw)
         else:
             run_live_viewport_warmup(
                 instance=instance,
@@ -1827,24 +2865,60 @@ def run_render(args):
                 command=command,
                 disable_render_history=args.disable_render_history,
                 num_captures=startup_warmup_frames + max(args.settle_frames, 0),
-                apply_post_process_volumes=True)
+                apply_post_process_volumes=not production_raw)
 
         for frame_index, sample in enumerate(samples):
             viewport_desc = make_viewport_desc_from_sample(
                 sample=sample,
                 width=width,
                 height=height,
-                fov_degrees=fov_degrees,
+                camera_model=camera_model,
                 post_process_volumes=post_process_volumes)
             frame_file = os.path.join(frames_dir, f"frame_{frame_index:04d}.png")
+            raw_frame_file = os.path.join(raw_frames_dir, f"frame_{frame_index:04d}.bayer16le")
+            raw_pack = None
+            raw_runtime_evidence = None
+            synchronized_component_frame_ids = None
             structured_component_data = None
+            if production_raw and raw_main_view_warmup_frames:
+                run_live_viewport_warmup(
+                    instance=instance, pawn=pawn, player_controller=player_controller,
+                    viewport_desc=viewport_desc, flashlight=flashlight,
+                    spot_light_component=spot_light_component, command=command,
+                    frame_count=raw_main_view_warmup_frames)
             if rgb_capture_source == RGB_CAPTURE_SOURCE_SCENE_CAPTURE:
+                rgb_component_desc = orbit_collection.get_rgb_capture_component_desc(
+                    component_descs=component_descs)
+                runtime_evidence_callback = None
+                if production_raw:
+                    def runtime_evidence_callback():
+                        runtime_api = game.get_unreal_object(uclass="USpFuncUtils")
+                        readback = orbit_collection.collect_runtime_optics_readback(
+                            capture_path="scene-capture", camera_model=camera_model,
+                            width=width, height=height,
+                            spotlight_component=spot_light_component, light_actor=flashlight,
+                            requested_camera_transform={
+                                "location": viewport_desc["camera_location"],
+                                "rotation": viewport_desc["camera_rotation"]},
+                            requested_light_transform={
+                                "location": viewport_desc["camera_location"],
+                                "rotation": orbit_collection.build_light_rotation(
+                                    camera_rotation=viewport_desc["camera_rotation"], command=command)},
+                            scene_capture_component=rgb_component_desc["component"],
+                            scene_camera_actor=camera_sensor,
+                            runtime_readback_api=runtime_api,
+                            requested_outer_half_angle_degrees=args.outer_cone_angle,
+                            requested_inner_half_angle_degrees=args.inner_cone_angle)
+                        readback["light"]["intensity"] = orbit_collection.read_runtime_method(
+                            runtime_api, ("GetSpotLightIntensity",),
+                            SpotLightComponent=spot_light_component)
+                        return readback
                 capture_groups = [{
                     "name": "rgb",
                     "camera_sensor": camera_sensor,
                     "camera_components": camera_components,
                     "component_descs": component_descs,
-                    "apply_post_process_volumes": True,
+                    "apply_post_process_volumes": not production_raw,
                 }]
                 if structured_enabled:
                     capture_groups.append({
@@ -1852,7 +2926,7 @@ def run_render(args):
                         "camera_sensor": structured_camera_sensor,
                         "camera_components": structured_camera_components,
                         "component_descs": structured_component_descs,
-                        "apply_post_process_volumes": True,
+                        "apply_post_process_volumes": not production_raw,
                     })
                 component_data_by_group = capture_replay_scene_capture_groups(
                     instance=instance,
@@ -1864,14 +2938,55 @@ def run_render(args):
                     flashlight=flashlight,
                     spot_light_component=spot_light_component,
                     command=command,
-                    disable_render_history=args.disable_render_history)
+                    disable_render_history=args.disable_render_history,
+                    runtime_evidence_callback=runtime_evidence_callback)
                 component_data = component_data_by_group["rgb"]
                 structured_component_data = component_data_by_group.get("structured")
-                rgb_component_desc = orbit_collection.get_rgb_capture_component_desc(component_descs=component_descs)
-                rgb_frame = orbit_collection.visualize_rgb(
-                    data=component_data["rgb"],
-                    capture_profile=rgb_component_desc["capture_profile"])
-                orbit_collection.import_cv2().imwrite(frame_file, rgb_frame)
+                if production_raw:
+                    raw_pack = orbit_collection.pack_scene_linear_rgb_to_rggb16le(
+                        component_data["rgb"], args.synthetic_bayer_fixed_global_gain)
+                    with open(raw_frame_file, "wb") as stream:
+                        stream.write(raw_pack["payload"])
+                    raw_runtime_evidence = component_data_by_group.get(
+                        "_raw_capture_runtime_evidence")
+                    if raw_runtime_evidence is None:
+                        raise RuntimeError("Raw capture produced no typed runtime evidence.")
+                    synchronized_component_identities = component_data_by_group.get(
+                        "_component_capture_identities")
+                    if not synchronized_component_identities:
+                        raise RuntimeError("Raw capture produced no completed-buffer identities.")
+                    spear.log(
+                        "Raw/aux completed capture identities: ",
+                        synchronized_component_identities)
+                    for identity in synchronized_component_identities:
+                        if any(readback.get("state") != "verified" for readback in identity.values()):
+                            raise RuntimeError("Raw capture identity is missing or unverifiable.")
+                    engine_frames = {
+                        item["engine_frame_identity"]["actual"]
+                        for item in synchronized_component_identities}
+                    transactions = {
+                        item["capture_transaction_identity"]["actual"]
+                        for item in synchronized_component_identities}
+                    serials = [
+                        item["capture_serial"]["actual"]
+                        for item in synchronized_component_identities]
+                    if (len(engine_frames) != 1 or len(transactions) != 1
+                            or any(isinstance(value, bool) or not isinstance(value, int) or value < 0
+                                   for value in serials)):
+                        raise RuntimeError(
+                            "Raw and auxiliary completed buffers do not share one capture "
+                            f"transaction: engine_frames={sorted(engine_frames)!r}, "
+                            f"transactions={sorted(transactions)!r}, serials={serials!r}.")
+                    orbit_collection.validate_clid_raw_runtime_evidence(
+                        raw_runtime_evidence, width=width, height=height)
+                    if args.raw_preview:
+                        preview = (raw_pack["samples"] >> 8).astype(np.uint8)
+                        orbit_collection.import_cv2().imwrite(frame_file, preview)
+                else:
+                    rgb_frame = orbit_collection.visualize_rgb(
+                        data=component_data["rgb"],
+                        capture_profile=rgb_component_desc["capture_profile"])
+                    orbit_collection.import_cv2().imwrite(frame_file, rgb_frame)
             else:
                 structured_capture_context = None
                 if structured_enabled:
@@ -1902,7 +3017,9 @@ def run_render(args):
                     command=command,
                     frame_file=frame_file,
                     settle_frames=args.settle_frames,
-                    structured_capture_context=structured_capture_context)
+                    structured_capture_context=structured_capture_context,
+                    timeout_seconds=args.viewport_screenshot_timeout_seconds,
+                    poll_interval_seconds=args.viewport_screenshot_poll_interval_seconds)
                 structured_component_data = screenshot_state.get("structured_component_data")
                 viewport_capture_diagnostics["screenshot_commands"].append({
                     "frame_index": frame_index,
@@ -1911,10 +3028,17 @@ def run_render(args):
                     "cleanup": screenshot_state["cleanup"],
                     "attempts": screenshot_state["attempts"],
                 })
+                if screenshot_state.get("fov_readback") is not None:
+                    viewport_capture_diagnostics["fov_state"]["readback"] = screenshot_state["fov_readback"]
+                    viewport_capture_diagnostics["fov_state"]["applied"] = (
+                        screenshot_state["fov_readback"]["verdict"] == "pass"
+                        and screenshot_state["fov_readback"]["dimensions_verdict"] == "pass")
                 viewport_capture_diagnostics["cleanup"]["promoted_duplicate_count"] += (
                     screenshot_state["cleanup"]["promoted_duplicate_count"])
                 viewport_capture_diagnostics["cleanup"]["removed_duplicate_count"] += (
                     screenshot_state["cleanup"]["removed_duplicate_count"])
+                viewport_capture_diagnostics["cleanup"]["rejected_stale_count"] += (
+                    screenshot_state["cleanup"]["rejected_stale_count"])
             if structured_enabled:
                 if structured_component_data is None:
                     raise RuntimeError("Structured capture did not produce synchronized component data.")
@@ -1929,14 +3053,73 @@ def run_render(args):
                         frame_index=frame_index,
                         data=channel_data,
                         save_preview=dataset_config["structured_channels"]["save_previews"])
+            scene_capture_component = None
+            if rgb_capture_source == RGB_CAPTURE_SOURCE_SCENE_CAPTURE:
+                scene_capture_component = orbit_collection.get_rgb_capture_component_desc(
+                    component_descs=component_descs)["component"]
+            runtime_optics_readback = (
+                component_data_by_group["_runtime_readback"] if production_raw else
+                orbit_collection.collect_runtime_optics_readback_in_frame(
+                instance=instance,
+                game=game,
+                capture_path=rgb_capture_source,
+                camera_model=camera_model,
+                width=width,
+                height=height,
+                spotlight_component=spot_light_component,
+                light_actor=flashlight,
+                requested_camera_transform={
+                    "location": viewport_desc["camera_location"],
+                    "rotation": viewport_desc["camera_rotation"],
+                },
+                requested_light_transform={
+                    "location": viewport_desc["camera_location"],
+                    "rotation": orbit_collection.build_light_rotation(
+                        camera_rotation=viewport_desc["camera_rotation"], command=command),
+                },
+                viewport_player_controller=(
+                    player_controller if rgb_capture_source == RGB_CAPTURE_SOURCE_VIEWPORT else None),
+                scene_capture_component=scene_capture_component,
+                scene_camera_actor=(
+                    camera_sensor if rgb_capture_source == RGB_CAPTURE_SOURCE_SCENE_CAPTURE else None),
+                requested_outer_half_angle_degrees=args.outer_cone_angle,
+                requested_inner_half_angle_degrees=args.inner_cone_angle))
+            runtime_pose_readbacks.append(runtime_optics_readback)
+            if production_raw:
+                runtime_optics_readback["capture_transaction_identity"] = next(iter(transactions))
+                frame_evidence = {
+                    "contract_version": "spear.synthetic_bayer_frame.v1",
+                    "frame_index": frame_index,
+                    "provenance": orbit_collection.SYNTHETIC_BAYER_PROVENANCE,
+                    "policy": orbit_collection.make_synthetic_bayer_policy(
+                        args.synthetic_bayer_fixed_global_gain, args.raw_preview),
+                    "raw_artifact": {
+                        "path": f"frames/raw_bayer/frame_{frame_index:04d}.bayer16le",
+                        "sha256": raw_pack["sha256"],
+                        "size_bytes": raw_pack["payload_size_bytes"],
+                        "width": raw_pack["width"], "height": raw_pack["height"],
+                        "sample_count": raw_pack["sample_count"],
+                        "negative_input_count": raw_pack["negative_input_count"],
+                        "saturation_count": raw_pack["saturation_count"],
+                    },
+                    "capture_runtime_evidence": raw_runtime_evidence,
+                    "synchronized_component_capture_identities": synchronized_component_identities,
+                    "pose_light_runtime_readback": runtime_optics_readback,
+                    "light_command": orbit_collection.light_command_to_metadata(command),
+                }
+                sidecar_file = os.path.join(
+                    raw_frames_dir, f"frame_{frame_index:04d}.bayer16le.json")
+                with open(sidecar_file, "w", encoding="utf-8") as stream:
+                    json.dump(frame_evidence, stream, indent=2, sort_keys=True)
+                    stream.write("\n")
+                raw_frame_evidence.append(frame_evidence)
             if frame_index % max(int(round(fps)), 1) == 0:
-                spear.log(f"Rendered recorded-path frame {frame_index + 1}/{frame_count}: {frame_file}")
+                spear.log(
+                    f"Rendered recorded-path frame {frame_index + 1}/{frame_count}: "
+                    f"{raw_frame_file if production_raw else frame_file}")
 
-        wrote_video = orbit_collection.write_video(
-            frames_dir=frames_dir,
-            video_file=video_file,
-            frame_count=frame_count,
-            fps=fps)
+        wrote_video = (not production_raw or args.raw_preview) and orbit_collection.write_video(
+            frames_dir=frames_dir, video_file=video_file, frame_count=frame_count, fps=fps)
         if wrote_video:
             spear.log("Wrote recorded-path video: ", video_file)
         if dataset_config.get("trajectory", {}).get("kitti_poses"):
@@ -1962,7 +3145,13 @@ def run_render(args):
             rgb_capture_source=rgb_capture_source,
             dataset_config=dataset_config,
             dataset_outputs=dataset_outputs,
-            capture_synchronization=capture_synchronization)
+            capture_synchronization=capture_synchronization,
+            observed_pose_evidence=make_observed_pose_evidence(runtime_pose_readbacks),
+            raw_frame_evidence=raw_frame_evidence)
+        if planar_target_metadata is not None:
+            orbit_collection.update_setting_metadata(
+                metadata_file=metadata_file,
+                updates={"planar_calibration_target": planar_target_metadata})
         orbit_collection.update_setting_metadata(
             metadata_file=metadata_file,
             updates=make_replay_runtime_metadata_updates(
@@ -1977,6 +3166,8 @@ def run_render(args):
                     viewport_capture_diagnostics),
                 "capture_synchronization": orbit_collection.to_json_metadata_value(
                     capture_synchronization),
+                "runtime_optics_readback": orbit_collection.to_json_metadata_value(
+                    runtime_optics_readback),
             })
         spear.log("Wrote recorded-path frames: ", frames_dir)
 
@@ -1988,9 +3179,16 @@ def run_render(args):
             camera_sensor=camera_sensor,
             structured_camera_components=structured_camera_components,
             structured_camera_sensor=structured_camera_sensor,
-            flashlight=flashlight)
+            flashlight=flashlight,
+            planar_target_actor=planar_target_actor)
         for cleanup_error in cleanup_errors:
             spear.log("Recorded-path cleanup warning: ", cleanup_error)
+
+
+def run_render(args):
+    """Render while holding the cooperative output lock through cleanup."""
+    with OutputLock(output_dir=args.output_dir):
+        return _run_render_locked(args=args)
 
 
 if __name__ == "__main__":

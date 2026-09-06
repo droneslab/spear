@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spear-sim.org/schemas/sequence_runs.schema.json",
+  "title": "SPEAR sequence runs manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "document_type", "sequence_run_id", "state", "created_at", "updated_at", "completed_at", "plan_path", "plan_sha256", "format_truth", "non_official_format_compatibility_statement", "production_raw_backend_verified", "external_packaged_acceptance", "camera", "capture", "lighting", "environments"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "document_type": {"const": "sequence_runs"},
+    "sequence_run_id": {"type": "string", "minLength": 1},
+    "state": {"enum": ["planned", "running", "complete", "failed", "interrupted"]},
+    "created_at": {"type": "string", "minLength": 1},
+    "updated_at": {"type": "string", "minLength": 1},
+    "completed_at": {"type": ["string", "null"], "minLength": 1},
+    "plan_path": {"$ref": "#/$defs/portableRelativePath"},
+    "plan_sha256": {"$ref": "#/$defs/sha256"},
+    "format_truth": {"enum": ["preview_only_final_tone_png", "renderer_scene_color_hdr_then_rggb_sample"]},
+    "non_official_format_compatibility_statement": {"type": "string", "pattern": "not an official CLID"},
+    "production_raw_backend_verified": {"type": "boolean"},
+    "external_packaged_acceptance": {"$ref": "#/$defs/externalPackagedAcceptance"},
+    "camera": {"$ref": "#/$defs/manifestCamera"},
+    "capture": {"$ref": "#/$defs/capture"},
+    "lighting": {"$ref": "#/$defs/lighting"},
+    "environments": {"type": "array", "minItems": 1, "uniqueItems": true, "$comment": "Draft 2020-12 cannot express uniqueness of environment_id/output_path or path-prefix overlap across structurally different records. Dependency-free runtime semantic validation enforces exact plan identities and rejects collisions.", "items": {"$ref": "#/$defs/environment"}}
+  },
+  "allOf": [
+    {"if": {"properties": {"format_truth": {"const": "preview_only_final_tone_png"}}, "required": ["format_truth"]}, "then": {"properties": {"production_raw_backend_verified": {"const": false}}}},
+    {"if": {"properties": {"production_raw_backend_verified": {"const": true}}, "required": ["production_raw_backend_verified"]}, "then": {"properties": {"format_truth": {"const": "renderer_scene_color_hdr_then_rggb_sample"}, "state": {"const": "complete"}, "external_packaged_acceptance": {"properties": {"state": {"const": "verified"}}}}}}
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "portableRelativePath": {
+      "type": "string", "minLength": 1,
+      "pattern": "^(?![\\u0009-\\u000D\\u001C-\\u0020\\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000]+$)(?![A-Za-z]:)(?!/)(?![\\s\\S]*[\\u0000-\\u001F\\u007F\\u2028\\u2029])(?!.*//)(?!.*(?:^|/)\\.\\.?(?:/|$))(?!.*\\\\)(?!.*\\/$).+$"
+    },
+    "runtimeReadback": {
+      "type": "object", "additionalProperties": false,
+      "required": ["state", "evidence"],
+      "properties": {
+        "state": {"enum": ["pending", "observed"]},
+        "evidence": {"type": ["object", "null"]}
+      },
+      "allOf": [
+        {"if": {"properties": {"state": {"const": "pending"}}}, "then": {"properties": {"evidence": {"type": "null"}}}},
+        {"if": {"properties": {"state": {"const": "observed"}}}, "then": {"properties": {"evidence": {"type": "object"}}}}
+      ]
+    },
+    "externalPackagedAcceptance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["state", "path", "sha256", "authority_path", "authority_sha256", "verifier_identity"],
+      "properties": {
+        "state": {"enum": ["pending", "verified"]},
+        "path": {"anyOf": [{"$ref": "#/$defs/portableRelativePath"}, {"type": "null"}]},
+        "sha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+        "authority_path": {"anyOf": [{"$ref": "#/$defs/portableRelativePath"}, {"type": "null"}]},
+        "authority_sha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+        "verifier_identity": {"type": ["string", "null"], "minLength": 1}
+      },
+      "allOf": [
+        {"if": {"properties": {"state": {"const": "pending"}}}, "then": {"properties": {"path": {"type": "null"}, "sha256": {"type": "null"}, "authority_path": {"type": "null"}, "authority_sha256": {"type": "null"}, "verifier_identity": {"type": "null"}}}},
+        {"if": {"properties": {"state": {"const": "verified"}}}, "then": {"properties": {"path": {"$ref": "#/$defs/portableRelativePath"}, "sha256": {"$ref": "#/$defs/sha256"}, "authority_path": {"$ref": "#/$defs/portableRelativePath"}, "authority_sha256": {"$ref": "#/$defs/sha256"}, "verifier_identity": {"type": "string", "minLength": 1}}}}
+      ]
+    },
+    "planCamera": {
+      "type": "object", "additionalProperties": false,
+      "required": ["requested_hfov_degrees", "requested_vfov_degrees", "effective_aspect_contract"],
+      "properties": {
+        "requested_hfov_degrees": {"const": 63},
+        "requested_vfov_degrees": {"const": 46},
+        "effective_aspect_contract": {"const": "derive_effective_aspect_from_requested_hfov_vfov"}
+      }
+    },
+    "manifestCamera": {
+      "type": "object", "additionalProperties": false,
+      "required": ["requested_hfov_degrees", "requested_vfov_degrees", "effective_aspect_contract", "intended_width", "intended_height", "expected_effective_hfov_degrees", "expected_effective_vfov_degrees", "fov_tolerance_degrees", "aspect_tolerance_relative", "runtime_readback"],
+      "properties": {
+        "requested_hfov_degrees": {"const": 63},
+        "requested_vfov_degrees": {"const": 46},
+        "effective_aspect_contract": {"const": "derive_effective_aspect_from_requested_hfov_vfov"},
+        "intended_width": {"const": 1282},
+        "intended_height": {"const": 888},
+        "expected_effective_hfov_degrees": {"const": 63},
+        "expected_effective_vfov_degrees": {"type": "number", "minimum": 45.99927, "maximum": 45.99928},
+        "fov_tolerance_degrees": {"const": 0.05},
+        "aspect_tolerance_relative": {"const": 0.000001},
+        "runtime_readback": {"$ref": "#/$defs/runtimeReadback"}
+      }
+    },
+    "capture": {
+      "type": "object", "additionalProperties": false,
+      "required": ["cadence_hz", "cadence_tolerance_hz", "fixed_exposure", "auxiliary_channels", "same_frame_auxiliary_synchronization"],
+      "properties": {
+        "cadence_hz": {"const": 10},
+        "cadence_tolerance_hz": {"type": "number", "minimum": 0, "maximum": 0.5},
+        "fixed_exposure": {"const": true},
+        "auxiliary_channels": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "same_frame_auxiliary_synchronization": {"type": "boolean"}
+      }
+    },
+    "lighting": {
+      "type": "object", "additionalProperties": false,
+      "required": ["moving_source_k", "calibrated_reference_intensity", "unreal_outer_half_angle_degrees", "ambient_on_scene_light_intensity_scale"],
+      "properties": {
+        "moving_source_k": {"const": 0.5},
+        "calibrated_reference_intensity": {"type": "number", "minimum": 0},
+        "unreal_outer_half_angle_degrees": {"const": 30},
+        "ambient_on_scene_light_intensity_scale": {"type": "number", "minimum": 0}
+      }
+    },
+    "artifact": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "sha256", "size_bytes"],
+      "properties": {
+        "path": {"$ref": "#/$defs/portableRelativePath"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "size_bytes": {"type": "integer", "minimum": 0}
+      }
+    },
+    "condition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["condition_id", "state", "attempt_count", "retry_attempt_count", "tamper_recovery_count", "created_at", "started_at", "finished_at", "diagnostics", "argv", "input_digest", "pose_hashes", "observed_pose_hashes", "frame_count", "artifacts", "verification_state", "output_path", "ambient_state", "source_state", "source_k", "calibrated_reference_intensity", "exposure_contract_intent", "camera_intent", "cone_intent", "format_truth", "runtime_readback", "attempt_nonce"],
+      "properties": {
+        "condition_id": {"enum": ["ambient_on_source_off", "ambient_on_source_on", "ambient_off_source_off", "ambient_off_source_on"]},
+        "state": {"enum": ["planned", "running", "complete", "failed", "interrupted"]},
+        "attempt_count": {"type": "integer", "minimum": 0},
+        "retry_attempt_count": {"type": "integer", "minimum": 0},
+        "tamper_recovery_count": {"type": "integer", "minimum": 0},
+        "created_at": {"type": "string", "minLength": 1},
+        "started_at": {"type": ["string", "null"], "minLength": 1},
+        "finished_at": {"type": ["string", "null"], "minLength": 1},
+        "diagnostics": {"type": "array", "items": {"type": "string"}},
+        "argv": {"type": "array", "items": {"type": "string"}},
+        "input_digest": {"$ref": "#/$defs/sha256"},
+        "pose_hashes": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/sha256"}},
+        "observed_pose_hashes": {"type": "array", "items": {"$ref": "#/$defs/sha256"}},
+        "frame_count": {"type": ["integer", "null"], "minimum": 0},
+        "artifacts": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/artifact"}},
+        "verification_state": {"enum": ["pending", "verified", "invalid", "failed"]},
+        "output_path": {"$ref": "#/$defs/portableRelativePath"},
+        "ambient_state": {"enum": ["on", "off"]},
+        "source_state": {"enum": ["on", "off"]},
+        "source_k": {"enum": [0, 0.5]},
+        "calibrated_reference_intensity": {"type": "number", "minimum": 0},
+        "exposure_contract_intent": {"const": "fixed_exposure_requested"},
+        "camera_intent": {"$ref": "#/$defs/planCamera"},
+        "cone_intent": {
+          "type": "object", "additionalProperties": false,
+          "required": ["unreal_outer_half_angle_degrees"],
+          "properties": {"unreal_outer_half_angle_degrees": {"const": 30}}
+        },
+        "format_truth": {"enum": ["preview_only_final_tone_png", "renderer_scene_color_hdr_then_rggb_sample"]},
+        "runtime_readback": {"$ref": "#/$defs/runtimeReadback"},
+        "attempt_nonce": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"}
+      },
+      "allOf": [
+        {"if": {"properties": {"state": {"const": "complete"}}, "required": ["state"]}, "then": {"properties": {"verification_state": {"const": "verified"}}}},
+        {"if": {"properties": {"verification_state": {"const": "verified"}}, "required": ["verification_state"]}, "then": {"properties": {"state": {"const": "complete"}}}}
+      ]
+    },
+    "environment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["environment_id", "map_identity", "path_file", "path_sha256", "config_file", "config_sha256", "output_path", "state", "conditions"],
+      "properties": {
+        "environment_id": {"type": "string", "minLength": 1},
+        "map_identity": {"type": "string", "minLength": 1},
+        "path_file": {"$ref": "#/$defs/portableRelativePath"},
+        "path_sha256": {"$ref": "#/$defs/sha256"},
+        "config_file": {"anyOf": [{"$ref": "#/$defs/portableRelativePath"}, {"type": "null"}]},
+        "config_sha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+        "output_path": {"$ref": "#/$defs/portableRelativePath"},
+        "state": {"enum": ["planned", "running", "complete", "failed", "interrupted"]},
+        "conditions": {
+          "type": "array", "minItems": 4, "maxItems": 4, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/condition"},
+          "allOf": [
+            {"contains": {"properties": {"condition_id": {"const": "ambient_on_source_off"}}, "required": ["condition_id"]}, "minContains": 1, "maxContains": 1},
+            {"contains": {"properties": {"condition_id": {"const": "ambient_on_source_on"}}, "required": ["condition_id"]}, "minContains": 1, "maxContains": 1},
+            {"contains": {"properties": {"condition_id": {"const": "ambient_off_source_off"}}, "required": ["condition_id"]}, "minContains": 1, "maxContains": 1},
+            {"contains": {"properties": {"condition_id": {"const": "ambient_off_source_on"}}, "required": ["condition_id"]}, "minContains": 1, "maxContains": 1}
+          ]
+        }
+      }
+    }
+  }
+}

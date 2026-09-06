@@ -1,0 +1,112 @@
+{
+  "$schema": "../../docs/schemas/sewer_beacon_workflow.schema.json",
+  "schema_version": "1.0.0",
+  "document_type": "sewer_beacon_workflow",
+  "camera": {
+    "mode": "mono",
+    "width": 1920,
+    "height": 1280,
+    "pixel_aspect_ratio": 1.0,
+    "preserve_hfov_degrees": 63.0,
+    "effective_vfov_degrees": 44.4433546936895,
+    "projection": "unreal_symmetric_perspective_constrained_aspect",
+    "truth_note": "The 3:2 square-pixel raster preserves 63 degrees horizontal and derives 44.4433546936895 degrees vertical. It does not claim 63x46 optics."
+  },
+  "beacon": {
+    "profile": "clid_collection_60_full",
+    "outer_half_angle_degrees": 30.0,
+    "outer_full_angle_degrees": 60.0,
+    "baseline_inner_half_angle_degrees": 29.0,
+    "selected_inner_half_angle_degrees": 26.0,
+    "inner_half_angle_sweep_degrees": [29.0, 28.0, 27.0, 26.0],
+    "approved_selection": {
+      "contract_version": "spear.sewer_planar_matrix.v3",
+      "verdict": "pass",
+      "selected_inner_half_angle_degrees": 26.0,
+      "mean_local_transition_width_10_90_degrees": 2.561945533956589,
+      "distance_width_spread_degrees": 0.0064294508902946745
+    },
+    "reference_intensity": 1500.0,
+    "radial_light_function": {
+      "enabled": false,
+      "model": "piecewise_monotone_angular_gain",
+      "parameters": [],
+      "outer_support_half_angle_degrees": 30.0,
+      "note": "Optional future measured radial correction; it must be exactly zero outside 30 degrees and may not widen support."
+    }
+  },
+  "calibration": {
+    "target": "neutral_perpendicular_planar",
+    "profile": "clid_planar_calibration_60_full",
+    "reference_intensity": 250.0,
+    "distances_cm": [300.0, 400.0, 500.0],
+    "paired_beacon_off_on": true,
+    "fixed_exposure": true,
+    "scene_lights_disabled": true,
+    "indirect_lighting_disabled": true,
+    "measurement_domain": "quantized_synthetic_rggb16le_code_delta",
+    "clipped_samples_masked": true,
+    "attenuation_radius_cm": 2000.0,
+    "maximum_slant_range_fraction": 0.30,
+    "selection_quality": {
+      "maximum_saturation_ratio": 0.001,
+      "minimum_valid_bin_fraction": 0.98,
+      "minimum_radial_bin_valid_sample_fraction": 0.95,
+      "minimum_radial_bin_valid_sample_count": 1000,
+      "minimum_observable_sector_valid_sample_fraction": 0.90,
+      "minimum_observable_sector_valid_sample_count": 3,
+      "maximum_monotonic_upstep": 0.03,
+      "maximum_azimuthal_normalized_variance": 0.02,
+      "maximum_centroid_offset_fraction": 0.02,
+      "maximum_distance_width_spread_degrees": 0.25
+    },
+    "required_runtime_readbacks": [
+      "camera_fov", "camera_transform", "light_transform", "inner_cone_angle",
+      "outer_cone_angle", "light_intensity", "exposure", "capture_transaction_identity"
+    ],
+    "required_metrics": [
+      "saturation", "centroid", "azimuthal_variance", "local_angular_crossings",
+      "local_transition_width_10_90", "valid_bin_sector_coverage",
+      "monotonicity", "distance_agreement", "bayer_channel_profiles", "artifact_sha256"
+    ]
+  },
+  "sequence": {
+    "map_path": "/Game/ASewerage/Maps/Sewerage",
+    "frame_count": 595,
+    "nominal_cadence_hz": 10.0,
+    "source_k": 1.0,
+    "optional_k0_diagnostic_replay": true,
+    "path_file": null,
+    "note": "The path is an immutable external input supplied at invocation. The runner truncates to 595 and validation rejects any other production count."
+  },
+  "production_raw": {
+    "format_truth": "renderer_scene_color_hdr_then_rggb_sample",
+    "encoding": "synthetic_rggb16le",
+    "byte_order": "little_endian",
+    "cfa_pattern": "RGGB",
+    "cfa_origin": "top_left_R",
+    "fixed_global_gain": 4096.0,
+    "fixed_exposure": true,
+    "per_frame_sidecars": true,
+    "per_frame_sha256": true,
+    "fail_closed": true
+  },
+  "display_preview": {
+    "reference_domain": "113through_auto_exposed_bgr8_realized_k1",
+    "acceptance_domain": "simulated_auto_exposed_tone_mapped_bgr8_display_only",
+    "label": "SIMULATED AE/TONE MAPPING - DISPLAY ONLY; CANNOT APPROVE RAW",
+    "reference_root": "/mnt/share/nas/eph/clid-v2-sequences/113through/113through-3_20260826_214558/113through-3_baseline_ae_beacon_001_20260826_215052_768782"
+  },
+  "static_bayer_reference_policy": {
+    "allowed_diagnostics": [
+      "fixed_exposure_monotonicity", "black_level", "saturation",
+      "cfa_channel_response", "normalized_response"
+    ],
+    "forbidden_claims": ["spatial_registration", "pixelwise_equivalence"]
+  },
+  "future_stereo_extension": {
+    "implemented": false,
+    "extension_seam": "camera_rigs[] and per-eye synchronized transaction evidence",
+    "note": "Stereo capture is the next phase. Mono ownership and artifact names intentionally include a rig seam; no second eye is created here."
+  }
+}

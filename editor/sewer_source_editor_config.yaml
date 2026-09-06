@@ -1,0 +1,22 @@
+# Source-editor-only harness. Runtime directories may be overridden in a user
+# config. resx/resy describe the main viewport, not stereo sensor geometry:
+# stereo_capture_session.py uses the rig calibration's native 1920x1200 sensors.
+SPEAR:
+  LAUNCH_MODE: "editor"
+  INSTANCE:
+    EDITOR_EXECUTABLE: "/home/yashturkar/UnrealEngine-5.5.4-source/Engine/Binaries/Linux/UnrealEditor"
+    EDITOR_UPROJECT: "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/SpearSim.uproject"
+    EDITOR_LAUNCH_MODE: "game"
+    COMMAND_LINE_ARGS:
+      resx: 1920
+      resy: 1280
+      renderoffscreen: null
+      vulkan: null
+      nosound: null
+      stdout: null
+      fullstdoutlogoutput: null
+      nologtimes: null
+SP_SERVICES:
+  INITIALIZE_ENGINE_SERVICE:
+    OVERRIDE_BENCHMARKING: True
+    BENCHMARKING: True

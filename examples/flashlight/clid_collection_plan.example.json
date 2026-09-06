@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "document_type": "sequence_runs",
+  "sequence_run_id": "example-two-environment-preview-run",
+  "non_official_format_compatibility_statement": "SPEAR preview contract; not an official CLID file or preprocessing format.",
+  "camera": {
+    "requested_hfov_degrees": 63,
+    "requested_vfov_degrees": 46,
+    "effective_aspect_contract": "derive_effective_aspect_from_requested_hfov_vfov"
+  },
+  "capture": {
+    "cadence_hz": 10,
+    "cadence_tolerance_hz": 0.1,
+    "fixed_exposure": true,
+    "auxiliary_channels": ["depth_meters", "world_normal", "diffuse_color", "roughness"],
+    "same_frame_auxiliary_synchronization": true
+  },
+  "lighting": {
+    "moving_source_k": 0.5,
+    "calibrated_reference_intensity": 8000,
+    "unreal_outer_half_angle_degrees": 30,
+    "ambient_on_scene_light_intensity_scale": 0.0005
+  },
+  "environments": [
+    {
+      "environment_id": "apartment_0000",
+      "map_identity": "/Game/Scenes/Apartment/Maps/apartment_0000",
+      "path_file": "clid_paths/apartment_0000.json",
+      "output_path": "environments/apartment_0000"
+    },
+    {
+      "environment_id": "infinigen_indoors_0000",
+      "map_identity": "/Game/Scenes/Infinigen/Maps/infinigen_indoors_0000",
+      "path_file": "clid_paths/infinigen_indoors_0000.json",
+      "output_path": "environments/infinigen_indoors_0000"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "map": null,
+  "map_path": "/Game/SPEAR/Scenes/cafeteria_500sqft_v2/Maps/cafeteria_500sqft_v2_flashlight_validation_dark",
+  "start_camera_pose": {
+    "camera_location": {
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 10000.0
+    },
+    "camera_rotation": {
+      "Pitch": 0.0,
+      "Yaw": 0.0,
+      "Roll": 0.0
+    }
+  },
+  "target_point": {
+    "X": 500.0,
+    "Y": 0.0,
+    "Z": 10000.0
+  },
+  "target_was_fallback": false,
+  "orbit_radius": 1.0,
+  "orbit_duration_seconds": 1.0,
+  "fps": 1.0,
+  "image_size": {
+    "width": 1282,
+    "height": 888
+  },
+  "width": 1282,
+  "height": 888,
+  "camera_hfov": 63.0,
+  "camera_vfov": 46.0,
+  "fov_degrees": 63.0,
+  "light_baseline_settings": {
+    "name": "planar_light_off",
+    "enabled": false,
+    "intensity": 0.0,
+    "yaw_offset_degrees": 0.0,
+    "pitch_offset_degrees": 0.0
+  }
+}

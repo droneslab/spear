@@ -1,0 +1,218 @@
+# Teach, stereo replay, and interactive static sweeps
+
+Active implementation objective, 2026-09-06. **Not yet a ready-to-use handoff.**
+The user authorized organized check-ins of the complete current worktree and
+these workflows. No NAS writes, including generated bags, previews, or metadata.
+Use `/mnt/share/local/eph` for runs and validation samples.
+
+## Required end state and acceptance
+
+| Requirement | Evidence required | Current state |
+| --- | --- | --- |
+| Teach a path by controller teleoperation | Live run recording timed poses and clean shutdown/save | Existing teach code; new workflow integration pending |
+| Render calibrated stereo video along the taught path | Fresh real-RHI stereo replay, synchronized images, native calibration, playable video | Shared session and sequence runner implemented; real-RHI smoke under verification |
+| Fixed exposure and 50% beacon for sequence capture | Per-frame actual light/capture readbacks, fixed exposure metadata and exact RAW derivation | Pending end-to-end; default target 4 ms, 1700 cd (50% of 3400 cd) |
+| ROS2 bags similar to 113through | MCAP bag reread; stereo RAW/calibration/preview topics, consistent timestamps and GT odometry/TF | Export, renderer integration and independent inspector implemented; runtime qualification pending |
+| Separate `spear` static-sweep command | Teleop to arbitrary pose, controller button starts complete sweep, captures at that pose, resumes teleop | Command and button integration implemented; lifecycle unit tests pass; runtime qualification pending |
+| Static layout like clid-v2-dataset | 0..100% inclusive in 10% steps; -2,-1,0,+1,+2 EV; both eyes; matching file metadata/naming, original linear parents | Existing fixed-location exporter; interactive integration pending |
+| Sim ready to use | Commands tested on source editor and controller, no falsely accepted data | Not proven; dark Lumen stability remains unresolved |
+| Clean organized check-ins | Reviewed source/docs/assets and commits; no generated dataset dump | Pending inventory/grouping/review |
+| Record calibration debt | Explicit durable note, no fabricated hardware accuracy | Recorded below |
+
+Defaults under implementation: 1920x1200 calibrated stereo; 10 Hz sequences
+(the reference has roughly 595 paired frames in 60 seconds); fixed 4 ms and
+12 dB ideal-model reference. These are simulation choices, not measured sensor
+sensitivity. Expose exposure/frequency as explicit arguments. A taught path's
+timing must survive replay/resampling, not be replaced with arbitrary per-pose
+timestamps. Camera pose ground truth must come from verified applied poses.
+
+## White-wall calibration debt
+
+**The user owes a controlled white/matte-wall capture with the real beacon.**
+Need known distance/geometry, fixed exposure/gain, unsaturated RAW, beacon-off
+reference and intensity sweep; another distance is useful for validation.
+The supplied center measurement is 3400 lux at 1 m. The nominal new beacon is
+60 degrees (old hardware was 120). Angular intensity distribution, spill,
+spectrum and camera radiometric/noise response remain uncalibrated. Do not
+hide this with preview brightness, fabricated hardware metadata, or relaxed
+software acceptance thresholds. Renderer stability is a separate software
+issue; wall data is not a prerequisite for investigating that issue.
+
+## ROS2 export contract implemented so far
+
+`examples/flashlight/stereo_sequence_io.py` writes MCAP ROS2 bags, using
+`rosbags==0.11.3` (install `examples/flashlight/requirements-capture.txt`).
+It is also available through the Python package's `capture` extra.
+No ROS daemon or ROS installation is required for export. APIs follow the
+[Rosbags writer documentation](https://ternaris.gitlab.io/rosbags/api/rosbags.rosbag2.html).
+
+- `/cam_sync/cam0/image_raw`, `/cam_sync/cam1/image_raw`: native uint16 RGGB,
+  `bayer_rggb16`, little-endian; synchronized header and bag timestamps.
+- Matching `/camera_info` topics contain measured raw K/D and computed stereo
+  rectification R/P. Raw images themselves remain unrectified.
+- Matching `/image_preview/compressed` topics are explicitly display derivatives
+  (DN/65535, gamma 1/2.2); never per-frame normalized.
+- `/spear/ground_truth/odometry`: left-camera rig origin, not Spot chassis and
+  not estimated lidar odometry. World/rig use ROS FLU axes and meters. Velocity
+  is finite-differenced from sampled ground truth and expressed in the rig frame.
+- `/tf`: world to rig. `/tf_static`: rig to both optical camera frames, with
+  transient-local QoS and measured stereo extrinsics.
+- `/spear/capture_metadata`: explicit synthetic provenance, fixed exposure and
+  beacon level. No fabricated FLIR hardware chunk messages, IMU, Ouster or robot
+  state topics. Do not alias ground truth as `/lidar_odometry/pose`.
+
+NAS reference inspected read-only:
+`clid-v2-sequences/113through/113through-3_20260826_214558/113through-3_baseline_ae_beacon_001_20260826_215052_768782/research-bag/metadata.yaml`.
+It uses MCAP and the camera topic names above. Similarity of topic layout is
+not a claim of equivalent hardware sensing or of compatibility with every
+downstream consumer that also requires absent robot/lidar topics.
+
+## Next implementation steps
+
+Sequence commands are now implemented, but not yet a full runtime-qualified
+handoff:
+
+```bash
+spear sequence teach sewer --path-file /path/to/local/new-route.json
+spear sequence render --path-file /path/to/local/new-route.json \
+  --output-dir /path/to/local/new-stereo-run --fps 10 --exposure-us 4000 \
+  --sewer-decal-fallback
+```
+
+Teach uses the source editor and existing controller teleoperation, recording
+at a nominal 30 Hz. Render resamples taught timing to the requested frequency,
+uses the calibrated stereo rig at fixed 50%/1700 cd, and pauses scene animation
+while moving cameras along the path. It saves original FP16 renderer buffers,
+warped linear parents, synthetic RAW, MCAP and a variable-timing stereo preview.
+The preview uses a 1 ms time base and an additional terminal hold frame.
+Expect substantial local storage use (roughly 80 MB per stereo frame including
+originals and parents, before the bag/video). No NAS writes or overwrites.
+
+`examples/flashlight/inspect_stereo_sequence.py <run>` independently checks
+applied poses, clock, physical light settings, RAW derivation, bag image bytes,
+calibration/TF/odometry and video decoding. This is a sequence integrity audit,
+not static-sweep convergence or hardware radiometric acceptance.
+
+The existing static runner now shares its pixel readback implementation with
+`stereo_capture_session.py`. A session takes the existing game handle explicitly:
+calling `instance.get_game()` mid-workflow reinitializes frame state and is invalid.
+That lifecycle issue was caught by the first real-engine smoke and corrected.
+The failed smoke remains at `.control-tower/runs/stereo-sequence-rhi-smoke-20260906`.
+The corrected three-frame diagnostic is at
+`.control-tower/runs/stereo-sequence-rhi-smoke02-20260906`; inspect its current
+manifest and audit rather than assuming success from this document.
+It finished successfully: 3 rendered poses, 6 native stereo RAW images, matching
+MCAP payloads/GT/TF, and 4 video frames including the final display hold. The
+independent inspector returned `pass` with `diagnostic_truncation: true` and
+`hardware_calibrated: false`. The stereo preview was visually inspected. This
+is useful integrated evidence, not a full-length replay or controller test.
+
+The shared-session checkpoint passed 455 tests in 86.731 seconds, including
+video decoding/timing, partial-open cleanup, no reinitialization of the game
+handle, and CLI/NAS guards. Controller-triggered static capture and check-ins
+are still pending; the rendering-stability issue has not been declared fixed.
+An additional focused test then verified that a submillisecond final path
+interval does not drop the terminal pose from the video; the five shared-session
+tests pass. Video display times are rounded to milliseconds with a minimum
+1 ms separation, while bag timestamps keep the original nanosecond timeline.
+
+Checkpoint evidence: five focused tests pass, covering coordinate handedness,
+units/body velocity, exact ROS image payloads, stereo timestamps, calibration,
+TF baseline, fixed settings and failure/no-overwrite/NAS guards. A native
+1920x1200 stereo pair was exported and independently read back with byte-exact
+RAW equality at `.control-tower/runs/stereo-sequence-io-smoke-20260906/bag`.
+This is explicitly a legacy-static-pair compatibility smoke, **not** a taught
+trajectory or new accepted capture. The preferred `/mnt/share/local/eph` root
+was not writable by the process; the repository-local run directory was used.
+The full suite passed 449 tests before the fifth focused resampling test was
+added; the complete five-test sequence module then passed. Resampling now uses
+taught timestamps and quaternion shortest-arc interpolation, includes the exact
+last pose, and exposes a potentially shorter final interval. Video/bag consumers
+must use those returned times, not blindly replace them with frame index/FPS.
+
+Backend check-in `95ae579e` records the source-engine renderer hook, calibrated
+camera Blueprint/projection, world pause, exact readback identity and bounded
+shutdown. Its 12 renderer-contract and 5 shutdown tests pass. Other workflow
+changes remain under review; this is not a goal-completion claim.
+
+The new interactive entry point is:
+
+```bash
+spear sweep sewer --output-dir /path/to/local/static-scenes
+```
+
+Teleop to a pose, then press Y/Triangle or Enter. The sweep pauses world time,
+hides the live beacon, creates the calibrated stereo capture rig, and captures
+11 powers (0–100% inclusive) with 5 exposures per eye: 110 RAW images. It also
+runs reverse-order and dark-recovery checks. Each button press gets a fresh
+scene directory and, on success, a scene/exposure/intensity HTML browser.
+The capture rig is removed and live light restored even on failure/interruption.
+Three focused tests cover restoration, partial initialization failure and
+durable convergence-failure evidence. Closed stdin no longer triggers a sweep.
+This command is **not yet runtime-qualified**: dark-state Lumen convergence
+remains unresolved and will produce a failed manifest rather than accepted data.
+Controlled-wall calibration is still owed by the user, independently of that
+software issue. The shared quality auditor now also verifies dark-reference
+artifact hashes instead of trusting an otherwise unjoined baseline file.
+The full suite passed 459 tests in 75.101 seconds at this checkpoint. A subsequent
+independent `interactive_static_sweep.audit_sweep(output)` entry point rereads the
+packaged calibration, requires a unique 22-parent stereo/intensity matrix,
+recomputes all 110 RAW images and quality evidence, and rejects failed sweeps.
+Its three focused workflow tests pass after integration; a complete real-engine
+static sweep still has not passed the dark-stability gate.
+The auditor is also available without launching Unreal:
+
+```bash
+python examples/flashlight/interactive_static_sweep.py /path/to/local/static-scenes/scene_TIMESTAMP
+```
+
+It checks stereo frame joins and unique transactions across intensity states;
+four focused workflow tests now cover those checks and the restoration paths.
+The older Poly Haven tools/assets were separately checked in as `767b39ad`
+(34 verified LFS assets, 12 helper tests). This does not imply the static capture
+or complete workflow check-in is finished.
+
+Historical helper-mesh cleanup is separately recorded in `9bd5ab3a`; see
+`infinigen_helper_cleanup.md` for backup and audit provenance. No additional
+asset removal or current package acceptance is implied.
+
+An additional bounded renderer diagnostic is running at
+`.control-tower/runs/sewer-quality-v2-dense-probe-20260906` using
+`--stage preflight --diagnostic-location corridor --dense-lumen-quality`.
+The new opt-in preset changes screen-probe spacing from 8 to 4 pixels compared
+with the earlier offline probe, retaining tracing resolution 16 and temporal
+history 32. Physical lighting and acceptance thresholds are unchanged; it does
+not pin jitter to manufacture repeatability. Source UE 5.5.4
+`LumenScreenProbeGather.cpp` confirms 4 is the normal minimum probe spacing.
+The 11 quality tests pass. At this checkpoint the process reached initial 0%
+convergence; inspect its final manifest/evidence before drawing conclusions.
+It subsequently failed at 120 captures: relative MAE 0.6145–0.7694%, p99
+delta/signal 1.016–1.367%. The diagnostic's `result.md` records the command and
+terminal result; `failed_convergence/` retains exact pixels and runtime records.
+
+The next diagnostic is
+`.control-tower/runs/sewer-quality-v2-temporal-ao-probe-20260906`, using
+`--temporal-ao-quality` with otherwise unchanged acceptance. Engine source
+documents `r.Lumen.ScreenProbeGather.ShortRangeAO.ApplyDuringIntegration=1` as
+applying AO before the temporal filter, with possible moving-object streaking.
+The preset retains short-range AO, lighting energy, unfixed jitter and the
+earlier 8-pixel offline probe spacing. It is not enabled for sequence rendering.
+Await runtime evidence before promoting this option to the static workflow.
+
+Capture-workflow check-in checkpoint: the full suite passed 461 tests in
+77.024 seconds; all 47 launcher tests then passed after adding direct and
+symlink NAS guards for `spear sweep`. Logs are under
+`.control-tower/runs/capture-workflow-checkin-20260906/`. Four focused interactive
+tests additionally check calibrated rig-pose mismatches, stereo transaction
+joins, failure evidence and restoration. The checkpoint preserves the coupled
+CLID/mono/stereo capture implementation, commands, schemas and existing ledger
+updates; it is not a production-readiness or hardware-calibration declaration.
+
+1. Integrate a reusable calibrated stereo capture session with live controller
+   capture and recorded-path replay; preserve RAW parent and readback evidence.
+2. Resolve the dark-state rendering acceptance issue; do not bypass the v2 gates.
+3. Add the two CLI workflows, button-triggered sweep lifecycle and safe resume.
+4. Export real replay frames through the bag writer; audit native image payloads,
+   timings, applied trajectory/GT/TF and video playback end-to-end.
+5. Review and group all dirty source/assets/docs into explicit check-ins. Keep
+   generated data out; retain concise evidence and outstanding calibration debt.

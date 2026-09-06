@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spear-sim.org/schemas/clid_collection_plan.schema.json",
+  "title": "SPEAR CLID collection plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "document_type", "sequence_run_id", "non_official_format_compatibility_statement", "camera", "capture", "lighting", "environments"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "document_type": {"const": "sequence_runs"},
+    "sequence_run_id": {"type": "string", "minLength": 1},
+    "capture_mode": {"enum": ["preview", "production_raw"]},
+    "non_official_format_compatibility_statement": {"type": "string", "pattern": "not an official CLID"},
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requested_hfov_degrees", "requested_vfov_degrees", "effective_aspect_contract"],
+      "properties": {
+        "requested_hfov_degrees": {"const": 63},
+        "requested_vfov_degrees": {"const": 46},
+        "effective_aspect_contract": {"const": "derive_effective_aspect_from_requested_hfov_vfov"}
+      }
+    },
+    "capture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cadence_hz", "cadence_tolerance_hz", "fixed_exposure", "auxiliary_channels", "same_frame_auxiliary_synchronization"],
+      "properties": {
+        "cadence_hz": {"const": 10},
+        "cadence_tolerance_hz": {"type": "number", "minimum": 0, "maximum": 0.5},
+        "fixed_exposure": {"const": true},
+        "auxiliary_channels": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "same_frame_auxiliary_synchronization": {"type": "boolean"}
+      }
+    },
+    "lighting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["moving_source_k", "calibrated_reference_intensity", "unreal_outer_half_angle_degrees", "ambient_on_scene_light_intensity_scale"],
+      "properties": {
+        "moving_source_k": {"const": 0.5},
+        "calibrated_reference_intensity": {"type": "number", "minimum": 0},
+        "unreal_outer_half_angle_degrees": {"const": 30},
+        "ambient_on_scene_light_intensity_scale": {"type": "number", "minimum": 0}
+      }
+    },
+    "synthetic_bayer_policy": {"$ref": "#/$defs/syntheticBayerPolicy"},
+    "environments": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "$comment": "Draft 2020-12 cannot express uniqueness of environment_id/output_path or path-prefix overlap across structurally different records. Dependency-free runtime semantic validation enforces these invariants.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["environment_id", "map_identity", "path_file", "output_path"],
+        "properties": {
+          "environment_id": {"type": "string", "minLength": 1},
+          "map_identity": {"type": "string", "minLength": 1},
+          "path_file": {"$ref": "#/$defs/portableRelativePath"},
+          "config_file": {"$ref": "#/$defs/portableRelativePath"},
+          "output_path": {"$ref": "#/$defs/portableRelativePath"}
+        }
+      }
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"capture_mode": {"const": "production_raw"}}, "required": ["capture_mode"]}, "then": {"required": ["synthetic_bayer_policy"]}},
+    {"if": {"properties": {"capture_mode": {"const": "preview"}}, "required": ["capture_mode"]}, "then": {"not": {"required": ["synthetic_bayer_policy"]}}},
+    {"if": {"not": {"required": ["capture_mode"]}}, "then": {"not": {"required": ["synthetic_bayer_policy"]}}}
+  ],
+  "$defs": {
+    "syntheticBayerPolicy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["policy_version", "provenance", "source", "fixed_global_gain", "black_level", "white_level", "rounding", "cfa_pattern", "cfa_origin", "byte_order", "row_order", "even_dimension_policy", "normalization", "white_balance", "gamma", "tone_mapping", "optional_preview"],
+      "properties": {
+        "policy_version": {"const": "spear.synthetic_bayer.v1"},
+        "provenance": {"const": "renderer_scene_color_hdr_then_rggb_sample"},
+        "source": {"const": "SCS_SceneColorHDR/PF_FloatRGBA/Float16x4"},
+        "fixed_global_gain": {"type": "number", "exclusiveMinimum": 0},
+        "black_level": {"const": 0}, "white_level": {"const": 65535},
+        "rounding": {"const": "round_half_up_nonnegative"},
+        "cfa_pattern": {"const": "RGGB"}, "cfa_origin": {"const": "top_left_R"},
+        "byte_order": {"const": "little_endian"}, "row_order": {"const": "top_to_bottom"},
+        "even_dimension_policy": {"const": "require_even_width_and_height"},
+        "normalization": {"const": "none"}, "white_balance": {"const": "none"},
+        "gamma": {"const": "none"}, "tone_mapping": {"const": "none"},
+        "optional_preview": {"type": "boolean"}
+      }
+    },
+    "portableRelativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?![\\u0009-\\u000D\\u001C-\\u0020\\u0085\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000]+$)(?![A-Za-z]:)(?!/)(?![\\s\\S]*[\\u0000-\\u001F\\u007F\\u2028\\u2029])(?!.*//)(?!.*(?:^|/)\\.\\.?(?:/|$))(?!.*\\\\)(?!.*\\/$).+$"
+    }
+  }
+}

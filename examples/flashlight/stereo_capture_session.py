@@ -1,0 +1,243 @@
+"""Reusable calibrated stereo scene-linear capture on an existing SPEAR instance.
+
+Owns only its temporary capture actors. It never closes the caller's instance.
+Lighting convergence and output acceptance remain responsibilities of the
+workflow; one successful readback is not proof of static-scene convergence.
+"""
+import math
+import numpy as np
+import render_lumen_raw_path as lumen
+import render_recorded_path as replay
+import sewer_stereo_raw as stereo
+import sewer_capture_quality as quality
+
+orbit = replay.orbit_collection
+
+def _desc(pose, width, height, volumes):
+    return {"viewport_size_x": width, "viewport_size_y": height,
+            "camera_location": pose["location"], "camera_rotation": pose["rotation"],
+            "is_perspective": True, "fov_degrees": 63., "fov_x_degrees": 63.,
+            "fov_y_degrees": math.degrees(2 * math.atan(math.tan(math.radians(63 / 2)) * height / width)),
+            "aspect_ratio": width / height, "ortho_width": None,
+            "post_process_volumes": list(volumes)}
+
+
+def _configure_projection(component, warp):
+    k = warp["K"]
+    component.ConfigureCalibratedOffAxisProjection(
+        FxPixels=float(k[0, 0]), FyPixels=float(k[1, 1]),
+        CxPixels=float(k[0, 2]), CyPixels=float(k[1, 2]),
+        ImageWidth=warp["width"], ImageHeight=warp["height"], NearPlaneCm=10.)
+    read = orbit.read_runtime_method(component, ("GetRuntimeCalibratedOffAxisProjectionValid",))
+    if read.get("state") != "verified" or read.get("actual") is not True:
+        raise ValueError("Calibrated off-axis projection did not verify at runtime")
+    return read
+
+
+def _capture_evidence(component, warp, require_paused=True):
+    evidence = lumen.collect_evidence(component)
+    values = lumen.validate_evidence(evidence, warp["width"], warp["height"], 63.)
+    projection = orbit.read_runtime_method(component, ("GetRuntimeCalibratedOffAxisProjectionValid",))
+    paused = orbit.read_runtime_method(component, ("GetRuntimeCaptureWorldPaused",))
+    world_time = orbit.read_runtime_method(component, ("GetRuntimeCaptureWorldTimeSeconds",))
+    effective_csv = orbit.read_runtime_method(component, ("GetRuntimeEffectiveProjectionMatrixCsv",))
+    effective_width = orbit.read_runtime_method(component, ("GetRuntimeEffectiveProjectionWidth",))
+    effective_height = orbit.read_runtime_method(component, ("GetRuntimeEffectiveProjectionHeight",))
+    if projection.get("actual") is not True or (require_paused and paused.get("actual") is not True):
+        raise ValueError("Projection/frozen-world runtime gate failed")
+    csv = effective_csv.get("actual", "")
+    matrix = np.asarray([float(value) for value in csv.split(",")], dtype=float)
+    if matrix.size != 16:
+        raise ValueError("Effective FSceneView projection was not latched for completed capture")
+    matrix = matrix.reshape(4, 4)
+    requested = stereo.unreal_projection_matrix(warp["K"], warp["width"], warp["height"])
+    if not any(np.allclose(matrix, candidate, atol=2.e-5, rtol=0)
+               for candidate in stereo.rhi_projection_candidates(requested)):
+        raise ValueError("Effective FSceneView projection differs from requested calibration")
+    if effective_width.get("actual") != warp["width"] or effective_height.get("actual") != warp["height"]:
+        raise ValueError("Effective FSceneView readback size mismatch")
+    effective = {"requested_K": np.asarray(warp["K"]).tolist(),
+                 "matrix": matrix.tolist(), "matrix_space": "RHI-adjusted clip space",
+                 "readback_size": [warp["width"], warp["height"]],
+                 "fov_x_degrees": math.degrees(2 * math.atan(warp["width"] / (2 * warp["K"][0, 0]))),
+                 "fov_y_degrees": math.degrees(2 * math.atan(warp["height"] / (2 * warp["K"][1, 1]))),
+                 "unused_component_fov_angle_degrees": 63.0}
+    return evidence, values, projection, world_time, effective
+
+
+class StereoCaptureSession:
+    def __init__(self, instance, game, calibration, controls, overscan=1.12):
+        # get_game() initializes engine-service frame state; it is not a plain
+        # accessor and must not be called again inside an active workflow.
+        self.instance, self.game = instance, game
+        self.calibration, self.controls = calibration, controls
+        self.warps = {e: stereo.lens_warp(calibration['cameras']['flir_' + e], overscan)
+                      for e in ('left', 'right')}
+        self.sensors, self.components, self.descs = {}, {}, {}
+        self.flashlight, self.spot = None, None
+        self.command = orbit.LightCommand(True, 0., 0., 0.)
+        self.initial_paused = None
+        self.pc, self.pawn, self.volumes = None, None, []
+        self.owns_actors = True
+
+    def capture(self, location, power, require_paused=True):
+        if not math.isfinite(power) or not 0 <= power <= 100:
+            raise ValueError('Beacon power must be finite and between 0 and 100')
+        instance, game, calibration = self.instance, self.game, self.calibration
+        warps, sensors, components, descs = self.warps, self.sensors, self.components, self.descs
+        flashlight, spot, volumes = self.flashlight, self.spot, self.volumes
+        left_pose = {"location": location["location"], "rotation": location["rotation"]}
+        rig = stereo.stereo_eye_poses(left_pose, calibration)
+        eye_desc = {}
+        with instance.begin_frame():
+            for eye in ("left", "right"):
+                warp = warps[eye]
+                eye_desc[eye] = _desc(rig[eye], warp["width"], warp["height"], volumes)
+                replay.align_structured_scene_capture(game, sensors[eye], [components[eye]], descs[eye],
+                    eye_desc[eye], warp["width"], warp["height"], apply_post_process_volumes=False)
+                components[eye].ConfigureLumenRawLinearCapture()
+                _configure_projection(components[eye], warp)
+            command = orbit.LightCommand(True, 34. * power, 0., 0.)
+            flashlight.K2_SetActorLocationAndRotation(NewLocation=rig["light"]["location"],
+                NewRotation=rig["light"]["rotation"], bSweep=False, bTeleport=True)
+            orbit.set_light_enabled(spot, command)
+            orbit.capture_scene([components["left"], components["right"]], disable_render_history=False,
+                component_descs=[descs["left"][0], descs["right"][0]])
+        with instance.end_frame(single_step=True):
+            rendered = {eye: components[eye].read_pixels()["arrays"]["data"].copy()
+                        for eye in ("left", "right")}
+            evidence = {eye: _capture_evidence(components[eye], warps[eye], require_paused)
+                        for eye in ("left", "right")}
+            actual_eye = {eye: orbit.read_world_transform(sensors[eye])
+                          for eye in ("left", "right")}
+            actual_light = orbit.read_world_transform(flashlight)
+            actual_photometry = {
+                "intensity": spot.get_property_value("Intensity", as_value=True),
+                "units": spot.get_property_value("IntensityUnits", as_value=True),
+                "inner": spot.get_property_value("InnerConeAngle", as_value=True),
+                "outer": spot.get_property_value("OuterConeAngle", as_value=True)}
+            light_properties = {key: spot.get_property_value(key, as_value=True)
+                                for key in quality.LIGHT_PROPERTIES}
+            quality.require_light(light_properties)
+        values = {eye: evidence[eye][1] for eye in evidence}
+        if values["left"]["capture_transaction_identity"] != values["right"]["capture_transaction_identity"]:
+            raise ValueError("Stereo eyes were not captured in one transaction")
+        if values["left"]["engine_frame_identity"] != values["right"]["engine_frame_identity"]:
+            raise ValueError("Stereo eyes were not rendered in one engine frame")
+        linear = {eye: stereo.warp_linear_rgb(rendered[eye], warps[eye]) for eye in rendered}
+        pose_deltas = {eye: orbit.make_transform_delta(
+            orbit.transform_desc_as_readback(rig[eye]), actual_eye[eye], .01, .01)
+            for eye in ("left", "right")}
+        light_delta = orbit.make_transform_delta(
+            orbit.transform_desc_as_readback(rig["light"]), actual_light, .01, .01)
+        if any(delta[axis] != "pass" for delta in list(pose_deltas.values()) + [light_delta]
+               for axis in ("translation_verdict", "rotation_verdict")):
+            raise ValueError("Applied stereo/light transform runtime readback failed")
+        record = {"location": location["id"], "power_percent": power,
+                  "actual_light_properties": light_properties,
+                  "actual_intensity_cd": actual_photometry["intensity"],
+                  "actual_intensity_units": actual_photometry["units"],
+                  "actual_inner_half_angle_degrees": actual_photometry["inner"],
+                  "actual_outer_half_angle_degrees": actual_photometry["outer"],
+                  "transaction_identity": values["left"]["capture_transaction_identity"],
+                  "engine_frame_identities": {e: values[e]["engine_frame_identity"] for e in values},
+                  "rig_pose": rig, "actual_eye_transforms": actual_eye,
+                  "actual_light_transform": actual_light, "transform_deltas": pose_deltas,
+                  "light_transform_delta": light_delta,
+                  "projection_runtime": {e: evidence[e][2] for e in evidence},
+                  "capture_runtime_evidence": {e: evidence[e][0] for e in evidence},
+                  "effective_projection": {e: evidence[e][4] for e in evidence},
+                  "world_times": {e: evidence[e][3] for e in evidence}}
+        if (not math.isclose(float(record["actual_intensity_cd"]), 34. * power, abs_tol=1.e-3)
+                or "candela" not in str(record["actual_intensity_units"]).lower()
+                or not math.isclose(float(record["actual_inner_half_angle_degrees"]), 26., abs_tol=1.e-6)
+                or not math.isclose(float(record["actual_outer_half_angle_degrees"]), 30., abs_tol=1.e-6)):
+            raise ValueError("Physical light runtime photometry did not match the requested level/profile")
+
+        self.command = command
+        return linear, record, rendered
+
+    @classmethod
+    def attach(cls, instance, game, calibration, controls, warps, sensors, components,
+               descs, flashlight, spot, volumes):
+        """Reuse a caller-owned rig without taking ownership of its lifecycle."""
+        self = cls.__new__(cls)
+        self.instance, self.game = instance, game
+        self.calibration, self.controls, self.warps = calibration, controls, warps
+        self.sensors, self.components, self.descs = sensors, components, descs
+        self.flashlight, self.spot, self.volumes = flashlight, spot, volumes
+        self.command = orbit.LightCommand(True, 0., 0., 0.)
+        self.owns_actors, self.initial_paused = False, None
+        self.pc, self.pawn = None, None
+        return self
+
+    def open(self, left_pose):
+        if self.components:
+            raise RuntimeError('Stereo session is already open')
+        try:
+            with self.instance.begin_frame():
+                self.pc = replay.flashlight_live.get_player_controller(self.game)
+                self.pawn = self.pc.K2_GetPawn()
+                live = self.game.rendering_service.get_current_viewport_desc(only_get_pose=False)
+                self.volumes = list(live.get('post_process_volumes', []))
+                rig = stereo.stereo_eye_poses(left_pose, self.calibration)
+                for eye in ('left', 'right'):
+                    w = self.warps[eye]
+                    desc = _desc(rig[eye], w['width'], w['height'], self.volumes)
+                    sensor, descs, components = orbit.setup_camera_sensor(self.game, w['width'], w['height'],
+                        desc, production_raw=True,
+                        component_descs_override=[orbit.PRODUCTION_RAW_CAPTURE_COMPONENT_DESCS[0]],
+                        stable_name=f'Debug/InteractiveStereo{eye.title()}')
+                    self.sensors[eye], self.descs[eye], self.components[eye] = sensor, descs, components[0]
+                    components[0].ConfigureLumenRawLinearCapture()
+                    _configure_projection(components[0], w)
+                self.initial_paused = bool(self.components['left'].GetRuntimeCaptureWorldPaused())
+                self.flashlight, self.spot = orbit.spawn_flashlight(game=self.game,
+                    location=rig['light']['location'], rotation=rig['light']['rotation'],
+                    args=self.controls, command=self.command, stable_name='Debug/InteractiveStereoBeacon')
+            with self.instance.end_frame(single_step=True):
+                pass
+        except BaseException:
+            self.close()
+            raise
+        return self
+
+    def set_paused(self, paused):
+        with self.instance.begin_frame():
+            self.components['left'].SetCaptureWorldPaused(Paused=bool(paused))
+        with self.instance.end_frame(single_step=True):
+            actual = self.components['right'].GetRuntimeCaptureWorldPaused()
+        if actual is not bool(paused):
+            raise ValueError('Requested pause state did not verify')
+
+    def warmup(self, left_pose, frames):
+        if frames < 1:
+            raise ValueError('Main-view texture warmup must be positive')
+        if self.pc is None:
+            with self.instance.begin_frame():
+                self.pc = replay.flashlight_live.get_player_controller(self.game)
+                self.pawn = self.pc.K2_GetPawn()
+            with self.instance.end_frame(single_step=True):
+                pass
+        w = self.warps['left']
+        desc = _desc(left_pose, w['width'], w['height'], self.volumes)
+        replay.run_live_viewport_warmup(self.instance, self.pawn, self.pc, desc,
+                                        self.flashlight, self.spot, self.command, frames)
+
+    def close(self):
+        if not self.owns_actors or not self.sensors:
+            return
+        with self.instance.begin_frame():
+            if self.initial_paused is not None and self.components:
+                next(iter(self.components.values())).SetCaptureWorldPaused(Paused=self.initial_paused)
+        with self.instance.end_frame(single_step=True):
+            for component in self.components.values():
+                component.terminate_sp_funcs()
+                component.Terminate()
+            for sensor in self.sensors.values():
+                self.game.unreal_service.destroy_actor(actor=sensor)
+            if self.flashlight is not None:
+                self.game.unreal_service.destroy_actor(actor=self.flashlight)
+        self.sensors.clear()
+        self.components.clear()
+        self.flashlight, self.spot = None, None
