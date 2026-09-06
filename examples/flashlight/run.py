@@ -141,6 +141,8 @@ parser.add_argument('--static-samples', type=int, choices=range(1, 513), default
                     metavar='1..512', help='Experimental static-only native sample mean; retains all inputs, not hardware exposure integration')
 parser.add_argument('--static-offline-quality', action='store_true',
                     help='Experimental denser Lumen/temporal AO during static sweeps only; restores live settings afterward')
+parser.add_argument('--sewer-decal-fallback', action='store_true',
+                    help='Use runtime non-Nanite fallback for the two sewer crack meshes; no asset saves')
 parser.add_argument("--path-output-file", default=os.path.realpath(os.path.join(os.path.dirname(__file__), "teleop_camera_path.json")))
 parser.add_argument("--path-sample-period-seconds", type=float, default=1.0 / 30.0)
 parser.add_argument("--idle-period-seconds", type=float, default=0.5)
@@ -149,6 +151,8 @@ parser.add_argument("--idle-period-seconds", type=float, default=0.5)
 def parse_args(argv=None):
     raw_argv = sys.argv[1:] if argv is None else list(argv)
     args = parser.parse_args(argv)
+    if args.sewer_decal_fallback and get_resolved_map_path(args) != '/Game/ASewerage/Maps/Sewerage':
+        parser.error('The sewer decal fallback requires the Sewerage map')
     if args.static_sweep_dir:
         if args.record_path:
             parser.error('Static sweeps and continuous path recording are separate workflows')
@@ -1252,6 +1256,12 @@ if __name__ == "__main__":
                     spear.log("Skipped scene light components without scalable intensity: ", skipped_components)
 
             viewport_desc = get_viewport_pose(game=game)
+
+            args.runtime_decal_fallback_evidence = []
+            if args.sewer_decal_fallback:
+                from render_lumen_raw_path import apply_sewer_decal_fallback
+                args.runtime_decal_fallback_evidence = apply_sewer_decal_fallback(game)
+                spear.log('Runtime sewer crack-mesh fallback: ', args.runtime_decal_fallback_evidence)
 
             light_shape_state = None
             light_inverse_square_state = None

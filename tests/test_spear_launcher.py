@@ -50,6 +50,11 @@ class SpearLauncherTests(unittest.TestCase):
         self.assertEqual(result.returncode,0,result.stderr)
         for value in ('--static-sweep-dir','/tmp/spear-sweep-test','beacon_physical_60','UnrealEditor'):
             self.assertIn(value,result.stdout)
+        result = run_launcher('sweep','sewer','--output-dir','/tmp/spear-sweep-test','--dry-run',
+                              '--','--static-samples','256','--static-offline-quality','--sewer-decal-fallback')
+        self.assertEqual(result.returncode,0,result.stderr)
+        for value in ('--static-samples 256','--static-offline-quality','--sewer-decal-fallback'):
+            self.assertIn(value,result.stdout)
         result = run_launcher('sweep','sewer','--output-dir','/mnt/share/nas/eph/forbidden','--dry-run')
         self.assertNotEqual(result.returncode,0)
         with tempfile.TemporaryDirectory() as directory:

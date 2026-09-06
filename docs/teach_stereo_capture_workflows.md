@@ -48,6 +48,16 @@ before any change; new settings and restored values are verified. Failures and
 interruptions still restore live settings and the original live beacon. This
 does not change the sequence renderer or permanently enable static AO settings
 for a moving viewport. It is experimental, not a claim of static acceptance.
+Use `--sewer-decal-fallback` for parity with the sewer qualification and delivered
+sequence. It disables Nanite at runtime only for `SM_Pillar04` and
+`SM_CornerCrack03`; it does not save or replace assets. The live command rejects
+this flag on other maps, and static manifests record the option and affected
+mesh names. For example (still under runtime qualification):
+
+```bash
+spear sweep sewer --output-dir /path/to/local/scenes -- \
+  --static-samples 256 --static-offline-quality --sewer-decal-fallback
+```
 For N greater than one, every capture is an independent block of native stereo
 readbacks at a frozen pose, world time, projection and light state. Each native
 FP16 RGBA array is retained under `integration_inputs`, with hashes and runtime

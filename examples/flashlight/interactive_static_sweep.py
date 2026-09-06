@@ -78,7 +78,8 @@ def audit_sweep(output, allow_in_progress=False):
                 scope='pixel derivation, calibrated rig pose, stereo joins, frozen time and lighting stability')
 
 
-def run_sweep(session, pose, output, policy, dataset_name='sim', offline_readbacks=None):
+def run_sweep(session, pose, output, policy, dataset_name='sim', offline_readbacks=None,
+              decal_fallback_evidence=None):
     """Capture one arbitrary location. Caller must freeze and later restore world."""
     output = local_output(output)
     if output.exists():
@@ -100,6 +101,7 @@ def run_sweep(session, pose, output, policy, dataset_name='sim', offline_readbac
         calibration=session.calibration, overscan=session.warps['left']['overscan'],
         resolved_capture_policy=policy, parents=[],
         offline_lumen_quality_readback=offline_readbacks or {},
+        runtime_decal_fallback=decal_fallback_evidence or [],
         geometry_evidence=dict(records=[]), freeze_evidence=dict(world_times=[]),
         convergence_evidence=[], repeat_evidence=[], residual_lighting_evidence=dict(records=[]),
         texture_warmup_evidence=[], limitations=['Synthetic ideal RGGB, not native FLIR acquisition',
@@ -196,7 +198,8 @@ class StaticSweepController:
         config_path.write_text(config.dump())
         policy_args = static.parse_args(['--stage','preflight','--output-dir',str(self.output),
             '--user-config',str(config_path),'--capture-binary',config.SPEAR.INSTANCE.EDITOR_EXECUTABLE]
-            + (['--temporal-ao-quality'] if getattr(args, 'static_offline_quality', False) else []))
+            + (['--temporal-ao-quality'] if getattr(args, 'static_offline_quality', False) else [])
+            + (['--sewer-decal-fallback'] if getattr(args, 'sewer_decal_fallback', False) else []))
         self.policy = static._resolved_capture_policy(policy_args)
         samples = getattr(args, 'static_samples', 1)
         if samples != 1:
@@ -237,7 +240,8 @@ class StaticSweepController:
             readbacks = settings.apply()
             session.open(pose)
             session.set_paused(True)
-            return run_sweep(session,pose,output,self.policy,offline_readbacks=readbacks)
+            return run_sweep(session,pose,output,self.policy,offline_readbacks=readbacks,
+                decal_fallback_evidence=getattr(self.args, 'runtime_decal_fallback_evidence', []))
         finally:
             try:
                 session.close()

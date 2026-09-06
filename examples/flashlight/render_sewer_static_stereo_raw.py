@@ -432,6 +432,8 @@ def run(args):
             handler_args.static_rig_dir = args.rig_dir
             handler_args.static_samples = args.static_samples
             handler_args.static_offline_quality = args.temporal_ao_quality
+            handler_args.sewer_decal_fallback = args.sewer_decal_fallback
+            handler_args.runtime_decal_fallback_evidence = manifest.get('runtime_decal_fallback', [])
             before = {}
             with instance.begin_frame():
                 # Match normal 50% beacon teleoperation. Restoring an already

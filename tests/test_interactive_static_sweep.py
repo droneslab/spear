@@ -12,6 +12,13 @@ import interactive_static_sweep as sweep
 
 
 class InteractiveSweepTests(unittest.TestCase):
+    def test_live_fallback_option_is_scoped_to_sewer(self):
+        live = sweep.static.replay.flashlight_live
+        args = live.parse_args(['--map-path', '/Game/ASewerage/Maps/Sewerage', '--sewer-decal-fallback'])
+        self.assertTrue(args.sewer_decal_fallback)
+        with mock.patch('sys.stderr'), self.assertRaises(SystemExit):
+            live.parse_args(['--map-path', '/Game/Other', '--sewer-decal-fallback'])
+
     def test_audit_requires_unique_stereo_transactions_and_complete_matrix(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
