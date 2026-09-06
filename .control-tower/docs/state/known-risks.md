@@ -5,7 +5,8 @@
 - Static capture is not accepted: default, denser-probe and temporal-AO
   diagnostics fail the unchanged initial-dark stability gate. Do not promote
   experimental presets or relabel legacy v1 data as passing.
-- Three-frame stereo sequence evidence is not full-length/controller acceptance.
+- The full existing 301-pose route now passes; a fresh controller-taught path
+  and physical-controller exercise remain separate acceptance gaps.
 - Geometric calibration is measured; radiometry/noise/beam spill remain ideal
   models pending the user's controlled white-wall data.
 - Source-engine compilation and real-RHI scene-linear capture are now verified;

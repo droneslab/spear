@@ -8,14 +8,19 @@ Current commits: `95ae579e` source capture backend; `767b39ad` Poly Haven;
 `b1c783dc` existing lightweight Tower configuration. Harness memory/log curation
 and full runtime qualification remain unfinished.
 
-`spear sequence teach/render` and `spear sweep` are implemented. A three-pose
-real-RHI stereo/MCAP/video smoke passed; no full-length or physical-controller
-acceptance is claimed. Latest full checkpoint: 461 tests, followed by 47 launcher
+`spear sequence teach/render` and `spear sweep` are implemented. The complete
+301-pose existing movie route passed integrated and standalone real-RHI
+stereo/MCAP/video audits (602 RAW images, 302 video frames with final hold).
+Renderer exited 0; download/view at <http://100.90.92.76:8769/>. This is an
+authored route, not a fresh physical-controller teach exercise. Latest full
+checkpoint: 461 tests, followed by 47 launcher
 tests. Static dark-state convergence failed both default and denser sampling.
 The AO-before-temporal-filter diagnostic at
 `.control-tower/runs/sewer-quality-v2-temporal-ao-probe-20260906` also failed
 initial 0% convergence after 120 captures (about 0.5–0.7% relative MAE).
 Owned processes exited; retained failure arrays are not accepted capture data.
+Four-probe interpolation and 32-frame averaging also failed at least one gate.
+A no-fog diagnostic did not remove all variation; production fog remains on.
 
 The user owes controlled white-wall beacon captures for hardware calibration.
 That debt does not block software fixes. NAS remains strictly read-only.

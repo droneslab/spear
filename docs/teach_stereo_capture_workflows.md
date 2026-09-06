@@ -9,14 +9,14 @@ Use `/mnt/share/local/eph` for runs and validation samples.
 
 | Requirement | Evidence required | Current state |
 | --- | --- | --- |
-| Teach a path by controller teleoperation | Live run recording timed poses and clean shutdown/save | Existing teach code; new workflow integration pending |
-| Render calibrated stereo video along the taught path | Fresh real-RHI stereo replay, synchronized images, native calibration, playable video | Shared session and sequence runner implemented; real-RHI smoke under verification |
-| Fixed exposure and 50% beacon for sequence capture | Per-frame actual light/capture readbacks, fixed exposure metadata and exact RAW derivation | Pending end-to-end; default target 4 ms, 1700 cd (50% of 3400 cd) |
-| ROS2 bags similar to 113through | MCAP bag reread; stereo RAW/calibration/preview topics, consistent timestamps and GT odometry/TF | Export, renderer integration and independent inspector implemented; runtime qualification pending |
+| Teach a path by controller teleoperation | Live run recording timed poses and clean shutdown/save | CLI integrated and tested; physical-controller exercise pending |
+| Render calibrated stereo video along the taught path | Fresh real-RHI stereo replay, synchronized images, native calibration, playable video | Complete 301-pose existing route passed; fresh controller-taught route still pending |
+| Fixed exposure and 50% beacon for sequence capture | Per-frame actual light/capture readbacks, fixed exposure metadata and exact RAW derivation | Verified over 301 poses at 4 ms, 1700 cd (50% of 3400 cd) |
+| ROS2 bags similar to 113through | MCAP bag reread; stereo RAW/calibration/preview topics, consistent timestamps and GT odometry/TF | Complete route passed integrated and standalone audits: 602 RAW payloads, calibration, GT/TF and timestamps |
 | Separate `spear` static-sweep command | Teleop to arbitrary pose, controller button starts complete sweep, captures at that pose, resumes teleop | Command and button integration implemented; lifecycle unit tests pass; runtime qualification pending |
 | Static layout like clid-v2-dataset | 0..100% inclusive in 10% steps; -2,-1,0,+1,+2 EV; both eyes; matching file metadata/naming, original linear parents | Existing fixed-location exporter; interactive integration pending |
 | Sim ready to use | Commands tested on source editor and controller, no falsely accepted data | Not proven; dark Lumen stability remains unresolved |
-| Clean organized check-ins | Reviewed source/docs/assets and commits; no generated dataset dump | Pending inventory/grouping/review |
+| Clean organized check-ins | Reviewed source/docs/assets and commits; no generated dataset dump | Main code/docs/assets checked in; raw harness-history policy and curation remain pending |
 | Record calibration debt | Explicit durable note, no fabricated hardware accuracy | Recorded below |
 
 Defaults under implementation: 1920x1200 calibrated stereo; 10 Hz sequences
@@ -273,6 +273,31 @@ runner verifies the fog CVar readback and rejects fog isolation outside native
 diagnostics. Eleven quality tests pass. No production fog removal is proposed.
 The full-route run's 29 bound Python implementation hashes match commit
 `778b3073`, independently verified before starting the isolated experiment.
+
+## Full-route sequence qualified (2026-09-06)
+
+The full-route renderer exited 0 and the manifest is `complete`: 301 poses,
+602 RAW images in the bag, no diagnostic truncation, 302 decoded video frames
+including the final hold. Both `audit.json` and the separate
+`independent-audit.json` report pass. Hardware calibration and static-sweep
+acceptance remain false, as intended. A saved stereo pair was visually checked.
+The ROS2 bag ZIP (about 2.9 GiB) was independently CRC-tested.
+
+Viewer/downloads: <http://100.90.92.76:8769/> (HTTP 200 verified). It is served
+from the completed run directory by tmux session `stereo-sequence-http`, bound
+only to the current Tailscale address. Attach with:
+
+```bash
+tmux attach -t stereo-sequence-http
+```
+
+The no-fog diagnostic also completed but did not pass numerical stability.
+For single frames its maximum relative MAE was 1.861% and p99 ratio 0.487%;
+8-frame blocks reached 0.793% and 0.228%. Normalization changes because fog
+removal changes scene brightness, so these relative values cannot alone quantify
+fog's contribution. Initial-pair absolute MAE stayed similar while p99 absolute
+delta fell. Fog is not established as the only noise source; production fog is
+unchanged. Results live in that run's `block_analysis.json`.
 
 1. Integrate a reusable calibrated stereo capture session with live controller
    capture and recorded-path replay; preserve RAW parent and readback evidence.

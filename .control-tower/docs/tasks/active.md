@@ -5,12 +5,14 @@
 - [x] Implement calibrated stereo RAW, fixed-exposure 50% beacon sequence export,
   ROS2 MCAP/ground-truth odometry/TF, and the stereo preview video.
 - [x] Verify a three-pose real-RHI sequence smoke and independent payload audit.
+- [x] Verify the entire existing 301-pose route, 602 RAW images, MCAP/GT/TF and
+  302 video frames with independent re-audit; publish local Tailscale viewer.
 - [x] Add `spear sweep` with controller/Enter trigger, restoration and RAW audit.
 - [x] Check in source backend, existing lookdev/helper cleanup, capture workflows
   and existing lightweight Tower rules in separate commits.
 - [ ] Resolve static dark-state stability and verify all 110 RAW images per pose,
   reverse sweep, dark recovery and return to teleoperation on real RHI.
-- [ ] Qualify a full taught trajectory and controller-facing workflows.
+- [ ] Exercise a fresh controller-taught trajectory and controller-facing workflows.
 - [ ] Finish harness memory/log curation and organized check-ins.
 - [ ] User supplies controlled white-wall data for beam/sensor calibration.
 
