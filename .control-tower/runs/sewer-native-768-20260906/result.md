@@ -48,3 +48,9 @@ active normalized config. Fix `ea6564d8` passes that config directly to dependen
 binding. Fresh retry is `sewer-interactive-256-02-20260906` under the same local
 parent, with a matching sibling console log. It is live, not complete. 475 tests
 pass; no failed capture was overwritten.
+
+Next checkpoint: `-02` reached native capture and was deliberately interrupted
+(exit 130), not rejected by a numerical gate. `ed73527a` adds the missing fallback
+option to teleop and records it in the inner static manifest. Fresh `-03` is live
+under the same parent, with sibling console log. 476 tests pass. Monitor `-03`,
+not the two terminal attempts. The capture implementation is now held fixed.
