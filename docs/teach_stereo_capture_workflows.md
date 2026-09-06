@@ -73,7 +73,9 @@ promoted to a production default. Evidence and command are in that run's `result
 The 768-frame follow-up passes all gates for three disjoint 256-sample dark-state
 means (relative MAE 0.000498, p99 0.001474), with hashes and fixed-state joins
 verified. This is not yet a full sweep. The real-handler qualification is running
-under `/mnt/share/local/eph/infinigen-worlds/_spear_capture_validation/sewer-interactive-256-20260906`.
+under `/mnt/share/local/eph/infinigen-worlds/_spear_capture_validation/sewer-interactive-256-02-20260906`.
+The first attempt failed before capture while remerging normalized config;
+`ea6564d8` fixes this by binding from the active instance config. 475 tests pass.
 Retention of every native intermediate can approach 800 GB per pose at this
 sampling level; normal-use retention policy has been raised with the user.
 

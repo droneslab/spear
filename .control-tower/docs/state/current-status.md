@@ -36,10 +36,16 @@ Latest: the 768-frame diagnostic passes all unchanged gates using three disjoint
 pixel hashes verified; this is only the initial dark state. `079a1fca` adds scoped
 settings/restore and real handler qualification; 474 tests pass. `0e068b82`
 tests restoration from the normal 1700 cd live light. Full handler qualification
-is now running at `/mnt/share/local/eph/infinigen-worlds/_spear_capture_validation/sewer-interactive-256-20260906`
+is now running at `/mnt/share/local/eph/infinigen-worlds/_spear_capture_validation/sewer-interactive-256-02-20260906`
 (sibling `.console.log`), retaining native inputs on local storage. It is not
 complete. No physical-controller test yet. Storage-retention and harness-history
 choices are pending from the user.
+
+The first handler attempt exited 1 before capture: active normalized config
+contains dictionary-valued fields that cannot be remerged into raw YACS string
+defaults. `ea6564d8` binds dependencies directly from the active config instead.
+475 tests pass. The fresh `-02` attempt above is live; do not restart it based
+on the first attempt's failure or its older manifest.
 
 The user owes controlled white-wall beacon captures for hardware calibration.
 That debt does not block software fixes. NAS remains strictly read-only.

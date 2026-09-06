@@ -30,7 +30,7 @@ This proves one dark-state sampling result, not a complete sweep or hardware
 radiometric calibration. Production fog stayed on. No light energy/profile
 change or threshold relaxation was used. The user owes wall data. NAS read-only.
 
-Next handler run is in progress, not accepted:
+First handler run (now failed before capture, not accepted):
 `/mnt/share/local/eph/infinigen-worlds/_spear_capture_validation/sewer-interactive-256-20260906`.
 Arguments replace the native count with `--diagnostic-interactive-sweep
 --static-samples 256`, retaining the other flags above. Console is the sibling
@@ -42,3 +42,9 @@ Software: `079a1fca` scoped settings/qualification driver (474 tests pass),
 `0e068b82` nonzero live-beacon restoration (12 focused quality tests pass).
 Pending user questions: connect controller; compact versus full intermediate
 retention; raw harness-history check-in policy. No push or NAS writes.
+
+Correction: first handler run exited 1 on YACS type mismatch when remerging an
+active normalized config. Fix `ea6564d8` passes that config directly to dependency
+binding. Fresh retry is `sewer-interactive-256-02-20260906` under the same local
+parent, with a matching sibling console log. It is live, not complete. 475 tests
+pass; no failed capture was overwritten.
