@@ -16,6 +16,8 @@ DENSE_OFFLINE_CVARS = dict(OFFLINE_CVARS, **{'r.Lumen.ScreenProbeGather.Downsamp
 # instead of disabling it. Moving-camera streaking must be qualified separately.
 TEMPORAL_AO_CVARS = dict(OFFLINE_CVARS, **{
     'r.Lumen.ScreenProbeGather.ShortRangeAO.ApplyDuringIntegration': 1})
+BILINEAR_PROBE_CVARS = dict(TEMPORAL_AO_CVARS, **{
+    'r.Lumen.ScreenProbeGather.StochasticInterpolation': 0})
 
 LIGHT_PROPERTIES = {'AttenuationRadius': 3000., 'IndirectLightingIntensity': 1.,
                     'VolumetricScatteringIntensity': 0., 'SourceRadius': 2.,
@@ -64,7 +66,7 @@ class ConvergenceError(ValueError):
         self.measurements = measurements
 
 
-def converge(capture, policy):
+def converge(capture, policy, progress=None):
     """Return three durable frames after two passing consecutive comparisons.
 
     Also compare the endpoints, preventing small accumulated drift from being
@@ -78,6 +80,8 @@ def converge(capture, policy):
             continue
         last = [{eye: metrics(window[a][0][eye], window[b][0][eye])
                  for eye in ('left', 'right')} for a, b in ((0, 1), (1, 2), (0, 2))]
+        if progress is not None:
+            progress(count,last)
         if all(stable(m, policy) for pair in last for m in pair.values()):
             return list(window), dict(captures=count, comparisons=last)
     raise ConvergenceError(count, window, last)

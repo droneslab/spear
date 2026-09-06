@@ -213,6 +213,41 @@ joins, failure evidence and restoration. The checkpoint preserves the coupled
 CLID/mono/stereo capture implementation, commands, schemas and existing ledger
 updates; it is not a production-readiness or hardware-calibration declaration.
 
+The bilinear four-probe diagnostic subsequently failed at 120 initial-dark
+captures too: `.control-tower/runs/sewer-quality-v2-bilinear-probe-20260906`.
+Its console log is retained alongside that directory. No tested experimental
+quality preset is promoted to normal capture.
+
+Next measurement: `.control-tower/runs/sewer-native-sampling-20260906`, a bounded
+96-frame native diagnostic at frozen corridor/0% using the temporal-AO preset.
+`--diagnostic-native-frames` requires a single diagnostic preflight location and
+cannot produce a passing preflight. Every native FP16 readback and warped image
+is stored with hashes and runtime records. `static_sampling_diagnostics.py`
+compares disjoint block averages and always reports `dataset_accepted: false`;
+an average is explicitly derived, never labeled an untouched renderer readback
+or hardware exposure. Two focused tests cover preservation, hash tampering,
+derived averaging and capture failure; 11 quality tests cover diagnostic guards.
+This is measurement work, not an implemented production accumulation backend.
+The 96-frame diagnostic completed with exit 0, `diagnostic_samples_complete`
+outer status and `captured` sample status. Its capture-helper snapshot is retained
+as `capture_implementation.py`. Block analysis is separate and currently running.
+
+The full existing sewer movie route is now being rendered through the public
+launcher at `.control-tower/runs/stereo-sequence-full-route-20260906`:
+
+```bash
+tools/spear-run sequence render \
+  --path-file .control-tower/runs/beacon-realism-20260906/route_movie.json \
+  --output-dir .control-tower/runs/stereo-sequence-full-route-20260906 \
+  --fps 10 --exposure-us 4000 --sewer-decal-fallback
+```
+
+Expected: 301 stereo poses covering all 29.9666667 seconds of the 900-sample
+source route, fixed 50% beacon, 602 RAW images, MCAP ground truth and full video.
+This existing route is authored movie-path data, not a fresh physical-controller
+teach recording. Console output is in the sibling `.console.log`; inspect the
+current manifest and final audit rather than inferring completion from launch.
+
 1. Integrate a reusable calibrated stereo capture session with live controller
    capture and recorded-path replay; preserve RAW parent and readback evidence.
 2. Resolve the dark-state rendering acceptance issue; do not bypass the v2 gates.

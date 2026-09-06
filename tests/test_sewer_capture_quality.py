@@ -27,6 +27,9 @@ class QualityTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             runner.parse_args(['--stage', 'chart-preflight', '--output-dir', '/tmp/unused',
                 '--user-config', 'unused', '--capture-binary', 'unused', '--diagnostic-location', 'corridor'])
+        with mock.patch('sys.stderr'), self.assertRaises(SystemExit):
+            runner.parse_args(['--stage','preflight','--output-dir','/tmp/unused',
+                '--user-config','unused','--capture-binary','unused','--diagnostic-native-frames','96'])
 
     def test_offline_quality_does_not_change_physical_light_policy(self):
         args = runner.parse_args(['--stage', 'preflight', '--output-dir', '/tmp/unused',
@@ -48,6 +51,13 @@ class QualityTests(unittest.TestCase):
         for key in p:
             if key != 'offline_lumen_cvars':
                 self.assertEqual(p[key],t[key])
+        bilinear = runner.parse_args(['--stage', 'preflight', '--output-dir', '/tmp/unused',
+            '--user-config', 'unused', '--capture-binary', 'unused', '--bilinear-probe-quality'])
+        b = runner._resolved_capture_policy(bilinear)
+        self.assertEqual(b['offline_lumen_cvars'],quality.BILINEAR_PROBE_CVARS)
+        for key in p:
+            if key != 'offline_lumen_cvars':
+                self.assertEqual(p[key],b[key])
 
     def test_adaptive_settling_waits_and_caps(self):
         p = policy()
@@ -56,8 +66,10 @@ class QualityTests(unittest.TestCase):
         def capture():
             pixels = np.full((4, 4, 3), next(values))
             return ({e: pixels for e in ('left', 'right')}, {}, {})
-        window, evidence = quality.converge(capture, p)
+        progress = mock.Mock()
+        window, evidence = quality.converge(capture, p, progress)
         self.assertEqual(evidence['captures'], 6)
+        self.assertEqual([call.args[0] for call in progress.call_args_list],[3,4,5,6])
         self.assertEqual(len(window), 3)
         counter = iter(range(100))
         with self.assertRaisesRegex(ValueError, 'did not converge after 8'):

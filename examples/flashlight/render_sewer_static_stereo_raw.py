@@ -48,7 +48,11 @@ def parse_args(argv=None):
                         help='Diagnostic 4-pixel screen-probe spacing; no acceptance threshold changes')
     sampling.add_argument('--temporal-ao-quality', action='store_true',
                         help='Diagnostic static AO integration before temporal filtering; not a sequence preset')
+    sampling.add_argument('--bilinear-probe-quality', action='store_true',
+                        help='Diagnostic four-probe interpolation with temporal AO; no fixed jitter')
     parser.add_argument('--diagnostic-location', help='Single-location diagnostic, --stage preflight only; cannot authorize full capture')
+    parser.add_argument('--diagnostic-native-frames',type=int,default=0,
+                        help='Save a bounded native dark-state series instead of attempting preflight acceptance')
     parser.add_argument("--dark-relative-threshold", type=float, default=.05)
     parser.add_argument("--repeat-relative-threshold", type=float, default=.03)
     parser.add_argument("--residual-threshold", type=float, default=.015,
@@ -80,6 +84,9 @@ def parse_args(argv=None):
         parser.error("--stage full requires --preflight-artifact")
     if args.diagnostic_location and args.stage != 'preflight':
         parser.error('--diagnostic-location requires --stage preflight')
+    if args.diagnostic_native_frames and (not args.diagnostic_location or args.stage != 'preflight'
+            or not 3 <= args.diagnostic_native_frames <= 512):
+        parser.error('Native diagnostic requires one preflight location and 3..512 frames')
     return args
 
 
@@ -90,6 +97,8 @@ def _resolved_capture_policy(args):
         Path(__file__).with_name('flashlight_profiles.py'),
         Path(__file__).with_name('flashlight_profiles.json'),
         Path(__file__).with_name('camera_calibration.py')]
+    if args.diagnostic_native_frames:
+        source_paths.append(Path(__file__).with_name('static_sampling_diagnostics.py'))
     repo = Path(__file__).resolve().parents[2]
     source_paths += sorted((repo / 'python/spear').rglob('*.py'))
     source_paths += sorted((repo / 'python/spear/config').rglob('*.yaml'))
@@ -102,10 +111,12 @@ def _resolved_capture_policy(args):
         return stereo.sha256_file(path)
     return {
         "quality_version": 2,
-        "offline_lumen_cvars": (quality.TEMPORAL_AO_CVARS if args.temporal_ao_quality else
+        "offline_lumen_cvars": (quality.BILINEAR_PROBE_CVARS if args.bilinear_probe_quality else
+                                quality.TEMPORAL_AO_CVARS if args.temporal_ao_quality else
                                 quality.DENSE_OFFLINE_CVARS if args.dense_lumen_quality else
                                 quality.OFFLINE_CVARS if args.offline_lumen_quality else {}),
         "diagnostic_location": args.diagnostic_location,
+        "diagnostic_native_frames": args.diagnostic_native_frames,
         "physical_light_properties": quality.LIGHT_PROPERTIES,
         "map_path": "/Game/ASewerage/Maps/Sewerage",
         "overscan": args.overscan, "startup_frames": args.startup_frames,
@@ -363,8 +374,14 @@ def run(args):
 
         def settled(location, power):
             print(f"Converging {location['id']} at {power}%", flush=True)
+            def progress(count, comparisons):
+                if count % 10 == 0:
+                    measurements = [m for pair in comparisons for m in pair.values()]
+                    print(f"  capture {count}/{args.max_settle_captures}: "
+                          f"max relative MAE={max(m['relative_mean_change'] for m in measurements):.6f}, "
+                          f"max p99 ratio={max(m['p99_delta_over_p99_signal'] for m in measurements):.6f}",flush=True)
             try:
-                result = quality.converge(lambda: position_and_capture(location, power, save=False), resolved_policy)
+                result = quality.converge(lambda: position_and_capture(location, power, save=False), resolved_policy, progress)
             except quality.ConvergenceError as exc:
                 failure_dir = output / 'failed_convergence'
                 failure_dir.mkdir(exist_ok=True)
@@ -388,6 +405,15 @@ def run(args):
                 components["right"], ("GetRuntimeCaptureWorldPaused",))
         if paused_read.get("actual") is not True:
             raise ValueError("World pause did not verify")
+
+        if args.diagnostic_native_frames:
+            import static_sampling_diagnostics as sampling
+            sampling.capture_series(lambda:position_and_capture(first,0,save=False),
+                output/'native_samples',args.diagnostic_native_frames,resolved_policy)
+            manifest['status'] = 'diagnostic_samples_complete'
+            manifest['dataset_accepted'] = False
+            _write(output/'manifest.json',manifest)
+            return output
 
         # Establish every location's uncontaminated reference before any
         # beacon-on capture (including chart and stability probes).
