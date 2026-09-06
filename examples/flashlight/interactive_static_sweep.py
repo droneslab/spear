@@ -17,6 +17,7 @@ from stereo_capture_session import StereoCaptureSession
 from stereo_sequence_io import local_output
 import sewer_capture_quality as quality
 import sewer_stereo_raw as stereo
+from static_render_settings import StaticRenderSettings
 
 
 def write_json(path, value):
@@ -77,7 +78,7 @@ def audit_sweep(output, allow_in_progress=False):
                 scope='pixel derivation, calibrated rig pose, stereo joins, frozen time and lighting stability')
 
 
-def run_sweep(session, pose, output, policy, dataset_name='sim'):
+def run_sweep(session, pose, output, policy, dataset_name='sim', offline_readbacks=None):
     """Capture one arbitrary location. Caller must freeze and later restore world."""
     output = local_output(output)
     if output.exists():
@@ -98,6 +99,7 @@ def run_sweep(session, pose, output, policy, dataset_name='sim'):
         dataset_name=dataset_name, locations=[location], light_levels_percent=list(stereo.LIGHT_LEVELS),
         calibration=session.calibration, overscan=session.warps['left']['overscan'],
         resolved_capture_policy=policy, parents=[],
+        offline_lumen_quality_readback=offline_readbacks or {},
         geometry_evidence=dict(records=[]), freeze_evidence=dict(world_times=[]),
         convergence_evidence=[], repeat_evidence=[], residual_lighting_evidence=dict(records=[]),
         texture_warmup_evidence=[], limitations=['Synthetic ideal RGGB, not native FLIR acquisition',
@@ -193,7 +195,8 @@ class StaticSweepController:
         config_path = config_dir/'resolved_config.yaml'
         config_path.write_text(config.dump())
         policy_args = static.parse_args(['--stage','preflight','--output-dir',str(self.output),
-            '--user-config',str(config_path),'--capture-binary',config.SPEAR.INSTANCE.EDITOR_EXECUTABLE])
+            '--user-config',str(config_path),'--capture-binary',config.SPEAR.INSTANCE.EDITOR_EXECUTABLE]
+            + (['--temporal-ao-quality'] if getattr(args, 'static_offline_quality', False) else []))
         self.policy = static._resolved_capture_policy(policy_args)
         samples = getattr(args, 'static_samples', 1)
         if samples != 1:
@@ -209,6 +212,8 @@ class StaticSweepController:
         self.policy['render_dependencies_sha256'] = static._render_dependencies(policy_args)
         self.policy['live_config_sha256'] = hashlib.sha256(config.dump().encode()).hexdigest()
         self.policy['implementation_sha256'][str(Path(__file__))] = stereo.sha256_file(__file__)
+        settings_source = Path(__file__).with_name('static_render_settings.py')
+        self.policy['implementation_sha256'][str(settings_source)] = stereo.sha256_file(settings_source)
         self.counter = 0
 
     def capture(self, viewport_desc):
@@ -218,6 +223,7 @@ class StaticSweepController:
         name = datetime.now(timezone.utc).strftime('scene_%Y%m%d_%H%M%S_%f')
         output = self.output/name
         session = StereoCaptureSession(self.instance,self.game,self.calibration,self.args)
+        settings = StaticRenderSettings(self.instance, self.game, self.policy.get('offline_lumen_cvars', {}))
         previous_light = None
         try:
             with self.instance.begin_frame():
@@ -228,19 +234,23 @@ class StaticSweepController:
                     self.live_spot.SetVisibility(bNewVisibility=False,bPropagateToChildren=True)
             with self.instance.end_frame(single_step=True):
                 pass
+            readbacks = settings.apply()
             session.open(pose)
             session.set_paused(True)
-            return run_sweep(session,pose,output,self.policy)
+            return run_sweep(session,pose,output,self.policy,offline_readbacks=readbacks)
         finally:
             try:
                 session.close()
             finally:
-                with self.instance.begin_frame():
-                    if previous_light is not None:
-                        self.live_spot.SetIntensity(NewIntensity=previous_light['intensity'])
-                        self.live_spot.SetVisibility(bNewVisibility=previous_light['visible'],bPropagateToChildren=True)
-                with self.instance.end_frame(single_step=False):
-                    pass
+                try:
+                    settings.restore()
+                finally:
+                    with self.instance.begin_frame():
+                        if previous_light is not None:
+                            self.live_spot.SetIntensity(NewIntensity=previous_light['intensity'])
+                            self.live_spot.SetVisibility(bNewVisibility=previous_light['visible'],bPropagateToChildren=True)
+                    with self.instance.end_frame(single_step=False):
+                        pass
 
 
 if __name__ == '__main__':

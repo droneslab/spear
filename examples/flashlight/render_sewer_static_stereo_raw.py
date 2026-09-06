@@ -53,6 +53,9 @@ def parse_args(argv=None):
     parser.add_argument('--diagnostic-location', help='Single-location diagnostic, --stage preflight only; cannot authorize full capture')
     parser.add_argument('--diagnostic-native-frames',type=int,default=0,
                         help='Save a bounded native dark-state series instead of attempting preflight acceptance')
+    parser.add_argument('--diagnostic-interactive-sweep', action='store_true',
+                        help='Exercise the real button-handler at one authored pose, including restore; not a physical controller test')
+    parser.add_argument('--static-samples', type=int, choices=range(1, 513), default=1, metavar='1..512')
     parser.add_argument('--diagnostic-disable-volumetric-fog',action='store_true',
                         help='Native-series component isolation ONLY; not a production lighting mode')
     parser.add_argument("--dark-relative-threshold", type=float, default=.05)
@@ -87,10 +90,15 @@ def parse_args(argv=None):
     if args.diagnostic_location and args.stage != 'preflight':
         parser.error('--diagnostic-location requires --stage preflight')
     if args.diagnostic_native_frames and (not args.diagnostic_location or args.stage != 'preflight'
-            or not 3 <= args.diagnostic_native_frames <= 512):
-        parser.error('Native diagnostic requires one preflight location and 3..512 frames')
+            or not 3 <= args.diagnostic_native_frames <= 1536):
+        # Up to three independent blocks at the static sampler's 512-frame cap.
+        parser.error('Native diagnostic requires one preflight location and 3..1536 frames')
     if args.diagnostic_disable_volumetric_fog and not args.diagnostic_native_frames:
         parser.error('Fog isolation requires a native sampling diagnostic')
+    if args.diagnostic_interactive_sweep and (not args.diagnostic_location or args.stage != 'preflight'
+            or args.diagnostic_native_frames or args.diagnostic_disable_volumetric_fog
+            or args.offline_lumen_quality or args.dense_lumen_quality or args.bilinear_probe_quality):
+        parser.error('Interactive qualification requires one preflight location; only temporal-AO quality is supported')
     return args
 
 
@@ -103,6 +111,9 @@ def _resolved_capture_policy(args):
         Path(__file__).with_name('camera_calibration.py')]
     if args.diagnostic_native_frames:
         source_paths.append(Path(__file__).with_name('static_sampling_diagnostics.py'))
+    if args.diagnostic_interactive_sweep:
+        source_paths += [Path(__file__).with_name(name) for name in (
+            'interactive_static_sweep.py', 'integrated_stereo_capture.py', 'static_render_settings.py')]
     repo = Path(__file__).resolve().parents[2]
     source_paths += sorted((repo / 'python/spear').rglob('*.py'))
     source_paths += sorted((repo / 'python/spear/config').rglob('*.yaml'))
@@ -124,6 +135,8 @@ def _resolved_capture_policy(args):
         "offline_lumen_cvars": offline_cvars,
         "diagnostic_location": args.diagnostic_location,
         "diagnostic_native_frames": args.diagnostic_native_frames,
+        "diagnostic_interactive_sweep": args.diagnostic_interactive_sweep,
+        "static_samples": args.static_samples,
         "diagnostic_disable_volumetric_fog": args.diagnostic_disable_volumetric_fog,
         "physical_light_properties": quality.LIGHT_PROPERTIES,
         "map_path": "/Game/ASewerage/Maps/Sewerage",
@@ -249,6 +262,9 @@ def run(args):
         for i, p in enumerate(locations)]}
     camera = replay.get_render_camera_model(controls, synthetic_path)
     frames = 2000 + 8 * (args.startup_frames + len(locations) * len(levels) * args.max_settle_captures * 2)
+    frames += 8 * args.diagnostic_native_frames
+    if args.diagnostic_interactive_sweep:
+        frames += 8 * 23 * 8 * args.static_samples
     config = replay.build_config(controls, synthetic_path, max_width, max_height, frames)
     output.mkdir(parents=True)
     (output / "calibration").mkdir()
@@ -321,7 +337,9 @@ def run(args):
             manifest["main_view_render_controls"] = replay.flashlight_live.apply_live_runtime_render_config(
                 game=game, player_controller=pc, args=controls)
             manifest['offline_lumen_quality_readback'] = {}
-            for name, value in resolved_policy['offline_lumen_cvars'].items():
+            # The interactive handler must own both applying and restoring its
+            # settings. Do not pre-apply them in the qualification harness.
+            for name, value in ({} if args.diagnostic_interactive_sweep else resolved_policy['offline_lumen_cvars']).items():
                 if not replay.flashlight_live.try_execute_console_command(game=game, player_controller=pc,
                         command=f'{name} {value}'):
                     raise ValueError(f'Failed to set offline Lumen quality: {name}')
@@ -404,6 +422,39 @@ def run(args):
             return result
 
         warmup(first)
+        if args.diagnostic_interactive_sweep:
+            from interactive_static_sweep import StaticSweepController
+            handler_args = argparse.Namespace(**vars(controls))
+            handler_args.static_sweep_dir = str(output/'interactive')
+            handler_args.static_rig_dir = args.rig_dir
+            handler_args.static_samples = args.static_samples
+            handler_args.static_offline_quality = args.temporal_ao_quality
+            before = {}
+            with instance.begin_frame():
+                for name in resolved_policy['offline_lumen_cvars']:
+                    before[name] = replay.flashlight_live.try_read_console_variable_int(game, name)
+                prior_light = dict(intensity=spot.get_property_value('Intensity', as_value=True),
+                                   visible=spot.get_property_value('bVisible', as_value=True))
+            with instance.end_frame(single_step=True):
+                pass
+            handler = StaticSweepController(instance, game, handler_args, config, spot)
+            result = handler.capture(dict(camera_location=first['location'], camera_rotation=first['rotation']))
+            with instance.begin_frame():
+                after = {name: replay.flashlight_live.try_read_console_variable_int(game, name) for name in before}
+                restored_light = dict(intensity=spot.get_property_value('Intensity', as_value=True),
+                                      visible=spot.get_property_value('bVisible', as_value=True))
+                paused = components['left'].GetRuntimeCaptureWorldPaused()
+            with instance.end_frame(single_step=False):
+                pass
+            if (any(not r.get('readback_ok') for r in [*before.values(), *after.values()])
+                    or before != after or prior_light != restored_light or paused is not False):
+                raise ValueError('Interactive static sweep did not restore live state')
+            manifest.update(status='diagnostic_interactive_sweep_complete', dataset_accepted=False,
+                interactive_sweep=str(result.relative_to(output)), physical_controller_test=False,
+                restore_evidence=dict(settings_before=before, settings_after=after,
+                    light_before=prior_light, light_after=restored_light, world_paused=paused))
+            _write(output/'manifest.json', manifest)
+            return output
         for _ in range(args.startup_frames):
             position_and_capture(first, 0, save=False, require_paused=False)
         with instance.begin_frame():

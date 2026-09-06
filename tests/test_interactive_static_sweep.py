@@ -110,6 +110,21 @@ class InteractiveSweepTests(unittest.TestCase):
                 self.assertEqual(controller.live_spot.SetIntensity.call_args,
                                  mock.call(NewIntensity=1700.))
 
+    def test_temporary_settings_are_restored_when_sweep_fails(self):
+        with tempfile.TemporaryDirectory() as directory:
+            controller = self.controller(Path(directory))
+            controller.policy = {'offline_lumen_cvars': {'test': 1}}
+            with mock.patch.object(sweep, 'StereoCaptureSession'), \
+                    mock.patch.object(sweep, 'StaticRenderSettings') as settings, \
+                    mock.patch.object(sweep, 'run_sweep', side_effect=RuntimeError('failed')) as run:
+                readbacks = {'test': {'readback_ok': True, 'value': 1}}
+                settings.return_value.apply.return_value = readbacks
+                with self.assertRaises(RuntimeError):
+                    controller.capture(dict(camera_location={}, camera_rotation={}))
+                self.assertEqual(run.call_args.kwargs['offline_readbacks'], readbacks)
+                settings.return_value.restore.assert_called_once()
+                self.assertEqual(controller.live_spot.SetIntensity.call_args, mock.call(NewIntensity=1700.))
+
     def test_failed_convergence_is_durable_not_complete(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

@@ -23,6 +23,19 @@ def policy():
 
 
 class QualityTests(unittest.TestCase):
+    def test_bounded_sampling_and_interactive_qualification_arguments(self):
+        common = ['--stage', 'preflight', '--output-dir', '/tmp/unused',
+            '--user-config', 'unused', '--capture-binary', 'unused', '--diagnostic-location', 'corridor']
+        self.assertEqual(runner.parse_args(common + ['--diagnostic-native-frames', '1536']).diagnostic_native_frames, 1536)
+        args = runner.parse_args(common + ['--diagnostic-interactive-sweep', '--static-samples', '256', '--temporal-ao-quality'])
+        self.assertTrue(args.diagnostic_interactive_sweep)
+        self.assertEqual(args.static_samples, 256)
+        for extra in (['--diagnostic-native-frames', '1537'],
+                      ['--diagnostic-interactive-sweep', '--diagnostic-native-frames', '10'],
+                      ['--diagnostic-interactive-sweep', '--bilinear-probe-quality']):
+            with mock.patch('sys.stderr'), self.assertRaises(SystemExit):
+                runner.parse_args(common + extra)
+
     def test_diagnostic_cannot_be_used_as_production_preflight(self):
         with self.assertRaises(SystemExit):
             runner.parse_args(['--stage', 'chart-preflight', '--output-dir', '/tmp/unused',

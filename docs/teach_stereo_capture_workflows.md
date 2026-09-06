@@ -42,6 +42,12 @@ issue; wall data is not a prerequisite for investigating that issue.
 
 The static sweep accepts `--static-samples N` (1 by default, up to 512), passed
 through `spear sweep sewer --output-dir LOCAL -- --static-samples N`.
+The additional `--static-offline-quality` flag temporarily applies the tested
+denser Lumen/temporal-AO diagnostic preset. Old integer CVar values are read
+before any change; new settings and restored values are verified. Failures and
+interruptions still restore live settings and the original live beacon. This
+does not change the sequence renderer or permanently enable static AO settings
+for a moving viewport. It is experimental, not a claim of static acceptance.
 For N greater than one, every capture is an independent block of native stereo
 readbacks at a frozen pose, world time, projection and light state. Each native
 FP16 RGBA array is retained under `integration_inputs`, with hashes and runtime
@@ -63,6 +69,17 @@ The subsequent `.control-tower/runs/sewer-native-384-20260906` diagnostic comple
 disjoint 128-sample averages pass relative MAE (0.000897), absolute MAE and changed
 fraction, but still fail p99 (0.002847 versus 0.002). Therefore this mode is not
 promoted to a production default. Evidence and command are in that run's `result.md`.
+
+For real-engine qualification without pretending that a controller was used,
+the static renderer supports `--stage preflight --diagnostic-location corridor
+--diagnostic-interactive-sweep --static-samples N --temporal-ao-quality` with
+the usual source-editor config/output/binary arguments. This invokes the same
+`StaticSweepController.capture` handler at the authored pose, runs its full
+110-image/reverse/dark audit and independently verifies restored live settings,
+light and unpaused world. It does not authorize the five-location production
+preflight, and it is not a physical gamepad test. The engine frame budget now
+accounts for the native sample count. Native-only diagnostics are bounded at
+1536 frames, enough for three disjoint blocks of 512.
 
 ## ROS2 export contract implemented so far
 
