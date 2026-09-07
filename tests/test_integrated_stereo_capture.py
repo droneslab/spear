@@ -43,7 +43,9 @@ class IntegratedCaptureTests(unittest.TestCase):
             means,r,original=sampler.capture({},0)
             np.testing.assert_array_equal(means['left'],2.)
             np.testing.assert_array_equal(original['left'],3.)
-            derived=integration.audit_block(directory,r['sample_integration'],'left',session.warps['left'],r)
+            with mock.patch.object(integration, 'load_verified_npy', wraps=integration.load_verified_npy) as loader:
+                derived=integration.audit_block(directory,r['sample_integration'],'left',session.warps['left'],r)
+                self.assertEqual(loader.call_count, 2)
             np.testing.assert_array_equal(derived,means['left'])
             with self.assertRaisesRegex(ValueError, 'blocks overlap'):
                 integration.require_disjoint_blocks(directory, [r['sample_integration']] * 3)

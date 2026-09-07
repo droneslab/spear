@@ -26,9 +26,26 @@ sensitivity. Expose exposure/frequency as explicit arguments. A taught path's
 timing must survive replay/resampling, not be replaced with arbitrary per-pose
 timestamps. Camera pose ground truth must come from verified applied poses.
 
-## White-wall calibration debt
+## Wall-capture inputs and remaining calibration details
 
-**The user owes a controlled white/matte-wall capture with the real beacon.**
+The user supplied `/mnt/share/local/eph/calib-captures/wall-calib-captures.zip`,
+SHA-256 `1b9068478ddc5d905e5890df950c529ae3bcbed0967452872d540bfc70b211a5`.
+It was extracted beside the archive without overwriting files; only `__MACOSX`
+metadata was omitted. Nine `light_calib_out_*_20260720_*` sessions each contain
+33 FLIR frames: 0..100% in 10% steps at actual 3999/7997/15994 us and roughly
+12 dB gain, with CSV/JSON settings and companion ZED UVC images. Sampled FLIR
+files are 1920x1200 uint8 grayscale PNGs; gamma/linear conversion is not recorded.
+Do not call them native 16-bit RAW or assume radiometric linearity.
+
+User clarification: each session was held static; leading `m` is mostly
+meaningless, `mm` means middle, `mc` means closer in the middle, and `l/r` mean
+left/right camera positions relative to the wall. These are different poses,
+not repeats at one shared distance. New 60-degree versus old 120-degree beacon,
+wall distances (or printed tag dimensions) and pixel conversion remain to
+confirm before fitting a hardware beam/sensor model. One sampled image was
+visually inspected: wall with four calibration tags and an observable beam
+footprint. No physical calibration has been fitted from the archive yet.
+
 Need known distance/geometry, fixed exposure/gain, unsaturated RAW, beacon-off
 reference and intensity sweep; another distance is useful for validation.
 The supplied center measurement is 3400 lux at 1 m. The nominal new beacon is
@@ -109,15 +126,21 @@ removing redundant recomputation and reading/hash-checking the same byte stream;
 separate heavy archival verification from ownership of the paused live viewport.
 The larger capture-time/retention cost remains a separate problem. Neither
 relaxed stability gates nor dropping intermediate evidence silently is accepted.
-Keep the current live run's implementation fixed until its terminal result.
+The existing `-03` process continues using its already-loaded capture/audit code
+from `ed73527a`. After the user's renewed build request, future-launch software
+changes are permitted; do not attribute those changes to the running diagnostic
+or restart it automatically. No further long run without explicit approval.
 
 `verified_array_io.load_verified_npy` is prepared separately for that I/O change:
 one file read, SHA-256 verification, then decoding from the same immutable byte
 snapshot with pickle disabled. Six focused tests pass, including modification
 of the source path after the read, hash mismatch and non-NPY rejection. It also
 matches the existing loader bit-for-bit on `-03` block 0, sample 0, left native
-FP16 RGBA (1346x2152x4; 23,172,864-byte file). It is **not wired into the active
-auditor yet**, and no end-to-end speedup has been measured.
+FP16 RGBA (1346x2152x4; 23,172,864-byte file). It is now wired into future
+`audit_block` calls and included in capture source bindings. Four integration
+tests pass, including constituent tampering and parent/gate recomputation. The
+already-loaded long-running auditor is unchanged; no end-to-end speedup has
+been measured and redundant block integrations remain to address.
 
 For real-engine qualification without pretending that a controller was used,
 the static renderer supports `--stage preflight --diagnostic-location corridor
@@ -141,8 +164,10 @@ python -m http.server 8768 --bind 100.90.92.76 --directory /path/to/local/scenes
 ```
 
 Use an available port if 8768 is already serving another dataset. Open the
-server root in the browser. Re-run the first command after additional captures;
-automatic rebuilding from the capture handler is not integrated yet. The
+server root in the browser. Future capture-handler launches automatically
+refresh the collection page after restoring the simulator. A page-generation
+error reports a warning without invalidating saved capture data. The manual
+command also rebuilds existing collections. The
 utility only reads small manifests and links existing viewers: no RAW rewriting
 or repeated heavy image audit. It lists scenes only when their manifest records
 `complete`, a passing 110-RAW audit, and an existing local viewer. This is a

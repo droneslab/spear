@@ -18,6 +18,7 @@ from stereo_sequence_io import local_output
 import sewer_capture_quality as quality
 import sewer_stereo_raw as stereo
 from static_render_settings import StaticRenderSettings
+from static_sweep_collection import write_collection
 
 
 def write_json(path, value):
@@ -240,7 +241,7 @@ class StaticSweepController:
             readbacks = settings.apply()
             session.open(pose)
             session.set_paused(True)
-            return run_sweep(session,pose,output,self.policy,offline_readbacks=readbacks,
+            result = run_sweep(session,pose,output,self.policy,offline_readbacks=readbacks,
                 decal_fallback_evidence=getattr(self.args, 'runtime_decal_fallback_evidence', []))
         finally:
             try:
@@ -255,6 +256,13 @@ class StaticSweepController:
                             self.live_spot.SetVisibility(bNewVisibility=previous_light['visible'],bPropagateToChildren=True)
                     with self.instance.end_frame(single_step=False):
                         pass
+        # The simulator has been restored before any collection-page work.
+        # A viewer failure must not relabel an already verified capture as bad.
+        try:
+            write_collection(self.output)
+        except (OSError, ValueError) as exc:
+            print(f'Sweep saved; collection viewer could not refresh: {exc}', flush=True)
+        return result
 
 
 if __name__ == '__main__':

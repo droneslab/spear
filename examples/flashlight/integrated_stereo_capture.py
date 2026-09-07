@@ -11,6 +11,7 @@ import numpy as np
 
 import sewer_stereo_raw as stereo
 from stereo_sequence_io import local_output
+from verified_array_io import load_verified_npy
 
 
 def contained(root, relative):
@@ -135,9 +136,10 @@ def audit_block(output, reference, eye, warp, expected_record=None, expected_ori
     for sample in manifest['samples']:
         source = sample['eyes'][eye]
         path = contained(root,source['path'])
-        if stereo.sha256_file(path) != source['sha256']:
-            raise ValueError('Native integration sample hash mismatch')
-        original = np.load(path,allow_pickle=False)
+        try:
+            original = load_verified_npy(path, source['sha256'])
+        except ValueError as exc:
+            raise ValueError('Native integration sample hash or array validation failed') from exc
         if original.dtype != np.dtype('<f2') or original.ndim != 3 or original.shape[2] != 4 or not np.isfinite(original).all():
             raise ValueError('Invalid native integration sample')
         a = stereo.warp_linear_rgb(original,warp).astype('<f2').astype(np.float64)

@@ -117,6 +117,24 @@ class InteractiveSweepTests(unittest.TestCase):
                 self.assertEqual(controller.live_spot.SetIntensity.call_args,
                                  mock.call(NewIntensity=1700.))
 
+    def test_collection_refresh_happens_after_restore_and_cannot_invalidate_capture(self):
+        for error in (None, OSError('viewer unavailable'), ValueError('existing user page')):
+            with self.subTest(error=error), tempfile.TemporaryDirectory() as directory:
+                controller = self.controller(Path(directory))
+                with mock.patch.object(sweep, 'StereoCaptureSession') as factory, \
+                        mock.patch.object(sweep, 'run_sweep', return_value='saved-scene'), \
+                        mock.patch.object(sweep, 'write_collection') as browser:
+                    def refresh(root):
+                        self.assertEqual(root, controller.output)
+                        factory.return_value.close.assert_called_once()
+                        self.assertEqual(controller.instance.end_frame.call_args,
+                                         mock.call(single_step=False))
+                        if error:
+                            raise error
+                    browser.side_effect = refresh
+                    self.assertEqual(controller.capture(dict(camera_location={},camera_rotation={})), 'saved-scene')
+                    browser.assert_called_once()
+
     def test_temporary_settings_are_restored_when_sweep_fails(self):
         with tempfile.TemporaryDirectory() as directory:
             controller = self.controller(Path(directory))

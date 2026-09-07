@@ -108,7 +108,8 @@ def _resolved_capture_policy(args):
         Path(orbit.__file__), Path(replay.flashlight_live.__file__),
         Path(__file__).with_name('flashlight_profiles.py'),
         Path(__file__).with_name('flashlight_profiles.json'),
-        Path(__file__).with_name('camera_calibration.py')]
+        Path(__file__).with_name('camera_calibration.py'),
+        Path(__file__).with_name('verified_array_io.py')]
     if args.diagnostic_native_frames:
         source_paths.append(Path(__file__).with_name('static_sampling_diagnostics.py'))
     if args.diagnostic_interactive_sweep:

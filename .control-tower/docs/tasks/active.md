@@ -10,15 +10,17 @@
 - [x] Add `spear sweep` with controller/Enter trigger, restoration and RAW audit.
 - [x] Add standalone collection scene chooser; eight focused tests including
   generated JavaScript scene switching and local-only/output preservation guards.
-- [ ] Automatically refresh the collection chooser after a completed capture
-  (wait for fixed-implementation `-03` qualification before changing its handler).
+- [x] Automatically refresh the collection chooser after simulator restoration;
+  viewer errors cannot invalidate a successfully saved capture (unit-tested).
 - [x] Check in source backend, existing lookdev/helper cleanup, capture workflows
   and existing lightweight Tower rules in separate commits.
 - [ ] Resolve static dark-state stability and verify all 110 RAW images per pose,
   reverse sweep, dark recovery and return to teleoperation on real RHI.
 - [ ] Exercise a fresh controller-taught trajectory and controller-facing workflows.
 - [ ] Finish harness memory/log curation and organized check-ins.
-- [ ] User supplies controlled white-wall data for beam/sensor calibration.
+- [x] User supplies wall-image archive; extracted locally without overwrites.
+- [ ] Confirm beacon version, wall distance/tag size and pixel linearity before
+  fitting a hardware calibration; see workflow notes for the supplied sessions.
 
 No NAS writes; no push authorization. See `docs/teach_stereo_capture_workflows.md`.
 Older tasks below are historical workstreams, not a claim of current readiness.

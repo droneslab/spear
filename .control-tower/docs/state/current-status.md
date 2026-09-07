@@ -1,5 +1,25 @@
 # Current Status
 
+## Bounded build resumed; controller and wall archive supplied
+
+The user asked to build remaining items and offered controller/teleop validation.
+Host now detects `8BitDo Ultimate 2 Wireless Controller` at `js0`/`event11`.
+Wall archive extracted under `/mnt/share/local/eph/calib-captures`; nine fixed-pose
+sessions, 33 FLIR uint8 PNG frames each, plus ZED UVC images and metadata.
+User explained positional labels; beacon version, metric geometry and pixel
+linearity still need confirmation. This is input received, not calibrated light.
+
+Future launches use the tested single-read verified NPY loader in integration
+audits, and refresh the collection index after restoring live simulator state.
+92 tests pass across sewer workflows, stereo/quality, integration, interactive
+restoration, collection UI and the verified loader (67-test regression group
+finished in 56.8 seconds; no engine run). No end-to-end speedup claimed.
+The existing `-03` job was last observed live at 5h12m; it retains already-loaded
+`ed73527a` code. Do not keep polling it or launch another long run without user
+approval. Normal static capture versus opt-in strict certification has been
+raised as an explicit user choice; strict thresholds/defaults are unchanged
+pending that choice. Do not silently relabel unqualified captures as certified.
+
 ## Wrap-up requested by user (2026-09-06)
 
 Stop expanding the work; provide a handoff. Sequence renderer independent audit
