@@ -1,5 +1,25 @@
 # Current Status
 
+## Wrap-up requested by user (2026-09-06)
+
+Stop expanding the work; provide a handoff. Sequence renderer independent audit
+was reread: pass, 301 poses, 602 bag RAW images, 302 video frames, not truncated,
+hardware calibration false. Fresh physical-controller teach exercise is still
+unverified. Source/workflow changes are committed; raw imported Tower history
+and historical ledger changes remain uncommitted and preserved. No push.
+
+Static `-03` is still live at handoff: PID `3757956`, exec session `56626`,
+elapsed 4 h 28 min at last check. All sampling finished; the expensive independent
+audit is progressing through retained native inputs. Leave it running; do not
+restart or declare accepted based on sampling alone. Root and console path are
+below. No practical fast static-sweep handoff yet (~907 GB diagnostic output).
+`a774aed0`/`7411f3f2` add/test the manual collection chooser; `0dafcd21` prepares
+the single-read verified loader, not integrated into the live auditor. Next work
+is audit verdict/restoration evidence, then a separately bounded practicality
+fix, automatic collection refresh and physical-controller verification—not
+another unbounded diagnostic expansion. Controlled wall capture is owed later
+and does not block software fixes. NAS remains read-only.
+
 ## Current goal checkpoint: check-ins and stereo workflows (2026-09-06)
 
 The user authorized direct implementation and organized check-ins, not a push.
