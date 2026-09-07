@@ -92,6 +92,25 @@ is in progress; the latest full suite passes 476 tests. No prior data overwritte
 Retention of every native intermediate can approach 800 GB per pose at this
 sampling level; normal-use retention policy has been raised with the user.
 
+### Practicality gap observed during full-handler qualification
+
+The `-03` acquisition finished all ascending/descending states and initial/final
+dark checks, but its independent audit is still running. At 4 h 20 min elapsed
+for the whole job, it had written roughly 907 GB including native intermediates.
+This is diagnostic overhead, **not a practical ready-to-use static workflow**.
+Do not promote N=256 as the normal default merely because this one pose passes.
+
+A structural count from the actual scene manifest found 182 eye/block audit
+calls for 134 unique eye/blocks: 48 duplicate integrations, or 46,592 native
+image loads instead of 34,304 unique images. Each current `audit_block` separately
+hashes the file and then loads it. These are optimization targets, not proof of
+a faster implementation. Next: preserve all pixel/state/lineage checks while
+removing redundant recomputation and reading/hash-checking the same byte stream;
+separate heavy archival verification from ownership of the paused live viewport.
+The larger capture-time/retention cost remains a separate problem. Neither
+relaxed stability gates nor dropping intermediate evidence silently is accepted.
+Keep the current live run's implementation fixed until its terminal result.
+
 For real-engine qualification without pretending that a controller was used,
 the static renderer supports `--stage preflight --diagnostic-location corridor
 --diagnostic-interactive-sweep --static-samples N --temporal-ao-quality` with
