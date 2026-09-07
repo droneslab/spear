@@ -31,12 +31,13 @@ public:
     {
         std::lock_guard<std::mutex> lock(mutex_);
 
-        // Reset these unique pointers like we do in terminate() in case the work queue wasn't shut down correctly,
+        // Retire the prior context like terminate() in case the work queue wasn't shut down correctly,
         // e.g., if there was an error in the user's Python code.
+        if (io_context_) { io_context_->stop(); }
         executor_work_guard_ = nullptr;
         io_context_ = nullptr;
 
-        io_context_ = std::make_unique<boost::asio::io_context>();
+        io_context_ = std::make_shared<boost::asio::io_context>();
         SP_ASSERT(io_context_);
         executor_work_guard_ = std::make_unique<boost::asio::executor_work_guard<boost::asio::io_context::executor_type>>(io_context_->get_executor());
         SP_ASSERT(executor_work_guard_);
@@ -49,6 +50,7 @@ public:
     {
         std::lock_guard<std::mutex> lock(mutex_);
 
+        if (io_context_) { io_context_->stop(); }
         executor_work_guard_ = nullptr;
         io_context_ = nullptr;
     }
@@ -58,15 +60,19 @@ public:
 
     void run()
     {
-        SP_ASSERT(io_context_);
+        auto context = getContext();
+        if (!context) { return; }
 
         // run all scheduled work and wait for executor_work_guard_->reset() to be called
-        io_context_->run();
+        context->run();
 
         {
             std::lock_guard<std::mutex> lock(mutex_);
 
-            io_context_->restart();
+            // Termination/reinitialization may retire this context while run()
+            // is executing. Keep it alive, but never restart a retired queue.
+            if (io_context_ != context) { return; }
+            context->restart();
             executor_work_guard_ = std::make_unique<boost::asio::executor_work_guard<boost::asio::io_context::executor_type>>(io_context_->get_executor());
         }
     }
@@ -79,7 +85,7 @@ public:
     {
         std::lock_guard<std::mutex> lock(mutex_);
 
-        SP_ASSERT(executor_work_guard_);
+        if (!executor_work_guard_) { return; }
 
         // request io_context_->run() to stop executing once all of its scheduled work is finished
         executor_work_guard_->reset();
@@ -87,9 +93,8 @@ public:
 
     std::size_t pollOne()
     {
-        SP_ASSERT(io_context_);
-
-        return io_context_->poll_one();
+        auto context = getContext();
+        return context ? context->poll_one() : 0;
     }
 
     // Typically called from a lambda that is bound to a specific RPC entry point and is called from the worker thread.
@@ -100,7 +105,8 @@ public:
     {
         using TReturn = std::invoke_result_t<TFunc, TArgs&...>;
 
-        SP_ASSERT(io_context_);
+        auto context = getContext();
+        SP_ASSERT(context);
 
         // This function is typically called from the worker thread, but the lambda declared below is
         // typically executed on the game thread when run() is called, i.e., during EngineService::beginFrameHandler(...)
@@ -182,7 +188,7 @@ public:
             (*inner_task_ptr)();
         };
 
-        boost::asio::post(*io_context_, std::move(outer_task));
+        boost::asio::post(*context, std::move(outer_task));
 
         return future;
     }
@@ -190,9 +196,15 @@ public:
     std::string getName() const { return name_; }
 
 private:
+    std::shared_ptr<boost::asio::io_context> getContext()
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        return io_context_;
+    }
+
     std::string name_;
 
     std::mutex mutex_;
-    std::unique_ptr<boost::asio::io_context> io_context_ = nullptr;
+    std::shared_ptr<boost::asio::io_context> io_context_ = nullptr;
     std::unique_ptr<boost::asio::executor_work_guard<boost::asio::io_context::executor_type>> executor_work_guard_ = nullptr;
 };

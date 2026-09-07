@@ -73,7 +73,8 @@ class StereoCaptureSession:
         # accessor and must not be called again inside an active workflow.
         self.instance, self.game = instance, game
         self.calibration, self.controls = calibration, controls
-        self.warps = {e: stereo.lens_warp(calibration['cameras']['flir_' + e], overscan)
+        self.warps = {e: stereo.lens_warp(calibration['cameras']['flir_' + e], overscan,
+                                       getattr(controls,'render_scale',1))
                       for e in ('left', 'right')}
         self.sensors, self.components, self.descs = {}, {}, {}
         self.flashlight, self.spot = None, None

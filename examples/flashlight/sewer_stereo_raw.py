@@ -99,10 +99,12 @@ def stereo_eye_poses(left_pose, calibration):
             "right_rotation_in_left_cv": r_cv.T.tolist()}
 
 
-def lens_warp(calibration_eye, overscan=1.12):
+def lens_warp(calibration_eye, overscan=1.12, render_scale=1):
     """Build destination-distorted -> overscanned pinhole source maps."""
     if not math.isfinite(overscan) or overscan <= 1.0:
         raise ValueError("overscan must be finite and greater than one")
+    if type(render_scale) is not int or render_scale not in (1,2):
+        raise ValueError('render_scale must be 1 or 2')
     k = np.asarray(calibration_eye["K"], dtype=np.float64)
     d = np.asarray(calibration_eye["D"], dtype=np.float64)
     render_width = int(math.ceil(WIDTH * overscan / 2.0) * 2)
@@ -119,7 +121,11 @@ def lens_warp(calibration_eye, overscan=1.12):
     map_y = (ideal[..., 1] * render_k[1, 1] + render_k[1, 2]).astype(np.float32)
     if map_x.min() < 0 or map_y.min() < 0 or map_x.max() > render_width - 1 or map_y.max() > render_height - 1:
         raise ValueError("Configured overscan does not contain the calibrated lens warp")
-    return {"width": render_width, "height": render_height, "K": render_k,
+    if render_scale==2:
+        render_k[:2,:]*=2
+        render_k[:2,2]+=.5  # area-resampling pixel-center convention
+    return {"width": render_width*render_scale, "height": render_height*render_scale, "K": render_k,
+            "render_scale":render_scale,"base_width":render_width,"base_height":render_height,
             "map_x": map_x, "map_y": map_y, "overscan": float(overscan),
             "map_sha256": hashlib.sha256(map_x.tobytes() + map_y.tobytes()).hexdigest(),
             "bounds": [float(map_x.min()), float(map_y.min()), float(map_x.max()), float(map_y.max())]}
@@ -163,6 +169,8 @@ def warp_linear_rgb(rendered_rgba, warp):
     if image.shape[:2] != (warp["height"], warp["width"]) or image.ndim != 3 or image.shape[2] < 3:
         raise ValueError("Overscan render has unexpected shape")
     rgb = np.asarray(image[..., :3], dtype=np.float32)
+    if warp.get('render_scale',1)>1:
+        rgb=cv2.resize(rgb,(warp['base_width'],warp['base_height']),interpolation=cv2.INTER_AREA)
     return cv2.remap(rgb, warp["map_x"], warp["map_y"], cv2.INTER_LINEAR,
                      borderMode=cv2.BORDER_CONSTANT, borderValue=0)
 
@@ -683,6 +691,13 @@ def _preview_png(raw, clipping_mask=False):
 def write_browser(root):
     root = Path(root).resolve()
     manifest = json.loads((root / "manifest.json").read_text())
+    power_response = manifest.get('resolved_capture_policy', {}).get('beacon_power_response')
+    power_candela = [beacon_power_response.intensity(power, power_response)
+                     for power in manifest['light_levels_percent']]
+    legacy_note = ('Legacy v1 captures lack explicit nonlinear power-response provenance; '
+                   'displayed candela uses the historical 34 cd/% mapping.'
+                   if power_response is None else
+                   'Candela values use the capture\'s recorded experimental power-response curve.')
     preview_root = root / "previews_v2"
     preview_root.mkdir(exist_ok=True)
     statistics = {}
@@ -718,9 +733,10 @@ label{display:grid;gap:8px;font-weight:600}select,input{width:100%}.value{color:
 <label><span><input id="clipping" type="checkbox" style="width:auto"> Mark actual saturated RAW samples in magenta</span></label></details>
 <div class="eyes"><section class="eye"><h2>Left</h2><div class="frame"><img id="leftImage"><img class="mask" id="leftMask"></div><p id="leftStats"></p><a id="leftFull" target="_blank">Full-resolution 1× preview</a> · <a id="leftRaw" download>Download left RAW</a></section><section class="eye"><h2>Right</h2><div class="frame"><img id="rightImage"><img class="mask" id="rightMask"></div><p id="rightStats"></p><a id="rightFull" target="_blank">Full-resolution 1× preview</a> · <a id="rightRaw" download>Download right RAW</a></section></div>
 <p class="note">1920×1200 previews: DN/65535, gamma 1/2.2, default 1× brightness; no per-image normalization. Optional brightness operates on the 8-bit preview, not RAW. Magenta marks original RGGB samples at 65535, not display clipping. Synthetic ideal sensor; absolute hardware radiometry is not certified. The capture manifest records the beam profile.</p>
+<p class="note">""" + html.escape(legacy_note) + """</p>
 <p class="note" id="acceptance"></p>
 </main><script>
-const dataset=""" + json.dumps(manifest["dataset_name"]) + ",powers=" + json.dumps(manifest["light_levels_percent"]) + ",exposures=" + json.dumps(list(EXPOSURES_US)) + ",statistics=" + json.dumps(statistics) + ",contract=" + json.dumps(manifest.get('contract_version', manifest.get('contract', 'legacy'))) + """;
+const dataset=""" + json.dumps(manifest["dataset_name"]) + ",powers=" + json.dumps(manifest["light_levels_percent"]) + ",powerCandela=" + json.dumps(power_candela) + ",exposures=" + json.dumps(list(EXPOSURES_US)) + ",statistics=" + json.dumps(statistics) + ",contract=" + json.dumps(manifest.get('contract_version', manifest.get('contract', 'legacy'))) + """;
 const practicalCapture=""" + json.dumps(manifest.get('validation_mode') == 'capture') + """;
 document.getElementById('acceptance').textContent=practicalCapture
  ? 'Practical capture: RAW integrity checked; lighting convergence, reverse sweep and dark recovery NOT certified. Hardware calibration pending.'
@@ -730,7 +746,7 @@ document.getElementById('power').value=Math.min(5,powers.length-1);
 const pad=(n,w)=>String(n).padStart(w,'0');
 function update(){
  const scene=document.getElementById('location').value,power=powers[+document.getElementById('power').value],exposure=exposures[+document.getElementById('exposure').value];
- document.getElementById('powerValue').textContent=`${power}% · ${power*34} cd`;
+ document.getElementById('powerValue').textContent=`${power}% · ${powerCandela[+document.getElementById('power').value].toFixed(1)} cd`;
  document.getElementById('exposureValue').textContent=`${exposure/1000} ms`;
  for(const eye of ['left','right']){
   const key=`${scene}_P${pad(power,3)}_E${pad(exposure,6)}_${eye}`;

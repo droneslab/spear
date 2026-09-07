@@ -15,6 +15,7 @@ import sewer_stereo_raw as stereo
 import sewer_capture_quality as quality
 import stereo_sequence_io as sequence
 import render_lumen_raw_path as lumen
+from integrated_stereo_capture import require_same_state
 
 
 def require(condition, message):
@@ -42,7 +43,7 @@ def audit_sequence(root, allow_in_progress=False):
     require(m['diagnostic_truncation'] == (len(samples) != total), 'Hidden trajectory truncation')
     expected_cd=stereo.beacon_power_response.intensity(50,m.get('power_response'))
     require(m['beacon_percent'] == 50 and math.isclose(m['intensity_cd'],expected_cd,abs_tol=1e-3) and m['exposure_us'] > 0, 'Fixed capture settings mismatch')
-    warps = {e:stereo.lens_warp(calibration['cameras']['flir_'+e], m['arguments']['overscan']) for e in ('left','right')}
+    warps = {e:stereo.lens_warp(calibration['cameras']['flir_'+e], m['arguments']['overscan'],m['arguments'].get('render_scale',1)) for e in ('left','right')}
     actual_poses, world_times, transactions = [], [], []
     raw_paths = {}
     for index,(entry,sample) in enumerate(zip(m['frames'],samples)):
@@ -51,6 +52,15 @@ def audit_sequence(root, allow_in_progress=False):
         stamp = m['start_stamp_ns'] + round(sample['time_seconds']*1.e9)
         require(entry['stamp_ns'] == stamp, 'Dataset timestamp mismatch')
         record = entry['runtime']
+        sampling=entry.get('sampling')
+        sample_count=m['arguments'].get('integration_samples',1)
+        if sample_count>1:
+            require(sampling is not None and sampling['contract']=='spear.sequence_fixed_pose_mean.v1','Sampling provenance missing')
+            require(sampling['samples']==sample_count and len(sampling['records'])==sample_count,'Sampling count mismatch')
+            require_same_state(sampling['records'])
+            require(sampling['records'][-1]==record and not sampling['averages_across_route_frames'],'Sampling state join mismatch')
+        else:
+            require(sampling is None,'Undeclared sample integration')
         quality.require_light(record['actual_light_properties'])
         require(record.get('power_response')==m.get('power_response'), 'Power response provenance mismatch')
         require(math.isclose(record['actual_intensity_cd'],expected_cd,abs_tol=1e-3) and 'candela' in str(record['actual_intensity_units']).lower(), 'Actual light power mismatch')
@@ -152,6 +162,8 @@ def audit_sequence(root, allow_in_progress=False):
     cap.release()
     require(count == len(samples)+1, 'Missing video frames or terminal hold')
     return dict(verdict='pass',frames=len(samples),bag_raw_images=len(raw_paths),video_frames=count,
+                integration_samples=m['arguments'].get('integration_samples',1),
+                constituent_mean_independently_recomputed=False if m['arguments'].get('integration_samples',1)>1 else None,
                 diagnostic_truncation=m['diagnostic_truncation'],hardware_calibrated=False,
                 static_sweep_acceptance=False)
 

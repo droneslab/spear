@@ -23,6 +23,8 @@ from stereo_capture_session import StereoCaptureSession
 import sewer_stereo_raw as stereo
 import stereo_sequence_io as sequence
 from capture_texture_readiness import CaptureTextureReadiness
+from sequence_sampling import capture_mean
+from static_render_settings import StaticRenderSettings
 
 
 def parse_args(argv=None):
@@ -36,6 +38,9 @@ def parse_args(argv=None):
     p.add_argument('--startup-frames', type=int, default=90)
     p.add_argument('--main-view-warmup-frames', type=int, default=30)
     p.add_argument('--settle-captures', type=int, default=6)
+    p.add_argument('--integration-samples',type=int,default=1,
+        help='1..16 fixed-pose scene-linear samples; >1 stores a declared renderer mean, not an untouched readback')
+    p.add_argument('--render-scale',type=int,choices=(1,2),default=1,help='2 renders four subpixels per output pixel with linear area filtering')
     p.add_argument('--overscan', type=float, default=1.12)
     p.add_argument('--max-frames', type=int, help='Explicit diagnostic truncation; recorded in manifest')
     p.add_argument('--sewer-decal-fallback', action='store_true')
@@ -45,6 +50,7 @@ def parse_args(argv=None):
     p.add_argument('--texture-ready', action='store_true',
         help='Source editor: finish texture compilation, prevent placeholders and request full used mips')
     a = p.parse_args(argv)
+    if not 1 <= a.integration_samples <= 16:p.error('integration-samples must be 1..16')
     if not a.user_config:
         a.user_config = [str(Path(__file__).resolve().parents[2] / 'editor/sewer_source_editor_config.yaml')]
     if not math.isfinite(a.fps) or a.fps <= 0 or a.fps > 1000:
@@ -100,7 +106,7 @@ def run(args):
     if args.max_frames:
         samples = samples[:args.max_frames]
     calibration = stereo.load_calibration(args.rig_dir)
-    warps = {e: stereo.lens_warp(calibration['cameras']['flir_'+e], args.overscan) for e in ('left','right')}
+    warps = {e: stereo.lens_warp(calibration['cameras']['flir_'+e], args.overscan,args.render_scale) for e in ('left','right')}
     width, height = max(w['width'] for w in warps.values()), max(w['height'] for w in warps.values())
     common = ['--path-file', args.path_file, '--output-dir', str(output), '--width', str(width),
         '--height', str(height), '--fps', str(args.fps), '--camera-hfov', '63',
@@ -110,6 +116,7 @@ def run(args):
     for config in args.user_config:
         common += ['--user-config', config]
     controls = replay.parse_args(common)
+    controls.render_scale=args.render_scale
     controls.matched_beacon=args.matched_beacon
     controls.beacon_power_curve=args.beacon_power_curve
     controls.matched_beacon_asset=args.matched_beacon_asset
@@ -140,7 +147,11 @@ def run(args):
             'Not static-sweep convergence acceptance; no zero-beacon differencing claim',
             'Video is a gamma 1/2.2 display derivative; no per-frame normalization'], frames=[])
     write_json(output / 'manifest.json', manifest)
+    if args.integration_samples>1:
+        manifest['limitations'].append('Renderer arrays are fixed-pose sample means, not untouched RHI originals; constituents hashed but not retained')
+        write_json(output/'manifest.json',manifest)
     instance, session, textures = None, None, None
+    sampling_settings=None
     try:
         spear.configure_system(config=config)
         instance = spear.Instance(config=config)
@@ -156,6 +167,9 @@ def run(args):
         if args.texture_ready:
             textures=CaptureTextureReadiness(instance,game)
             textures.apply()
+        if args.render_scale>1:
+            sampling_settings=StaticRenderSettings(instance,game,{'r.Shadow.Virtual.MaxPhysicalPages':8192})
+            manifest['sampling_settings']=sampling_settings.apply()
         session = StereoCaptureSession(instance, game, calibration, controls, args.overscan)
         session.open(samples[0]['pose'])
         if textures is not None:
@@ -171,10 +185,13 @@ def run(args):
             session.warmup(sample['pose'], args.main_view_warmup_frames)
             for _ in range(args.settle_captures):
                 linear, record, original = session.capture(dict(sample['pose'], id='sequence'), 50)
+            sampling=None
+            if args.integration_samples>1:
+                linear,record,original,sampling=capture_mean(session,dict(sample['pose'],id='sequence'),50,args.integration_samples)
             actual = record['actual_eye_transforms']['left']
             actual_poses.append(dict(location=actual['location']['actual'], rotation=actual['rotation']['actual']))
             entry = dict(index=index, time_seconds=sample['time_seconds'], requested_pose=sample['pose'],
-                         runtime=record, eyes={})
+                         runtime=record, sampling=sampling, eyes={})
             previews = []
             for eye in ('left','right'):
                 arrays = dict(renderer=np.asarray(original[eye],dtype='<f2'),
@@ -193,6 +210,9 @@ def run(args):
             write_json(output/'manifest.json',manifest)
         session.close()
         session = None
+        if sampling_settings is not None:
+            sampling_settings.restore()
+            sampling_settings=None
         if textures is not None:
             textures.restore()
             textures = None
@@ -224,6 +244,8 @@ def run(args):
                 session.close()
         finally:
             try:
+                if sampling_settings is not None:
+                    sampling_settings.restore()
                 if textures is not None:
                     textures.restore()
             finally:
