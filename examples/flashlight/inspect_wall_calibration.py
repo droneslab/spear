@@ -107,14 +107,17 @@ def inspect_session(session, cameras, detector, tag_side_m):
             {e:images[power,e] for e in EXPOSURES},{e:images[0,e] for e in EXPOSURES}) for power in (50,100)})
 
 
-def run(input_root, rig_path, output, tag_side_m=.1215):
+def run(input_root, rig_path, output, tag_side_m=.1215, camera_model='both'):
     root, output = Path(input_root).resolve(), Path(output).resolve()
     if output == Path('/mnt/share/nas') or Path('/mnt/share/nas') in output.parents:
         raise ValueError('NAS is read-only')
     if output.exists():
         raise ValueError('Refusing to overwrite inspection output')
+    if camera_model not in ('both','left','right'):
+        raise ValueError('Camera model must be both, left or right')
     rig = json.loads(Path(rig_path).read_text())
-    cameras = {name:rig['cameras'][name] for name in ('flir_left','flir_right')}
+    names = ('flir_left','flir_right') if camera_model == 'both' else ('flir_'+camera_model,)
+    cameras = {name:rig['cameras'][name] for name in names}
     params = cv2.aruco.DetectorParameters()
     params.cornerRefinementMethod = cv2.aruco.CORNER_REFINE_SUBPIX
     detector = cv2.aruco.ArucoDetector(cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_APRILTAG_36h11),params)
@@ -125,7 +128,9 @@ def run(input_root, rig_path, output, tag_side_m=.1215):
         user_confirmed=dict(beacon_full_angle_degrees=60,pixel_format='Mono8',tag_outer_black_square_side_m=tag_side_m),
         rig_source=str(Path(rig_path).resolve()),rig_sha256=sha256(rig_path),
         hardware_beam_calibrated=False, camera_identity_confirmed=False,
-        limitations=['Camera identity and gamma/LUT need confirmation',
+        camera_model_selection=camera_model,
+        camera_selection_provenance='working assumption, not recorded wall-run camera identity',
+        limitations=['Selected camera model is assumed; gamma/LUT state is unrecorded',
             'Distance is camera-to-tag-plane, not measured beacon-to-wall distance',
             'No light offset/aim, wall reflectance or absolute sensor response fit',
             'Pixel mask excludes saved values >=240; upstream clipping remains possible'],
@@ -142,6 +147,8 @@ if __name__ == '__main__':
     parser.add_argument('--rig-file', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--tag-side-m', type=float, default=.1215)
+    parser.add_argument('--camera-model', choices=['both','left','right'], default='both',
+                        help='Working camera-model assumption, never a claim of recorded camera identity')
     args = parser.parse_args()
-    report = run(args.input_root,args.rig_file,args.output,args.tag_side_m)
+    report = run(args.input_root,args.rig_file,args.output,args.tag_side_m,args.camera_model)
     print(f'Inspected {len(report["sessions"])} sessions; observations saved to {args.output}')

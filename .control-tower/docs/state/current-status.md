@@ -18,6 +18,11 @@ roughly 1.2–3.4 m. Measured 2x-exposure signal response is 1.725–1.745x afte
 matching off subtraction and masking, so do not assume linear Mono8 values.
 Wall camera serial and gamma/LUT state were asked; no beam/sensor fit installed.
 
+User resolved camera selection by instruction: assume **left FLIR 25366346**.
+Neither serial nor Gamma/LUT was logged. Record left as an assumption, not a
+confirmed identity; do not ask again or block on it. Inspector now accepts
+`--camera-model left`; the selected-model report preserves that distinction.
+
 Future launches use the tested single-read verified NPY loader in integration
 audits, and refresh the collection index after restoring live simulator state.
 92 tests pass across sewer workflows, stereo/quality, integration, interactive

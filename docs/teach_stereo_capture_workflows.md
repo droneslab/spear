@@ -58,6 +58,15 @@ models are reported because the wall camera serial is not confirmed. These are
 not beacon-to-wall measurements, nor independently recovered camera intrinsics.
 Some poses have only one or two detected tags in the selected image.
 
+The user subsequently confirmed that serial and Gamma/LUT were not logged, but
+remembers using the left camera and explicitly directed us to assume it. Use
+`--camera-model left` (rig serial `25366346`) for subsequent inspection/fitting,
+labelled a user-authorized working assumption, not measured identity. Do not
+keep blocking on the missing serial. Gamma/LUT remains unknown; use empirical
+bracket-response evidence rather than assuming gamma was disabled. The selected
+model report is `calib-captures/spear-wall-inspection-left-20260906.json` under
+`/mnt/share/local/eph`; the original two-model report is preserved.
+
 At 50%/100% light, matching light-off subtraction and a common unsaturated-pixel
 mask give 8ms/4ms signal ratios of about 1.725–1.745 rather than the linear
 expectation 1.99975. This establishes an exposure-scaling discrepancy, not its
