@@ -154,6 +154,15 @@ minimal DOM harness. This is not browser rendering/visual verification.
 
 ## ROS2 export contract implemented so far
 
+Calibration provenance: `CameraInfo` K/D and the stereo extrinsics originate
+from the user's FLIR `camera_rig` calibration. They configure the simulated
+off-axis projections and relative camera poses; the supplied distortion model
+is applied to rendered images in software. Runtime projection/pose readbacks
+verify that setup, and rectification R/P are computed from the supplied model.
+These are not independently estimated calibration parameters recovered from
+simulation images. No rendered checkerboard recalibration has been performed;
+runtime/model consistency must not be described as that independent validation.
+
 `examples/flashlight/stereo_sequence_io.py` writes MCAP ROS2 bags, using
 `rosbags==0.11.3` (install `examples/flashlight/requirements-capture.txt`).
 It is also available through the Python package's `capture` extra.
