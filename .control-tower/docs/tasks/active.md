@@ -19,8 +19,10 @@
 - [ ] Exercise a fresh controller-taught trajectory and controller-facing workflows.
 - [ ] Finish harness memory/log curation and organized check-ins.
 - [x] User supplies wall-image archive; extracted locally without overwrites.
-- [ ] Confirm beacon version, wall distance/tag size and pixel linearity before
-  fitting a hardware calibration; see workflow notes for the supplied sessions.
+- [x] Confirm new 60-degree beacon, Mono8 format and 121.5 mm tag size; run
+  bounded offline tag/exposure inspection (2.5 seconds, four tests passing).
+- [ ] Resolve wall camera identity/response and light-to-camera pose before
+  fitting a hardware calibration; saved codes do not scale linearly with exposure.
 
 No NAS writes; no push authorization. See `docs/teach_stereo_capture_workflows.md`.
 Older tasks below are historical workstreams, not a claim of current readiness.

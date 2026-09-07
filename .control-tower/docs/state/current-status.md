@@ -9,6 +9,15 @@ sessions, 33 FLIR uint8 PNG frames each, plus ZED UVC images and metadata.
 User explained positional labels; beacon version, metric geometry and pixel
 linearity still need confirmation. This is input received, not calibrated light.
 
+Latest clarification supersedes that pending beacon/size question: new 60-degree
+beacon, Mono8 configured by the capture code, and 121.5 mm outer black tag squares
+(labels excluded). A nine-session offline inspector completed in 2.5 seconds;
+four tests pass. Report is `calib-captures/spear-wall-inspection-20260906.json`
+under `/mnt/share/local/eph`. Conditional camera-to-wall tag estimates are
+roughly 1.2–3.4 m. Measured 2x-exposure signal response is 1.725–1.745x after
+matching off subtraction and masking, so do not assume linear Mono8 values.
+Wall camera serial and gamma/LUT state were asked; no beam/sensor fit installed.
+
 Future launches use the tested single-read verified NPY loader in integration
 audits, and refresh the collection index after restoring live simulator state.
 92 tests pass across sewer workflows, stereo/quality, integration, interactive

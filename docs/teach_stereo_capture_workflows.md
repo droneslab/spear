@@ -34,17 +34,37 @@ It was extracted beside the archive without overwriting files; only `__MACOSX`
 metadata was omitted. Nine `light_calib_out_*_20260720_*` sessions each contain
 33 FLIR frames: 0..100% in 10% steps at actual 3999/7997/15994 us and roughly
 12 dB gain, with CSV/JSON settings and companion ZED UVC images. Sampled FLIR
-files are 1920x1200 uint8 grayscale PNGs; gamma/linear conversion is not recorded.
+files are 1920x1200 uint8 grayscale PNGs. The user confirms the capture code
+configures Mono8, not BayerRG16 or BGR; gamma/LUT state is not recorded.
 Do not call them native 16-bit RAW or assume radiometric linearity.
 
 User clarification: each session was held static; leading `m` is mostly
 meaningless, `mm` means middle, `mc` means closer in the middle, and `l/r` mean
 left/right camera positions relative to the wall. These are different poses,
-not repeats at one shared distance. New 60-degree versus old 120-degree beacon,
-wall distances (or printed tag dimensions) and pixel conversion remain to
-confirm before fitting a hardware beam/sensor model. One sampled image was
+not repeats at one shared distance. The user confirms the **new 60-degree beacon**
+and a **121.5 mm square tag**, measuring the outer black square including its
+internal white pattern but excluding surrounding labels. One sampled image was
 visually inspected: wall with four calibration tags and an observable beam
 footprint. No physical calibration has been fitted from the archive yet.
+
+Bounded offline inspection is implemented in
+`examples/flashlight/inspect_wall_calibration.py`; four tests pass, including
+synthetic metric tag-pose recovery and linear/nonlinear exposure checks. It
+finished the nine sessions in 2.5 seconds without a simulator or any audit polling.
+Results: `/mnt/share/local/eph/calib-captures/spear-wall-inspection-20260906.json`.
+AprilTag 36h11 detections provide conditional camera-to-wall normal-distance
+estimates around 1.2–3.4 m using the supplied FLIR intrinsics; both left/right
+models are reported because the wall camera serial is not confirmed. These are
+not beacon-to-wall measurements, nor independently recovered camera intrinsics.
+Some poses have only one or two detected tags in the selected image.
+
+At 50%/100% light, matching light-off subtraction and a common unsaturated-pixel
+mask give 8ms/4ms signal ratios of about 1.725–1.745 rather than the linear
+expectation 1.99975. This establishes an exposure-scaling discrepancy, not its
+cause: Mono8 alone does not imply linearity; gamma/LUT, upstream clipping or
+other response effects need resolving. Do not fit raw irradiance directly to
+these codes or silently apply a guessed gamma. Camera serial, response settings
+and beacon-to-camera offset/aim remain relevant before fitting the light model.
 
 Need known distance/geometry, fixed exposure/gain, unsaturated RAW, beacon-off
 reference and intensity sweep; another distance is useful for validation.
