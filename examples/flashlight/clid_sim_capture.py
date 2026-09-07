@@ -1,0 +1,1215 @@
+#!/usr/bin/env python3
+"""Bounded, resumable static CLID-simulation dataset capture.
+
+The command is deliberately an orchestration layer around the existing SPEAR
+capture primitives.  It never edits Unreal assets and it never starts the
+viewer implicitly.  ``plan`` and ``capture --dry-run`` are safe on machines
+without Unreal or the calibrated camera rig.
+
+Examples::
+
+    python examples/flashlight/clid_sim_capture.py plan --pilot
+    python examples/flashlight/clid_sim_capture.py preflight --dry-run
+    python examples/flashlight/clid_sim_capture.py capture --pilot
+    python examples/flashlight/clid_sim_capture.py capture --qa
+    python examples/flashlight/clid_sim_capture.py capture --production
+    python examples/flashlight/clid_sim_capture.py audit
+    python examples/flashlight/clid_sim_capture.py viewer --bind 127.0.0.1
+"""
+
+from __future__ import annotations
+
+import argparse
+import dataclasses
+import hashlib
+import json
+import math
+import os
+import re
+from pathlib import Path
+import shutil
+import sys
+import time
+from typing import Any, Iterable, Mapping
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+if str(REPO) not in sys.path:
+    # When invoked as ``python examples/flashlight/clid_sim_capture.py`` the
+    # interpreter puts examples/flashlight, not the repository root, on
+    # sys.path.  The explicit viewer subcommand imports the repo-local
+    # examples.clid_sim_dataset package, so bootstrap that root here.
+    sys.path.insert(0, str(REPO))
+
+import clid_sim_dataset as dataset
+
+
+DEFAULT_ROOT = Path("/mnt/share/local/eph/clid-sim-dataset")
+DEFAULT_RIG = Path("/home/yashturkar/Downloads/camera-rig_20260816_145419")
+DEFAULT_EDITOR = Path("/home/yashturkar/UnrealEngine-5.5.4-source/Engine/Binaries/Linux/UnrealEditor")
+DEFAULT_CURVE = None
+DEFAULT_BATCH_SIZE = 10
+DEFAULT_MAX_RETRIES = 1
+POSE_HEIGHT_ABOVE_FLOOR_CM = 100.0
+POSE_MIN_SEPARATION_CM = 75.0
+POSE_CLEARANCE_CM = 30.0
+MIN_PRODUCTION_FREE_BYTES = 350 * 1024**3
+HARD_DATASET_CAP_BYTES = 300 * 1024**3
+PILOT_QUOTAS = {"sewer": 2, "museum": 2, "shopping_mall_scene": 1}
+QA_QUOTAS = {"sewer": 17, "museum": 17, "shopping_mall_scene": 16}
+PRODUCTION_QUOTAS = {name: int(spec["target_scene_count"])
+                     for name, spec in dataset.ENVIRONMENTS.items()}
+PHASE_PREREQUISITES = {
+    "pilot": ("new", "pilot_in_progress", "pilot_complete"),
+    "qa": ("pilot_complete", "qa_in_progress", "qa_complete"),
+    "production": ("qa_complete", "production_in_progress", "production_complete"),
+}
+
+
+@dataclasses.dataclass(frozen=True)
+class CapturePolicy:
+    scene_light_scale: float = 0.5
+    integration_samples: int = 8
+    render_scale: int = 2
+    startup_frames: int = 90
+    warmup_frames: int = 30
+    overscan: float = 1.12
+    matched_beacon: bool = True
+    beacon_asset: str | None = None
+    beacon_power_curve: str | None = DEFAULT_CURVE
+    scene_deadline_seconds: float = 30.0 * 60.0
+    batch_deadline_seconds: float = 4.0 * 60.0 * 60.0
+
+
+def _json(value: Any) -> str:
+    return json.dumps(value, indent=2, sort_keys=True, allow_nan=False)
+
+
+def _envs(names: Iterable[str] | None = None) -> list[dataset.EnvironmentSpec]:
+    wanted = list(names) if names is not None else list(dataset.ENVIRONMENTS)
+    return [dataset.EnvironmentSpec.from_id(name) for name in wanted]
+
+
+def _quota_plan(*, pilot: bool, qa: bool = False, production: bool = False, environment: str | None,
+                limit: int | None) -> dict[str, int]:
+    if sum(bool(value) for value in (pilot, qa, production)) > 1:
+        raise ValueError("--pilot, --qa and --production are mutually exclusive")
+    if environment is not None and environment not in dataset.ENVIRONMENTS:
+        raise ValueError(f"unknown environment: {environment}")
+    if pilot:
+        result = dict(PILOT_QUOTAS)
+    elif qa:
+        result = dict(QA_QUOTAS)
+    elif production:
+        result = dict(PRODUCTION_QUOTAS)
+    elif environment is not None:
+        result = {environment: int(limit or 1)}
+    else:
+        # A bounded default prevents an accidental 500-scene capture.
+        result = {name: 1 for name in dataset.ENVIRONMENTS}
+    if environment is not None:
+        result = {environment: result.get(environment, int(limit or 1))}
+    if limit is not None:
+        if limit < 1:
+            raise ValueError("--limit must be positive")
+        remaining = int(limit)
+        limited = {}
+        for name in result:
+            value = min(result[name], remaining)
+            if value:
+                limited[name] = value
+                remaining -= value
+            if not remaining:
+                break
+        result = limited
+    return result
+
+
+def _schedule(policy: CapturePolicy) -> dataset.DatasetSpec:
+    return dataset.DatasetSpec(integration_samples=policy.integration_samples,
+                               render_scale=policy.render_scale)
+
+
+def _manifest(root: Path, policy: CapturePolicy, *, calibration: Mapping[str, Any],
+              beacon_policy: Mapping[str, Any]) -> dict[str, Any]:
+    spec = _schedule(policy)
+    value = dataset.default_manifest(spec=spec)
+    value["capture_policy"] = {
+        "scene_light_intensity_scale": policy.scene_light_scale,
+        "beacon_profile": "beacon_physical_60",
+        "matched_beacon": policy.matched_beacon,
+        "matched_beacon_asset": policy.beacon_asset,
+        "beacon_power_curve": policy.beacon_power_curve,
+        "pose_height_above_floor_cm": POSE_HEIGHT_ABOVE_FLOOR_CM,
+        "pose_selection": "deterministic_spatial_navmesh_or_world_bounds_floor_trace",
+        "batch_size": DEFAULT_BATCH_SIZE,
+        "max_retries_per_scene": DEFAULT_MAX_RETRIES,
+        "scene_deadline_seconds": policy.scene_deadline_seconds,
+        "batch_deadline_seconds": policy.batch_deadline_seconds,
+        "resolved_beacon": dict(beacon_policy),
+    }
+    value["dataset_root"] = str(root)
+    value["calibration"] = dict(calibration)
+    value["capture_phase"] = "new"
+    value["phase_history"] = []
+    return value
+
+
+def _sanitized_calibration(rig: Path) -> dict[str, Any]:
+    """Embed only reproducible stereo calibration, never an absolute source path."""
+    path = (rig / "calibration/rig.json").resolve()
+    if not path.is_file():
+        raise RuntimeError(f"missing calibration: {path}")
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    cameras = {}
+    for name in ("flir_left", "flir_right"):
+        item = raw.get("cameras", {}).get(name)
+        if not isinstance(item, dict):
+            raise RuntimeError(f"calibration missing camera {name}")
+        cameras[name] = {key: item[key] for key in
+                         ("identity", "image_size", "K", "D", "rms_px", "fit_variant")
+                         if key in item}
+    transforms = raw.get("root_transforms", {}).get("flir_right")
+    if not isinstance(transforms, dict):
+        raise RuntimeError("calibration missing flir_left_to_flir_right transform")
+    return {"source": "camera-rig/calibration/rig.json",
+            "source_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            "root_camera": raw.get("root_camera"),
+            "transform_convention": raw.get("transform_convention"),
+            "stereo_rms_px": raw.get("stereo_rms_px", {}).get("flir_left_to_flir_right"),
+            "cameras": cameras,
+            "R_left_to_right": transforms.get("R"),
+            "T_left_to_right_m": transforms.get("T_m")}
+
+
+def _resolved_beacon_policy(policy: CapturePolicy) -> dict[str, Any]:
+    import matched_beacon
+    asset = policy.beacon_asset or matched_beacon.ASSET
+    path = matched_beacon.asset_file(asset)
+    if not path.is_file():
+        raise RuntimeError(f"matched beacon asset is missing: {path}")
+    return {"matched_beacon": bool(policy.matched_beacon), "asset": asset,
+            "asset_path": str(path.relative_to(REPO)),
+            "asset_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            "profile": "beacon_physical_60", "intensity_units": "Candelas",
+            "center_candela_per_percent": 34.0}
+
+
+def _existing_counts(root: Path) -> dict[str, int]:
+    try:
+        manifest = json.loads((root / dataset.MANIFEST_NAME).read_text(encoding="utf-8"))
+    except (OSError, ValueError, json.JSONDecodeError):
+        manifest = {}
+    try:
+        review = _read_qa_review(root)
+        quarantined = {item.get("key") for item in review.get("scenes", [])
+                       if item.get("status") == "quarantine"}
+    except RuntimeError:
+        quarantined = set()
+    complete_ids = {name: set() for name in dataset.ENVIRONMENTS}
+    for item in manifest.get("scenes", []):
+        key = f"{item.get('environment_id')}/{item.get('scene_id')}"
+        if (item.get("state") == "complete" and item.get("environment_id") in complete_ids
+                and key not in quarantined):
+            complete_ids[item["environment_id"]].add(item.get("scene_id"))
+    # Reconcile complete final directories even if a process died after the
+    # atomic directory rename but before the root manifest update.
+    for environment_id in complete_ids:
+        env_root = root / environment_id
+        if not env_root.is_dir():
+            continue
+        for scene_root in env_root.iterdir():
+            if scene_root.name.startswith(".") or not scene_root.is_dir():
+                continue
+            try:
+                record = json.loads((scene_root / dataset.SCENE_MANIFEST_NAME).read_text())
+            except (OSError, ValueError, json.JSONDecodeError):
+                continue
+            key = f"{environment_id}/{record.get('scene_id', scene_root.name)}"
+            if (record.get("state") == "complete" and record.get("environment_id") == environment_id
+                    and key not in quarantined):
+                complete_ids[environment_id].add(record.get("scene_id", scene_root.name))
+    return {name: len(ids) for name, ids in complete_ids.items()}
+
+
+def _max_known_scene_number(root: Path, environment_id: str) -> int:
+    pattern = re.compile(rf"^{re.escape(environment_id)}-scene-(\d+)(?:$|\.)")
+    maximum = 0
+    manifest_path = root / dataset.MANIFEST_NAME
+    if manifest_path.is_file():
+        try:
+            manifest = json.loads(manifest_path.read_text())
+        except (OSError, ValueError, json.JSONDecodeError):
+            manifest = {}
+        names = [item.get("scene_id", "") for item in manifest.get("scenes", [])]
+    else:
+        names = []
+    env_root = root / environment_id
+    if env_root.is_dir():
+        names.extend(path.name for path in env_root.iterdir())
+    for name in names:
+        match = pattern.match(str(name).lstrip("."))
+        if match:
+            maximum = max(maximum, int(match.group(1)))
+    return maximum
+
+
+def _manifest_phase(root: Path) -> str:
+    path = root / dataset.MANIFEST_NAME
+    if not path.is_file():
+        return "new"
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, json.JSONDecodeError):
+        return "new"
+    return str(value.get("capture_phase", "new"))
+
+
+def _phase_gate(root: Path, phase: str, *, quotas: Mapping[str, int]) -> dict[str, Any]:
+    current = _manifest_phase(root)
+    counts = _existing_counts(root)
+    allowed = PHASE_PREREQUISITES[phase]
+    if current not in allowed:
+        raise RuntimeError(f"{phase} capture is gated: manifest phase is {current!r}; "
+                           f"requires one of {allowed}")
+    if phase == "qa":
+        required = PILOT_QUOTAS
+    elif phase == "production":
+        required = QA_QUOTAS
+    else:
+        required = {}
+    missing = {name: int(target) - counts.get(name, 0)
+               for name, target in required.items()
+               if counts.get(name, 0) < int(target)}
+    if missing:
+        raise RuntimeError(f"{phase} capture is gated: prerequisite scenes are missing: {missing}")
+    return {"phase": phase, "current_phase": current, "counts": counts,
+            "required_prerequisite_counts": dict(required), "quotas": dict(quotas)}
+
+
+def _set_manifest_phase(writer: dataset.DatasetWriter, phase: str,
+                        audit: Mapping[str, Any] | None = None) -> None:
+    writer.manifest["capture_phase"] = phase
+    history = writer.manifest.setdefault("phase_history", [])
+    entry = {"phase": phase, "updated_at": dataset.utc_now()}
+    if audit is not None:
+        entry["environment_counts"] = dict(audit.get("environment_counts", {}))
+        entry["scene_count"] = int(audit.get("complete_scene_count", 0))
+    history.append(entry)
+    writer._write_manifest()
+
+
+def _advance_phase(writer: dataset.DatasetWriter, requested_phase: str,
+                   audit: Mapping[str, Any]) -> str:
+    counts = audit.get("environment_counts", {})
+    if requested_phase == "pilot" and all(counts.get(k, 0) >= v for k, v in PILOT_QUOTAS.items()):
+        return "pilot_complete"
+    if (requested_phase == "qa"
+            and all(counts.get(k, 0) >= v for k, v in QA_QUOTAS.items())
+            and _qa_review_is_accepted(writer.root)):
+        return "qa_complete"
+    if requested_phase == "production" and all(counts.get(k, 0) >= v for k, v in PRODUCTION_QUOTAS.items()):
+        return "production_complete"
+    return {"pilot": "pilot_in_progress", "qa": "qa_in_progress",
+            "production": "production_in_progress"}[requested_phase]
+
+
+QA_REVIEW_NAME = "qa_review/review_manifest.json"
+
+
+def _read_qa_review(root: Path) -> dict[str, Any]:
+    path = root / QA_REVIEW_NAME
+    if not path.is_file():
+        return {"schema_version": "1.0.0", "state": "not_started", "scenes": []}
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"invalid QA review manifest: {path}: {exc}") from exc
+    if not isinstance(value, dict) or not isinstance(value.get("scenes", []), list):
+        raise RuntimeError("QA review manifest has invalid shape")
+    return value
+
+
+def _qa_review_is_accepted(root: Path) -> bool:
+    review = _read_qa_review(root)
+    scenes = review.get("scenes", [])
+    return bool(scenes) and all(item.get("status") == "accepted" for item in scenes)
+
+
+def _atomic_text(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(f".{path.name}.tmp")
+    temporary.write_text(text, encoding="utf-8")
+    os.replace(temporary, path)
+
+
+def generate_qa_review(root: Path) -> dict[str, Any]:
+    """Create 50 bounded representative previews and a human review manifest."""
+    from examples.clid_sim_dataset.viewer import Dataset
+    root = root.expanduser().resolve()
+    data = Dataset(root)
+    scenes = sorted(data.scenes.values(), key=lambda item: (item["environment_id"], item["scene_id"]))
+    scenes = scenes[:sum(QA_QUOTAS.values())]
+    existing = {item.get("key"): item for item in _read_qa_review(root).get("scenes", [])}
+    review_root = root / "qa_review" / "images"
+    review_root.mkdir(parents=True, exist_ok=True)
+    records = []
+    for scene in scenes:
+        key = f"{scene['environment_id']}/{scene['scene_id']}"
+        capture = data.capture(key, light=50, exposure=4000)
+        filename = f"{scene['environment_id']}__{scene['scene_id']}.png"
+        dataset._atomic_bytes(review_root / filename, data.image_png(capture["left"], gain=1.0, saturation=True))
+        prior = existing.get(key, {})
+        records.append({"key": key, "environment_id": scene["environment_id"],
+                        "scene_id": scene["scene_id"], "status": prior.get("status", "pending"),
+                        "reason": prior.get("reason", ""), "image": f"images/{filename}",
+                        "representative": {"eye": "left", "light_percent": 50, "exposure_us": 4000}})
+    manifest = {"schema_version": "1.0.0", "format": "spear.clid_sim_qa_review.v1",
+                "state": "complete" if records else "empty", "grid": {"columns": 5, "rows": 10},
+                "scene_count": len(records), "scenes": records}
+    _atomic_text(root / QA_REVIEW_NAME, _json(manifest) + "\n")
+    cards = "".join(f'<figure><img src="{item["image"]}"><figcaption>{item["key"]}<br>{item["status"]}</figcaption></figure>'
+                    for item in records)
+    html = ("<!doctype html><meta charset='utf-8'><title>CLID simulation QA review</title>"
+            "<style>body{font:14px sans-serif;background:#111;color:#eee}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}"
+            "figure{margin:0}img{width:100%;aspect-ratio:16/10;object-fit:contain;background:#000}figcaption{font-size:11px}</style>"
+            f"<h1>QA review: {len(records)} scenes</h1><div class='grid'>{cards}</div>")
+    _atomic_text(root / "qa_review" / "contact_sheet.html", html)
+    return manifest
+
+
+def update_qa_review(root: Path, scene_key: str, status: str, reason: str = "") -> dict[str, Any]:
+    if status not in ("pending", "accepted", "quarantine"):
+        raise ValueError("review status must be pending, accepted, or quarantine")
+    review = _read_qa_review(root)
+    matched = False
+    for item in review.get("scenes", []):
+        if item.get("key") == scene_key:
+            item["status"], item["reason"] = status, str(reason)
+            matched = True
+            break
+    if not matched:
+        raise ValueError(f"unknown QA scene: {scene_key}")
+    review["state"] = "accepted" if _qa_review_is_accepted_after(review) else "review_required"
+    _atomic_text(root / QA_REVIEW_NAME, _json(review) + "\n")
+    if review["state"] == "accepted":
+        manifest_path = root / dataset.MANIFEST_NAME
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["capture_phase"] = "qa_complete"
+        manifest.setdefault("phase_history", []).append({"phase": "qa_complete", "updated_at": dataset.utc_now()})
+        dataset._atomic_json(manifest_path, manifest)
+    return review
+
+
+def _qa_review_is_accepted_after(review: Mapping[str, Any]) -> bool:
+    scenes = review.get("scenes", [])
+    return bool(scenes) and all(item.get("status") == "accepted" for item in scenes)
+
+
+def _estimate_bytes(scene_count: int, spec: dataset.DatasetSpec) -> int:
+    # NPY payloads are almost exactly uint16 pixels; include a conservative
+    # 12% allowance for headers, sidecars and manifests.
+    pixels = spec.width * spec.height * 2 * spec.array_count
+    return int(scene_count * pixels * 1.12)
+
+
+def _disk_guard(root: Path, requested: int, spec: dataset.DatasetSpec, production: bool) -> dict[str, Any]:
+    usage = shutil.disk_usage(root if root.exists() else root.parent)
+    existing = sum(path.stat().st_size for path in root.rglob("*") if path.is_file()) if root.exists() else 0
+    projected_increment = _estimate_bytes(requested, spec)
+    safety_bytes = max(8 * 1024**3, int(projected_increment * 0.10))
+    projected = existing + projected_increment + safety_bytes
+    result = {"free_bytes": usage.free, "existing_bytes": existing,
+              "projected_increment_bytes": projected_increment, "safety_bytes": safety_bytes,
+              "projected_bytes": projected, "hard_cap_bytes": HARD_DATASET_CAP_BYTES,
+              "production_free_floor_bytes": MIN_PRODUCTION_FREE_BYTES,
+              "free_after_increment_and_safety_bytes": usage.free - projected_increment - safety_bytes}
+    if projected > HARD_DATASET_CAP_BYTES:
+        raise RuntimeError(f"dataset hard cap exceeded: projected {projected / 2**30:.1f} GiB")
+    if production and usage.free - projected_increment - safety_bytes < MIN_PRODUCTION_FREE_BYTES:
+        raise RuntimeError(f"production requires {MIN_PRODUCTION_FREE_BYTES / 2**30:.0f} GiB free "
+                           "after projected increment+safety; "
+                           f"found {(usage.free - projected_increment - safety_bytes) / 2**30:.1f} GiB")
+    return result
+
+
+def build_plan(root: Path, quotas: Mapping[str, int], policy: CapturePolicy,
+               *, production: bool = False) -> dict[str, Any]:
+    root = root.expanduser().resolve()
+    spec = _schedule(policy)
+    existing = _existing_counts(root)
+    remaining_quotas = {name: max(0, int(value) - existing.get(name, 0))
+                        for name, value in quotas.items()}
+    requested = sum(remaining_quotas.values())
+    disk = _disk_guard(root, requested, spec, production)
+    scenes = []
+    for environment_id, count in remaining_quotas.items():
+        start = _max_known_scene_number(root, environment_id)
+        for offset in range(int(count)):
+            number = start + offset + 1
+            scenes.append({"environment_id": environment_id,
+                           "scene_id": f"{environment_id}-scene-{number:06d}",
+                           "candidate_seed": number - 1})
+    return {"dataset_root": str(root), "quotas": dict(quotas), "remaining_quotas": remaining_quotas,
+            "existing_counts": existing,
+            "requested_scene_count": requested, "schedule": spec.to_json(),
+            "disk_guard": disk, "scenes": scenes,
+            "environments": [dataclasses.asdict(item) for item in _envs(quotas)]}
+
+
+def _ensure_writer(root: Path, policy: CapturePolicy, rig: Path | None = None) -> dataset.DatasetWriter:
+    rig = rig or DEFAULT_RIG
+    calibration = _sanitized_calibration(rig)
+    beacon_policy = _resolved_beacon_policy(policy)
+    manifest_path = root / dataset.MANIFEST_NAME
+    if manifest_path.exists():
+        writer = dataset.DatasetWriter(root, spec=_schedule(policy))
+        if writer.manifest.get("calibration", {}).get("source_sha256") != calibration["source_sha256"]:
+            raise RuntimeError("resume calibration SHA256 does not match the current rig")
+        expected_manifest = _manifest(root, policy, calibration=calibration,
+                                      beacon_policy=beacon_policy)
+        if writer.manifest.get("capture_policy") != expected_manifest.get("capture_policy"):
+            raise RuntimeError("resume capture policy (lighting/sampling/deadlines/beacon) does not match the dataset")
+        if writer.manifest.get("calibration") != calibration:
+            raise RuntimeError("resume embedded calibration does not match the current rig")
+        manifest_envs = {item.get("environment_id"): item.get("map_path")
+                         for item in writer.manifest.get("environments", [])}
+        expected_envs = {name: spec["map_path"] for name, spec in dataset.ENVIRONMENTS.items()}
+        if manifest_envs != expected_envs:
+            raise RuntimeError("resume environment identities/maps do not match the authoritative dataset plan")
+        for environment in writer.manifest.get("environments", []):
+            if environment.get("environment_id") in dataset.ENVIRONMENTS and environment.get("map_path") != dataset.ENVIRONMENTS[environment["environment_id"]]["map_path"]:
+                raise RuntimeError("resume environment map identity does not match the authoritative map")
+        return writer
+    return dataset.DatasetWriter(root, spec=_schedule(policy),
+                                 manifest=_manifest(root, policy, calibration=calibration,
+                                                   beacon_policy=beacon_policy))
+
+
+def _runtime_args(environment: dataset.EnvironmentSpec, policy: CapturePolicy,
+                  rig: Path, editor: Path, curve: str | None) -> list[str]:
+    return ["--path-file", os.devnull, "--map-path", environment.map_path,
+            "--user-config", str(REPO / "editor/sewer_source_editor_config.yaml"),
+            "--width", "1920", "--height", "1200", "--camera-hfov", "63",
+            "--square-pixel-preserve-hfov", "--rgb-capture-source", "scene-capture",
+            "--enable-render-history", "--disable-auto-exposure", "--live-lighting-mode", "realistic",
+            "--enable-flashlight", "--flashlight-profile", "beacon_physical_60",
+            "--scene-light-intensity-scale", str(policy.scene_light_scale),
+            # render_recorded_path.parse_args intentionally owns only replay
+            # flags; matched-beacon and power-curve are attached as explicit
+            # runtime controls below after parsing.
+            ]
+
+
+def _make_runtime(environment: dataset.EnvironmentSpec, policy: CapturePolicy,
+                  rig: Path, editor: Path):
+    import spear
+    import render_recorded_path as replay
+    argv = _runtime_args(environment, policy, rig, editor, policy.beacon_power_curve)
+    controls = replay.parse_args(argv)
+    controls.render_scale = policy.render_scale
+    controls.matched_beacon = policy.matched_beacon
+    controls.matched_beacon_asset = policy.beacon_asset
+    controls.beacon_power_curve = policy.beacon_power_curve
+    config = replay.build_config(controls, {"map_path": environment.map_path},
+                                 1920, 1200, 2000)
+    config.defrost()
+    config.SPEAR.LAUNCH_MODE = "editor"
+    config.SPEAR.INSTANCE.EDITOR_EXECUTABLE = str(editor.resolve())
+    config.SPEAR.INSTANCE.EDITOR_UPROJECT = str((REPO / "cpp/unreal_projects/SpearSim/SpearSim.uproject").resolve())
+    config.SPEAR.INSTANCE.EDITOR_LAUNCH_MODE = "game"
+    config.SPEAR.INSTANCE.CLIENT_INTERNAL_TIMEOUT_SECONDS = max(
+        60.0, float(config.SPEAR.INSTANCE.CLIENT_INTERNAL_TIMEOUT_SECONDS))
+    config.freeze()
+    spear.configure_system(config=config)
+    instance = spear.Instance(config=config)
+    game = instance.get_game()
+    return instance, game, controls
+
+
+def _value_get(value: Any, name: str, default: Any = None) -> Any:
+    """Read an Unreal reflected property or a test-double attribute."""
+    value = getattr(value, name, default)
+    if callable(value) and name == "get":
+        try:
+            return value()
+        except TypeError:
+            return default
+    return value
+
+
+def _vector_value(value: Any) -> np.ndarray | None:
+    if isinstance(value, Mapping):
+        lowered = {str(key).lower(): item for key, item in value.items()}
+        values = [lowered.get(axis) for axis in ("x", "y", "z")]
+    else:
+        values = [getattr(value, axis, None) for axis in ("x", "y", "z")]
+    try:
+        result = np.asarray([float(item) for item in values], dtype=float)
+    except (TypeError, ValueError):
+        return None
+    return result if result.shape == (3,) and np.isfinite(result).all() else None
+
+
+def _try_build_navigation(game, diagnostics: dict[str, Any]) -> Any | None:
+    """Build runtime nav data without changing or saving the source map."""
+    try:
+        sp_navigation = game.get_unreal_object(uclass="USpNavigationSystemV1")
+        navigation_system = sp_navigation.GetNavigationSystem()
+        support_rebuilding = navigation_system.bSupportRebuilding.get()
+        navigation_system.bSupportRebuilding = True
+        try:
+            sp_navigation.Build(NavigationSystem=navigation_system)
+        finally:
+            navigation_system.bSupportRebuilding = support_rebuilding
+        diagnostics["transient_navmesh_build"] = "requested"
+        # The default-agent query returns a null UObject on maps without a
+        # configured runtime agent, which poisons the SPEAR frame when passed
+        # through the generic UnrealObject converter.  Re-discover the
+        # resulting ARecastNavMesh actor below instead; this also works for
+        # maps whose nav data was built from a volume at runtime.
+        return None
+    except Exception as exc:
+        diagnostics["transient_navmesh_build"] = "unavailable"
+        diagnostics["transient_navmesh_build_error"] = str(exc)
+        return None
+
+
+def _navigation_data(game, diagnostics: dict[str, Any]) -> Any | None:
+    nav = _try_build_navigation(game, diagnostics)
+    if nav:
+        diagnostics["navigation_data_source"] = "transient_default_agent"
+        return nav
+    # Do not import render_flythrough here: it parses process argv at import.
+    actors = game.unreal_service.find_actors_by_class(uclass="ARecastNavMesh")
+    if not actors:
+        actors = game.unreal_service.find_actors_by_class(uclass="ANavigationData")
+    if actors:
+        diagnostics["navigation_data_source"] = (
+            "transient_default_agent" if diagnostics.get("transient_navmesh_build") == "requested"
+            else "existing_runtime_actor")
+        return actors[0]
+    return None
+
+
+def _line_trace(game, start: np.ndarray, end: np.ndarray) -> dict[str, Any] | None:
+    """Run a visibility trace and return its unpacked result, if available."""
+    try:
+        library = game.get_unreal_object(uclass="UKismetSystemLibrary")
+        try:
+            engine_types = game.get_unreal_object(uclass="UEngineTypes")
+            channel = engine_types.ConvertToTraceType(CollisionChannel="ECC_Visibility")
+        except Exception:
+            channel = "TraceTypeQuery1"
+        result = library.call("LineTraceSingle", args={
+            "Start": {"X": float(start[0]), "Y": float(start[1]), "Z": float(start[2])},
+            "End": {"X": float(end[0]), "Y": float(end[1]), "Z": float(end[2])},
+            "TraceChannel": channel, "bTraceComplex": True, "ActorsToIgnore": [],
+            "DrawDebugType": "None", "bIgnoreSelf": True,
+            "TraceColor": {"R": 1.0, "G": 0.0, "B": 0.0, "A": 1.0},
+            "TraceHitColor": {"R": 0.0, "G": 1.0, "B": 0.0, "A": 1.0},
+            "DrawTime": 0.0}, as_dict=True)
+        return result if isinstance(result, dict) else None
+    except Exception:
+        return None
+
+
+def _hit_from_trace(result: Mapping[str, Any]) -> tuple[np.ndarray, np.ndarray] | None:
+    normalized = {re.sub(r"[^a-z0-9]", "", str(key).lower()): value
+                  for key, value in result.items()}
+    if not bool(normalized.get("returnvalue", False)):
+        return None
+    hit = normalized.get("outhit") or normalized.get("hit") or normalized.get("hitresult")
+    if not isinstance(hit, Mapping):
+        return None
+    fields = {re.sub(r"[^a-z0-9]", "", str(key).lower()): value for key, value in hit.items()}
+    point = _vector_value(fields.get("impactpoint") or fields.get("location"))
+    normal = _vector_value(fields.get("normal") or fields.get("impactnormal"))
+    if point is None:
+        return None
+    if normal is None:
+        normal = np.array([0.0, 0.0, 1.0], dtype=float)
+    return point, normal
+
+
+def _has_camera_clearance(game, location: np.ndarray) -> bool:
+    """Reject points with a nearby horizontal collision at camera height."""
+    for angle in np.linspace(0.0, 2.0 * math.pi, 8, endpoint=False):
+        direction = np.array([math.cos(angle), math.sin(angle), 0.0], dtype=float)
+        result = _line_trace(game, location, location + direction * POSE_CLEARANCE_CM)
+        if result is not None and bool(result.get("ReturnValue", result.get("returnvalue", False))):
+            return False
+    return True
+
+
+def _world_actor_bounds(game, diagnostics: dict[str, Any]) -> list[tuple[np.ndarray, np.ndarray]]:
+    """Collect colliding mesh bounds for the runtime-only floor sampler."""
+    try:
+        actors = game.unreal_service.find_actors_by_class(
+            uclass="AStaticMeshActor", as_unreal_object=True)
+    except TypeError:
+        actors = game.unreal_service.find_actors_by_class(uclass="AStaticMeshActor")
+    actors = list(actors or [])
+    actor_source = "AStaticMeshActor"
+    if not actors:
+        # Sewer and some Fab maps place geometry in Blueprint actors or
+        # landscape actors rather than AStaticMeshActor. GetActorBounds is
+        # still collision-aware for those actors, so broaden only when the
+        # cheap class query returned nothing.
+        try:
+            actors = list(game.unreal_service.find_actors_by_class(
+                uclass="AActor", as_unreal_object=True) or [])
+            actor_source = "AActor"
+        except Exception:
+            actors = []
+    bounds = []
+    for actor in actors:
+        try:
+            result = actor.call("GetActorBounds", args={
+                "bOnlyCollidingComponents": True, "bIncludeFromChildActors": True}, as_dict=True)
+        except Exception:
+            continue
+        if not isinstance(result, Mapping):
+            continue
+        fields = {re.sub(r"[^a-z0-9]", "", str(key).lower()): value for key, value in result.items()}
+        origin = _vector_value(fields.get("origin"))
+        extent = _vector_value(fields.get("boxextent"))
+        if origin is None or extent is None or np.any(extent[:2] <= 1.0):
+            continue
+        bounds.append((origin, extent))
+    diagnostics["world_bounds_actor_source"] = actor_source
+    diagnostics["world_bounds_actor_count"] = len(bounds)
+    return bounds
+
+
+def _world_bounds_poses(game, environment_id: str, count: int, seed: int,
+                        existing: list[dict[str, Any]] | None = None,
+                        diagnostics: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    """Sample actor bounds, trace down to a floor, and lift by exactly 100 cm."""
+    local: dict[str, Any] = {}
+    bounds = _world_actor_bounds(game, local)
+    if not bounds:
+        raise RuntimeError(f"{environment_id}: no colliding static-mesh bounds for floor sampling")
+    rng = np.random.default_rng(int(seed))
+    accepted = list(existing or [])
+    attempts = max(200, count * 200)
+    trace_attempts = 0
+    floor_hits = 0
+    for _ in range(attempts):
+        origin, extent = bounds[int(rng.integers(0, len(bounds)))]
+        xy = origin[:2] + rng.uniform(-extent[:2], extent[:2])
+        start = np.array([xy[0], xy[1], origin[2] + extent[2] + 500.0], dtype=float)
+        end = np.array([xy[0], xy[1], origin[2] - extent[2] - 500.0], dtype=float)
+        trace_attempts += 1
+        hit = _hit_from_trace(_line_trace(game, start, end) or {})
+        if hit is None or float(hit[1][2]) < 0.7:
+            continue
+        floor_hits += 1
+        point = hit[0]
+        camera_location = point + np.array([0.0, 0.0, POSE_HEIGHT_ABOVE_FLOOR_CM])
+        if not _has_camera_clearance(game, camera_location):
+            continue
+        candidate = {"location": {"x": float(point[0]), "y": float(point[1]),
+                                   "z": float(point[2] + POSE_HEIGHT_ABOVE_FLOOR_CM)},
+                     "rotation": {"pitch": 0.0, "yaw": float(rng.uniform(-180, 180)), "roll": 0.0}}
+        if any(math.dist((candidate["location"]["x"], candidate["location"]["y"]),
+                         (other["location"]["x"], other["location"]["y"])) < POSE_MIN_SEPARATION_CM
+               for other in accepted):
+            continue
+        accepted.append(candidate)
+        if len(accepted) >= count:
+            break
+    if len(accepted) < count:
+        raise RuntimeError(f"{environment_id}: floor sampler found {len(accepted)} of {count} "
+                           f"spatially separated poses (trace attempts={trace_attempts}, "
+                           f"floor hits={floor_hits})")
+    local.update({"pose_source": "world_bounds_downward_floor_trace",
+                  "requested": count, "accepted": len(accepted),
+                  "trace_attempts": trace_attempts, "floor_hits": floor_hits,
+                  "minimum_separation_cm": POSE_MIN_SEPARATION_CM,
+                  "pose_height_above_floor_cm": POSE_HEIGHT_ABOVE_FLOOR_CM,
+                  "yaw_variant_fallback": 0})
+    if diagnostics is not None:
+        diagnostics.update(local)
+    return accepted[:count]
+
+
+def _navmesh_poses(game, environment_id: str, count: int, seed: int,
+                   diagnostics: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    """Return spatially separated floor-backed poses; never duplicate by yaw."""
+    if count < 1:
+        raise ValueError("pose count must be positive")
+    info: dict[str, Any] = {"requested": count, "minimum_separation_cm": POSE_MIN_SEPARATION_CM,
+                            "pose_height_above_floor_cm": POSE_HEIGHT_ABOVE_FLOOR_CM,
+                            "yaw_variant_fallback": 0}
+    nav = _navigation_data(game, info)
+    rng = np.random.default_rng(int(seed))
+    points = []
+    returned = 0
+    if nav is not None:
+        rounds = 8
+        points_per_round = max(count * 16, 128)
+        for _ in range(rounds):
+            raw = np.asarray(game.navigation_service.get_random_points(
+                navigation_data=nav, num_points=points_per_round), dtype=float)
+            if raw.ndim == 2 and raw.shape[1] == 3:
+                returned += len(raw)
+                points.append(raw)
+        if points:
+            points = np.concatenate(points, axis=0)
+            points = points[np.isfinite(points).all(axis=1)]
+        else:
+            points = np.empty((0, 3), dtype=float)
+    else:
+        points = np.empty((0, 3), dtype=float)
+    unique = {}
+    for point in points:
+        key = tuple(np.round(point, 2))
+        unique.setdefault(key, point)
+    unique_points = np.asarray(list(unique.values()), dtype=float).reshape((-1, 3))
+    info.update({"returned": returned, "unique": len(unique_points), "rounds": 8,
+                 "points_per_round": max(count * 16, 128)})
+    # A stream of identical origin points is the characteristic response of a
+    # missing/unbuilt navmesh in this runtime. It is never a valid production
+    # pose source, including for a one-scene batch.
+    if len(unique_points) == 1 and float(np.linalg.norm(unique_points[0])) < 1.0e-6:
+        unique_points = np.empty((0, 3), dtype=float)
+        info["degenerate_navmesh_output"] = "identical_origin_points"
+    accepted: list[dict[str, Any]] = []
+    for index in rng.permutation(len(unique_points)):
+        point = unique_points[index]
+        candidate = {"location": {"x": float(point[0]), "y": float(point[1]),
+                                   "z": float(point[2] + POSE_HEIGHT_ABOVE_FLOOR_CM)},
+                     "rotation": {"pitch": 0.0, "yaw": float(rng.uniform(-180, 180)), "roll": 0.0}}
+        if any(math.dist((candidate["location"]["x"], candidate["location"]["y"]),
+                         (other["location"]["x"], other["location"]["y"])) < POSE_MIN_SEPARATION_CM
+               for other in accepted):
+            continue
+        accepted.append(candidate)
+        if len(accepted) == count:
+            break
+    # A repeated origin or a compact/invalid navmesh is not a usable pose
+    # source. Supplementing with traced world bounds retains valid points but
+    # never manufactures a scene by changing yaw at one location.
+    if len(accepted) < count:
+        info["navmesh_spatially_accepted"] = len(accepted)
+        if diagnostics is not None:
+            diagnostics.update(info)
+        accepted = _world_bounds_poses(game, environment_id, count, seed,
+                                       existing=accepted, diagnostics=info)
+        info["pose_source"] = "navmesh_plus_world_bounds_downward_floor_trace"
+    else:
+        info["pose_source"] = "runtime_navmesh_random_point_plus_100cm"
+        info["spatially_accepted"] = len(accepted)
+    result = [{"location": p["location"], "rotation": p["rotation"],
+               "id": f"{environment_id}-candidate-{i:06d}"} for i, p in enumerate(accepted)]
+    info["accepted"] = len(result)
+    if diagnostics is not None:
+        diagnostics.update(info)
+    print(f"[clid_sim_capture] spatial pose sampling {environment_id}: {info}",
+          file=sys.stderr, flush=True)
+    return result
+
+
+def _navmesh_poses_in_frame(instance, game, environment_id: str, count: int,
+                            seed: int,
+                            diagnostics: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    """Query navmesh data in one caller-owned SPEAR frame transaction.
+
+    ``_navmesh_poses`` performs Unreal game-thread calls and therefore must not
+    be invoked between frame transactions.  Keep the transaction wrapper here
+    so capture and preflight cannot accidentally diverge or nest frame scopes.
+    """
+    with instance.begin_frame():
+        poses = _navmesh_poses(game, environment_id, count, seed, diagnostics)
+    with instance.end_frame(single_step=True):
+        pass
+    return poses
+
+
+def _visual_quality(linear: Mapping[str, np.ndarray]) -> dict[str, Any]:
+    metrics = {}
+    accepted = True
+    for eye, value in linear.items():
+        image = np.asarray(value, dtype=np.float32)[..., :3]
+        finite = bool(np.isfinite(image).all())
+        luminance = image.mean(axis=2)
+        p01, p50, p999 = (float(np.percentile(luminance, q)) for q in (1, 50, 99.9))
+        dynamic = float(p999 - p01)
+        eye_ok = finite and dynamic > 1.0e-6 and p999 > 1.0e-6
+        accepted = accepted and eye_ok
+        metrics[eye] = {"finite": finite, "p01": p01, "p50": p50, "p999": p999,
+                        "dynamic_range": dynamic, "accepted": eye_ok}
+    return {"accepted": accepted, "eyes": metrics,
+            "rejection_policy": "finite-nonempty-scene-linear-image"}
+
+
+def _write_pair(scene_writer: dataset.SceneWriter, linear: Mapping[str, np.ndarray],
+                record: Mapping[str, Any], power: int, exposure: int,
+                policy: CapturePolicy, sampling: Mapping[str, Any]) -> None:
+    import sewer_stereo_raw as stereo
+    transaction = record.get("transaction_identity")
+    for eye in ("left", "right"):
+        raw = stereo.rggb_from_linear(np.asarray(linear[eye], dtype=np.float32), exposure)
+        scene_writer.write_array(power_percent=power, exposure_us=exposure, eye=eye,
+                                 array=raw, transaction_identity=transaction,
+                                 metadata={"runtime": {"transaction_identity": transaction,
+                                                        "actual_intensity_cd": record.get("actual_intensity_cd"),
+                                                        "actual_intensity_units": record.get("actual_intensity_units"),
+                                                        "matched_beacon": record.get("matched_beacon"),
+                                                        "power_response": record.get("power_response")},
+                                           "scene_light_intensity_scale": policy.scene_light_scale,
+                                           "integration_samples": policy.integration_samples,
+                                           "render_scale": policy.render_scale,
+                                           "sampling": {"contract": sampling.get("contract"),
+                                                        "samples": sampling.get("samples"),
+                                                        "constituent_array_sha256": sampling.get("constituent_array_sha256"),
+                                                        "constituents_retained": sampling.get("constituents_retained")}})
+
+
+def _capture_one_scene(session, writer: dataset.DatasetWriter, environment: dataset.EnvironmentSpec,
+                       scene_id: str, pose: Mapping[str, Any], policy: CapturePolicy,
+                       deadline_check=None, pose_source: str | None = None) -> Path:
+    from sequence_sampling import capture_mean
+    scene = writer.begin_scene(environment_id=environment.environment_id, scene_id=scene_id,
+                               pose=pose, map_path=environment.map_path)
+    try:
+        sampling_records = {}
+        for power in writer.spec.light_levels_percent:
+            if deadline_check is not None:
+                deadline_check()
+            linear, record, _mean, sampling = capture_mean(
+                session, dict(pose, id=scene_id), power, policy.integration_samples)
+            sampling_records[str(power)] = {
+                "contract": sampling.get("contract"), "samples": sampling.get("samples"),
+                "constituent_array_sha256": sampling.get("constituent_array_sha256"),
+                "constituents_retained": sampling.get("constituents_retained"),
+            }
+            if power == 50:
+                quality = _visual_quality(linear)
+                if not quality["accepted"]:
+                    raise RuntimeError(f"{scene_id}: visual rejection at 50% beacon: {quality}")
+            for exposure in writer.spec.exposures_us:
+                if all((power, exposure, eye) in scene._captures for eye in ("left", "right")):
+                    continue
+                _write_pair(scene, linear, record, power, exposure, policy, sampling)
+        # Keep the quality and sampling contract visible to the viewer/auditor.
+        scene.update_metadata(
+            capture_policy={"scene_light_intensity_scale": policy.scene_light_scale,
+                            "integration_samples": policy.integration_samples,
+                            "render_scale": policy.render_scale,
+                            "sampling_contract": "spear.sequence_fixed_pose_mean.v1"},
+            visual_quality=quality, sampling=sampling_records,
+                            pose_source=pose_source or "runtime_spatial_floor_backed_sampler")
+        return scene.complete()
+    except BaseException:
+        # Leave the atomic .in_progress directory for the next invocation. It
+        # contains enough manifest state to resume; callers can audit it.
+        raise
+
+
+def capture(args: argparse.Namespace) -> dict[str, Any]:
+    root = args.output.expanduser().resolve()
+    policy = CapturePolicy(beacon_asset=args.matched_beacon_asset,
+                           beacon_power_curve=args.beacon_power_curve,
+                           startup_frames=args.startup_frames,
+                           warmup_frames=args.warmup_frames)
+    phase = "pilot" if args.pilot else "qa" if args.qa else "production" if args.production else None
+    if phase is None:
+        raise ValueError("capture requires exactly one of --pilot, --qa or --production")
+    quotas = _quota_plan(pilot=args.pilot, qa=args.qa, production=args.production,
+                         environment=args.environment, limit=args.limit)
+    gate = _phase_gate(root, phase, quotas=quotas)
+    plan = build_plan(root, quotas, policy, production=args.production)
+    if args.dry_run:
+        return {"mode": "dry_run", "phase_gate": gate, "plan": plan,
+                "runtime_commands": [_runtime_args(dataset.EnvironmentSpec.from_id(e), policy,
+                                                    args.rig, args.editor, policy.beacon_power_curve)
+                                      for e in quotas]}
+    writer = _ensure_writer(root, policy, args.rig)
+    _set_manifest_phase(writer, {"pilot": "pilot_in_progress", "qa": "qa_in_progress",
+                                 "production": "production_in_progress"}[phase])
+    results = []
+    pending = [item for item in plan["scenes"]
+               if f"{item['environment_id']}/{item['scene_id']}" not in dataset.index_scenes(root)]
+    for batch_start in range(0, len(pending), args.batch_size):
+        batch_started = time.monotonic()
+        batch = pending[batch_start:batch_start + args.batch_size]
+        by_env: dict[str, list[dict[str, Any]]] = {}
+        for item in batch:
+            by_env.setdefault(item["environment_id"], []).append(item)
+        for environment_id, items in by_env.items():
+            environment = dataset.EnvironmentSpec.from_id(environment_id)
+            instance = game = session = settings = None
+            try:
+                instance, game, controls = _make_runtime(environment, policy, args.rig, args.editor)
+                import render_recorded_path as replay
+                from stereo_capture_session import StereoCaptureSession
+                from static_render_settings import StaticRenderSettings
+                import sewer_stereo_raw as stereo
+                with instance.begin_frame():
+                    pc = replay.flashlight_live.get_player_controller(game)
+                    replay.flashlight_live.apply_live_runtime_render_config(game, pc, controls)
+                    scaled, skipped = replay.flashlight_live.scale_scene_light_intensities(
+                        game, policy.scene_light_scale)
+                    if int(scaled) < 1:
+                        raise RuntimeError(f"{environment_id}: runtime found no scene light components to scale")
+                    writer.manifest.setdefault("runtime_policy_checks", []).append({
+                        "environment_id": environment_id,
+                        "map_path": environment.map_path,
+                        "scene_light_intensity_scale": policy.scene_light_scale,
+                        "scaled_components": int(scaled), "skipped_components": int(skipped),
+                        "beacon_created_after_scene_scaling": True,
+                    })
+                    writer._write_manifest()
+                with instance.end_frame(single_step=True):
+                    pass
+                if policy.render_scale == 2:
+                    settings = StaticRenderSettings(instance, game, {"r.Shadow.Virtual.MaxPhysicalPages": 8192})
+                    settings.apply()
+                calibration = stereo.load_calibration(str(args.rig))
+                session = StereoCaptureSession(instance, game, calibration, controls, policy.overscan)
+                pose_diagnostics: dict[str, Any] = {}
+                poses = _navmesh_poses_in_frame(instance, game, environment_id,
+                                                len(items), items[0]["candidate_seed"],
+                                                diagnostics=pose_diagnostics)
+                session.open(poses[0])
+                session.warmup(poses[0], policy.startup_frames)
+                session.set_paused(True)
+                for item, pose in zip(items, poses):
+                    session.warmup(pose, policy.warmup_frames)
+                    last_error = None
+                    scene_started = time.monotonic()
+                    for attempt in range(args.max_retries + 1):
+                        def deadline_check():
+                            if time.monotonic() - scene_started > policy.scene_deadline_seconds:
+                                raise TimeoutError(f"{item['scene_id']}: 30-minute scene deadline exceeded")
+                            if time.monotonic() - batch_started > policy.batch_deadline_seconds:
+                                raise TimeoutError(f"batch: 4-hour deadline exceeded")
+                        try:
+                            final = _capture_one_scene(session, writer, environment,
+                                                       item["scene_id"], pose, policy,
+                                                       deadline_check=deadline_check,
+                                                       pose_source=pose_diagnostics.get("pose_source"))
+                            results.append(str(final.relative_to(root)))
+                            elapsed = time.monotonic() - scene_started
+                            timing = writer.manifest.setdefault("timing", {"scenes": [], "eta_seconds": None})
+                            timing["scenes"] = [entry for entry in timing["scenes"]
+                                                if entry.get("scene_id") != item["scene_id"]]
+                            timing["scenes"].append({"scene_id": item["scene_id"],
+                                                     "environment_id": environment_id,
+                                                     "duration_seconds": elapsed,
+                                                     "completed_at": dataset.utc_now()})
+                            durations = [float(entry["duration_seconds"]) for entry in timing["scenes"]]
+                            remaining_after = max(0, len(pending) - len(results))
+                            timing["mean_scene_seconds"] = sum(durations) / len(durations)
+                            timing["eta_seconds"] = remaining_after * timing["mean_scene_seconds"]
+                            timing["scene_deadline_seconds"] = policy.scene_deadline_seconds
+                            timing["batch_deadline_seconds"] = policy.batch_deadline_seconds
+                            writer._write_manifest()
+                            last_error = None
+                            break
+                        except BaseException as exc:
+                            last_error = exc
+                            if attempt >= args.max_retries:
+                                raise
+                            print(f"Retrying {item['scene_id']} after bounded failure: {exc}",
+                                  file=sys.stderr, flush=True)
+                    if last_error is not None:
+                        raise last_error
+            finally:
+                # Cleanup must never replace the capture exception (for
+                # example, a failed pose query can already poison the engine
+                # frame state). If there was no primary exception, surface the
+                # first cleanup failure after attempting every owned resource.
+                primary_active = sys.exc_info()[0] is not None
+                cleanup_errors = []
+                if session is not None:
+                    try:
+                        session.close()
+                    except BaseException as exc:
+                        cleanup_errors.append(exc)
+                if settings is not None:
+                    try:
+                        settings.restore()
+                    except BaseException as exc:
+                        cleanup_errors.append(exc)
+                if instance is not None:
+                    try:
+                        instance.close()
+                    except BaseException as exc:
+                        cleanup_errors.append(exc)
+                if cleanup_errors and not primary_active:
+                    raise cleanup_errors[0]
+    audit = writer.audit(strict=False)
+    if audit.get("state") == "complete":
+        if phase == "qa":
+            generate_qa_review(root)
+        _set_manifest_phase(writer, _advance_phase(writer, phase, audit), audit)
+    if args.production and audit.get("state") == "complete" and _manifest_phase(root) == "production_complete":
+        writer.finalize_dataset()
+    return {"mode": "capture", "completed": results, "audit": audit}
+
+
+def preflight(args: argparse.Namespace) -> dict[str, Any]:
+    if args.pose_count < 1:
+        raise ValueError("--pose-count must be positive")
+    policy = CapturePolicy(beacon_asset=args.matched_beacon_asset,
+                           beacon_power_curve=args.beacon_power_curve)
+    quotas = {name: 1 for name in (args.environment,) if name} or dict(PILOT_QUOTAS)
+    root = args.output.expanduser().resolve()
+    plan = build_plan(root, quotas, policy, production=False)
+    checks = {"editor": {"path": str(args.editor), "exists": args.editor.is_file(),
+                          "executable": os.access(args.editor, os.X_OK)},
+              "uproject": (REPO / "cpp/unreal_projects/SpearSim/SpearSim.uproject").is_file(),
+              "rig": (args.rig / "calibration/rig.json").is_file(),
+              "calibration": _sanitized_calibration(args.rig),
+              "matched_beacon": _resolved_beacon_policy(policy),
+              "maps": {name: dataset.ENVIRONMENTS[name]["map_path"] for name in quotas},
+              "plan": plan}
+    if not args.dry_run:
+        for name in quotas:
+            environment = dataset.EnvironmentSpec.from_id(name)
+            instance = None
+            session = None
+            try:
+                instance, game, controls = _make_runtime(environment, policy, args.rig, args.editor)
+                import render_recorded_path as replay
+                with instance.begin_frame():
+                    pc = replay.flashlight_live.get_player_controller(game)
+                    replay.flashlight_live.apply_live_runtime_render_config(game, pc, controls)
+                    scaled, skipped = replay.flashlight_live.scale_scene_light_intensities(game, policy.scene_light_scale)
+                    if int(scaled) < 1:
+                        raise RuntimeError(f"{name}: runtime found no scene light components to scale")
+                with instance.end_frame(single_step=True):
+                    pass
+                pose_diagnostics: dict[str, Any] = {}
+                poses = _navmesh_poses_in_frame(instance, game, name, args.pose_count, 0,
+                                                diagnostics=pose_diagnostics)
+                checks.setdefault("runtime", {})[name] = {
+                    "map": environment.map_path,
+                    "navmesh": pose_diagnostics.get("navigation_data_source", "unavailable"),
+                    "navmesh_pose_count": len(poses),
+                    "pose_only": True, "pose_diagnostics": pose_diagnostics,
+                    "scene_light_scale": policy.scene_light_scale,
+                    "render_scale": policy.render_scale, "scaled_components": int(scaled),
+                    "skipped_components": int(skipped),
+                }
+            finally:
+                try:
+                    if session is not None:
+                        session.close()
+                finally:
+                    if instance is not None:
+                        instance.close()
+    checks["state"] = ("pass" if not args.dry_run else "dry_run_ready") if (
+        checks["editor"]["exists"] and checks["uproject"] and checks["rig"]) else "blocked"
+    return checks
+
+
+def audit(args: argparse.Namespace) -> dict[str, Any]:
+    result = dataset.audit_dataset(args.output, strict=False, require_targets=args.production)
+    if args.output.is_dir():
+        (args.output / dataset.AUDIT_NAME).write_text(_json(result) + "\n", encoding="utf-8")
+    return result
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=DEFAULT_ROOT)
+    parser.add_argument("--editor", type=Path, default=DEFAULT_EDITOR)
+    parser.add_argument("--rig", type=Path, default=DEFAULT_RIG)
+    parser.add_argument("--matched-beacon-asset", default=None)
+    parser.add_argument("--beacon-power-curve", default=DEFAULT_CURVE)
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    def io_overrides(command):
+        # Accept the operational options both before and after the subcommand;
+        # argparse's ``SUPPRESS`` keeps a subcommand omission from overwriting
+        # a value supplied in the global position.
+        command.add_argument("--output", type=Path, default=argparse.SUPPRESS)
+        command.add_argument("--editor", type=Path, default=argparse.SUPPRESS)
+        command.add_argument("--rig", type=Path, default=argparse.SUPPRESS)
+        command.add_argument("--matched-beacon-asset", default=argparse.SUPPRESS)
+        command.add_argument("--beacon-power-curve", default=argparse.SUPPRESS)
+
+    def common(command):
+        io_overrides(command)
+        command.add_argument("--pilot", action="store_true")
+        command.add_argument("--qa", action="store_true", help="run the bounded 50-scene QA stage")
+        command.add_argument("--production", action="store_true")
+        command.add_argument("--environment", choices=sorted(dataset.ENVIRONMENTS))
+        command.add_argument("--limit", type=int)
+        command.add_argument("--dry-run", action="store_true")
+
+    plan_parser = sub.add_parser("plan", help="print a bounded capture plan")
+    common(plan_parser)
+    pre_parser = sub.add_parser("preflight", help="validate maps, rig, disk and navmesh")
+    io_overrides(pre_parser)
+    pre_parser.add_argument("--environment", choices=sorted(dataset.ENVIRONMENTS))
+    pre_parser.add_argument("--pose-count", type=int, default=5,
+                            help="spatial candidates per map; preflight never captures pixels")
+    pre_parser.add_argument("--dry-run", action="store_true")
+    cap_parser = sub.add_parser("capture", help="capture pilot or production scenes")
+    common(cap_parser)
+    cap_parser.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE)
+    cap_parser.add_argument("--startup-frames", type=int, default=90)
+    cap_parser.add_argument("--warmup-frames", type=int, default=30)
+    cap_parser.add_argument("--max-retries", type=int, default=DEFAULT_MAX_RETRIES)
+    aud_parser = sub.add_parser("audit", help="audit completed and partial scenes")
+    io_overrides(aud_parser)
+    aud_parser.add_argument("--production", action="store_true")
+    review_parser = sub.add_parser("qa-review", help="build the bounded 5x10 QA contact sheet")
+    io_overrides(review_parser)
+    review_set_parser = sub.add_parser("qa-review-set", help="set one QA review status")
+    io_overrides(review_set_parser)
+    review_set_parser.add_argument("scene_key")
+    review_set_parser.add_argument("--status", choices=("pending", "accepted", "quarantine"), required=True)
+    review_set_parser.add_argument("--reason", default="")
+    view_parser = sub.add_parser("viewer", help="serve the read-only dataset viewer")
+    io_overrides(view_parser)
+    view_parser.add_argument("--bind", default="127.0.0.1")
+    view_parser.add_argument("--port", type=int, default=8778)
+    view_parser.add_argument("--cache-size", type=int, default=32)
+    args = parser.parse_args(argv)
+    if args.command == "plan":
+        quotas = _quota_plan(pilot=args.pilot, qa=args.qa, production=args.production,
+                             environment=args.environment, limit=args.limit)
+        phase = "pilot" if args.pilot else "qa" if args.qa else "production" if args.production else "pilot"
+        gate = _phase_gate(args.output.expanduser().resolve(), phase, quotas=quotas)
+        print(_json({"phase_gate": gate,
+                     "plan": build_plan(args.output, quotas, CapturePolicy(), production=args.production)}))
+    elif args.command == "preflight":
+        print(_json(preflight(args)))
+    elif args.command == "capture":
+        if args.batch_size < 1 or args.batch_size > DEFAULT_BATCH_SIZE:
+            parser.error("--batch-size must be between 1 and 10")
+        if args.max_retries < 0 or args.max_retries > DEFAULT_MAX_RETRIES:
+            parser.error("--max-retries must be 0 or 1")
+        print(_json(capture(args)))
+    elif args.command == "audit":
+        print(_json(audit(args)))
+    elif args.command == "qa-review":
+        print(_json(generate_qa_review(args.output)))
+    elif args.command == "qa-review-set":
+        print(_json(update_qa_review(args.output.expanduser().resolve(), args.scene_key,
+                                     args.status, args.reason)))
+    elif args.command == "viewer":
+        from examples.clid_sim_dataset.viewer import Dataset, make_server
+        server = make_server(Dataset(args.output, args.cache_size), args.bind, args.port)
+        print(f"CLID simulation viewer: http://{args.bind}:{args.port}/", flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        finally:
+            server.server_close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

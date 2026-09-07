@@ -1,0 +1,162 @@
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "examples" / "flashlight"))
+import clid_sim_dataset as sim
+
+
+class ClidSimDatasetTests(unittest.TestCase):
+    def small_spec(self):
+        return sim.DatasetSpec(width=4, height=4, exposures_us=(1000, 2000),
+                               light_levels_percent=(0, 100), integration_samples=2,
+                               render_scale=1)
+
+    def pose(self):
+        return {"location": {"x": 1, "y": 2, "z": 1},
+                "rotation": {"pitch": 0, "yaw": 30, "roll": 0}}
+
+    def test_authoritative_environment_names_and_paths(self):
+        self.assertEqual(sim.ENVIRONMENTS["sewer"]["map_path"], "/Game/ASewerage/Maps/Sewerage")
+        self.assertEqual(sim.ENVIRONMENTS["museum"]["map_path"], "/Game/Museum/Maps/Demo")
+        self.assertEqual(sim.ENVIRONMENTS["shopping_mall_scene"]["map_path"], "/Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL")
+
+    def test_deterministic_pose_plan_is_stable_and_spaced(self):
+        first = sim.deterministic_pose_plan("sewer", 8, seed=7,
+                                           bounds=sim.PoseBounds(-4, 4, -4, 4, 1))
+        second = sim.deterministic_pose_plan("sewer", 8, seed=7,
+                                            bounds=sim.PoseBounds(-4, 4, -4, 4, 1))
+        self.assertEqual(first, second)
+        self.assertEqual([item["pose_sha256"] for item in first],
+                         [sim.pose_sha256(item["pose"]) for item in first])
+        for left, right in zip(first, first[1:]):
+            self.assertNotEqual(left["pose_sha256"], right["pose_sha256"])
+
+    def test_atomic_scene_write_resume_and_audit(self):
+        spec = self.small_spec()
+        with tempfile.TemporaryDirectory() as directory:
+            writer = sim.DatasetWriter(directory, spec=spec)
+            scene = writer.begin_scene(environment_id="sewer", scene_id="scene-000001",
+                                       pose=self.pose(), map_path=sim.ENVIRONMENTS["sewer"]["map_path"])
+            image = np.arange(16, dtype="<u2").reshape(4, 4)
+            scene.write_array(power_percent=0, exposure_us=1000, eye="left", array=image,
+                              transaction_identity="0-1000")
+            # A fresh writer resumes the atomically retained in-progress directory.
+            resumed = sim.DatasetWriter(directory, spec=spec).begin_scene(
+                environment_id="sewer", scene_id="scene-000001", pose=self.pose(),
+                map_path=sim.ENVIRONMENTS["sewer"]["map_path"])
+            for power in spec.light_levels_percent:
+                for exposure in spec.exposures_us:
+                    for eye in sim.SUPPORTED_EYES:
+                        if (power, exposure, eye) != (0, 1000, "left"):
+                            resumed.write_array(power_percent=power, exposure_us=exposure,
+                                                eye=eye, array=image,
+                                                transaction_identity=f"{power}-{exposure}")
+            final = resumed.complete()
+            self.assertTrue((final / sim.SCENE_MANIFEST_NAME).is_file())
+            audit = sim.audit_dataset(directory, strict=True)
+            self.assertEqual(audit["state"], "complete")
+            self.assertEqual(audit["scene_count"], 1)
+            self.assertEqual(audit["array_count"], spec.array_count)
+            self.assertEqual(audit["pair_count"], spec.pair_count)
+            self.assertEqual(json.loads((Path(directory) / sim.MANIFEST_NAME).read_text())["scenes"][0]["state"], "complete")
+
+    def test_audit_excludes_named_root_quarantine_and_reports_summary(self):
+        spec = self.small_spec()
+        with tempfile.TemporaryDirectory() as directory:
+            writer = sim.DatasetWriter(directory, spec=spec)
+            scene = writer.begin_scene(environment_id="sewer", scene_id="scene-000001",
+                                       pose=self.pose(), map_path=sim.ENVIRONMENTS["sewer"]["map_path"])
+            image = np.zeros((4, 4), dtype="<u2")
+            for power in spec.light_levels_percent:
+                for exposure in spec.exposures_us:
+                    for eye in sim.SUPPORTED_EYES:
+                        scene.write_array(power_percent=power, exposure_us=exposure, eye=eye,
+                                          array=image, transaction_identity=f"{power}-{exposure}")
+            scene.complete()
+            quarantine = Path(directory) / "_quarantine_old" / "sewer" / "sewer-scene-999999"
+            quarantine.mkdir(parents=True)
+            (quarantine / "failure.txt").write_text("diagnostic", encoding="utf-8")
+            (Path(directory) / "qa_review" / "images").mkdir(parents=True)
+            audit = sim.audit_dataset(directory, strict=True)
+            self.assertEqual(audit["state"], "complete")
+            self.assertEqual(audit["scene_count"], 1)
+            self.assertEqual(audit["quarantine"], [{"path": "_quarantine_old", "scene_count": 1,
+                                                     "file_count": 1, "bytes": 10}])
+
+    def test_writer_rejects_wrong_dtype_duplicate_and_partial_finalize(self):
+        spec = self.small_spec()
+        with tempfile.TemporaryDirectory() as directory:
+            writer = sim.DatasetWriter(directory, spec=spec)
+            scene = writer.begin_scene(environment_id="museum", scene_id="scene-000001", pose=self.pose())
+            with self.assertRaises(sim.DatasetValidationError):
+                scene.write_array(power_percent=0, exposure_us=1000, eye="left",
+                                  array=np.zeros((4, 4), dtype=np.uint8))
+            image = np.zeros((4, 4), dtype="<u2")
+            scene.write_array(power_percent=0, exposure_us=1000, eye="left", array=image)
+            with self.assertRaisesRegex(sim.DatasetValidationError, "duplicate"):
+                scene.write_array(power_percent=0, exposure_us=1000, eye="left", array=image)
+            with self.assertRaisesRegex(sim.DatasetValidationError, "requires"):
+                scene.complete()
+
+    def test_audit_rejects_mismatched_stereo_transactions(self):
+        spec = self.small_spec()
+        with tempfile.TemporaryDirectory() as directory:
+            writer = sim.DatasetWriter(directory, spec=spec)
+            scene = writer.begin_scene(environment_id="sewer", scene_id="scene-000002", pose=self.pose(),
+                                       map_path=sim.ENVIRONMENTS["sewer"]["map_path"])
+            image = np.zeros((4, 4), dtype="<u2")
+            for power in spec.light_levels_percent:
+                for exposure in spec.exposures_us:
+                    for eye in sim.SUPPORTED_EYES:
+                        transaction = f"{power}-{exposure}" + ("-mismatch" if eye == "right" and power == 100 else "")
+                        scene.write_array(power_percent=power, exposure_us=exposure, eye=eye,
+                                          array=image, transaction_identity=transaction)
+            with self.assertRaisesRegex(sim.DatasetValidationError, "transaction mismatch"):
+                scene.complete()
+
+    def test_audit_rejects_missing_stereo_transaction_identity(self):
+        spec = self.small_spec()
+        with tempfile.TemporaryDirectory() as directory:
+            writer = sim.DatasetWriter(directory, spec=spec)
+            scene = writer.begin_scene(environment_id="sewer", scene_id="scene-000004", pose=self.pose(),
+                                       map_path=sim.ENVIRONMENTS["sewer"]["map_path"])
+            image = np.zeros((4, 4), dtype="<u2")
+            for power in spec.light_levels_percent:
+                for exposure in spec.exposures_us:
+                    for eye in sim.SUPPORTED_EYES:
+                        scene.write_array(power_percent=power, exposure_us=exposure, eye=eye,
+                                          array=image, transaction_identity=None)
+            with self.assertRaisesRegex(sim.DatasetValidationError, "transaction identity"):
+                scene.complete()
+
+    def test_reconcile_restores_root_index_and_finalization_is_idempotent(self):
+        spec = self.small_spec()
+        with tempfile.TemporaryDirectory() as directory:
+            writer = sim.DatasetWriter(directory, spec=spec)
+            scene = writer.begin_scene(environment_id="sewer", scene_id="scene-000003", pose=self.pose(),
+                                       map_path=sim.ENVIRONMENTS["sewer"]["map_path"])
+            image = np.zeros((4, 4), dtype="<u2")
+            for power in spec.light_levels_percent:
+                for exposure in spec.exposures_us:
+                    for eye in sim.SUPPORTED_EYES:
+                        scene.write_array(power_percent=power, exposure_us=exposure, eye=eye,
+                                          array=image, transaction_identity=f"{power}-{exposure}")
+            final = scene.complete()
+            manifest_path = Path(directory) / sim.MANIFEST_NAME
+            manifest = json.loads(manifest_path.read_text())
+            manifest["scenes"] = []
+            manifest_path.write_text(json.dumps(manifest))
+            resumed = sim.DatasetWriter(directory, spec=spec)
+            self.assertEqual(len(resumed.manifest["scenes"]), 1)
+            self.assertEqual(resumed.reconcile_scenes()["scene_count"], 1)
+            self.assertEqual(scene.complete(), final)
+
+
+if __name__ == "__main__":
+    unittest.main()

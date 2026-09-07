@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spear-sim.org/schemas/clid_sim_static_dataset.schema.json",
+  "title": "SPEAR CLID simulation static dataset",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema_version", "format", "document_type", "dataset_id", "state", "schedule", "provenance", "calibration", "environments", "scenes"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "format": {"const": "spear.clid_sim_static.v1"},
+    "document_type": {"const": "clid_sim_static_dataset"},
+    "state": {"enum": ["in_progress", "complete", "failed"]},
+    "capture_phase": {"enum": ["new", "pilot_in_progress", "pilot_complete", "qa_in_progress", "qa_complete", "production_in_progress", "production_complete"]},
+    "schedule": {"$ref": "#/$defs/schedule"},
+    "provenance": {
+      "type": "object",
+      "required": ["pixel_provenance", "native_sensor_raw", "official_clid_format", "statement", "auxiliary_sensors"],
+      "properties": {"native_sensor_raw": {"const": false}, "official_clid_format": {"const": false}, "auxiliary_sensors": {"type": "array"}}
+    },
+    "environments": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/environment"}},
+    "scenes": {"type": "array", "items": {"$ref": "#/$defs/scene"}}
+  },
+  "$defs": {
+    "schedule": {
+      "type": "object",
+      "required": ["width", "height", "dtype", "encoding", "cfa_pattern", "cfa_origin", "byte_order", "exposures_us", "light_levels_percent", "gain_db", "pairs_per_scene", "arrays_per_scene"],
+      "properties": {
+        "width": {"type": "integer", "minimum": 2}, "height": {"type": "integer", "minimum": 2},
+        "dtype": {"const": "uint16"}, "encoding": {"const": "synthetic_rggb16le"},
+        "cfa_pattern": {"const": "RGGB"}, "cfa_origin": {"const": "top_left_R"}, "byte_order": {"const": "little_endian"},
+        "exposures_us": {"type": "array", "minItems": 1, "items": {"type": "integer", "minimum": 1}},
+        "light_levels_percent": {"type": "array", "minItems": 1, "items": {"type": "integer", "minimum": 0, "maximum": 100}},
+        "gain_db": {"type": "number", "minimum": 0}, "integration_samples": {"type": "integer", "minimum": 1},
+        "render_scale": {"enum": [1, 2]}, "pairs_per_scene": {"type": "integer", "minimum": 1}, "arrays_per_scene": {"type": "integer", "minimum": 2}
+      }
+    },
+    "environment": {
+      "type": "object", "required": ["environment_id", "display_name", "map_path", "target_scene_count", "usability"],
+      "properties": {"environment_id": {"type": "string", "minLength": 1}, "display_name": {"type": "string", "minLength": 1}, "map_path": {"type": "string", "pattern": "^/Game/"}, "target_scene_count": {"type": "integer", "minimum": 0}, "usability": {"type": "string", "minLength": 1}}
+    },
+    "scene": {
+      "type": "object", "required": ["scene_id", "environment_id", "path", "pose_sha256", "state", "array_count", "pair_count"],
+      "properties": {"scene_id": {"type": "string", "minLength": 1}, "environment_id": {"type": "string", "minLength": 1}, "path": {"type": "string", "minLength": 1}, "pose_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "state": {"const": "complete"}, "array_count": {"type": "integer", "minimum": 0}, "pair_count": {"type": "integer", "minimum": 0}}
+    }
+  }
+}

@@ -1,0 +1,106 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+from examples.clid_sim_dataset.viewer import Dataset, DatasetError, HTML, make_server
+
+
+class ClidSimViewerTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        for scene, env in (("sewer_000", "sewer"), ("mall_000", "mall")):
+            directory = self.root / env / scene / "light_050" / "exposure_4000us"
+            directory.mkdir(parents=True)
+            left = np.zeros((4, 6), dtype=np.uint16)
+            left[0, 0] = 65535
+            left[0::2, 1::2] = 1000
+            left[1::2, 0::2] = 2000
+            left[1::2, 1::2] = 3000
+            np.save(directory / "left.npy", left)
+            np.save(directory / "right.npy", left // 2)
+        (self.root / "dataset_manifest.json").write_text(json.dumps({
+            "schema_version": "spear.clid_sim_dataset.v1",
+            "environments": [{"environment_id": "sewer", "path": "sewer", "scenes": [{"scene_id": "sewer_000", "path": "sewer_000", "captures": [{"light_percent": 50, "exposure_us": 4000, "left_path": "light_050/exposure_4000us/left.npy", "right_path": "light_050/exposure_4000us/right.npy"}]}]},
+                              {"environment_id": "mall", "path": "mall", "scenes": [{"scene_id": "mall_000", "path": "mall_000", "captures": [{"light_percent": 50, "exposure_us": 4000, "left_path": "light_050/exposure_4000us/left.npy", "right_path": "light_050/exposure_4000us/right.npy"}]}]}]
+        }), encoding="utf-8")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_indexes_scenes_and_resolves_scene_relative_paths(self):
+        dataset = Dataset(self.root, cache_size=1)
+        self.assertEqual(dataset.summary()["scene_count"], 2)
+        capture = dataset.capture("sewer/sewer_000", light=50)
+        self.assertEqual(capture["left"], "sewer/sewer_000/light_050/exposure_4000us/left.npy")
+        self.assertEqual(dataset.load_array(capture["left"]).dtype, np.uint16)
+
+    def test_png_has_saturation_overlay_and_cache_is_bounded(self):
+        dataset = Dataset(self.root, cache_size=1)
+        capture = dataset.capture("sewer/sewer_000")
+        png = dataset.image_png(capture["left"], saturation=True)
+        self.assertTrue(png.startswith(b"\x89PNG\r\n\x1a\n"))
+        self.assertLessEqual(len(dataset._arrays), 1)
+        self.assertLessEqual(len(dataset._images), 2)
+
+    def test_rejects_traversal_and_bad_array(self):
+        dataset = Dataset(self.root)
+        with self.assertRaises(DatasetError):
+            dataset.image_png("../outside.npy")
+        bad = self.root / "bad.npy"
+        np.save(bad, np.zeros((3, 3), dtype=np.uint8))
+        with self.assertRaises(DatasetError):
+            dataset.load_array("bad.npy")
+
+    def test_server_does_not_start_until_explicitly_served(self):
+        dataset = Dataset(self.root)
+        server = make_server(dataset, "127.0.0.1", 0)
+        try:
+            self.assertEqual(server.server_address[0], "127.0.0.1")
+            self.assertFalse(server.fileno() < 0)
+        finally:
+            server.server_close()
+
+    def test_html_preserves_exposure_when_light_changes(self):
+        # Regression guard for the browser state bug: save the current option
+        # before rebuilding options, pass it to the API, and restore it after.
+        self.assertIn("const requestedExposure=$('exposure').value", HTML)
+        self.assertIn("if(requestedExposure)q.set('exposure',requestedExposure)", HTML)
+        self.assertIn("$('exposure').value=selected", HTML)
+        self.assertIn("$('exposure').onchange=update", HTML)
+
+    def test_indexes_canonical_dataset_writer_scene_layout(self):
+        root = self.root / "canonical"
+        scene = root / "sewer" / "sewer-scene-000001"
+        directory = scene / "P0.50"
+        directory.mkdir(parents=True)
+        image = np.zeros((4, 6), dtype=np.uint16)
+        for eye in ("left", "right"):
+            np.save(directory / f"sewer-scene-000001_P0.50_E004000_G12.00_R001_{eye}.npy", image)
+        (scene / "scene.json").write_text(json.dumps({"environment_id": "sewer",
+            "scene_id": "sewer-scene-000001", "state": "complete"}), encoding="utf-8")
+        (root / "run_manifest.json").write_text(json.dumps({
+            "schema_version": "1.0.0", "format": "spear.clid_sim_static.v1",
+            "document_type": "clid_sim_static_dataset", "state": "in_progress",
+            "schedule": {}, "provenance": {}, "calibration": {}, "environments": [],
+            "scenes": [{"environment_id": "sewer", "scene_id": "sewer-scene-000001",
+                        "path": "sewer/sewer-scene-000001", "state": "complete"}]}),
+            encoding="utf-8")
+        canonical = Dataset(root)
+        capture = canonical.capture("sewer/sewer-scene-000001", light=50, exposure=4000)
+        self.assertEqual(capture["left"], "sewer/sewer-scene-000001/P0.50/sewer-scene-000001_P0.50_E004000_G12.00_R001_left.npy")
+
+    def test_review_api_data_is_read_only_and_missing_is_explicit(self):
+        dataset = Dataset(self.root)
+        self.assertEqual(dataset.review_manifest()["state"], "not_started")
+        review = self.root / "qa_review" / "review_manifest.json"
+        review.parent.mkdir()
+        review.write_text(json.dumps({"state": "review_required", "scenes": []}), encoding="utf-8")
+        self.assertEqual(dataset.review_manifest()["state"], "review_required")
+
+
+if __name__ == "__main__":
+    unittest.main()
