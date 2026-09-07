@@ -286,7 +286,11 @@ def _png_rgb(image: np.ndarray) -> bytes:
     def chunk(kind: bytes, payload: bytes) -> bytes:
         return (len(payload).to_bytes(4, "big") + kind + payload +
                 zlib.crc32(kind + payload).to_bytes(4, "big"))
-    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", w.to_bytes(4, "big") + h.to_bytes(4, "big") + bytes((8, channels, 0, 0, 0))) +
+    if channels != 3:
+        raise ValueError("PNG encoder currently supports RGB images only")
+    # PNG color type 2 is truecolor RGB (3 channels); color type 3 would mean
+    # indexed/palette data and would make viewers interpret these bytes wrong.
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", w.to_bytes(4, "big") + h.to_bytes(4, "big") + bytes((8, 2, 0, 0, 0))) +
             chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b""))
 
 

@@ -45,6 +45,18 @@ class ClidSimViewerTests(unittest.TestCase):
         self.assertTrue(png.startswith(b"\x89PNG\r\n\x1a\n"))
         self.assertLessEqual(len(dataset._arrays), 1)
         self.assertLessEqual(len(dataset._images), 2)
+        # IHDR: signature (8), length (4), type (4), then width/height/bit
+        # depth/color type. RGB must use truecolor color type 2, not palette 3.
+        self.assertEqual(png[24], 8)
+        self.assertEqual(png[25], 2)
+        try:
+            from PIL import Image
+            import io
+            with Image.open(io.BytesIO(png)) as decoded:
+                self.assertEqual(decoded.mode, "RGB")
+                self.assertEqual(decoded.size, (6, 4))
+        except ImportError:
+            pass
 
     def test_rejects_traversal_and_bad_array(self):
         dataset = Dataset(self.root)
