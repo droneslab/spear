@@ -137,6 +137,9 @@ parser.add_argument("--pose-output-file", default=os.path.realpath(os.path.join(
 parser.add_argument("--record-path", action="store_true")
 parser.add_argument('--static-sweep-dir', help='Controller capture key runs a complete static stereo sweep here')
 parser.add_argument('--static-rig-dir', default='/home/yashturkar/Downloads/camera-rig_20260816_145419')
+parser.add_argument('--matched-beacon', action='store_true', help='Opt-in measured radial IES candidate for stereo capture (runtime verified)')
+parser.add_argument('--static-validation-mode', choices=('capture', 'strict'), default='capture',
+                    help='Bounded capture (default) saves RAW without certifying lighting; strict runs expensive convergence/reverse checks')
 parser.add_argument('--static-samples', type=int, choices=range(1, 513), default=1,
                     metavar='1..512', help='Experimental static-only native sample mean; retains all inputs, not hardware exposure integration')
 parser.add_argument('--static-offline-quality', action='store_true',
@@ -873,6 +876,12 @@ def build_config(args, user_config_files=None):
         config.SPEAR.INSTANCE.EDITOR_EXECUTABLE = editor_executable
         config.SPEAR.INSTANCE.EDITOR_UPROJECT = editor_uproject
         config.SPEAR.INSTANCE.EDITOR_LAUNCH_MODE = args.editor_launch_mode
+        # Source-editor sessions can synchronously build streamed textures even
+        # after capture finishes. The packaged-game 2s RPC default is too short.
+        # Keep a finite wait and preserve longer user-configured timeouts; never
+        # retry a timed-out game-thread call (it may already have executed).
+        config.SPEAR.INSTANCE.CLIENT_INTERNAL_TIMEOUT_SECONDS = max(
+            60.0, config.SPEAR.INSTANCE.CLIENT_INTERNAL_TIMEOUT_SECONDS)
     ensure_legacy_sp_core_ini_config_values(config=config)
     apply_auto_exposure_config(config=config, args=args)
     apply_realistic_live_renderer_config(config=config, args=args)

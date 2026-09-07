@@ -10,6 +10,7 @@ import html
 import io
 import json
 import math
+import matched_beacon
 from pathlib import Path
 
 import cv2
@@ -224,7 +225,9 @@ def export_parent(root, dataset_name, location, power_percent, eye, linear_rgb, 
             "capture": {"location": location, "exposure_us": exposure_us, "repeat": 1,
                         "transaction_identity": provenance["transaction_identity"]},
             "light": {"power_percent": power_percent, "intensity_cd": 34.0 * power_percent,
-                      "inner_half_angle_degrees": 26.0, "outer_half_angle_degrees": 30.0},
+                      "inner_half_angle_degrees": provenance.get('actual_inner_half_angle_degrees',26.0),
+                      "outer_half_angle_degrees": provenance.get('actual_outer_half_angle_degrees',30.0),
+                      "matched_beacon": provenance.get('matched_beacon')},
             "raw": {"format": "RGGB", "dtype": "uint16", "shape": [HEIGHT, WIDTH],
                     "sha256": sha256_file(raw_path), "clipped_count": int(np.count_nonzero(raw == 65535))},
             "parent": {"path": str(parent_path.relative_to(root)), "sha256": parent_hash,
@@ -286,6 +289,13 @@ def audit_parent_record(root, record, warp=None):
                 metadata["renderer_original"]["sha256"] != record["renderer_original_sha256"]):
             raise ValueError("Child metadata does not identify its renderer original")
         provenance = record["capture_provenance"]
+        if metadata['light'].get('matched_beacon') != provenance.get('matched_beacon'):
+            raise ValueError('Child matched beam evidence differs from parent')
+        if provenance.get('matched_beacon') is not None:
+            matched_beacon.require_cones(provenance)
+            for key in ('inner_half_angle_degrees','outer_half_angle_degrees'):
+                if metadata['light'][key] != provenance['actual_'+key]:
+                    raise ValueError('Child beam support differs from runtime')
         if metadata.get('derivation',{}).get('sample_integration') != provenance.get('sample_integration'):
             raise ValueError('Child integration provenance mismatch')
         if provenance.get('sample_integration') is not None and metadata['renderer_original'].get('role') != 'last native constituent, not the integrated mean':
@@ -520,9 +530,7 @@ def audit_dataset(root):
         expected_cd = 34.0 * record["power_percent"]
         if not math.isclose(float(record["actual_intensity_cd"]), expected_cd, abs_tol=1.e-3):
             raise ValueError("Runtime light intensity mismatch")
-        if (float(record["actual_inner_half_angle_degrees"]) != 26.0 or
-                float(record["actual_outer_half_angle_degrees"]) != 30.0):
-            raise ValueError("Runtime light cone mismatch")
+        matched_beacon.require_cones(record)
         if "candela" not in str(record["actual_intensity_units"]).lower():
             raise ValueError("Runtime light intensity units are not candelas")
         ids = record["engine_frame_identities"]
@@ -706,11 +714,14 @@ label{display:grid;gap:8px;font-weight:600}select,input{width:100%}.value{color:
 <label>Display brightness <span id="displayValue">0 stops</span><input id="display" type="range" min="-2" max="4" step="0.5" value="0"></label>
 <label><span><input id="clipping" type="checkbox" style="width:auto"> Mark actual saturated RAW samples in magenta</span></label></details>
 <div class="eyes"><section class="eye"><h2>Left</h2><div class="frame"><img id="leftImage"><img class="mask" id="leftMask"></div><p id="leftStats"></p><a id="leftFull" target="_blank">Full-resolution 1× preview</a> · <a id="leftRaw" download>Download left RAW</a></section><section class="eye"><h2>Right</h2><div class="frame"><img id="rightImage"><img class="mask" id="rightMask"></div><p id="rightStats"></p><a id="rightFull" target="_blank">Full-resolution 1× preview</a> · <a id="rightRaw" download>Download right RAW</a></section></div>
-<p class="note">1920×1200 previews: DN/65535, gamma 1/2.2, default 1× brightness; no per-image normalization. Optional brightness operates on the 8-bit preview, not RAW. Magenta marks original RGGB samples at 65535, not display clipping. Synthetic ideal sensor; hardware beam/radiometric calibration pending.</p>
+<p class="note">1920×1200 previews: DN/65535, gamma 1/2.2, default 1× brightness; no per-image normalization. Optional brightness operates on the 8-bit preview, not RAW. Magenta marks original RGGB samples at 65535, not display clipping. Synthetic ideal sensor; absolute hardware radiometry is not certified. The capture manifest records the beam profile.</p>
 <p class="note" id="acceptance"></p>
 </main><script>
 const dataset=""" + json.dumps(manifest["dataset_name"]) + ",powers=" + json.dumps(manifest["light_levels_percent"]) + ",exposures=" + json.dumps(list(EXPOSURES_US)) + ",statistics=" + json.dumps(statistics) + ",contract=" + json.dumps(manifest.get('contract_version', manifest.get('contract', 'legacy'))) + """;
-document.getElementById('acceptance').textContent='Capture contract: '+contract+' — viewer availability is not an acceptance verdict. Legacy v1 captures lack the new convergence/repeat gates.';
+const practicalCapture=""" + json.dumps(manifest.get('validation_mode') == 'capture') + """;
+document.getElementById('acceptance').textContent=practicalCapture
+ ? 'Practical capture: RAW integrity checked; lighting convergence, reverse sweep and dark recovery NOT certified. Hardware calibration pending.'
+ : 'Capture contract: '+contract+' — viewer availability is not an acceptance verdict. Consult the recorded audit scope.';
 document.getElementById('power').max=powers.length-1;
 document.getElementById('power').value=Math.min(5,powers.length-1);
 const pad=(n,w)=>String(n).padStart(w,'0');

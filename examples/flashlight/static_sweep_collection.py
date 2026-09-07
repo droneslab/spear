@@ -51,7 +51,10 @@ def write_collection(directory):
             unavailable.append(f"{scene.name}: {manifest.get('status', 'unknown')}; viewer/audit not ready")
             continue
         url = quote(scene.name, safe='') + '/index.html'
-        options.append(f'<option value="{html.escape(url, quote=True)}">{html.escape(scene.name)}</option>')
+        label = scene.name
+        if manifest.get('validation_mode') == 'capture':
+            label += ' — lighting NOT certified'
+        options.append(f'<option value="{html.escape(url, quote=True)}">{html.escape(label)}</option>')
     details = ''.join(f'<li>{html.escape(item)}</li>' for item in unavailable)
     page = '''<!doctype html><meta charset="utf-8"><title>Static stereo scenes</title>
 ''' + MARKER + '''
@@ -60,8 +63,9 @@ select{max-width:100%;padding:8px}p,details{font-size:13px;color:#bbb}
 iframe{width:100%;height:85vh;border:0}a{color:#9cf}</style>
 <header><label>Captured scene <select id="scene">''' + ''.join(options) + '''</select></label>
  <a id="open" target="_blank" rel="noopener" hidden>Open scene separately</a>
-<p>Listed scenes have a recorded passing 110-RAW audit. This index does not re-audit files.
-Synthetic ideal sensor; hardware white-wall calibration is still pending.
+<p>Listed scenes have a recorded passing 110-RAW integrity audit. This index does not re-audit files.
+Practical captures do not certify lighting convergence, repeatability or dark recovery.
+Synthetic ideal sensor; hardware radiometry is not certified. Each scene records its beam profile.
 Exposure and light sliders below change the selected preview, not the RAW data.</p>
 ''' + (f'<details><summary>{len(unavailable)} unavailable captures</summary><ul>{details}</ul></details>' if unavailable else '') + '''
 <p id="empty" hidden>No completed scene viewers yet. Rebuild this index after capture finishes.</p>

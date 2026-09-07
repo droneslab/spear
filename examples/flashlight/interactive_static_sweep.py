@@ -25,7 +25,7 @@ def write_json(path, value):
     static._write(path, value)
 
 
-def audit_sweep(output, allow_in_progress=False):
+def audit_sweep(output, allow_in_progress=False, require_lighting=True):
     """Independently reread the single-pose sweep's pixels and quality evidence."""
     output = Path(output).resolve()
     manifest = json.loads((output/'manifest.json').read_text())
@@ -48,7 +48,10 @@ def audit_sweep(output, allow_in_progress=False):
     if len(keys) != len(expected) or set(keys) != expected:
         raise ValueError('Incomplete or duplicate stereo parent matrix')
     quality.require_frozen(manifest)
-    stereo.audit_quality_evidence(output,manifest)
+    if require_lighting:
+        if manifest.get('validation_mode', 'strict') != 'strict':
+            raise ValueError('Practical capture has no strict lighting certification')
+        stereo.audit_quality_evidence(output,manifest)
     warps = {eye: stereo.lens_warp(calibration['cameras']['flir_'+eye],manifest['overscan'])
              for eye in ('left','right')}
     expected_rig = stereo.stereo_eye_poses(manifest['locations'][0],calibration)
@@ -76,12 +79,34 @@ def audit_sweep(output, allow_in_progress=False):
     if count != 110:
         raise ValueError('Expected 110 RAW images')
     return dict(raw_images=count, verdict='pass', hardware_calibrated=False,
-                scope='pixel derivation, calibrated rig pose, stereo joins, frozen time and lighting stability')
+                lighting_certified=require_lighting,
+                scope='pixel derivation, calibrated rig pose, stereo joins, frozen time'
+                      + (' and lighting stability' if require_lighting else '; lighting NOT certified'))
+
+
+def capture_bounded(session, location, power):
+    """Eight native pairs, no retries or integration; last pair is exported.
+
+    The final comparison is observational, not a convergence certificate.
+    """
+    previous = None
+    for _ in range(7):
+        previous = session.capture(location, power)
+    frame = session.capture(location, power)
+    measurements = {eye: quality.metrics(previous[0][eye], frame[0][eye])
+                    for eye in ('left', 'right')}
+    return frame, dict(power_percent=power, native_pairs=8,
+                       certified=False, final_pair_comparison=measurements)
 
 
 def run_sweep(session, pose, output, policy, dataset_name='sim', offline_readbacks=None,
-              decal_fallback_evidence=None):
+              decal_fallback_evidence=None, validation_mode='strict'):
     """Capture one arbitrary location. Caller must freeze and later restore world."""
+    if validation_mode not in ('capture', 'strict'):
+        raise ValueError('Unknown static validation mode')
+    practical = validation_mode == 'capture'
+    if practical and policy.get('native_samples_per_capture', 1) != 1:
+        raise ValueError('Native sample integration requires strict mode')
     output = local_output(output)
     if output.exists():
         raise ValueError('Sweep output already exists')
@@ -98,6 +123,9 @@ def run_sweep(session, pose, output, policy, dataset_name='sim', offline_readbac
         raise ValueError('Calibration changed since session initialization')
     location = dict(pose, id='scene', label='Controller-selected pose')
     manifest = dict(contract='spear.interactive_static_sweep.v1', status='in_progress',
+        validation_mode=validation_mode,
+        lighting_quality=dict(certified=False, status='not_certified'),
+        bounded_capture_observations=[],
         dataset_name=dataset_name, locations=[location], light_levels_percent=list(stereo.LIGHT_LEVELS),
         calibration=session.calibration, overscan=session.warps['left']['overscan'],
         resolved_capture_policy=policy, parents=[],
@@ -106,7 +134,8 @@ def run_sweep(session, pose, output, policy, dataset_name='sim', offline_readbac
         geometry_evidence=dict(records=[]), freeze_evidence=dict(world_times=[]),
         convergence_evidence=[], repeat_evidence=[], residual_lighting_evidence=dict(records=[]),
         texture_warmup_evidence=[], limitations=['Synthetic ideal RGGB, not native FLIR acquisition',
-            'User owes controlled white-wall beam/sensor calibration',
+            ('Matched radial beam fitted from supplied wall captures; sensor response and absolute hardware radiometry remain uncertified'
+             if policy.get('matched_beacon') else 'Original beam profile; hardware beam/sensor radiometry uncertified'),
             'No five-category scene selection claim; this is the selected teleop pose'])
     write_json(output/'manifest.json',manifest)
 
@@ -141,12 +170,22 @@ def run_sweep(session, pose, output, policy, dataset_name='sim', offline_readbac
         return window[-1],artifacts['2']
 
     try:
-        session.warmup(pose,policy['main_view_warmup_frames'])
-        manifest['texture_warmup_evidence'].append(dict(location='scene',frames=policy['main_view_warmup_frames']))
-        dark,dark_files = settled(0,'initial_dark')
+        warmup = min(policy['main_view_warmup_frames'], 30) if practical else policy['main_view_warmup_frames']
+        session.warmup(pose,warmup)
+        manifest['texture_warmup_evidence'].append(dict(location='scene',frames=warmup))
+        if practical:
+            manifest['limitations'].append('Fixed settling only: temporal lighting, reverse sweep and dark recovery NOT certified')
+        else:
+            dark,dark_files = settled(0,'initial_dark')
         ascending = {}
         for power in stereo.LIGHT_LEVELS:
-            frame,files = settled(power,'ascending')
+            if practical:
+                print(f'Static capture: {power}% (bounded, lighting not certified)', flush=True)
+                frame,observation = capture_bounded(session,location,power)
+                manifest['bounded_capture_observations'].append(observation)
+                files = None
+            else:
+                frame,files = settled(power,'ascending')
             linear,record,original = frame
             manifest['geometry_evidence']['records'].append(record)
             manifest['freeze_evidence']['world_times'].append(record['world_times'])
@@ -159,7 +198,7 @@ def run_sweep(session, pose, output, policy, dataset_name='sim', offline_readbac
                 parent['capture_provenance'] = provenance
                 manifest['parents'].append(parent)
             write_json(output/'manifest.json',manifest)
-        for power in reversed(stereo.LIGHT_LEVELS):
+        for power in ([] if practical else reversed(stereo.LIGHT_LEVELS)):
             frame,files = settled(power,'descending')
             for eye in ('left','right'):
                 reference = np.load(output/ascending[power][eye]['warped'],allow_pickle=False)
@@ -175,9 +214,11 @@ def run_sweep(session, pose, output, policy, dataset_name='sim', offline_readbac
                         raise ValueError('Dark baseline did not recover')
             write_json(output/'manifest.json',manifest)
         write_json(output/'manifest.json',manifest)
-        audit = audit_sweep(output,allow_in_progress=True)
+        audit = audit_sweep(output,allow_in_progress=True,require_lighting=not practical)
         manifest['status'] = 'complete'
         manifest['audit'] = audit
+        manifest['lighting_quality'] = dict(certified=not practical,
+            status='not_certified' if practical else 'strict_checks_passed')
         write_json(output/'manifest.json',manifest)
         stereo.write_browser(output)
     except BaseException as exc:
@@ -201,8 +242,11 @@ class StaticSweepController:
             '--user-config',str(config_path),'--capture-binary',config.SPEAR.INSTANCE.EDITOR_EXECUTABLE]
             + (['--temporal-ao-quality'] if getattr(args, 'static_offline_quality', False) else [])
             + (['--sewer-decal-fallback'] if getattr(args, 'sewer_decal_fallback', False) else []))
+        policy_args.matched_beacon=getattr(args,'matched_beacon',False)
         self.policy = static._resolved_capture_policy(policy_args)
         samples = getattr(args, 'static_samples', 1)
+        if getattr(args, 'static_validation_mode', 'capture') == 'capture' and samples != 1:
+            raise ValueError('--static-samples > 1 requires --static-validation-mode strict')
         if samples != 1:
             if not 2 <= samples <= 512:
                 raise ValueError('Static sampling requires 1 or 2..512 samples')
@@ -242,6 +286,7 @@ class StaticSweepController:
             session.open(pose)
             session.set_paused(True)
             result = run_sweep(session,pose,output,self.policy,offline_readbacks=readbacks,
+                validation_mode=getattr(self.args, 'static_validation_mode', 'capture'),
                 decal_fallback_evidence=getattr(self.args, 'runtime_decal_fallback_evidence', []))
         finally:
             try:
@@ -269,5 +314,7 @@ if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(description='Independently audit a completed interactive stereo sweep')
     parser.add_argument('output',type=Path)
+    parser.add_argument('--pixels-only', action='store_true',
+                        help='Verify pixels, rig, stereo joins and frozen time without certifying lighting')
     audit_args = parser.parse_args()
-    print(json.dumps(audit_sweep(audit_args.output),indent=2))
+    print(json.dumps(audit_sweep(audit_args.output,require_lighting=not audit_args.pixels_only),indent=2))

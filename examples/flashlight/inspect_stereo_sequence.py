@@ -2,6 +2,7 @@
 import argparse
 import json
 import math
+import matched_beacon
 from pathlib import Path
 
 import cv2
@@ -51,7 +52,7 @@ def audit_sequence(root, allow_in_progress=False):
         record = entry['runtime']
         quality.require_light(record['actual_light_properties'])
         require(record['actual_intensity_cd'] == 1700 and 'candela' in str(record['actual_intensity_units']).lower(), 'Actual light power mismatch')
-        require(record['actual_inner_half_angle_degrees'] == 26 and record['actual_outer_half_angle_degrees'] == 30, 'Beam cone mismatch')
+        matched_beacon.require_cones(record)
         require(record['engine_frame_identities']['left'] == record['engine_frame_identities']['right'], 'Stereo engine frame mismatch')
         transactions.append(record['transaction_identity'])
         rig = stereo.stereo_eye_poses(sample['pose'],calibration)

@@ -22,6 +22,7 @@ import render_sewer_static_stereo_raw as static
 from stereo_capture_session import StereoCaptureSession
 import sewer_stereo_raw as stereo
 import stereo_sequence_io as sequence
+from capture_texture_readiness import CaptureTextureReadiness
 
 
 def parse_args(argv=None):
@@ -38,6 +39,9 @@ def parse_args(argv=None):
     p.add_argument('--overscan', type=float, default=1.12)
     p.add_argument('--max-frames', type=int, help='Explicit diagnostic truncation; recorded in manifest')
     p.add_argument('--sewer-decal-fallback', action='store_true')
+    p.add_argument('--matched-beacon', action='store_true')
+    p.add_argument('--texture-ready', action='store_true',
+        help='Source editor: finish texture compilation, prevent placeholders and request full used mips')
     a = p.parse_args(argv)
     if not a.user_config:
         a.user_config = [str(Path(__file__).resolve().parents[2] / 'editor/sewer_source_editor_config.yaml')]
@@ -104,6 +108,7 @@ def run(args):
     for config in args.user_config:
         common += ['--user-config', config]
     controls = replay.parse_args(common)
+    controls.matched_beacon=args.matched_beacon
     config = replay.build_config(controls, document, width, height,
         2000 + 8 * (args.startup_frames + len(samples) * (args.main_view_warmup_frames + args.settle_captures)))
     args.capture_binary = config.SPEAR.INSTANCE.EDITOR_EXECUTABLE
@@ -123,12 +128,13 @@ def run(args):
             sorted(Path(__file__).parent.glob('*.py'))},
         clock='Taught trajectory time; world animation paused during offline capture',
         limitations=['Synthetic RGGB, not native FLIR sensor output',
-            'Beam/sensor radiometric calibration awaits user white-wall data',
+            ('Matched radial beam fitted from supplied wall captures; sensor response and absolute hardware radiometry remain uncertified'
+             if args.matched_beacon else 'Original beam profile; hardware beam/sensor radiometry uncertified'),
             'Lumen lighting history and stochastic rendering remain present',
             'Not static-sweep convergence acceptance; no zero-beacon differencing claim',
             'Video is a gamma 1/2.2 display derivative; no per-frame normalization'], frames=[])
     write_json(output / 'manifest.json', manifest)
-    instance, session = None, None
+    instance, session, textures = None, None, None
     try:
         spear.configure_system(config=config)
         instance = spear.Instance(config=config)
@@ -141,8 +147,13 @@ def run(args):
                 manifest['decal_fallback'] = lumen.apply_sewer_decal_fallback(game)
         with instance.end_frame(single_step=True):
             pass
+        if args.texture_ready:
+            textures=CaptureTextureReadiness(instance,game)
+            textures.apply()
         session = StereoCaptureSession(instance, game, calibration, controls, args.overscan)
         session.open(samples[0]['pose'])
+        if textures is not None:
+            manifest['texture_readiness']=textures.prepare(session,samples[0]['pose'])
         session.warmup(samples[0]['pose'], args.startup_frames)
         first = dict(samples[0]['pose'], id='sequence')
         for _ in range(args.startup_frames):
@@ -176,6 +187,9 @@ def run(args):
             write_json(output/'manifest.json',manifest)
         session.close()
         session = None
+        if textures is not None:
+            textures.restore()
+            textures = None
         instance.close()
         instance = None
         times = [s['time_seconds'] for s in samples]
@@ -203,8 +217,12 @@ def run(args):
             if session is not None:
                 session.close()
         finally:
-            if instance is not None:
-                instance.close()
+            try:
+                if textures is not None:
+                    textures.restore()
+            finally:
+                if instance is not None:
+                    instance.close()
     return output
 
 

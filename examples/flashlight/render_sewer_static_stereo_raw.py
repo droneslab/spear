@@ -74,6 +74,7 @@ def parse_args(argv=None):
     parser.add_argument("--preflight-artifact",
                         help="Required chart-preflight manifest accepted before --stage full")
     parser.add_argument("--sewer-decal-fallback", action="store_true")
+    parser.add_argument('--matched-beacon', action='store_true')
     args = parser.parse_args(argv)
     if args.startup_frames < 2 or args.lumen_settle_captures < 2:
         parser.error("startup-frames and lumen-settle-captures must be at least two")
@@ -109,7 +110,7 @@ def _resolved_capture_policy(args):
         Path(__file__).with_name('flashlight_profiles.py'),
         Path(__file__).with_name('flashlight_profiles.json'),
         Path(__file__).with_name('camera_calibration.py'),
-        Path(__file__).with_name('verified_array_io.py')]
+        Path(__file__).with_name('verified_array_io.py'),Path(__file__).with_name('matched_beacon.py')]
     if args.diagnostic_native_frames:
         source_paths.append(Path(__file__).with_name('static_sampling_diagnostics.py'))
     if args.diagnostic_interactive_sweep:
@@ -133,6 +134,7 @@ def _resolved_capture_policy(args):
         offline_cvars['r.VolumetricFog'] = 0
     return {
         "quality_version": 2,
+        "matched_beacon": getattr(args,'matched_beacon',False),
         "offline_lumen_cvars": offline_cvars,
         "diagnostic_location": args.diagnostic_location,
         "diagnostic_native_frames": args.diagnostic_native_frames,
@@ -258,6 +260,7 @@ def run(args):
     for config in args.user_config:
         common += ["--user-config", config]
     controls = replay.parse_args(common)
+    controls.matched_beacon=args.matched_beacon
     # build_config only needs a valid recorded-path-shaped document.
     synthetic_path = {"schema_version": "1.0.0",
         "map_path": "/Game/ASewerage/Maps/Sewerage",

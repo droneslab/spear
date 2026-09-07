@@ -1,5 +1,77 @@
 # Current Status
 
+## Current decision: preserve checkpoint; beam remains provisional
+
+User review: the softer beam removes the artificial sharp cutoff, but may be
+wider and softer than the hardware, and the report wall view lacks a recognizable
+circular footprint. Commit this work as a checkpoint, NOT completed sim-to-real
+calibration. Keep the texture improvements. A passing Unreal wall test proves
+agreement with our fitted curve, not agreement with the actual hardware beam.
+Next: compare hardware and simulation on the same tag-derived wall geometry,
+with matched camera/exposure and a common display scale that preserves the
+edge. Revisit radial symmetry and unknown camera response before refitting the
+edge transition. Preserve the hardware's round footprint; softness is not the
+optimization target. No new run or refit is authorized by this checkpoint alone.
+
+## Matched-beacon captures delivered (2026-09-07)
+
+Report http://100.90.92.76:8772/; static chooser :8771. Full handoff and exact
+paths: `docs/matched_beacon_goal.md`. Five original poses550RAW and same301frame
+flythrough602RAW/302video frames independently checked; v2 matched IES and
+texture preparation applied. Previous/new video comparison included. All
+render/export processes closed.20min cap interrupted bag export only; recovered
+from saved pixels, no rerender; partial bag preserved. ~7.5GiB static +29GiB
+sequence. Lumen realism/beam improved; ideal synthetic RGGB is not calibrated
+native FLIR output, and bounded settling does not certify strict convergence.
+New taught path remains deferred. Older checkpoints below are historical.
+
+## Wall response fit delivered; realism fixes remain partial
+
+See `docs/wall_response_fit_20260907.md`. Offline fit used all297 Mono8 images,
+six training / three held-out poses; held-out exposure-rate error improves
+~17–20% to ~3%. Conditional beam improves held-out shape error but is NOT
+installed: mask sensitivity and lens/emitter ambiguity remain. Viewer HTTP200:
+http://100.90.92.76:8770/ (tmux wall-fit-http). Nine wall tests pass.
+One 12-pair native dark probe hit its hard180s cap after startup, before completing
+the burst, and shut down cleanly. No noise/texture fix validated; no full wall
+simulation or sewer before/after produced. Do not restart large audits or claim
+this is finished. Next use a warm live instance for bounded measurements.
+
+## First practical scene passes RAW review; post-capture timeout patched
+
+Saved scene `sewer-practical-scenes/scene_20260907_033220_857186` under local eph
+passes independent 110-RAW integrity/rig/stereo/frozen-time reread. Visually
+consistent near-wall illumination and stereo views, but circular beam cutoff,
+blurred foreground texture and unfitted hardware response remain realism limits.
+Dark final-pair drift ~0.64/0.82%; lighting not strictly certified. Capture saved
+before teleop failed during texture builds on the 2s RPC default. Editor live
+config now floors timeout at60s, preserves larger values, does not retry calls;
+packaged config unchanged. Four new timeout tests plus ten sweep tests pass.
+No new simulator launched; user must restart for the fix. See workflow review.
+
+## Legacy diagnostic stopped and removed at user request
+
+User explicitly authorized stopping the old diagnostic and clearing its large
+data. Sent SIGINT to PID3757956; both it and child UnrealEditor PID3758421
+exited. Deleted exactly
+`/mnt/share/local/eph/infinigen-worlds/_spear_capture_validation/sewer-interactive-256-03-20260906`
+(849,582,825,472 allocated bytes, about 792 GiB). Deletion completed; no trash
+copy retained. The sibling `.console.log` remains. Other runs and wall captures
+were not touched. This supersedes pending-stop notes below. No new sim launched.
+
+## Practical capture approved and implemented; live check next
+
+`spear sweep` defaults to bounded capture: <=30 warmup frames, eight native
+stereo pairs per power, 22 exported parents / 110 RAW, no reverse sweep or
+adaptive convergence retry. Mandatory pixel/rig/frozen-time integrity checks
+remain; lighting is explicitly NOT certified in manifest and viewer. Strict
+mode is opt-in and unchanged. No new real-RHI validation yet. Old diagnostic
+PID3757956 was still running at one readiness check (5h47m); asked permission
+to stop it and its simulator while preserving files before controller testing.
+Do not poll repeatedly. Wall input and assumed-left identity are resolved;
+unknown Gamma/LUT is not a reason to block software work. Physical beam/sensor
+fit has not been installed. See workflow docs for the practical command.
+
 ## Bounded build resumed; controller and wall archive supplied
 
 The user asked to build remaining items and offered controller/teleop validation.

@@ -5,6 +5,73 @@ The user authorized organized check-ins of the complete current worktree and
 these workflows. No NAS writes, including generated bags, previews, or metadata.
 Use `/mnt/share/local/eph` for runs and validation samples.
 
+## Current bounded-capture default (supersedes strict-only checkpoints below)
+
+### First practical capture reviewed; editor timeout fix
+
+User captured one pose at
+`/mnt/share/local/eph/sewer-practical-scenes/scene_20260907_033220_857186`.
+Independent `--pixels-only` reread passed all 110 RAW images, exact parent
+derivation, calibrated rig geometry, unique stereo transactions and frozen time.
+The runtime reports 0..3400 cd in 340 cd steps and a 30-degree outer half-cone
+(60 degrees full). Baseline-subtracted mean linear signal at 100% is 2.0024x
+50% in both eyes; exposure scaling passes exact round/clip checks. At 100% and
+16 ms, saturated RAW samples occupy 0.2002% left / 0.1852% right.
+
+Visual inspection: left eye at 0/50/100% at 4 ms, 100% at 16 ms, and right eye
+100% at 4 ms. Geometry stays fixed across powers; stereo views show a consistent
+scene with viewpoint differences. The near right wall, floor and ceiling catch
+the beam while the leftward passage recedes into darkness. This is consistent
+with the visible geometry, not proof of measured radiometric accuracy. The
+beam boundary remains conspicuously circular and the foreground floor looks
+blurred. Texture streaming/build activity in the crash log is a possible
+contributor to texture quality, not a demonstrated cause from these images.
+The synthetic RGGB sensor and 26/30-degree half-cone profile are still not fitted
+to the supplied Mono8 hardware captures. Do not label this hardware-calibrated.
+
+Final-pair mean relative changes: dark 0.639% left / 0.817% right, 100% light
+0.136% / 0.125%. These observations do not establish full convergence; the dark
+state exceeds the strict 0.3% mean-change threshold. Keep lighting uncertified.
+
+After the sweep and viewers were saved, teleop failed on a 2-second RPC timeout
+while Unreal logged texture builds. `run.py` now gives editor-backed sessions
+a minimum 60-second RPC timeout, retaining larger configured values. Packaged
+defaults remain unchanged, and no timed-out game-thread call is automatically
+retried. Four timeout tests and ten sweep/lifecycle tests pass. No fresh editor
+run has yet verified recovery under a real texture-build stall; restart is needed
+to use the fix. All 110 preview PNGs and 110 clipping masks were also recomputed
+in memory and matched the saved RAW exactly under the documented fixed display
+curve; no per-frame normalization. The stored capture was not modified or regenerated.
+
+The user approved practical static capture. `spear sweep` now defaults to
+`--static-validation-mode capture`: at most 30 main-view warmup frames, then
+exactly eight native stereo pairs per power, exporting the final pair at each
+of 11 powers. It retains 22 renderer originals/linear parents and 110 synthetic
+RAW images. Five exposure brackets are derived from each linear parent, not
+five independent hardware-like integrations. No reverse pass, adaptive retry,
+or multi-sample integration runs in this mode. Pixel derivation, rig geometry,
+stereo joins and frozen-time checks remain mandatory. Final-pair change metrics
+are observations only; manifests and viewers say lighting is **not certified**.
+
+```bash
+spear sweep sewer --output-dir /mnt/share/local/eph/sewer-practical-scenes -- --sewer-decal-fallback
+```
+
+Press Y/Triangle or Enter at a selected pose. The existing viewer supplies scene,
+exposure and intensity selection. This new mode has unit coverage and a checked
+launcher dry run, but has **not yet been tested on the live simulator**.
+Do not claim a measured runtime. Strict certification remains explicit via
+`--static-validation-mode strict`; sample integration additionally requires
+that mode. It can be very expensive. Offline practical integrity recheck:
+`python examples/flashlight/interactive_static_sweep.py SCENE --pixels-only`.
+Without `--pixels-only`, the auditor refuses to certify a practical capture.
+
+The legacy 256-sample diagnostic was still running at a single readiness check
+(5h47m, PID 3757956); it uses old loaded code. Stop permission has been requested
+before a new interactive run, preserving its existing files. No new GPU run was
+launched. Wall captures are received; user authorized assuming the left camera.
+Gamma/LUT is unknown, and beam/sensor fitting remains separate pending work.
+
 ## Required end state and acceptance
 
 | Requirement | Evidence required | Current state |

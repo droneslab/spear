@@ -12,6 +12,55 @@ import interactive_static_sweep as sweep
 
 
 class InteractiveSweepTests(unittest.TestCase):
+    def test_bounded_capture_has_exact_budget_and_no_convergence_claim(self):
+        session = mock.Mock()
+        def frame(value):
+            pixels = {eye: np.full((2,2,3),value,dtype=np.float16) for eye in ('left','right')}
+            return pixels, dict(transaction_identity=value), pixels
+        session.capture.side_effect = [frame(i) for i in range(8)]
+        with mock.patch.object(sweep.quality, 'converge', side_effect=AssertionError('strict path')):
+            result, observation = sweep.capture_bounded(session, {'id':'scene'}, 100)
+        self.assertEqual(session.capture.call_count, 8)
+        self.assertEqual(result[1]['transaction_identity'], 7)
+        self.assertFalse(observation['certified'])
+        self.assertEqual(set(observation['final_pair_comparison']), {'left','right'})
+
+    def test_practical_capture_rejects_expensive_integration_before_creating_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)/'out'
+            with self.assertRaisesRegex(ValueError, 'requires strict'):
+                sweep.run_sweep(mock.Mock(), {}, output, {'native_samples_per_capture':256},
+                                validation_mode='capture')
+            self.assertFalse(output.exists())
+
+    def test_practical_sweep_exports_full_matrix_without_strict_retry_or_reverse(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            rig = root/'rig.json'
+            rig.write_text('{}')
+            session = mock.MagicMock()
+            session.calibration = dict(source=str(rig),source_sha256=sweep.stereo.sha256_file(rig))
+            session.warps = {eye:dict(overscan=1.12) for eye in ('left','right')}
+            pixels = {eye:np.ones((2,2,3),dtype=np.float16) for eye in ('left','right')}
+            record = dict(world_times={},capture_runtime_evidence=dict(left={},right={}))
+            session.capture.return_value = pixels,record,pixels
+            with mock.patch.object(sweep.quality,'converge',side_effect=AssertionError('strict retry')), \
+                 mock.patch.object(sweep.stereo,'export_parent',side_effect=lambda *a: {}) as export, \
+                 mock.patch.object(sweep,'audit_sweep',return_value=dict(raw_images=110,verdict='pass',lighting_certified=False)) as audit, \
+                 mock.patch.object(sweep.stereo,'write_browser'):
+                output = sweep.run_sweep(session,{},root/'out',dict(main_view_warmup_frames=100),
+                                         validation_mode='capture')
+            self.assertEqual(session.capture.call_count, 88)
+            self.assertEqual(export.call_count, 22)
+            session.warmup.assert_called_once_with({},30)
+            audit.assert_called_once_with(output,allow_in_progress=True,require_lighting=False)
+            manifest = sweep.json.loads((output/'manifest.json').read_text())
+            self.assertEqual(manifest['status'],'complete')
+            self.assertFalse(manifest['lighting_quality']['certified'])
+            self.assertEqual(len(manifest['bounded_capture_observations']),11)
+            self.assertEqual(manifest['repeat_evidence'],[])
+            self.assertEqual(list((output/'gate_evidence').iterdir()),[])
+
     def test_live_fallback_option_is_scoped_to_sewer(self):
         live = sweep.static.replay.flashlight_live
         args = live.parse_args(['--map-path', '/Game/ASewerage/Maps/Sewerage', '--sewer-decal-fallback'])
@@ -44,10 +93,20 @@ class InteractiveSweepTests(unittest.TestCase):
                  mock.patch.object(sweep.stereo,'lens_warp',return_value={}), \
                  mock.patch.object(sweep.stereo,'stereo_eye_poses',return_value=rig), \
                  mock.patch.object(sweep.quality,'require_frozen'), \
-                 mock.patch.object(sweep.stereo,'audit_quality_evidence'), \
+                 mock.patch.object(sweep.stereo,'audit_quality_evidence') as lighting, \
                  mock.patch.object(sweep.stereo,'audit_parent_record',return_value=dict(raw_checked=5)):
                 write()
                 self.assertEqual(sweep.audit_sweep(root)['raw_images'],110)
+                manifest['validation_mode'] = 'capture'
+                write()
+                with self.assertRaisesRegex(ValueError,'no strict lighting'):
+                    sweep.audit_sweep(root)
+                lighting.reset_mock()
+                practical_audit = sweep.audit_sweep(root, require_lighting=False)
+                self.assertFalse(practical_audit['lighting_certified'])
+                self.assertEqual(practical_audit['raw_images'], 110)
+                lighting.assert_not_called()
+                manifest['validation_mode'] = 'strict'
                 parents[1]['capture_provenance']['transaction_identity'] = 99
                 write()
                 with self.assertRaisesRegex(ValueError,'transaction mismatch'):

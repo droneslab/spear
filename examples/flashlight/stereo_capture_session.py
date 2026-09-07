@@ -10,6 +10,7 @@ import render_lumen_raw_path as lumen
 import render_recorded_path as replay
 import sewer_stereo_raw as stereo
 import sewer_capture_quality as quality
+import matched_beacon
 
 orbit = replay.orbit_collection
 
@@ -79,6 +80,7 @@ class StereoCaptureSession:
         self.initial_paused = None
         self.pc, self.pawn, self.volumes = None, None, []
         self.owns_actors = True
+        self.matched_profile = None
 
     def capture(self, location, power, require_paused=True):
         if not math.isfinite(power) or not 0 <= power <= 100:
@@ -90,6 +92,8 @@ class StereoCaptureSession:
         rig = stereo.stereo_eye_poses(left_pose, calibration)
         eye_desc = {}
         with instance.begin_frame():
+            if getattr(self.controls,'matched_beacon',False) and self.matched_profile is None:
+                self.matched_profile=matched_beacon.apply(game,spot)
             for eye in ("left", "right"):
                 warp = warps[eye]
                 eye_desc[eye] = _desc(rig[eye], warp["width"], warp["height"], volumes)
@@ -119,6 +123,7 @@ class StereoCaptureSession:
             light_properties = {key: spot.get_property_value(key, as_value=True)
                                 for key in quality.LIGHT_PROPERTIES}
             quality.require_light(light_properties)
+            matched_readback=matched_beacon.readback(spot,*self.matched_profile) if self.matched_profile else None
         values = {eye: evidence[eye][1] for eye in evidence}
         if values["left"]["capture_transaction_identity"] != values["right"]["capture_transaction_identity"]:
             raise ValueError("Stereo eyes were not captured in one transaction")
@@ -148,10 +153,11 @@ class StereoCaptureSession:
                   "capture_runtime_evidence": {e: evidence[e][0] for e in evidence},
                   "effective_projection": {e: evidence[e][4] for e in evidence},
                   "world_times": {e: evidence[e][3] for e in evidence}}
+        if matched_readback is not None:
+            record['matched_beacon']=matched_readback
+        matched_beacon.require_cones(record)
         if (not math.isclose(float(record["actual_intensity_cd"]), 34. * power, abs_tol=1.e-3)
-                or "candela" not in str(record["actual_intensity_units"]).lower()
-                or not math.isclose(float(record["actual_inner_half_angle_degrees"]), 26., abs_tol=1.e-6)
-                or not math.isclose(float(record["actual_outer_half_angle_degrees"]), 30., abs_tol=1.e-6)):
+                or "candela" not in str(record["actual_intensity_units"]).lower()):
             raise ValueError("Physical light runtime photometry did not match the requested level/profile")
 
         self.command = command
@@ -169,6 +175,7 @@ class StereoCaptureSession:
         self.command = orbit.LightCommand(True, 0., 0., 0.)
         self.owns_actors, self.initial_paused = False, None
         self.pc, self.pawn = None, None
+        self.matched_profile = None
         return self
 
     def open(self, left_pose):

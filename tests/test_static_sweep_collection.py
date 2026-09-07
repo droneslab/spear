@@ -47,6 +47,17 @@ class CollectionTests(unittest.TestCase):
         self.scene('scene_01')
         self.assertIn('<option ', collection.write_collection(self.root).read_text())
 
+    def test_practical_scene_is_selectable_but_not_lighting_certified(self):
+        scene = self.scene('practical_scene')
+        path = scene/'manifest.json'
+        doc = json.loads(path.read_text())
+        doc['validation_mode'] = 'capture'
+        doc['audit']['lighting_certified'] = False
+        path.write_text(json.dumps(doc))
+        page = collection.write_collection(self.root).read_text()
+        self.assertIn('practical_scene/index.html', page)
+        self.assertIn('practical_scene — lighting NOT certified</option>', page)
+
     def test_unrelated_index_is_preserved(self):
         target = self.root/'index.html'
         target.write_text('user page')

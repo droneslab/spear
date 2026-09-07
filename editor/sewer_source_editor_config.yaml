@@ -4,6 +4,8 @@
 SPEAR:
   LAUNCH_MODE: "editor"
   INSTANCE:
+    # Bounded allowance for source-editor texture builds, including offline probes.
+    CLIENT_INTERNAL_TIMEOUT_SECONDS: 60.0
     EDITOR_EXECUTABLE: "/home/yashturkar/UnrealEngine-5.5.4-source/Engine/Binaries/Linux/UnrealEditor"
     EDITOR_UPROJECT: "/home/yashturkar/Workspace/spear/cpp/unreal_projects/SpearSim/SpearSim.uproject"
     EDITOR_LAUNCH_MODE: "game"
