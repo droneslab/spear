@@ -1,5 +1,30 @@
 # Current Status
 
+## Sampling improvement implemented; full replay not rerendered
+
+Latest viewer http://100.90.92.76:8778/ shows fixed-pose8-sample averaging,
+2× spatial resolution and8192-page shadow pool. Stationary noise p95 reduced
+88%; moving residual improved3.3%, so not a claim of eliminating all shimmer.
+An earlier4096-page spatial probe overflowed and was stopped/rejected. Final
+candidate had no overflow. All jobs stopped; total new artifacts~1.6GiB.
+Opt-in sequence flags `--integration-samples 8 --render-scale 2` implemented,
+tests pass; old captures/defaults unchanged. Mean output is explicitly derived,
+not untouched native RAW. See `docs/sewer_sampling_fix_20260907.md`.
+
+## Post-checkpoint flicker/shutdown investigation
+
+Short probe completed: http://100.90.92.76:8777/,770MiB/271s renderer stage.
+Both conditions actually had probe interpolation0, so NO changed-setting A/B
+and no fix promoted. Stationary signal-noise p95 remains~16.6%; timing was not
+the culprit. Runtime readbacks supersede assumptions from code presets. See
+`docs/sewer_flicker_investigation_20260907.md`. No renderer remains active.
+
+Checkpoint `45fa7464` committed, not pushed. User reports surface flicker across
+the replay. Old/new video timing identical; exposure fixed; likely render
+aliasing/Lumen sampling, not demonstrated GPU insufficiency. Native shutdown
+race reproduced and source lifetime fix regression-tested; plugin NOT rebuilt.
+See `docs/sewer_flicker_investigation_20260907.md`. No full rerender or new beam fit.
+
 ## Experimental sewer replay authorized (2026-09-07)
 
 Delivered http://100.90.92.76:8776/: same five poses (550 RAW) and 301-frame
