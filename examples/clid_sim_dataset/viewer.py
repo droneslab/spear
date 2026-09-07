@@ -23,6 +23,10 @@ from urllib.parse import parse_qs, urlparse
 import zlib
 
 import numpy as np
+try:
+    import cv2
+except ImportError:  # Keep metadata/index use available in minimal installs.
+    cv2 = None
 
 
 class DatasetError(ValueError):
@@ -260,18 +264,27 @@ class Dataset:
             self._images.move_to_end(key)
             return self._images[key]
         mosaic = self.load_array(relative)
-        rgb = np.empty((*mosaic.shape, 3), dtype=np.float32)
-        # Nearest-neighbour RGGB demosaic is deliberately predictable and fast;
-        # it is for inspection only and never becomes a dataset artifact.
-        rgb[..., 0] = mosaic[0::2, 0::2].repeat(2, 0).repeat(2, 1)[:mosaic.shape[0], :mosaic.shape[1]]
-        rgb[..., 1] = 0.5 * (mosaic[0::2, 1::2].repeat(2, 0).repeat(2, 1)[:mosaic.shape[0], :mosaic.shape[1]] +
-                             mosaic[1::2, 0::2].repeat(2, 0).repeat(2, 1)[:mosaic.shape[0], :mosaic.shape[1]])
-        rgb[..., 2] = mosaic[1::2, 1::2].repeat(2, 0).repeat(2, 1)[:mosaic.shape[0], :mosaic.shape[1]]
-        clipped = np.any(rgb >= 65535, axis=2)
-        rgb = np.clip(rgb * gain / 65535.0, 0, 1)
+        # Match the hardware CLID viewer: uint16 RGGB -> RGB with OpenCV, then
+        # apply display gain against the fixed 16-bit white level.  Never
+        # normalize each image, since that would hide exposure/light changes.
+        if cv2 is not None:
+            rgb_dn = cv2.cvtColor(mosaic, cv2.COLOR_BAYER_RG2RGB)
+        else:
+            # Minimal-install fallback for indexing/tests; production viewers
+            # use OpenCV.  Float planes avoid uint16 green-channel wraparound.
+            red = mosaic[0::2, 0::2].astype(np.float32)
+            green_a = mosaic[0::2, 1::2].astype(np.float32)
+            green_b = mosaic[1::2, 0::2].astype(np.float32)
+            blue = mosaic[1::2, 1::2].astype(np.float32)
+            rgb_dn = np.empty((*mosaic.shape, 3), dtype=np.float32)
+            rgb_dn[..., 0] = red.repeat(2, 0).repeat(2, 1)[:mosaic.shape[0], :mosaic.shape[1]]
+            rgb_dn[..., 1] = 0.5 * (green_a.repeat(2, 0).repeat(2, 1)[:mosaic.shape[0], :mosaic.shape[1]] + green_b.repeat(2, 0).repeat(2, 1)[:mosaic.shape[0], :mosaic.shape[1]])
+            rgb_dn[..., 2] = blue.repeat(2, 0).repeat(2, 1)[:mosaic.shape[0], :mosaic.shape[1]]
+        clipped = mosaic >= 65535
+        rgb = np.clip(rgb_dn.astype(np.float32) * gain / 65535.0, 0, 1)
         image = (rgb * 255.0 + 0.5).astype(np.uint8)
         if saturation:
-            image[clipped] = (255, 32, 32)
+            image[clipped.any(axis=0) if clipped.ndim == 3 else clipped] = (255, 32, 32)
         png = _png_rgb(image)
         self._images[key] = png
         self._images.move_to_end(key)

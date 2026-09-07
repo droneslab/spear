@@ -1,6 +1,8 @@
 import json
+import struct
 import tempfile
 import unittest
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -57,6 +59,42 @@ class ClidSimViewerTests(unittest.TestCase):
                 self.assertEqual(decoded.size, (6, 4))
         except ImportError:
             pass
+
+    @staticmethod
+    def _decode_rgb_png(payload):
+        """Decode the viewer's deliberately simple, filter-zero RGB PNG."""
+        width, height = struct.unpack(">II", payload[16:24])
+        offset = 8
+        compressed = bytearray()
+        while offset < len(payload):
+            size = struct.unpack(">I", payload[offset:offset + 4])[0]
+            kind = payload[offset + 4:offset + 8]
+            if kind == b"IDAT":
+                compressed.extend(payload[offset + 8:offset + 8 + size])
+            offset += 12 + size
+        raw = zlib.decompress(bytes(compressed))
+        stride = width * 3
+        return [raw[row * (stride + 1) + 1:row * (stride + 1) + 1 + stride]
+                for row in range(height)]
+
+    def test_green_interpolation_does_not_wrap_uint16(self):
+        dataset = Dataset(self.root)
+        capture = dataset.capture("sewer/sewer_000")
+        all_white = self.root / "all_white.npy"
+        np.save(all_white, np.full((4, 6), 65535, dtype=np.uint16))
+        decoded = self._decode_rgb_png(dataset.image_png("all_white.npy"))
+        self.assertEqual(list(decoded[0][0:3]), [255, 255, 255])
+
+        # The fixture's two green planes are 1000 and 2000, so their average
+        # must be about 1500 (6/255), not a wrapped uint16 result.
+        decoded = self._decode_rgb_png(dataset.image_png(capture["left"]))
+        try:
+            import cv2
+            expected = cv2.cvtColor(dataset.load_array(capture["left"]), cv2.COLOR_BAYER_RG2RGB)
+            expected = np.clip(expected.astype(np.float32) / 65535.0 * 255.0 + 0.5, 0, 255).astype(np.uint8)
+            self.assertEqual(list(decoded[0][0:3]), list(expected[0, 0]))
+        except ImportError:
+            self.assertEqual(decoded[0][1], 6)
 
     def test_rejects_traversal_and_bad_array(self):
         dataset = Dataset(self.root)
