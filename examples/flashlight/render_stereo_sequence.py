@@ -40,6 +40,8 @@ def parse_args(argv=None):
     p.add_argument('--max-frames', type=int, help='Explicit diagnostic truncation; recorded in manifest')
     p.add_argument('--sewer-decal-fallback', action='store_true')
     p.add_argument('--matched-beacon', action='store_true')
+    p.add_argument('--beacon-power-curve', help='Explicit power response JSON; embedded in capture evidence')
+    p.add_argument('--matched-beacon-asset', help='Explicit supported IES asset for --matched-beacon')
     p.add_argument('--texture-ready', action='store_true',
         help='Source editor: finish texture compilation, prevent placeholders and request full used mips')
     a = p.parse_args(argv)
@@ -109,6 +111,9 @@ def run(args):
         common += ['--user-config', config]
     controls = replay.parse_args(common)
     controls.matched_beacon=args.matched_beacon
+    controls.beacon_power_curve=args.beacon_power_curve
+    controls.matched_beacon_asset=args.matched_beacon_asset
+    power_response=stereo.beacon_power_response.load(args.beacon_power_curve) if args.beacon_power_curve else None
     config = replay.build_config(controls, document, width, height,
         2000 + 8 * (args.startup_frames + len(samples) * (args.main_view_warmup_frames + args.settle_captures)))
     args.capture_binary = config.SPEAR.INSTANCE.EDITOR_EXECUTABLE
@@ -122,7 +127,8 @@ def run(args):
         arguments=vars(args), source_path_sha256=stereo.sha256_file(args.path_file),
         calibration=calibration, source_frame_count=total, requested_frames=len(samples),
         diagnostic_truncation=len(samples) != total, exposure_us=args.exposure_us,
-        beacon_percent=50, intensity_cd=1700, start_stamp_ns=time.time_ns(),
+        beacon_percent=50, intensity_cd=stereo.beacon_power_response.intensity(50,power_response),
+        power_response=power_response,start_stamp_ns=time.time_ns(),
         render_dependencies_sha256=dependencies,
         implementation_sha256={str(p):stereo.sha256_file(p) for p in
             sorted(Path(__file__).parent.glob('*.py'))},

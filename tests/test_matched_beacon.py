@@ -28,6 +28,10 @@ class MatchedBeamTests(unittest.TestCase):
     def test_historical_v1_remains_auditable(self):
         beam.validate(dict(self.valid(),asset='/Game/SpearCalibration/BeaconMatchedCandidate_v1.BeaconMatchedCandidate_v1'))
         self.assertIn('Candidate_v2',beam.ASSET)
+        asset='/Game/SpearCalibration/BeaconMatchedCandidate_v1.BeaconMatchedCandidate_v1'
+        self.assertEqual(beam.asset_file(asset).name,'BeaconMatchedCandidate_v1.uasset')
+        record=dict(self.valid(),asset=asset,asset_sha256=beam.hashlib.sha256(beam.asset_file(asset).read_bytes()).hexdigest())
+        beam.verify_recorded_asset(record)
 
     def test_runtime_pointer_identity_is_checked(self):
         spot=mock.Mock(); profile=mock.Mock(); profile.uobject=123

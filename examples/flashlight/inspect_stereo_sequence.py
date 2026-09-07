@@ -40,7 +40,8 @@ def audit_sequence(root, allow_in_progress=False):
     require(len(m['frames']) == len(samples) == m['requested_frames'] and m['source_frame_count'] == total,
             'Trajectory frame count mismatch')
     require(m['diagnostic_truncation'] == (len(samples) != total), 'Hidden trajectory truncation')
-    require(m['beacon_percent'] == 50 and m['intensity_cd'] == 1700 and m['exposure_us'] > 0, 'Fixed capture settings mismatch')
+    expected_cd=stereo.beacon_power_response.intensity(50,m.get('power_response'))
+    require(m['beacon_percent'] == 50 and math.isclose(m['intensity_cd'],expected_cd,abs_tol=1e-3) and m['exposure_us'] > 0, 'Fixed capture settings mismatch')
     warps = {e:stereo.lens_warp(calibration['cameras']['flir_'+e], m['arguments']['overscan']) for e in ('left','right')}
     actual_poses, world_times, transactions = [], [], []
     raw_paths = {}
@@ -51,7 +52,8 @@ def audit_sequence(root, allow_in_progress=False):
         require(entry['stamp_ns'] == stamp, 'Dataset timestamp mismatch')
         record = entry['runtime']
         quality.require_light(record['actual_light_properties'])
-        require(record['actual_intensity_cd'] == 1700 and 'candela' in str(record['actual_intensity_units']).lower(), 'Actual light power mismatch')
+        require(record.get('power_response')==m.get('power_response'), 'Power response provenance mismatch')
+        require(math.isclose(record['actual_intensity_cd'],expected_cd,abs_tol=1e-3) and 'candela' in str(record['actual_intensity_units']).lower(), 'Actual light power mismatch')
         matched_beacon.require_cones(record)
         require(record['engine_frame_identities']['left'] == record['engine_frame_identities']['right'], 'Stereo engine frame mismatch')
         transactions.append(record['transaction_identity'])

@@ -25,8 +25,7 @@ def audit(root):
             if m['locations'][0][key]!=pose[key]: raise ValueError('Authored pose mismatch')
         for parent in m['parents']:
             beam=parent['capture_provenance']['matched_beacon']; matched_beacon.validate(beam)
-            if beam['asset']!=matched_beacon.ASSET or beam['asset_sha256']!=stereo.sha256_file(matched_beacon.ASSET_FILE):
-                raise ValueError('Corrected matched IES asset mismatch')
+            matched_beacon.verify_recorded_asset(beam)
         checked=audit_sweep(directory,require_lighting=False)
         result['raw_images']+=checked['raw_images']
         result['scenes'].append(dict(id=pose['id'],**checked))

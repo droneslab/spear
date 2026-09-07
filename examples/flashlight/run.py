@@ -138,6 +138,8 @@ parser.add_argument("--record-path", action="store_true")
 parser.add_argument('--static-sweep-dir', help='Controller capture key runs a complete static stereo sweep here')
 parser.add_argument('--static-rig-dir', default='/home/yashturkar/Downloads/camera-rig_20260816_145419')
 parser.add_argument('--matched-beacon', action='store_true', help='Opt-in measured radial IES candidate for stereo capture (runtime verified)')
+parser.add_argument('--beacon-power-curve', help='Opt-in training-derived power JSON for stereo captures; default remains linear')
+parser.add_argument('--matched-beacon-asset', help='Explicit supported IES asset for --matched-beacon')
 parser.add_argument('--static-validation-mode', choices=('capture', 'strict'), default='capture',
                     help='Bounded capture (default) saves RAW without certifying lighting; strict runs expensive convergence/reverse checks')
 parser.add_argument('--static-samples', type=int, choices=range(1, 513), default=1,

@@ -1,5 +1,51 @@
 # Current Status
 
+## Experimental sewer replay authorized (2026-09-07)
+
+Delivered http://100.90.92.76:8776/: same five poses (550 RAW) and 301-frame
+route (602 RAW + bag/video), existing v2 IES plus frozen nonlinear power curve.
+Independent static and full sequence audits pass. About 36 GiB, 38 minutes overall;
+all capture jobs finished under 90-minute/60-GiB guards. Unreal crashed during
+post-frame-301 shutdown, but export/audit completed; shutdown bug remains open.
+See `docs/sewer_powercurve_replay_20260907.md`. This is exploratory delivery,
+not promotion of the failed hardware fit. No rerenders, commit or NAS writes.
+
+## Corrected software integrated; regression still fails (2026-09-07)
+
+Report http://100.90.92.76:8775/; see `docs/hardware_wall_corrected_pass_20260907.md`.
+Corrected shared training geometry, frozen-layout validation, monotonic power
+mapping and capture/audit integration implemented. Opt-in curve maps50%≈2177cd;
+legacy default stays1700cd. IES switching clears cache/history; historical asset
+audit uses recorded profile.58 targeted tests pass; new runtime not RHI-qualified.
+Frozen-candidate reused validation errors6.3/15.3/23.0% FAIL10% gate (one better,
+two worse). No new beam, engine run or sewer capture.1.9MiB artifacts. New approved
+30min/2GiB attempt stopped_failed_validation; no automatic retry. Original goal
+incomplete. Previous reports/outputs unchanged.
+
+## Approved training diagnostics completed (2026-09-07)
+
+Report http://100.90.92.76:8774/; details
+`docs/hardware_wall_training_diagnostics_20260907.md`. New30min/2GiB attempt:
+old detector sometimes traces inside tag border; line-based brackets plus shared
+layout pass six TRAINING poses (0.39–0.72px RMS). Power10%≈25% output,50%≈64%
+under frozen empirical response. Geometry+small aim improve training diagnostics,
+but worst training pose remains14.4%; not calibration acceptance. No held-out
+pixels reopened, no engine, no profile/RAW/production change.5.3MiB artifacts.
+Old failed validation remains in force; next implementation/validation pass
+needs direction. Original goal incomplete. Fourteen focused tests pass.
+
+## Hardware-wall attempt: failed promotion gate (2026-09-07)
+
+See `docs/hardware_wall_calibration_attempt_20260907.md`. Report :8773 on
+100.90.92.76. Procedural wall/tag map built; real-RHI reference alignment passes
+(four tags,0.76–1.44px RMS). Seven hardware poses pass geometry. Physical fit
+uses midpoint/incidence and ONE training scale; held-out signal errors
+8.2/13.0/21.1% fail10% gate. No beam promoted, no sewer recapture.
+Ledger stopped_failed_validation; only evidence finalization allowed. Do not
+reset original start1788761815/deadline+5400 or tune against held-out results.
+Goal incomplete. Nine focused tests pass. New data~224MiB before report;
+all capture/Unreal jobs exited. Previous :8772 report unchanged.
+
 ## Current decision: preserve checkpoint; beam remains provisional
 
 User review: the softer beam removes the artificial sharp cutoff, but may be

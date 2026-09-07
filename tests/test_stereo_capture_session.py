@@ -14,6 +14,21 @@ import render_stereo_sequence as render
 
 
 class CaptureSessionTests(unittest.TestCase):
+    def test_profile_switch_clears_previous_ies_and_requests_history_reset(self):
+        session=capture.StereoCaptureSession.__new__(capture.StereoCaptureSession)
+        session.controls=mock.Mock(matched_beacon=True,matched_beacon_asset=None)
+        session.game=mock.Mock();session.spot=mock.Mock();session.profile_selection=None
+        session.matched_profile=None
+        with mock.patch.object(capture.matched_beacon,'apply',return_value=('profile','hash','asset')):
+            self.assertTrue(session._select_beacon_profile())
+            self.assertFalse(session._select_beacon_profile())
+            session.controls.matched_beacon=False
+            self.assertTrue(session._select_beacon_profile())
+            self.assertIsNone(session.matched_profile)
+            session.spot.SetIESTexture.assert_called_once_with(NewValue=None)
+            session.spot.SetInnerConeAngle.assert_called_once_with(NewInnerConeAngle=26.)
+            self.assertFalse(session._select_beacon_profile())
+
     def test_constructor_and_partial_open_cleanup_do_not_close_instance(self):
         instance = mock.MagicMock()
         instance.get_game.return_value.rendering_service.get_current_viewport_desc.return_value = {}

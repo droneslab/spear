@@ -16,7 +16,7 @@ from render_lumen_raw_path import apply_sewer_decal_fallback
 import sewer_capture_quality as quality
 
 
-def run(output):
+def run(output,beacon_power_curve=None,matched_beacon_asset=None):
     root=local_output(output)
     if root.exists(): raise ValueError('Fresh output required')
     root.mkdir(parents=True)
@@ -29,11 +29,15 @@ def run(output):
         '--editor-launch-mode','game','--map-path','/Game/ASewerage/Maps/Sewerage',
         '--flashlight-profile','beacon_physical_60','--enable-flashlight',
         '--live-lighting-mode','realistic','--enable-auto-exposure','--matched-beacon'])
+    controls.beacon_power_curve=beacon_power_curve
+    controls.matched_beacon_asset=matched_beacon_asset
     config_path=repo/'editor/sewer_source_editor_config.yaml'
     config=live.build_config(controls,user_config_files=[str(config_path)])
     args=static.parse_args(['--stage','preflight','--output-dir',str(root),
         '--user-config',str(config_path),'--capture-binary',controls.editor_executable,
         '--matched-beacon','--bilinear-probe-quality','--sewer-decal-fallback'])
+    args.beacon_power_curve=beacon_power_curve
+    args.matched_beacon_asset=matched_beacon_asset
     policy=static._resolved_capture_policy(args)
     report=dict(status='in_progress',pose_manifest_sha256=stereo.sha256_file(pose_file),
         requested_poses=poses,scenes=[],texture_readiness=[],scene_light_scale=.1,
@@ -80,4 +84,5 @@ def run(output):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__); p.add_argument('--output-dir',required=True)
-    print(run(p.parse_args().output_dir))
+    p.add_argument('--beacon-power-curve');p.add_argument('--matched-beacon-asset')
+    a=p.parse_args();print(run(a.output_dir,a.beacon_power_curve,a.matched_beacon_asset))

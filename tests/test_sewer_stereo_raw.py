@@ -105,6 +105,7 @@ class SewerStereoRawTests(unittest.TestCase):
             np.save(raw, altered)
             with self.assertRaisesRegex(ValueError, "RAW hash mismatch"):
                 stereo.audit_parent_record(root, record)
+
             # Restore child then tamper with the shared FP16 parent.
             metadata = json.loads((root / record["outputs"][0]["metadata"]).read_text())
             np.save(raw, stereo.rggb_from_linear(rgb.astype("<f2"), metadata["capture"]["exposure_us"]))
@@ -118,6 +119,21 @@ class SewerStereoRawTests(unittest.TestCase):
             np.save(parent, parent_data)
             with self.assertRaisesRegex(ValueError, "Parent hash mismatch"):
                 stereo.audit_parent_record(root, record)
+
+    def test_nonlinear_power_roundtrips_metadata_and_audit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            curve=stereo.beacon_power_response.from_training_fractions(
+                [[0,.25,.35,.45,.55,.64,.72,.8,.88,.94,1]],'a'*64)
+            response=dict(curve=curve,source_sha256='b'*64)
+            provenance=dict(location='x',power_percent=50,transaction_identity=1,
+                dataset_name='test_x',eye='left',power_response=response)
+            rgb=np.full((stereo.HEIGHT,stereo.WIDTH,3),.01,np.float32)
+            record=stereo.export_parent(root,'test','x',50,'left',rgb,provenance)
+            self.assertEqual(stereo.audit_parent_record(root,record)['raw_checked'],5)
+            metadata=json.loads((root/record['outputs'][0]['metadata']).read_text())
+            self.assertEqual(metadata['light']['intensity_cd'],2176)
+            self.assertEqual(metadata['light']['power_response'],response)
 
     def test_parent_audit_detects_original_and_nested_metadata_tampering(self):
         with tempfile.TemporaryDirectory() as directory:

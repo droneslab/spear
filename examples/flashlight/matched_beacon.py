@@ -10,24 +10,36 @@ CONTRACT='spear.matched_beacon.radial_ies.v1'
 INNER,OUTER=88.,89.
 
 
-def apply(game,spot):
-    profile=game.unreal_service.load_object(uclass='UTextureLightProfile',name=ASSET)
+def asset_file(asset):
+    if asset not in SUPPORTED_ASSETS:raise ValueError('Unsupported explicit beacon asset')
+    return ASSET_FILE.parent/(asset.rsplit('.',1)[-1]+'.uasset')
+
+
+def verify_recorded_asset(record):
+    validate(record)
+    if hashlib.sha256(asset_file(record['asset']).read_bytes()).hexdigest()!=record['asset_sha256']:
+        raise ValueError('Recorded IES asset hash mismatch')
+
+
+def apply(game,spot,asset=ASSET):
+    path=asset_file(asset)
+    profile=game.unreal_service.load_object(uclass='UTextureLightProfile',name=asset)
     spot.SetIESTexture(NewValue=profile)
     spot.SetUseIESBrightness(bNewValue=False)
     # The IES owns beam shaping; the old 30-degree cone must not clip its tail.
     spot.SetOuterConeAngle(NewOuterConeAngle=OUTER)
     spot.SetInnerConeAngle(NewInnerConeAngle=INNER)
-    return profile,hashlib.sha256(ASSET_FILE.read_bytes()).hexdigest()
+    return profile,hashlib.sha256(path.read_bytes()).hexdigest(),asset
 
 
-def readback(spot,profile,asset_hash):
+def readback(spot,profile,asset_hash,asset=ASSET):
     actual=spot.get_property_value('IESTexture',as_handle=True)
     if actual!=profile.uobject:
         raise ValueError('Matched beacon IES identity readback mismatch')
     use_brightness=spot.get_property_value('bUseIESBrightness',as_value=True)
     multiplier=profile.get_property_value('TextureMultiplier',as_value=True)
     brightness=profile.get_property_value('Brightness',as_value=True)
-    record=dict(contract=CONTRACT,asset=ASSET,asset_sha256=asset_hash,
+    record=dict(contract=CONTRACT,asset=asset,asset_sha256=asset_hash,
         ies_identity_verified=True,use_ies_brightness=use_brightness,
         texture_multiplier=multiplier,imported_brightness=brightness,
         center_candela_per_percent=34.,radial_symmetry_assumed=True,

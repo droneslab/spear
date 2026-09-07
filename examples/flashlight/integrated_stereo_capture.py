@@ -31,6 +31,8 @@ def require_same_state(records):
             'actual_outer_half_angle_degrees','effective_projection')
     ids, times = [], []
     for record in records:
+        if any(record.get(key)!=reference.get(key) for key in ('matched_beacon','power_response')):
+            raise ValueError('Beacon profile or power curve changed inside integration block')
         if any(record[key] != reference[key] for key in keys):
             raise ValueError('Geometry, projection or lighting changed inside integration block')
         frames = record['engine_frame_identities']
@@ -126,6 +128,8 @@ def audit_block(output, reference, eye, warp, expected_record=None, expected_ori
     if expected_original_sha256 is not None and manifest['samples'][-1]['eyes'][eye]['sha256'] != expected_original_sha256:
         raise ValueError('Representative original is not the last native constituent')
     if expected_record is not None:
+        if any(records[-1].get(key)!=expected_record.get(key) for key in ('matched_beacon','power_response')):
+            raise ValueError('Integration does not join exported beacon/power response')
         for key in ('transaction_identity','engine_frame_identities','world_times',
                     'actual_eye_transforms','actual_light_transform','location','power_percent',
                     'rig_pose','actual_light_properties','actual_intensity_cd','actual_intensity_units',

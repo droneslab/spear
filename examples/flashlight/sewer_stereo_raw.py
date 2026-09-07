@@ -11,6 +11,7 @@ import io
 import json
 import math
 import matched_beacon
+import beacon_power_response
 from pathlib import Path
 
 import cv2
@@ -224,7 +225,8 @@ def export_parent(root, dataset_name, location, power_percent, eye, linear_rgb, 
                        "gain_db": GAIN_DB, "cfa": "RGGB"},
             "capture": {"location": location, "exposure_us": exposure_us, "repeat": 1,
                         "transaction_identity": provenance["transaction_identity"]},
-            "light": {"power_percent": power_percent, "intensity_cd": 34.0 * power_percent,
+            "light": {"power_percent": power_percent, "intensity_cd": beacon_power_response.intensity(power_percent,provenance.get('power_response')),
+                      "power_response": provenance.get('power_response'),
                       "inner_half_angle_degrees": provenance.get('actual_inner_half_angle_degrees',26.0),
                       "outer_half_angle_degrees": provenance.get('actual_outer_half_angle_degrees',30.0),
                       "matched_beacon": provenance.get('matched_beacon')},
@@ -318,7 +320,8 @@ def audit_parent_record(root, record, warp=None):
         if (metadata["capture"]["location"] != provenance["location"] or
                 metadata["capture"]["transaction_identity"] != provenance["transaction_identity"] or
                 metadata["light"]["power_percent"] != provenance["power_percent"] or
-                not math.isclose(metadata["light"]["intensity_cd"], 34.0 * provenance["power_percent"])):
+                metadata['light'].get('power_response') != provenance.get('power_response') or
+                not math.isclose(metadata["light"]["intensity_cd"], beacon_power_response.intensity(provenance["power_percent"],provenance.get('power_response')))):
             raise ValueError("Capture/light metadata mismatch")
         expected_raw = rggb_from_linear(linear, metadata["capture"]["exposure_us"])
         actual = np.load(raw_path, allow_pickle=False)
@@ -527,7 +530,7 @@ def audit_dataset(root):
             raise ValueError("Residual-lighting thresholds failed")
     for record in geometry["records"]:
         quality.require_light(record['actual_light_properties'])
-        expected_cd = 34.0 * record["power_percent"]
+        expected_cd = beacon_power_response.intensity(record["power_percent"],record.get('power_response'))
         if not math.isclose(float(record["actual_intensity_cd"]), expected_cd, abs_tol=1.e-3):
             raise ValueError("Runtime light intensity mismatch")
         matched_beacon.require_cones(record)

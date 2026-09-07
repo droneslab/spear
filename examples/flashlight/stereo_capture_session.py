@@ -6,6 +6,7 @@ workflow; one successful readback is not proof of static-scene convergence.
 """
 import math
 import numpy as np
+import beacon_power_response
 import render_lumen_raw_path as lumen
 import render_recorded_path as replay
 import sewer_stereo_raw as stereo
@@ -81,6 +82,25 @@ class StereoCaptureSession:
         self.pc, self.pawn, self.volumes = None, None, []
         self.owns_actors = True
         self.matched_profile = None
+        self.power_response = None
+        self.power_response_path = None
+        self.profile_selection = None
+
+    def _select_beacon_profile(self):
+        """Called inside a frame. Return whether capture history must reset."""
+        enabled=bool(getattr(self.controls,'matched_beacon',False))
+        asset=getattr(self.controls,'matched_beacon_asset',None) or matched_beacon.ASSET
+        selection=asset if enabled else None
+        if selection==self.profile_selection:return False
+        if enabled:
+            self.matched_profile=matched_beacon.apply(self.game,self.spot,asset)
+        else:
+            self.spot.SetIESTexture(NewValue=None)
+            self.spot.SetOuterConeAngle(NewOuterConeAngle=30.)
+            self.spot.SetInnerConeAngle(NewInnerConeAngle=26.)
+            self.matched_profile=None
+        self.profile_selection=selection
+        return True
 
     def capture(self, location, power, require_paused=True):
         if not math.isfinite(power) or not 0 <= power <= 100:
@@ -90,10 +110,14 @@ class StereoCaptureSession:
         flashlight, spot, volumes = self.flashlight, self.spot, self.volumes
         left_pose = {"location": location["location"], "rotation": location["rotation"]}
         rig = stereo.stereo_eye_poses(left_pose, calibration)
+        curve_path=getattr(self.controls,'beacon_power_curve',None)
+        if curve_path!=self.power_response_path:
+            self.power_response=beacon_power_response.load(curve_path) if curve_path else None
+            self.power_response_path=curve_path
+        requested_cd=beacon_power_response.intensity(power,self.power_response)
         eye_desc = {}
         with instance.begin_frame():
-            if getattr(self.controls,'matched_beacon',False) and self.matched_profile is None:
-                self.matched_profile=matched_beacon.apply(game,spot)
+            profile_changed=self._select_beacon_profile()
             for eye in ("left", "right"):
                 warp = warps[eye]
                 eye_desc[eye] = _desc(rig[eye], warp["width"], warp["height"], volumes)
@@ -101,11 +125,11 @@ class StereoCaptureSession:
                     eye_desc[eye], warp["width"], warp["height"], apply_post_process_volumes=False)
                 components[eye].ConfigureLumenRawLinearCapture()
                 _configure_projection(components[eye], warp)
-            command = orbit.LightCommand(True, 34. * power, 0., 0.)
+            command = orbit.LightCommand(True, requested_cd, 0., 0.)
             flashlight.K2_SetActorLocationAndRotation(NewLocation=rig["light"]["location"],
                 NewRotation=rig["light"]["rotation"], bSweep=False, bTeleport=True)
             orbit.set_light_enabled(spot, command)
-            orbit.capture_scene([components["left"], components["right"]], disable_render_history=False,
+            orbit.capture_scene([components["left"], components["right"]], disable_render_history=profile_changed,
                 component_descs=[descs["left"][0], descs["right"][0]])
         with instance.end_frame(single_step=True):
             rendered = {eye: components[eye].read_pixels()["arrays"]["data"].copy()
@@ -154,9 +178,14 @@ class StereoCaptureSession:
                   "effective_projection": {e: evidence[e][4] for e in evidence},
                   "world_times": {e: evidence[e][3] for e in evidence}}
         if matched_readback is not None:
+            if self.power_response is not None:
+                matched_readback['center_candela_per_percent']=None
+                matched_readback['power_mapping']='explicit_power_response'
             record['matched_beacon']=matched_readback
+        if self.power_response is not None:
+            record['power_response']=self.power_response
         matched_beacon.require_cones(record)
-        if (not math.isclose(float(record["actual_intensity_cd"]), 34. * power, abs_tol=1.e-3)
+        if (not math.isclose(float(record["actual_intensity_cd"]), requested_cd, abs_tol=1.e-3)
                 or "candela" not in str(record["actual_intensity_units"]).lower()):
             raise ValueError("Physical light runtime photometry did not match the requested level/profile")
 
@@ -176,6 +205,9 @@ class StereoCaptureSession:
         self.owns_actors, self.initial_paused = False, None
         self.pc, self.pawn = None, None
         self.matched_profile = None
+        self.power_response = None
+        self.power_response_path = None
+        self.profile_selection = None
         return self
 
     def open(self, left_pose):

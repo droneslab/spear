@@ -243,6 +243,8 @@ class StaticSweepController:
             + (['--temporal-ao-quality'] if getattr(args, 'static_offline_quality', False) else [])
             + (['--sewer-decal-fallback'] if getattr(args, 'sewer_decal_fallback', False) else []))
         policy_args.matched_beacon=getattr(args,'matched_beacon',False)
+        policy_args.beacon_power_curve=getattr(args,'beacon_power_curve',None)
+        policy_args.matched_beacon_asset=getattr(args,'matched_beacon_asset',None)
         self.policy = static._resolved_capture_policy(policy_args)
         samples = getattr(args, 'static_samples', 1)
         if getattr(args, 'static_validation_mode', 'capture') == 'capture' and samples != 1:

@@ -75,6 +75,8 @@ def parse_args(argv=None):
                         help="Required chart-preflight manifest accepted before --stage full")
     parser.add_argument("--sewer-decal-fallback", action="store_true")
     parser.add_argument('--matched-beacon', action='store_true')
+    parser.add_argument('--beacon-power-curve', help='Explicit monotonic power mapping JSON')
+    parser.add_argument('--matched-beacon-asset', help='Explicit supported IES asset')
     args = parser.parse_args(argv)
     if args.startup_frames < 2 or args.lumen_settle_captures < 2:
         parser.error("startup-frames and lumen-settle-captures must be at least two")
@@ -110,7 +112,9 @@ def _resolved_capture_policy(args):
         Path(__file__).with_name('flashlight_profiles.py'),
         Path(__file__).with_name('flashlight_profiles.json'),
         Path(__file__).with_name('camera_calibration.py'),
-        Path(__file__).with_name('verified_array_io.py'),Path(__file__).with_name('matched_beacon.py')]
+        Path(__file__).with_name('verified_array_io.py'),Path(__file__).with_name('matched_beacon.py'),
+        Path(__file__).with_name('beacon_power_response.py')]
+    if getattr(args,'beacon_power_curve',None):source_paths.append(Path(args.beacon_power_curve))
     if args.diagnostic_native_frames:
         source_paths.append(Path(__file__).with_name('static_sampling_diagnostics.py'))
     if args.diagnostic_interactive_sweep:
@@ -135,6 +139,9 @@ def _resolved_capture_policy(args):
     return {
         "quality_version": 2,
         "matched_beacon": getattr(args,'matched_beacon',False),
+        "matched_beacon_asset": getattr(args,'matched_beacon_asset',None),
+        "beacon_power_response": stereo.beacon_power_response.load(args.beacon_power_curve)
+            if getattr(args,'beacon_power_curve',None) else None,
         "offline_lumen_cvars": offline_cvars,
         "diagnostic_location": args.diagnostic_location,
         "diagnostic_native_frames": args.diagnostic_native_frames,
@@ -157,7 +164,9 @@ def _resolved_capture_policy(args):
         "pixel_stability_changed_fraction_threshold": args.pixel_stability_changed_fraction_threshold,
         "sewer_decal_fallback": args.sewer_decal_fallback,
         "chart_tolerance_px": 1.5, "chart_disparity_tolerance_px": 2.0,
-        "implementation_sha256": {str(path.relative_to(repo)): capture_hash(path) for path in source_paths}}
+        "implementation_sha256": {
+            str(path.resolve().relative_to(repo) if path.resolve().is_relative_to(repo)
+                else path.resolve()): capture_hash(path) for path in source_paths}}
 
 
 def _render_dependencies(args, config=None):
@@ -261,6 +270,8 @@ def run(args):
         common += ["--user-config", config]
     controls = replay.parse_args(common)
     controls.matched_beacon=args.matched_beacon
+    controls.beacon_power_curve=args.beacon_power_curve
+    controls.matched_beacon_asset=args.matched_beacon_asset
     # build_config only needs a valid recorded-path-shaped document.
     synthetic_path = {"schema_version": "1.0.0",
         "map_path": "/Game/ASewerage/Maps/Sewerage",
