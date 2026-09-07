@@ -103,6 +103,26 @@ preflight, and it is not a physical gamepad test. The engine frame budget now
 accounts for the native sample count. Native-only diagnostics are bounded at
 1536 frames, enough for three disjoint blocks of 512.
 
+## Browse repeated teleop scene captures
+
+Each completed interactive sweep generates its own stereo viewer with exposure
+and light sliders. Build one collection-level scene chooser with:
+
+```bash
+python examples/flashlight/static_sweep_collection.py /path/to/local/scenes
+python -m http.server 8768 --bind 100.90.92.76 --directory /path/to/local/scenes
+```
+
+Use an available port if 8768 is already serving another dataset. Open the
+server root in the browser. Re-run the first command after additional captures;
+automatic rebuilding from the capture handler is not integrated yet. The
+utility only reads small manifests and links existing viewers: no RAW rewriting
+or repeated heavy image audit. It lists scenes only when their manifest records
+`complete`, a passing 110-RAW audit, and an existing local viewer. This is a
+recorded status, not independent re-verification or hardware calibration.
+Unfinished/failed captures appear separately. NAS output, symlinked NAS output,
+and overwriting unrelated index pages are rejected. Seven focused tests pass.
+
 ## ROS2 export contract implemented so far
 
 `examples/flashlight/stereo_sequence_io.py` writes MCAP ROS2 bags, using
