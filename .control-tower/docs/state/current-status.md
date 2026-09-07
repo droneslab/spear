@@ -54,6 +54,13 @@ The user owes controlled white-wall beacon captures for hardware calibration.
 That debt does not block software fixes. NAS remains strictly read-only.
 Authoritative workflow notes: `docs/teach_stereo_capture_workflows.md`.
 
+`a774aed0` adds the standalone `static_sweep_collection.py` scene chooser over
+completed per-scene viewers. Eight focused tests now pass, including Node
+execution of generated scene-switching/empty-state JavaScript (not a browser
+visual test). It does not touch the active capture implementation or pixels.
+Automatic collection-index regeneration after captures remains to integrate
+after `-03` finishes; currently the documented utility is run manually.
+
 ## Historical v1 sewer static data delivery — acceptance superseded (2026-09-06)
 
 Later review invalidated the original static-quality acceptance: dark references

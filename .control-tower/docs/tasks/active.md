@@ -8,6 +8,10 @@
 - [x] Verify the entire existing 301-pose route, 602 RAW images, MCAP/GT/TF and
   302 video frames with independent re-audit; publish local Tailscale viewer.
 - [x] Add `spear sweep` with controller/Enter trigger, restoration and RAW audit.
+- [x] Add standalone collection scene chooser; eight focused tests including
+  generated JavaScript scene switching and local-only/output preservation guards.
+- [ ] Automatically refresh the collection chooser after a completed capture
+  (wait for fixed-implementation `-03` qualification before changing its handler).
 - [x] Check in source backend, existing lookdev/helper cleanup, capture workflows
   and existing lightweight Tower rules in separate commits.
 - [ ] Resolve static dark-state stability and verify all 110 RAW images per pose,

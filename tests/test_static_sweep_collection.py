@@ -1,5 +1,8 @@
 from pathlib import Path
 import json
+import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -84,6 +87,39 @@ class CollectionTests(unittest.TestCase):
         self.assertIn('&lt;img', page)
         self.assertIn('%3Cimg', page)
         self.assertIn('unreadable manifest', page)
+
+    @unittest.skipUnless(shutil.which('node'), 'Node needed for JavaScript behavior check')
+    def test_generated_script_selects_scenes_and_handles_empty_collection(self):
+        self.scene('scene_01')
+        self.scene('scene_02')
+        page = collection.write_collection(self.root).read_text()
+        script = re.search(r'<script>(.*?)</script>', page, re.S).group(1)
+        urls = re.findall(r'<option value="([^"]+)"', page)
+        driver = r'''
+const assert=require('node:assert/strict'),vm=require('node:vm');
+const input=JSON.parse(require('node:fs').readFileSync(0,'utf8'));
+for (const urls of [input.urls,[]]) {
+  const elements={scene:{options:urls,value:urls[0],addEventListener(k,fn){this[k]=fn;}},
+                  viewer:{hidden:true},open:{hidden:true},empty:{hidden:true}};
+  vm.runInNewContext(input.script,{document:{getElementById:id=>elements[id]}});
+  assert.equal(elements.viewer.hidden,urls.length===0);
+  assert.equal(elements.open.hidden,urls.length===0);
+  assert.equal(elements.scene.disabled,urls.length===0);
+  assert.equal(elements.empty.hidden,urls.length>0);
+  if(urls.length){
+    assert.equal(elements.viewer.src,urls[0]);
+    assert.equal(elements.open.href,urls[0]);
+    elements.scene.value=urls[1];elements.scene.change();
+    assert.equal(elements.viewer.src,urls[1]);
+    assert.equal(elements.open.href,urls[1]);
+  } else {
+    assert.equal(elements.viewer.src,undefined);
+  }
+}
+'''
+        subprocess.run([shutil.which('node'), '-e', driver],
+                       input=json.dumps(dict(script=script, urls=urls)), text=True,
+                       capture_output=True, check=True, timeout=10)
 
 
 if __name__ == '__main__':

@@ -121,7 +121,9 @@ or repeated heavy image audit. It lists scenes only when their manifest records
 `complete`, a passing 110-RAW audit, and an existing local viewer. This is a
 recorded status, not independent re-verification or hardware calibration.
 Unfinished/failed captures appear separately. NAS output, symlinked NAS output,
-and overwriting unrelated index pages are rejected. Seven focused tests pass.
+and overwriting unrelated index pages are rejected. Eight focused tests pass,
+including executing the generated scene-switching JavaScript under Node with a
+minimal DOM harness. This is not browser rendering/visual verification.
 
 ## ROS2 export contract implemented so far
 
