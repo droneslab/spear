@@ -111,6 +111,14 @@ The larger capture-time/retention cost remains a separate problem. Neither
 relaxed stability gates nor dropping intermediate evidence silently is accepted.
 Keep the current live run's implementation fixed until its terminal result.
 
+`verified_array_io.load_verified_npy` is prepared separately for that I/O change:
+one file read, SHA-256 verification, then decoding from the same immutable byte
+snapshot with pickle disabled. Six focused tests pass, including modification
+of the source path after the read, hash mismatch and non-NPY rejection. It also
+matches the existing loader bit-for-bit on `-03` block 0, sample 0, left native
+FP16 RGBA (1346x2152x4; 23,172,864-byte file). It is **not wired into the active
+auditor yet**, and no end-to-end speedup has been measured.
+
 For real-engine qualification without pretending that a controller was used,
 the static renderer supports `--stage preflight --diagnostic-location corridor
 --diagnostic-interactive-sweep --static-samples N --temporal-ao-quality` with
