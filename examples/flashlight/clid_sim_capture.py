@@ -57,6 +57,21 @@ DEFAULT_MAX_RETRIES = 1
 POSE_HEIGHT_ABOVE_FLOOR_CM = 100.0
 POSE_MIN_SEPARATION_CM = 75.0
 POSE_CLEARANCE_CM = 30.0
+# Bounds for the world-bounds fallback's interior acceptance gate.  These are
+# deliberately conservative for the three packaged environments: a camera
+# must have a colliding ceiling 20--1200 cm above it and at least either a
+# corridor-like opposing pair or three horizontal enclosure hits within 12 m.
+# A trace with no nearby hit is still valid clearance evidence, but is not
+# sufficient to call a point interior.  This rejects roofs/open exterior
+# slabs while retaining large rooms and mall corridors.
+INTERIOR_EVIDENCE_CONTRACT = "spear.interior_pose_acceptance.v1"
+INTERIOR_CEILING_MIN_CM = 20.0
+INTERIOR_CEILING_MAX_CM = 1200.0
+INTERIOR_HORIZONTAL_RAY_COUNT = 8
+INTERIOR_HORIZONTAL_RAY_CM = 1200.0
+INTERIOR_MIN_HORIZONTAL_HITS = 2
+INTERIOR_MIN_OPPOSING_PAIRS = 1
+INTERIOR_MIN_ENCLOSURE_HITS = 3
 MIN_PRODUCTION_FREE_BYTES = 350 * 1024**3
 HARD_DATASET_CAP_BYTES = 300 * 1024**3
 PILOT_QUOTAS = {"sewer": 2, "museum": 2, "shopping_mall_scene": 1}
@@ -145,7 +160,18 @@ def _manifest(root: Path, policy: CapturePolicy, *, calibration: Mapping[str, An
         "matched_beacon_asset": policy.beacon_asset,
         "beacon_power_curve": policy.beacon_power_curve,
         "pose_height_above_floor_cm": POSE_HEIGHT_ABOVE_FLOOR_CM,
-        "pose_selection": "deterministic_spatial_navmesh_or_world_bounds_floor_trace",
+        "pose_selection": "deterministic_spatial_navmesh_or_world_bounds_interior_gate",
+        "world_bounds_interior_evidence": {
+            "contract": INTERIOR_EVIDENCE_CONTRACT,
+            "ceiling_min_cm": INTERIOR_CEILING_MIN_CM,
+            "ceiling_max_cm": INTERIOR_CEILING_MAX_CM,
+            "horizontal_ray_count": INTERIOR_HORIZONTAL_RAY_COUNT,
+            "horizontal_ray_length_cm": INTERIOR_HORIZONTAL_RAY_CM,
+            "minimum_horizontal_hits": INTERIOR_MIN_HORIZONTAL_HITS,
+            "minimum_opposing_pairs": INTERIOR_MIN_OPPOSING_PAIRS,
+            "minimum_enclosure_hits_without_opposing_pair": INTERIOR_MIN_ENCLOSURE_HITS,
+            "minimum_horizontal_clearance_cm": POSE_CLEARANCE_CM,
+        },
         "batch_size": DEFAULT_BATCH_SIZE,
         "max_retries_per_scene": DEFAULT_MAX_RETRIES,
         "scene_deadline_seconds": policy.scene_deadline_seconds,
@@ -636,6 +662,160 @@ def _hit_from_trace(result: Mapping[str, Any]) -> tuple[np.ndarray, np.ndarray] 
     return point, normal
 
 
+def _trace_hit_mapping(result: Mapping[str, Any] | None) -> Mapping[str, Any] | None:
+    """Return the reflected hit object without depending on key spelling."""
+    if not isinstance(result, Mapping):
+        return None
+    normalized = {re.sub(r"[^a-z0-9]", "", str(key).lower()): value
+                  for key, value in result.items()}
+    if not bool(normalized.get("returnvalue", False)):
+        return None
+    hit = normalized.get("outhit") or normalized.get("hit") or normalized.get("hitresult")
+    return hit if isinstance(hit, Mapping) else None
+
+
+def _stable_hit_identity(value: Any) -> str | int | float | None:
+    """Extract a durable, non-memory-address identity from a reflected value."""
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    if isinstance(value, Mapping):
+        lowered = {str(key).lower(): item for key, item in value.items()}
+        for key in ("path_name", "pathname", "object_path", "objectpath", "name",
+                    "object_name", "objectname", "asset_name", "assetname"):
+            if lowered.get(key) not in (None, ""):
+                return str(lowered[key])
+        return None
+    for method_name in ("get_path_name", "get_name"):
+        method = getattr(value, method_name, None)
+        if callable(method):
+            try:
+                result = method()
+            except Exception:
+                result = None
+            if result not in (None, ""):
+                return str(result)
+    return None
+
+
+def _trace_hit_identity(result: Mapping[str, Any] | None, *names: str) -> str | int | float | None:
+    hit = _trace_hit_mapping(result)
+    if hit is None:
+        return None
+    normalized = {re.sub(r"[^a-z0-9]", "", str(key).lower()): value
+                  for key, value in hit.items()}
+    for name in names:
+        identity = _stable_hit_identity(normalized.get(re.sub(r"[^a-z0-9]", "", name.lower())))
+        if identity not in (None, ""):
+            return identity
+    return None
+
+
+def _interior_evidence(game, floor_point: np.ndarray, floor_normal: np.ndarray,
+                       floor_result: Mapping[str, Any]) -> dict[str, Any]:
+    """Accept a floor candidate only when bounded ceiling/enclosure evidence exists.
+
+    This is intentionally a runtime-only test.  It samples collision, never
+    edits the map, and returns all evidence needed to explain why a pose was
+    accepted.  The upward hit is the decisive roof/exterior discriminator;
+    horizontal rays provide a second, independent enclosure/clearance check.
+    """
+    camera = np.asarray(floor_point, dtype=float) + np.array([0.0, 0.0, POSE_HEIGHT_ABOVE_FLOOR_CM])
+    ceiling_start = camera
+    ceiling_end = camera + np.array([0.0, 0.0, INTERIOR_CEILING_MAX_CM])
+    ceiling_result = _line_trace(game, ceiling_start, ceiling_end)
+    ceiling_hit = _hit_from_trace(ceiling_result or {})
+    ceiling_distance = None
+    ceiling_normal_z = None
+    if ceiling_hit is not None:
+        ceiling_distance = float(np.linalg.norm(ceiling_hit[0] - ceiling_start))
+        ceiling_normal_z = float(ceiling_hit[1][2])
+    ceiling_ok = bool(
+        ceiling_hit is not None
+        and INTERIOR_CEILING_MIN_CM <= float(ceiling_distance or -1.0) <= INTERIOR_CEILING_MAX_CM
+        and float(ceiling_normal_z or 1.0) <= -0.5
+    )
+
+    horizontal = []
+    horizontal_hit_count = 0
+    horizontal_clearance_ok = True
+    for index, angle in enumerate(np.linspace(0.0, 2.0 * math.pi,
+                                              INTERIOR_HORIZONTAL_RAY_COUNT, endpoint=False)):
+        direction = np.array([math.cos(angle), math.sin(angle), 0.0], dtype=float)
+        start = camera
+        end = camera + direction * INTERIOR_HORIZONTAL_RAY_CM
+        result = _line_trace(game, start, end)
+        hit = _hit_from_trace(result or {})
+        distance = None if hit is None else float(np.linalg.norm(hit[0] - start))
+        hit_present = hit is not None and distance is not None
+        if hit_present:
+            horizontal_hit_count += 1
+            if distance < POSE_CLEARANCE_CM:
+                horizontal_clearance_ok = False
+        horizontal.append({
+            "index": index,
+            "azimuth_degrees": round(math.degrees(angle), 3),
+            "hit": bool(hit_present),
+            "distance_cm": None if distance is None else round(distance, 3),
+            "actor_identity": _trace_hit_identity(result, "actor", "hitactor"),
+            "component_identity": _trace_hit_identity(result, "component", "hitcomponent"),
+        })
+    opposing_pairs = sum(
+        1 for index in range(INTERIOR_HORIZONTAL_RAY_COUNT // 2)
+        if horizontal[index]["hit"] and horizontal[index + INTERIOR_HORIZONTAL_RAY_COUNT // 2]["hit"]
+    )
+    enclosure_ok = bool(
+        horizontal_hit_count >= INTERIOR_MIN_HORIZONTAL_HITS
+        and (opposing_pairs >= INTERIOR_MIN_OPPOSING_PAIRS
+             or horizontal_hit_count >= INTERIOR_MIN_ENCLOSURE_HITS)
+    )
+    floor_hit = _trace_hit_mapping(floor_result)
+    floor_normal = np.asarray(floor_normal, dtype=float)
+    evidence = {
+        "contract": INTERIOR_EVIDENCE_CONTRACT,
+        "accepted": bool(ceiling_ok and horizontal_clearance_ok and enclosure_ok),
+        "thresholds": {
+            "ceiling_min_cm": INTERIOR_CEILING_MIN_CM,
+            "ceiling_max_cm": INTERIOR_CEILING_MAX_CM,
+            "horizontal_ray_count": INTERIOR_HORIZONTAL_RAY_COUNT,
+            "horizontal_ray_length_cm": INTERIOR_HORIZONTAL_RAY_CM,
+            "minimum_horizontal_hits": INTERIOR_MIN_HORIZONTAL_HITS,
+            "minimum_opposing_pairs": INTERIOR_MIN_OPPOSING_PAIRS,
+            "minimum_enclosure_hits_without_opposing_pair": INTERIOR_MIN_ENCLOSURE_HITS,
+            "minimum_horizontal_clearance_cm": POSE_CLEARANCE_CM,
+        },
+        "floor": {
+            "point_cm": [round(float(value), 3) for value in floor_point],
+            "normal": [round(float(value), 6) for value in floor_normal],
+            "normal_z": round(float(floor_normal[2]), 6),
+            "actor_identity": _trace_hit_identity(floor_result, "actor", "hitactor"),
+            "component_identity": _trace_hit_identity(floor_result, "component", "hitcomponent"),
+            "physical_material_identity": _trace_hit_identity(
+                floor_result, "physicalmaterial", "physmaterial", "material"),
+            "hit_fields_available": sorted(str(key) for key in (floor_hit or {}).keys()),
+        },
+        "ceiling": {
+            "hit": bool(ceiling_hit is not None),
+            "distance_cm": None if ceiling_distance is None else round(ceiling_distance, 3),
+            "normal_z": None if ceiling_normal_z is None else round(ceiling_normal_z, 6),
+            "actor_identity": _trace_hit_identity(ceiling_result, "actor", "hitactor"),
+            "component_identity": _trace_hit_identity(ceiling_result, "component", "hitcomponent"),
+            "physical_material_identity": _trace_hit_identity(
+                ceiling_result, "physicalmaterial", "physmaterial", "material"),
+            "accepted": ceiling_ok,
+        },
+        "horizontal": {
+            "ray_count": INTERIOR_HORIZONTAL_RAY_COUNT,
+            "hit_count": horizontal_hit_count,
+            "coverage_percent": round(100.0 * horizontal_hit_count / INTERIOR_HORIZONTAL_RAY_COUNT, 3),
+            "opposing_pairs": opposing_pairs,
+            "clearance_ok": horizontal_clearance_ok,
+            "enclosure_ok": enclosure_ok,
+            "rays": horizontal,
+        },
+    }
+    return evidence
+
+
 def _has_camera_clearance(game, location: np.ndarray) -> bool:
     """Reject points with a nearby horizontal collision at camera height."""
     for angle in np.linspace(0.0, 2.0 * math.pi, 8, endpoint=False):
@@ -699,19 +879,24 @@ def _world_bounds_poses(game, environment_id: str, count: int, seed: int,
     attempts = max(200, count * 200)
     trace_attempts = 0
     floor_hits = 0
+    interior_rejections = 0
+    accepted_evidence: list[dict[str, Any]] = []
     for _ in range(attempts):
         origin, extent = bounds[int(rng.integers(0, len(bounds)))]
         xy = origin[:2] + rng.uniform(-extent[:2], extent[:2])
         start = np.array([xy[0], xy[1], origin[2] + extent[2] + 500.0], dtype=float)
         end = np.array([xy[0], xy[1], origin[2] - extent[2] - 500.0], dtype=float)
         trace_attempts += 1
-        hit = _hit_from_trace(_line_trace(game, start, end) or {})
+        floor_result = _line_trace(game, start, end) or {}
+        hit = _hit_from_trace(floor_result)
         if hit is None or float(hit[1][2]) < 0.7:
             continue
         floor_hits += 1
         point = hit[0]
         camera_location = point + np.array([0.0, 0.0, POSE_HEIGHT_ABOVE_FLOOR_CM])
-        if not _has_camera_clearance(game, camera_location):
+        interior_evidence = _interior_evidence(game, point, hit[1], floor_result)
+        if not interior_evidence["accepted"]:
+            interior_rejections += 1
             continue
         candidate = {"location": {"x": float(point[0]), "y": float(point[1]),
                                    "z": float(point[2] + POSE_HEIGHT_ABOVE_FLOOR_CM)},
@@ -720,16 +905,44 @@ def _world_bounds_poses(game, environment_id: str, count: int, seed: int,
                          (other["location"]["x"], other["location"]["y"])) < POSE_MIN_SEPARATION_CM
                for other in accepted):
             continue
+        candidate["interior_evidence"] = interior_evidence
         accepted.append(candidate)
+        accepted_evidence.append(interior_evidence)
         if len(accepted) >= count:
             break
     if len(accepted) < count:
+        local.update({"pose_source": "world_bounds_downward_floor_trace",
+                      "requested": count, "accepted": len(accepted),
+                      "trace_attempts": trace_attempts, "floor_hits": floor_hits,
+                      "interior_rejections": interior_rejections,
+                      "interior_evidence_contract": INTERIOR_EVIDENCE_CONTRACT,
+                      "accepted_pose_evidence": accepted_evidence,
+                      "accepted_interior_evidence_count": len(accepted_evidence),
+                      "minimum_separation_cm": POSE_MIN_SEPARATION_CM,
+                      "pose_height_above_floor_cm": POSE_HEIGHT_ABOVE_FLOOR_CM,
+                      "yaw_variant_fallback": 0})
+        if diagnostics is not None:
+            diagnostics.update(local)
         raise RuntimeError(f"{environment_id}: floor sampler found {len(accepted)} of {count} "
                            f"spatially separated poses (trace attempts={trace_attempts}, "
                            f"floor hits={floor_hits})")
     local.update({"pose_source": "world_bounds_downward_floor_trace",
                   "requested": count, "accepted": len(accepted),
                   "trace_attempts": trace_attempts, "floor_hits": floor_hits,
+                  "interior_rejections": interior_rejections,
+                  "interior_evidence_contract": INTERIOR_EVIDENCE_CONTRACT,
+                  "accepted_pose_evidence": accepted_evidence,
+                  "interior_evidence_thresholds": accepted_evidence[0]["thresholds"] if accepted_evidence else {
+                      "ceiling_min_cm": INTERIOR_CEILING_MIN_CM,
+                      "ceiling_max_cm": INTERIOR_CEILING_MAX_CM,
+                      "horizontal_ray_count": INTERIOR_HORIZONTAL_RAY_COUNT,
+                      "horizontal_ray_length_cm": INTERIOR_HORIZONTAL_RAY_CM,
+                      "minimum_horizontal_hits": INTERIOR_MIN_HORIZONTAL_HITS,
+                      "minimum_opposing_pairs": INTERIOR_MIN_OPPOSING_PAIRS,
+                      "minimum_enclosure_hits_without_opposing_pair": INTERIOR_MIN_ENCLOSURE_HITS,
+                      "minimum_horizontal_clearance_cm": POSE_CLEARANCE_CM,
+                  },
+                  "accepted_interior_evidence_count": len(accepted_evidence),
                   "minimum_separation_cm": POSE_MIN_SEPARATION_CM,
                   "pose_height_above_floor_cm": POSE_HEIGHT_ABOVE_FLOOR_CM,
                   "yaw_variant_fallback": 0})
@@ -806,7 +1019,10 @@ def _navmesh_poses(game, environment_id: str, count: int, seed: int,
         info["pose_source"] = "runtime_navmesh_random_point_plus_100cm"
         info["spatially_accepted"] = len(accepted)
     result = [{"location": p["location"], "rotation": p["rotation"],
-               "id": f"{environment_id}-candidate-{i:06d}"} for i, p in enumerate(accepted)]
+               "id": f"{environment_id}-candidate-{i:06d}",
+               **({"interior_evidence": p["interior_evidence"]}
+                  if "interior_evidence" in p else {})}
+              for i, p in enumerate(accepted)]
     info["accepted"] = len(result)
     if diagnostics is not None:
         diagnostics.update(info)
@@ -873,10 +1089,12 @@ def _write_pair(scene_writer: dataset.SceneWriter, linear: Mapping[str, np.ndarr
 
 def _capture_one_scene(session, writer: dataset.DatasetWriter, environment: dataset.EnvironmentSpec,
                        scene_id: str, pose: Mapping[str, Any], policy: CapturePolicy,
-                       deadline_check=None, pose_source: str | None = None) -> Path:
+                       deadline_check=None, pose_source: str | None = None,
+                       interior_evidence: Mapping[str, Any] | None = None) -> Path:
     from sequence_sampling import capture_mean
     scene = writer.begin_scene(environment_id=environment.environment_id, scene_id=scene_id,
-                               pose=pose, map_path=environment.map_path)
+                               pose=pose, map_path=environment.map_path,
+                               interior_evidence=interior_evidence)
     try:
         sampling_records = {}
         for power in writer.spec.light_levels_percent:
@@ -994,7 +1212,8 @@ def capture(args: argparse.Namespace) -> dict[str, Any]:
                             final = _capture_one_scene(session, writer, environment,
                                                        item["scene_id"], pose, policy,
                                                        deadline_check=deadline_check,
-                                                       pose_source=pose_diagnostics.get("pose_source"))
+                                                       pose_source=pose_diagnostics.get("pose_source"),
+                                                       interior_evidence=pose.get("interior_evidence"))
                             results.append(str(final.relative_to(root)))
                             elapsed = time.monotonic() - scene_started
                             timing = writer.manifest.setdefault("timing", {"scenes": [], "eta_seconds": None})

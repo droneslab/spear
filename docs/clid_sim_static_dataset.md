@@ -26,6 +26,16 @@ samples, 11 beacon powers (0–100% in 10% steps), and five exposures
 (1/2/4/8/16 ms at 12 dB). Runtime environment lights are scaled to 0.5 and
 the matched 60-degree beacon is enabled.
 
+The world-bounds fallback has an interior acceptance gate. A candidate is
+accepted only when its 100 cm camera center has a downward-facing ceiling hit
+20–1200 cm above it, all eight horizontal rays keep at least 30 cm clearance,
+and the 12 m rays show either an opposing enclosure pair or at least three
+enclosure hits (with at least two hits required in all cases). New scene
+manifests record floor, ceiling, and horizontal trace evidence under the
+`spear.interior_pose_acceptance.v1` contract. Scenes captured before this gate
+remain readable but are reported as `legacy_unverified`; they are not
+retroactively certified.
+
 After the pilot is visually accepted, run QA and inspect its 50 scenes:
 
 ```bash

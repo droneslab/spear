@@ -450,7 +450,8 @@ class DatasetWriter:
         return self.root / environment_id / scene_id
 
     def begin_scene(self, *, environment_id: str, scene_id: str, pose: Mapping[str, Any],
-                    map_path: str | None = None) -> "SceneWriter":
+                    map_path: str | None = None,
+                    interior_evidence: Mapping[str, Any] | None = None) -> "SceneWriter":
         if not any(item["environment_id"] == environment_id for item in self.manifest["environments"]):
             raise DatasetValidationError(f"environment is not in manifest: {environment_id}")
         final = self.scene_path(environment_id, scene_id)
@@ -461,7 +462,8 @@ class DatasetWriter:
             raise DatasetValidationError(f"scene path already exists: {final}")
         temporary = final.with_name(f".{scene_id}.in_progress")
         if temporary.exists():
-            return SceneWriter(self, temporary, environment_id, scene_id, pose, map_path, resume=True)
+            return SceneWriter(self, temporary, environment_id, scene_id, pose, map_path,
+                               resume=True, interior_evidence=interior_evidence)
         temporary.mkdir(parents=True)
         record = {
             "schema_version": FORMAT_VERSION, "format": FORMAT_ID,
@@ -469,10 +471,15 @@ class DatasetWriter:
             "environment_id": environment_id, "map_path": map_path,
             "scene_id": scene_id, "created_at": utc_now(), "completed_at": None,
             "pose": canonical_pose(pose), "pose_sha256": pose_sha256(pose),
+            # This marker is opt-in so existing captures remain readable but
+            # are visibly legacy/unverified after the interior gate lands.
+            "interior_evidence_required": interior_evidence is not None,
+            "interior_evidence": dict(interior_evidence) if interior_evidence is not None else None,
             "schedule": self.manifest["schedule"], "captures": [],
         }
         _atomic_json(temporary / SCENE_MANIFEST_NAME, record)
-        return SceneWriter(self, temporary, environment_id, scene_id, pose, map_path, resume=False)
+        return SceneWriter(self, temporary, environment_id, scene_id, pose, map_path,
+                           resume=False, interior_evidence=interior_evidence)
 
     def audit(self, *, strict: bool = False) -> dict[str, Any]:
         result = audit_dataset(self.root, strict=strict)
@@ -492,7 +499,8 @@ class DatasetWriter:
 
 class SceneWriter:
     def __init__(self, dataset: DatasetWriter, path: Path, environment_id: str, scene_id: str,
-                 pose: Mapping[str, Any], map_path: str | None, resume: bool):
+                 pose: Mapping[str, Any], map_path: str | None, resume: bool,
+                 interior_evidence: Mapping[str, Any] | None = None):
         self.dataset, self.path = dataset, path
         self.environment_id, self.scene_id = environment_id, scene_id
         self.manifest_path = path / SCENE_MANIFEST_NAME
@@ -506,6 +514,19 @@ class SceneWriter:
             raise DatasetValidationError("resume scene environment/identity/map/schedule mismatch")
         if self.record["pose_sha256"] != pose_sha256(pose):
             raise DatasetValidationError("resume pose does not match existing scene")
+        if interior_evidence is not None:
+            existing_evidence = self.record.get("interior_evidence")
+            if self.record.get("interior_evidence_required") is True:
+                if existing_evidence != dict(interior_evidence):
+                    raise DatasetValidationError("resume interior evidence does not match existing scene")
+            elif resume:
+                # An interrupted pre-gate scene may be safely upgraded only
+                # while it is still in progress and the new runtime sampler
+                # supplies fresh evidence for the same pose. Completed legacy
+                # scenes are never rewritten or retroactively certified.
+                self.record["interior_evidence_required"] = True
+                self.record["interior_evidence"] = dict(interior_evidence)
+                _atomic_json(self.manifest_path, self.record)
         self._captures = {(item["power_percent"], item["exposure_us"], item["eye"]): item
                           for item in self.record.get("captures", [])}
 
@@ -616,6 +637,32 @@ def audit_scene(scene_path: os.PathLike[str] | str, spec: DatasetSpec, *, strict
         errors.append("scene identity/path mismatch")
     if record.get("schedule") != spec.to_json():
         errors.append("scene schedule mismatch")
+    interior_state = "legacy_unverified"
+    if record.get("interior_evidence_required") is True:
+        interior_state = "required"
+        evidence = record.get("interior_evidence")
+        if not isinstance(evidence, Mapping):
+            errors.append("missing required interior evidence")
+        else:
+            if evidence.get("contract") != "spear.interior_pose_acceptance.v1":
+                errors.append("interior evidence contract mismatch")
+            if evidence.get("accepted") is not True:
+                errors.append("interior evidence is not accepted")
+            ceiling = evidence.get("ceiling")
+            horizontal = evidence.get("horizontal")
+            floor = evidence.get("floor")
+            if (not isinstance(ceiling, Mapping) or ceiling.get("hit") is not True
+                    or not isinstance(ceiling.get("distance_cm"), (int, float))
+                    or float(ceiling["distance_cm"]) < 20.0
+                    or float(ceiling["distance_cm"]) > 1200.0):
+                errors.append("interior evidence ceiling check is invalid")
+            if (not isinstance(horizontal, Mapping)
+                    or horizontal.get("clearance_ok") is not True
+                    or horizontal.get("enclosure_ok") is not True
+                    or int(horizontal.get("hit_count", 0)) < 2):
+                errors.append("interior evidence horizontal enclosure check is invalid")
+            if not isinstance(floor, Mapping) or not isinstance(floor.get("normal_z"), (int, float)):
+                errors.append("interior evidence floor record is invalid")
     captures = record.get("captures", [])
     seen: set[tuple[int, int, str]] = set()
     for item in captures:
@@ -672,6 +719,7 @@ def audit_scene(scene_path: os.PathLike[str] | str, spec: DatasetSpec, *, strict
     state_valid = record.get("state") == "complete" or (allow_in_progress and record.get("state") == "in_progress")
     result = {"state": "complete" if not errors and state_valid else "failed",
               "errors": errors, "array_count": len(captures), "pair_count": len(pairs),
+              "interior_evidence_state": interior_state,
               "scene_id": record.get("scene_id"), "environment_id": record.get("environment_id")}
     if strict and errors:
         raise DatasetValidationError("; ".join(errors))
@@ -729,6 +777,8 @@ def audit_dataset(root: os.PathLike[str] | str, *, strict: bool = False,
                        light_levels_percent=tuple(schedule["light_levels_percent"]), gain_db=schedule["gain_db"],
                        integration_samples=schedule.get("integration_samples", 8), render_scale=schedule.get("render_scale", 2))
     records = []
+    legacy_unverified_scene_count = 0
+    interior_evidence_scene_count = 0
     for item in manifest["scenes"]:
         if item.get("state") != "complete":
             errors.append(f"root scene is not complete: {item.get('environment_id')}/{item.get('scene_id')}")
@@ -752,6 +802,10 @@ def audit_dataset(root: os.PathLike[str] | str, *, strict: bool = False,
         except (OSError, ValueError, json.JSONDecodeError):
             errors.append(f"scene manifest unreadable: {item.get('environment_id')}/{item.get('scene_id')}")
         records.append(result)
+        if result.get("interior_evidence_state") == "legacy_unverified":
+            legacy_unverified_scene_count += 1
+        elif result.get("interior_evidence_state") == "required":
+            interior_evidence_scene_count += 1
         if result["state"] != "complete": errors.extend(f"{item.get('scene_id')}: {error}" for error in result["errors"])
     expected_scene_ids = {(item["environment_id"], item["scene_id"]) for item in manifest["scenes"]}
     actual = {(env.name, scene.name) for env in root.iterdir()
@@ -765,6 +819,8 @@ def audit_dataset(root: os.PathLike[str] | str, *, strict: bool = False,
               "scene_count": len(records), "complete_scene_count": sum(item["state"] == "complete" for item in records),
               "array_count": sum(item["array_count"] for item in records),
               "pair_count": sum(item["pair_count"] for item in records),
+              "interior_evidence_scene_count": interior_evidence_scene_count,
+              "legacy_unverified_scene_count": legacy_unverified_scene_count,
               "quarantine": _quarantine_summary(root),
               "environment_counts": {environment["environment_id"]: sum(
                   item["environment_id"] == environment["environment_id"] and item["state"] == "complete"

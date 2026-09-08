@@ -6,6 +6,8 @@ import sys
 import tempfile
 import unittest
 
+import numpy as np
+
 from examples.flashlight import clid_sim_capture as capture
 
 
@@ -161,11 +163,22 @@ class ClidSimCapturePlanTests(unittest.TestCase):
                 return [Actor(-100.0), Actor(100.0)]
         class Library:
             def call(self, function_name, args, as_dict):
-                if args["Start"]["Z"] == args["End"]["Z"]:
-                    return {"ReturnValue": False}
+                start = args["Start"]
+                end = args["End"]
+                if end["Z"] > start["Z"]:
+                    return {"ReturnValue": True, "OutHit": {
+                        "ImpactPoint": {"X": start["X"], "Y": start["Y"], "Z": start["Z"] + 300.0},
+                        "Normal": {"X": 0.0, "Y": 0.0, "Z": -1.0},
+                        "Actor": "Ceiling"}}
+                if end["Z"] == start["Z"]:
+                    # A bounded room: every horizontal direction reaches a
+                    # wall at the far endpoint while preserving clearance.
+                    return {"ReturnValue": True, "OutHit": {
+                        "ImpactPoint": end, "Normal": {"X": 0.0, "Y": 0.0, "Z": 0.0},
+                        "Actor": "Wall"}}
                 return {"ReturnValue": True, "OutHit": {
-                    "ImpactPoint": {"X": args["Start"]["X"], "Y": args["Start"]["Y"], "Z": 0.0},
-                    "Normal": {"X": 0.0, "Y": 0.0, "Z": 1.0}}}
+                    "ImpactPoint": {"X": start["X"], "Y": start["Y"], "Z": 0.0},
+                    "Normal": {"X": 0.0, "Y": 0.0, "Z": 1.0}, "Actor": "Floor"}}
         game = type("Game", (), {})()
         game.unreal_service = UnrealService()
         game.get_unreal_object = lambda uclass: Library()
@@ -177,6 +190,64 @@ class ClidSimCapturePlanTests(unittest.TestCase):
             abs(poses[0]["location"]["x"] - poses[1]["location"]["x"]),
             capture.POSE_MIN_SEPARATION_CM)
         self.assertEqual(diagnostics["pose_source"], "world_bounds_downward_floor_trace")
+
+    def test_world_bounds_rejects_open_roof_surface(self):
+        class Actor:
+            def call(self, function_name, args, as_dict):
+                return {"Origin": {"X": 0.0, "Y": 0.0, "Z": 100.0},
+                        "BoxExtent": {"X": 100.0, "Y": 100.0, "Z": 100.0}}
+        class UnrealService:
+            def find_actors_by_class(self, uclass, as_unreal_object=False):
+                return [Actor()]
+        class Library:
+            def call(self, function_name, args, as_dict):
+                # The downward floor hit exists, but the camera sees open sky.
+                if args["End"]["Z"] > args["Start"]["Z"]:
+                    return {"ReturnValue": False}
+                if args["End"]["Z"] == args["Start"]["Z"]:
+                    return {"ReturnValue": False}
+                return {"ReturnValue": True, "OutHit": {
+                    "ImpactPoint": {"X": args["Start"]["X"], "Y": args["Start"]["Y"], "Z": 0.0},
+                    "Normal": {"X": 0.0, "Y": 0.0, "Z": 1.0}}}
+        game = type("Game", (), {})()
+        game.unreal_service = UnrealService()
+        game.get_unreal_object = lambda uclass: Library()
+        diagnostics = {}
+        with self.assertRaisesRegex(RuntimeError, "floor sampler found 0"):
+            capture._world_bounds_poses(game, "museum", 1, 2, diagnostics=diagnostics)
+        self.assertEqual(diagnostics["interior_rejections"], 200)
+
+    def test_interior_evidence_records_ceiling_and_horizontal_enclosure(self):
+        class Library:
+            def call(self, function_name, args, as_dict):
+                start, end = args["Start"], args["End"]
+                if end["Z"] > start["Z"]:
+                    return {"ReturnValue": True, "OutHit": {
+                        "ImpactPoint": {"X": start["X"], "Y": start["Y"], "Z": start["Z"] + 250.0},
+                        "Normal": {"X": 0.0, "Y": 0.0, "Z": -1.0},
+                        "Actor": "CeilingActor"}}
+                if end["Z"] == start["Z"]:
+                    return {"ReturnValue": True, "OutHit": {
+                        "ImpactPoint": end, "Normal": {"X": 0.0, "Y": 0.0, "Z": 0.0},
+                        "Actor": "WallActor"}}
+                return {"ReturnValue": True, "OutHit": {
+                    "ImpactPoint": {"X": start["X"], "Y": start["Y"], "Z": 0.0},
+                    "Normal": {"X": 0.0, "Y": 0.0, "Z": 1.0},
+                    "Actor": "FloorActor", "PhysicalMaterial": "Concrete"}}
+        game = type("Game", (), {})()
+        game.get_unreal_object = lambda uclass: Library()
+        floor_result = {"ReturnValue": True, "OutHit": {
+            "ImpactPoint": {"X": 0.0, "Y": 0.0, "Z": 0.0},
+            "Normal": {"X": 0.0, "Y": 0.0, "Z": 1.0},
+            "Actor": "FloorActor", "PhysicalMaterial": "Concrete"}}
+        evidence = capture._interior_evidence(
+            game, np.array([0.0, 0.0, 0.0]), np.array([0.0, 0.0, 1.0]), floor_result)
+        self.assertTrue(evidence["accepted"])
+        self.assertEqual(evidence["contract"], capture.INTERIOR_EVIDENCE_CONTRACT)
+        self.assertEqual(evidence["ceiling"]["distance_cm"], 250.0)
+        self.assertEqual(evidence["horizontal"]["hit_count"], 8)
+        self.assertEqual(evidence["horizontal"]["opposing_pairs"], 4)
+        self.assertEqual(evidence["floor"]["physical_material_identity"], "Concrete")
 
     def test_pilot_is_exactly_five_and_uses_authoritative_maps(self):
         with tempfile.TemporaryDirectory() as root:

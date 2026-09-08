@@ -21,6 +21,14 @@ class ClidSimDatasetTests(unittest.TestCase):
         return {"location": {"x": 1, "y": 2, "z": 1},
                 "rotation": {"pitch": 0, "yaw": 30, "roll": 0}}
 
+    def interior_evidence(self):
+        return {
+            "contract": "spear.interior_pose_acceptance.v1", "accepted": True,
+            "floor": {"normal_z": 1.0},
+            "ceiling": {"hit": True, "distance_cm": 250.0},
+            "horizontal": {"clearance_ok": True, "enclosure_ok": True, "hit_count": 4},
+        }
+
     def test_authoritative_environment_names_and_paths(self):
         self.assertEqual(sim.ENVIRONMENTS["sewer"]["map_path"], "/Game/ASewerage/Maps/Sewerage")
         self.assertEqual(sim.ENVIRONMENTS["museum"]["map_path"], "/Game/Museum/Maps/Demo")
@@ -133,6 +141,51 @@ class ClidSimDatasetTests(unittest.TestCase):
                         scene.write_array(power_percent=power, exposure_us=exposure, eye=eye,
                                           array=image, transaction_identity=None)
             with self.assertRaisesRegex(sim.DatasetValidationError, "transaction identity"):
+                scene.complete()
+
+    def test_new_scene_requires_interior_evidence_but_legacy_scene_is_unverified(self):
+        spec = self.small_spec()
+        with tempfile.TemporaryDirectory() as directory:
+            writer = sim.DatasetWriter(directory, spec=spec)
+            legacy = writer.begin_scene(environment_id="sewer", scene_id="scene-legacy",
+                                        pose=self.pose(), map_path=sim.ENVIRONMENTS["sewer"]["map_path"])
+            image = np.zeros((4, 4), dtype="<u2")
+            for power in spec.light_levels_percent:
+                for exposure in spec.exposures_us:
+                    for eye in sim.SUPPORTED_EYES:
+                        legacy.write_array(power_percent=power, exposure_us=exposure, eye=eye,
+                                           array=image, transaction_identity=f"legacy-{power}-{exposure}")
+            legacy.complete()
+            self.assertEqual(sim.audit_scene(Path(directory) / "sewer" / "scene-legacy", spec)
+                             ["interior_evidence_state"], "legacy_unverified")
+
+            accepted = writer.begin_scene(environment_id="sewer", scene_id="scene-accepted",
+                                          pose=self.pose(), map_path=sim.ENVIRONMENTS["sewer"]["map_path"],
+                                          interior_evidence=self.interior_evidence())
+            for power in spec.light_levels_percent:
+                for exposure in spec.exposures_us:
+                    for eye in sim.SUPPORTED_EYES:
+                        accepted.write_array(power_percent=power, exposure_us=exposure, eye=eye,
+                                             array=image, transaction_identity=f"accepted-{power}-{exposure}")
+            accepted.complete()
+            result = sim.audit_scene(Path(directory) / "sewer" / "scene-accepted", spec, strict=True)
+            self.assertEqual(result["interior_evidence_state"], "required")
+
+    def test_required_interior_evidence_fails_closed(self):
+        spec = self.small_spec()
+        with tempfile.TemporaryDirectory() as directory:
+            writer = sim.DatasetWriter(directory, spec=spec)
+            scene = writer.begin_scene(environment_id="sewer", scene_id="scene-accepted",
+                                       pose=self.pose(), map_path=sim.ENVIRONMENTS["sewer"]["map_path"],
+                                       interior_evidence=self.interior_evidence())
+            image = np.zeros((4, 4), dtype="<u2")
+            for power in spec.light_levels_percent:
+                for exposure in spec.exposures_us:
+                    for eye in sim.SUPPORTED_EYES:
+                        scene.write_array(power_percent=power, exposure_us=exposure, eye=eye,
+                                          array=image, transaction_identity=f"{power}-{exposure}")
+            scene.update_metadata(interior_evidence=None)
+            with self.assertRaisesRegex(sim.DatasetValidationError, "missing required interior evidence"):
                 scene.complete()
 
     def test_reconcile_restores_root_index_and_finalization_is_idempotent(self):
