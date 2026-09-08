@@ -277,6 +277,9 @@ def _max_known_scene_number(root: Path, environment_id: str) -> int:
     env_root = root / environment_id
     if env_root.is_dir():
         names.extend(path.name for path in env_root.iterdir())
+    rejected_root = root / "_quarantine_luna_rejected" / environment_id
+    if rejected_root.is_dir():
+        names.extend(path.name for path in rejected_root.iterdir())
     for name in names:
         match = pattern.match(str(name).lstrip("."))
         if match:
@@ -444,7 +447,10 @@ def _estimate_bytes(scene_count: int, spec: dataset.DatasetSpec) -> int:
 
 
 def _disk_guard(root: Path, requested: int, spec: dataset.DatasetSpec, production: bool) -> dict[str, Any]:
-    usage = shutil.disk_usage(root if root.exists() else root.parent)
+    usage_root = root
+    while not usage_root.exists() and usage_root != usage_root.parent:
+        usage_root = usage_root.parent
+    usage = shutil.disk_usage(usage_root)
     existing = sum(path.stat().st_size for path in root.rglob("*") if path.is_file()) if root.exists() else 0
     projected_increment = _estimate_bytes(requested, spec)
     safety_bytes = max(8 * 1024**3, int(projected_increment * 0.10))
@@ -1132,16 +1138,33 @@ def _capture_one_scene(session, writer: dataset.DatasetWriter, environment: data
 
 def capture(args: argparse.Namespace) -> dict[str, Any]:
     root = args.output.expanduser().resolve()
-    policy = CapturePolicy(beacon_asset=args.matched_beacon_asset,
-                           beacon_power_curve=args.beacon_power_curve,
-                           startup_frames=args.startup_frames,
-                           warmup_frames=args.warmup_frames)
-    phase = "pilot" if args.pilot else "qa" if args.qa else "production" if args.production else None
+    policy = CapturePolicy(
+        scene_light_scale=float(getattr(args, "scene_light_scale", 0.5)),
+        integration_samples=int(getattr(args, "integration_samples", 8)),
+        render_scale=int(getattr(args, "render_scale", 2)),
+        beacon_asset=args.matched_beacon_asset,
+        beacon_power_curve=args.beacon_power_curve,
+        startup_frames=args.startup_frames,
+        warmup_frames=args.warmup_frames,
+        scene_deadline_seconds=float(getattr(args, "scene_deadline_seconds", 30.0 * 60.0)),
+        batch_deadline_seconds=float(getattr(args, "batch_deadline_seconds", 4.0 * 60.0 * 60.0)))
+    custom_quotas = getattr(args, "custom_quotas", None)
+    phase = ("collection" if custom_quotas is not None else
+             "pilot" if args.pilot else "qa" if args.qa else
+             "production" if args.production else None)
     if phase is None:
-        raise ValueError("capture requires exactly one of --pilot, --qa or --production")
-    quotas = _quota_plan(pilot=args.pilot, qa=args.qa, production=args.production,
-                         environment=args.environment, limit=args.limit)
-    gate = _phase_gate(root, phase, quotas=quotas)
+        raise ValueError("capture requires a bounded phase or custom quotas")
+    if custom_quotas is not None:
+        quotas = {str(name): int(value) for name, value in custom_quotas.items()}
+        unknown = sorted(set(quotas) - set(dataset.ENVIRONMENTS))
+        if unknown or not quotas or any(value < 1 for value in quotas.values()):
+            raise ValueError(f"invalid custom capture quotas; unknown={unknown}, quotas={quotas}")
+        gate = {"phase": phase, "current_phase": _manifest_phase(root),
+                "counts": _existing_counts(root), "quotas": dict(quotas)}
+    else:
+        quotas = _quota_plan(pilot=args.pilot, qa=args.qa, production=args.production,
+                             environment=args.environment, limit=args.limit)
+        gate = _phase_gate(root, phase, quotas=quotas)
     plan = build_plan(root, quotas, policy, production=args.production)
     if args.dry_run:
         return {"mode": "dry_run", "phase_gate": gate, "plan": plan,
@@ -1149,8 +1172,9 @@ def capture(args: argparse.Namespace) -> dict[str, Any]:
                                                     args.rig, args.editor, policy.beacon_power_curve)
                                       for e in quotas]}
     writer = _ensure_writer(root, policy, args.rig)
-    _set_manifest_phase(writer, {"pilot": "pilot_in_progress", "qa": "qa_in_progress",
-                                 "production": "production_in_progress"}[phase])
+    if phase != "collection":
+        _set_manifest_phase(writer, {"pilot": "pilot_in_progress", "qa": "qa_in_progress",
+                                     "production": "production_in_progress"}[phase])
     results = []
     pending = [item for item in plan["scenes"]
                if f"{item['environment_id']}/{item['scene_id']}" not in dataset.index_scenes(root)]
@@ -1265,7 +1289,7 @@ def capture(args: argparse.Namespace) -> dict[str, Any]:
                 if cleanup_errors and not primary_active:
                     raise cleanup_errors[0]
     audit = writer.audit(strict=False)
-    if audit.get("state") == "complete":
+    if audit.get("state") == "complete" and phase != "collection":
         if phase == "qa":
             generate_qa_review(root)
         _set_manifest_phase(writer, _advance_phase(writer, phase, audit), audit)
@@ -1274,11 +1298,30 @@ def capture(args: argparse.Namespace) -> dict[str, Any]:
     return {"mode": "capture", "completed": results, "audit": audit}
 
 
+def capture_custom(args: argparse.Namespace, quotas: Mapping[str, int]) -> dict[str, Any]:
+    """Capture arbitrary cumulative quotas without changing legacy phase gates.
+
+    This is the supported entry point for config-driven collection.  Quotas
+    are cumulative accepted candidates present in the dataset root, allowing a
+    coordinator to request exactly one additional scene at a time.
+    """
+    args.custom_quotas = dict(quotas)
+    return capture(args)
+
+
 def preflight(args: argparse.Namespace) -> dict[str, Any]:
     if args.pose_count < 1:
         raise ValueError("--pose-count must be positive")
-    policy = CapturePolicy(beacon_asset=args.matched_beacon_asset,
-                           beacon_power_curve=args.beacon_power_curve)
+    policy = CapturePolicy(
+        scene_light_scale=float(getattr(args, "scene_light_scale", 0.5)),
+        integration_samples=int(getattr(args, "integration_samples", 8)),
+        render_scale=int(getattr(args, "render_scale", 2)),
+        beacon_asset=args.matched_beacon_asset,
+        beacon_power_curve=args.beacon_power_curve,
+        startup_frames=int(getattr(args, "startup_frames", 90)),
+        warmup_frames=int(getattr(args, "warmup_frames", 30)),
+        scene_deadline_seconds=float(getattr(args, "scene_deadline_seconds", 30.0 * 60.0)),
+        batch_deadline_seconds=float(getattr(args, "batch_deadline_seconds", 4.0 * 60.0 * 60.0)))
     quotas = {name: 1 for name in (args.environment,) if name} or dict(PILOT_QUOTAS)
     root = args.output.expanduser().resolve()
     plan = build_plan(root, quotas, policy, production=False)

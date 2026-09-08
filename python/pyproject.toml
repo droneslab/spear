@@ -29,7 +29,8 @@ dependencies = [
 
 [project.optional-dependencies]
 capture = [
-    "rosbags==0.11.3"]          # synthetic stereo ROS2/MCAP export
+    "rosbags==0.11.3",          # synthetic stereo ROS2/MCAP export
+    "wandb==0.29.0"]            # optional observed CLID simulation collection
 editor = [
     "msgpack-rpc-python==0.4.1",
     "trimesh==4.4.0"]            # editor/export_unreal_geometry.py

@@ -98,6 +98,9 @@ examples/flashlight/orbit_spec.json
 examples/flashlight/orbit_collection_output*
 examples/flashlight/japanese_office_actors.json
 
+# Generated Weights & Biases runtime logs, previews, and run state.
+wandb/
+
 *.umap
 
 # Generated Tower run artifacts. Keep small metadata, packets, memory, and

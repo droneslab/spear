@@ -12,6 +12,13 @@ from examples.flashlight import clid_sim_capture as capture
 
 
 class ClidSimCapturePlanTests(unittest.TestCase):
+    def test_plan_accepts_nested_output_whose_parents_do_not_exist(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "runs" / "new-collection"
+            plan = capture.build_plan(root, {"sewer": 1}, capture.CapturePolicy())
+        self.assertEqual(plan["requested_scene_count"], 1)
+        self.assertGreater(plan["disk_guard"]["free_bytes"], 0)
+
     def test_navmesh_queries_are_bracketed_by_one_frame_transaction(self):
         class Frame:
             def __init__(self, instance, end=False):

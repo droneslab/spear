@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SPEAR CLID simulation visual assessment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdict", "confidence", "summary", "issues", "checks"],
+  "properties": {
+    "verdict": {"enum": ["accept", "reject", "review"]},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "summary": {"type": "string", "minLength": 1, "maxLength": 800},
+    "issues": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "severity", "evidence"],
+        "properties": {
+          "code": {"type": "string", "minLength": 1, "maxLength": 80},
+          "severity": {"enum": ["info", "warning", "fatal"]},
+          "evidence": {"type": "string", "minLength": 1, "maxLength": 500}
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["interior", "framing", "camera_collision", "rendering_artifacts", "lighting_plausibility"],
+      "properties": {
+        "interior": {"enum": ["pass", "fail", "uncertain"]},
+        "framing": {"enum": ["pass", "fail", "uncertain"]},
+        "camera_collision": {"enum": ["pass", "fail", "uncertain"]},
+        "rendering_artifacts": {"enum": ["pass", "fail", "uncertain"]},
+        "lighting_plausibility": {"enum": ["pass", "fail", "uncertain"]}
+      }
+    }
+  }
+}
