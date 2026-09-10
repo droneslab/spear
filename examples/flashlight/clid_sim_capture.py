@@ -20,6 +20,7 @@ Examples::
 from __future__ import annotations
 
 import argparse
+import contextlib
 import dataclasses
 import hashlib
 import json
@@ -32,6 +33,7 @@ import sys
 import time
 from typing import Any, Iterable, Mapping
 
+import cv2
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
@@ -100,6 +102,57 @@ class CapturePolicy:
     batch_deadline_seconds: float = 4.0 * 60.0 * 60.0
 
 
+class RuntimeUnhealthyError(RuntimeError):
+    """Signals that the process/session must be replaced before retry."""
+
+
+class TraceQueryError(RuntimeError):
+    """A reflected Unreal collision query could not be completed."""
+
+
+def runtime_is_healthy(instance: Any, session: Any | None = None) -> bool:
+    """Best-effort fail-closed runtime health probe, also injectable in tests."""
+    for value in (session, instance):
+        if value is None:
+            continue
+        probe = getattr(value, "is_healthy", None)
+        if callable(probe):
+            try:
+                if probe() is not True:
+                    return False
+            except Exception:
+                return False
+    process = getattr(instance, "_process", None) or getattr(instance, "process", None)
+    if process is not None:
+        try:
+            if callable(getattr(process, "poll", None)):
+                if process.poll() is not None:
+                    return False
+            elif callable(getattr(process, "is_running", None)):
+                if not process.is_running():
+                    return False
+                status = process.status() if callable(getattr(process, "status", None)) else None
+                if str(status).lower() in ("dead", "zombie", "stopped"):
+                    return False
+        except Exception:
+            return False
+    client = getattr(instance, "_client", None)
+    # A launched SPEAR instance owns both the editor process and its RPC
+    # client.  A live process with a cleared/missing client is a poisoned
+    # half-open runtime, not evidence that the editor is usable.
+    if process is not None and client is None:
+        return False
+    if client is not None and callable(getattr(client, "ping", None)):
+        try:
+            if client.ping() != "ping":
+                return False
+        except Exception:
+            return False
+    # SPEAR RPC instances expose no stable public ping in all supported builds;
+    # a missing explicit probe is not evidence of poisoning.
+    return True
+
+
 def _json(value: Any) -> str:
     return json.dumps(value, indent=2, sort_keys=True, allow_nan=False)
 
@@ -150,9 +203,15 @@ def _schedule(policy: CapturePolicy) -> dataset.DatasetSpec:
 
 
 def _manifest(root: Path, policy: CapturePolicy, *, calibration: Mapping[str, Any],
-              beacon_policy: Mapping[str, Any]) -> dict[str, Any]:
+              beacon_policy: Mapping[str, Any],
+              environment_targets: Mapping[str, int] | None = None) -> dict[str, Any]:
     spec = _schedule(policy)
-    value = dataset.default_manifest(spec=spec)
+    environments = None
+    if environment_targets is not None:
+        environments = [dataclasses.replace(dataset.EnvironmentSpec.from_id(name),
+                                             target_scene_count=int(target))
+                        for name, target in environment_targets.items()]
+    value = dataset.default_manifest(spec=spec, environments=environments)
     value["capture_policy"] = {
         "scene_light_intensity_scale": policy.scene_light_scale,
         "beacon_profile": "beacon_physical_60",
@@ -493,7 +552,8 @@ def build_plan(root: Path, quotas: Mapping[str, int], policy: CapturePolicy,
             "environments": [dataclasses.asdict(item) for item in _envs(quotas)]}
 
 
-def _ensure_writer(root: Path, policy: CapturePolicy, rig: Path | None = None) -> dataset.DatasetWriter:
+def _ensure_writer(root: Path, policy: CapturePolicy, rig: Path | None = None, *,
+                   environment_targets: Mapping[str, int] | None = None) -> dataset.DatasetWriter:
     rig = rig or DEFAULT_RIG
     calibration = _sanitized_calibration(rig)
     beacon_policy = _resolved_beacon_policy(policy)
@@ -503,23 +563,28 @@ def _ensure_writer(root: Path, policy: CapturePolicy, rig: Path | None = None) -
         if writer.manifest.get("calibration", {}).get("source_sha256") != calibration["source_sha256"]:
             raise RuntimeError("resume calibration SHA256 does not match the current rig")
         expected_manifest = _manifest(root, policy, calibration=calibration,
-                                      beacon_policy=beacon_policy)
+                                      beacon_policy=beacon_policy,
+                                      environment_targets=environment_targets)
         if writer.manifest.get("capture_policy") != expected_manifest.get("capture_policy"):
             raise RuntimeError("resume capture policy (lighting/sampling/deadlines/beacon) does not match the dataset")
         if writer.manifest.get("calibration") != calibration:
             raise RuntimeError("resume embedded calibration does not match the current rig")
-        manifest_envs = {item.get("environment_id"): item.get("map_path")
+        manifest_envs = {item.get("environment_id"):
+                         (item.get("map_path"), item.get("target_scene_count"))
                          for item in writer.manifest.get("environments", [])}
-        expected_envs = {name: spec["map_path"] for name, spec in dataset.ENVIRONMENTS.items()}
+        expected_envs = {item["environment_id"]:
+                         (item["map_path"], item["target_scene_count"])
+                         for item in expected_manifest["environments"]}
         if manifest_envs != expected_envs:
-            raise RuntimeError("resume environment identities/maps do not match the authoritative dataset plan")
+            raise RuntimeError("resume environment identities/maps/targets do not match the dataset plan")
         for environment in writer.manifest.get("environments", []):
             if environment.get("environment_id") in dataset.ENVIRONMENTS and environment.get("map_path") != dataset.ENVIRONMENTS[environment["environment_id"]]["map_path"]:
                 raise RuntimeError("resume environment map identity does not match the authoritative map")
         return writer
     return dataset.DatasetWriter(root, spec=_schedule(policy),
                                  manifest=_manifest(root, policy, calibration=calibration,
-                                                   beacon_policy=beacon_policy))
+                                                   beacon_policy=beacon_policy,
+                                                   environment_targets=environment_targets))
 
 
 def _runtime_args(environment: dataset.EnvironmentSpec, policy: CapturePolicy,
@@ -628,29 +693,82 @@ def _navigation_data(game, diagnostics: dict[str, Any]) -> Any | None:
     return None
 
 
-def _line_trace(game, start: np.ndarray, end: np.ndarray) -> dict[str, Any] | None:
-    """Run a visibility trace and return its unpacked result, if available."""
+def _visibility_trace_channel(game) -> tuple[Any, dict[str, Any]]:
+    """Resolve ECC_Visibility through SPEAR's reflected UObject interface.
+
+    ``get_unreal_object`` returns an UnrealObject proxy, so reflected methods
+    are called through ``.call`` rather than as Python attributes.  The named
+    trace-type fallback is retained only for builds that do not expose this
+    conversion UFunction and its use is carried into query evidence.
+    """
+    try:
+        engine_types = game.get_unreal_object(uclass="UEngineTypes")
+        channel = engine_types.call(
+            "ConvertToTraceType", args={"CollisionChannel": "ECC_Visibility"},
+            as_value=True)
+        if channel is None:
+            raise TraceQueryError("ConvertToTraceType returned no trace channel")
+        return channel, {"source": "UEngineTypes.ConvertToTraceType",
+                         "collision_channel": "ECC_Visibility"}
+    except TraceQueryError:
+        raise
+    except Exception as exc:
+        # TraceTypeQuery1 is Unreal's default visibility trace mapping for the
+        # supplied project.  Do not hide the fallback: downstream evidence
+        # makes it clear when the reflected conversion was unavailable.
+        return "TraceTypeQuery1", {
+            "source": "TraceTypeQuery1_fallback",
+            "collision_channel": "ECC_Visibility",
+            "conversion_error": f"{type(exc).__name__}: {exc}",
+        }
+
+
+def _trace_result(game, function_name: str, args: Mapping[str, Any]) -> dict[str, Any]:
     try:
         library = game.get_unreal_object(uclass="UKismetSystemLibrary")
-        try:
-            engine_types = game.get_unreal_object(uclass="UEngineTypes")
-            channel = engine_types.ConvertToTraceType(CollisionChannel="ECC_Visibility")
-        except Exception:
-            channel = "TraceTypeQuery1"
-        result = library.call("LineTraceSingle", args={
-            "Start": {"X": float(start[0]), "Y": float(start[1]), "Z": float(start[2])},
-            "End": {"X": float(end[0]), "Y": float(end[1]), "Z": float(end[2])},
-            "TraceChannel": channel, "bTraceComplex": True, "ActorsToIgnore": [],
-            "DrawDebugType": "None", "bIgnoreSelf": True,
-            "TraceColor": {"R": 1.0, "G": 0.0, "B": 0.0, "A": 1.0},
-            "TraceHitColor": {"R": 0.0, "G": 1.0, "B": 0.0, "A": 1.0},
-            "DrawTime": 0.0}, as_dict=True)
-        return result if isinstance(result, dict) else None
-    except Exception:
-        return None
+        result = library.call(function_name, args=dict(args), as_dict=True)
+    except Exception as exc:
+        raise TraceQueryError(f"{function_name} failed: {type(exc).__name__}: {exc}") from exc
+    if not isinstance(result, dict):
+        raise TraceQueryError(f"{function_name} returned {type(result).__name__}, expected a mapping")
+    if not any(str(key).lower() == "returnvalue" for key in result):
+        raise TraceQueryError(f"{function_name} result omitted ReturnValue")
+    return result
 
 
-def _hit_from_trace(result: Mapping[str, Any]) -> tuple[np.ndarray, np.ndarray] | None:
+def _line_trace(game, start: np.ndarray, end: np.ndarray,
+                ignored_actors: Iterable[Any] = ()) -> dict[str, Any]:
+    """Run a visibility trace; unavailable reflected calls fail closed."""
+    channel, provenance = _visibility_trace_channel(game)
+    result = _trace_result(game, "LineTraceSingle", {
+        "Start": {"X": float(start[0]), "Y": float(start[1]), "Z": float(start[2])},
+        "End": {"X": float(end[0]), "Y": float(end[1]), "Z": float(end[2])},
+        "TraceChannel": channel, "bTraceComplex": True, "ActorsToIgnore": list(ignored_actors),
+        "DrawDebugType": "None", "bIgnoreSelf": True,
+        "TraceColor": {"R": 1.0, "G": 0.0, "B": 0.0, "A": 1.0},
+        "TraceHitColor": {"R": 0.0, "G": 1.0, "B": 0.0, "A": 1.0},
+        "DrawTime": 0.0})
+    result["_spear_trace_provenance"] = provenance
+    return result
+
+
+def _sphere_trace(game, start: np.ndarray, end: np.ndarray, radius_cm: float,
+                  ignored_actors: Iterable[Any] = ()) -> dict[str, Any]:
+    """Sweep a collision sphere through a segment using the engine query."""
+    channel, provenance = _visibility_trace_channel(game)
+    result = _trace_result(game, "SphereTraceSingle", {
+        "Start": {"X": float(start[0]), "Y": float(start[1]), "Z": float(start[2])},
+        "End": {"X": float(end[0]), "Y": float(end[1]), "Z": float(end[2])},
+        "Radius": float(radius_cm), "TraceChannel": channel, "bTraceComplex": True,
+        "ActorsToIgnore": list(ignored_actors), "DrawDebugType": "None", "bIgnoreSelf": True,
+        "TraceColor": {"R": 1.0, "G": 0.0, "B": 0.0, "A": 1.0},
+        "TraceHitColor": {"R": 0.0, "G": 1.0, "B": 0.0, "A": 1.0},
+        "DrawTime": 0.0})
+    result["_spear_trace_provenance"] = provenance
+    return result
+
+
+def _hit_point_from_trace(result: Mapping[str, Any]) -> np.ndarray | None:
     normalized = {re.sub(r"[^a-z0-9]", "", str(key).lower()): value
                   for key, value in result.items()}
     if not bool(normalized.get("returnvalue", False)):
@@ -659,13 +777,18 @@ def _hit_from_trace(result: Mapping[str, Any]) -> tuple[np.ndarray, np.ndarray] 
     if not isinstance(hit, Mapping):
         return None
     fields = {re.sub(r"[^a-z0-9]", "", str(key).lower()): value for key, value in hit.items()}
-    point = _vector_value(fields.get("impactpoint") or fields.get("location"))
-    normal = _vector_value(fields.get("normal") or fields.get("impactnormal"))
-    if point is None:
+    return _vector_value(fields.get("impactpoint") or fields.get("location"))
+
+
+def _hit_normal_from_trace(result: Mapping[str, Any]) -> np.ndarray | None:
+    hit = _trace_hit_mapping(result)
+    if hit is None:
         return None
-    if normal is None:
-        normal = np.array([0.0, 0.0, 1.0], dtype=float)
-    return point, normal
+    fields = {re.sub(r"[^a-z0-9]", "", str(key).lower()): value for key, value in hit.items()}
+    # ImpactNormal describes the contacted surface. Normal can differ for a
+    # swept shape, but remains a real runtime normal and is an acceptable
+    # fallback when ImpactNormal is unavailable.
+    return _vector_value(fields.get("impactnormal") or fields.get("normal"))
 
 
 def _trace_hit_mapping(result: Mapping[str, Any] | None) -> Mapping[str, Any] | None:
@@ -716,6 +839,33 @@ def _trace_hit_identity(result: Mapping[str, Any] | None, *names: str) -> str | 
     return None
 
 
+def _trace_hit_evidence(result: Mapping[str, Any] | None) -> dict[str, Any]:
+    """Bound collision evidence kept in ledgers without serializing UObjects."""
+    hit = _trace_hit_mapping(result)
+    fields = ({re.sub(r"[^a-z0-9]", "", str(key).lower()): value for key, value in hit.items()}
+              if hit is not None else {})
+    return {
+        "return_value": bool(hit is not None),
+        "hit": _trace_blocks(result),
+        "blocking_hit": bool(fields.get("bblockinghit", fields.get("blockinghit", False))),
+        "start_penetrating": bool(fields.get("bstartpenetrating", fields.get("startpenetrating", False))),
+        "distance_cm": fields.get("distance"),
+        "actor_identity": _trace_hit_identity(result, "actor", "hitactor"),
+        "component_identity": _trace_hit_identity(result, "component", "hitcomponent"),
+        "trace": dict(result.get("_spear_trace_provenance", {})) if isinstance(result, Mapping) else {},
+    }
+
+
+def _trace_blocks(result: Mapping[str, Any] | None) -> bool:
+    """Respect an explicit non-blocking OutHit while supporting older replies."""
+    hit = _trace_hit_mapping(result)
+    if hit is None:
+        return False
+    fields = {re.sub(r"[^a-z0-9]", "", str(key).lower()): value for key, value in hit.items()}
+    explicit = fields.get("bblockinghit", fields.get("blockinghit"))
+    return bool(explicit) if explicit is not None else True
+
+
 def _interior_evidence(game, floor_point: np.ndarray, floor_normal: np.ndarray,
                        floor_result: Mapping[str, Any]) -> dict[str, Any]:
     """Accept a floor candidate only when bounded ceiling/enclosure evidence exists.
@@ -729,14 +879,16 @@ def _interior_evidence(game, floor_point: np.ndarray, floor_normal: np.ndarray,
     ceiling_start = camera
     ceiling_end = camera + np.array([0.0, 0.0, INTERIOR_CEILING_MAX_CM])
     ceiling_result = _line_trace(game, ceiling_start, ceiling_end)
-    ceiling_hit = _hit_from_trace(ceiling_result or {})
+    ceiling_point = _hit_point_from_trace(ceiling_result or {})
+    ceiling_normal = _hit_normal_from_trace(ceiling_result or {})
     ceiling_distance = None
     ceiling_normal_z = None
-    if ceiling_hit is not None:
-        ceiling_distance = float(np.linalg.norm(ceiling_hit[0] - ceiling_start))
-        ceiling_normal_z = float(ceiling_hit[1][2])
+    if ceiling_point is not None:
+        ceiling_distance = float(np.linalg.norm(ceiling_point - ceiling_start))
+    if ceiling_normal is not None:
+        ceiling_normal_z = float(ceiling_normal[2])
     ceiling_ok = bool(
-        ceiling_hit is not None
+        ceiling_point is not None and ceiling_normal is not None
         and INTERIOR_CEILING_MIN_CM <= float(ceiling_distance or -1.0) <= INTERIOR_CEILING_MAX_CM
         and float(ceiling_normal_z or 1.0) <= -0.5
     )
@@ -750,9 +902,9 @@ def _interior_evidence(game, floor_point: np.ndarray, floor_normal: np.ndarray,
         start = camera
         end = camera + direction * INTERIOR_HORIZONTAL_RAY_CM
         result = _line_trace(game, start, end)
-        hit = _hit_from_trace(result or {})
-        distance = None if hit is None else float(np.linalg.norm(hit[0] - start))
-        hit_present = hit is not None and distance is not None
+        hit_point = _hit_point_from_trace(result or {})
+        distance = None if hit_point is None else float(np.linalg.norm(hit_point - start))
+        hit_present = hit_point is not None and distance is not None
         if hit_present:
             horizontal_hit_count += 1
             if distance < POSE_CLEARANCE_CM:
@@ -800,7 +952,7 @@ def _interior_evidence(game, floor_point: np.ndarray, floor_normal: np.ndarray,
             "hit_fields_available": sorted(str(key) for key in (floor_hit or {}).keys()),
         },
         "ceiling": {
-            "hit": bool(ceiling_hit is not None),
+            "hit": bool(ceiling_point is not None),
             "distance_cm": None if ceiling_distance is None else round(ceiling_distance, 3),
             "normal_z": None if ceiling_normal_z is None else round(ceiling_normal_z, 6),
             "actor_identity": _trace_hit_identity(ceiling_result, "actor", "hitactor"),
@@ -830,6 +982,266 @@ def _has_camera_clearance(game, location: np.ndarray) -> bool:
         if result is not None and bool(result.get("ReturnValue", result.get("returnvalue", False))):
             return False
     return True
+
+
+class RecordedPathRuntimeEvidence:
+    """Read-only collision-ray probe and descriptor extractor for recorded poses."""
+
+    def __init__(self, game, *, units_per_meter: float = 100.0,
+                 calibration: Mapping[str, Any] | None = None):
+        self.game = game
+        self.units_per_meter = float(units_per_meter)
+        self.calibration = calibration
+
+    @staticmethod
+    def _location(candidate: Mapping[str, Any]) -> np.ndarray:
+        value = candidate["pose"]["location"]
+        return np.array([value[axis] for axis in ("x", "y", "z")], dtype=float)
+
+    @staticmethod
+    def _forward(candidate: Mapping[str, Any], yaw_offset: float = 0.0) -> np.ndarray:
+        rotation = candidate["pose"]["rotation"]
+        yaw = math.radians(float(rotation["yaw"]) + yaw_offset)
+        pitch = math.radians(float(rotation["pitch"]))
+        return np.array([math.cos(pitch) * math.cos(yaw), math.cos(pitch) * math.sin(yaw),
+                         math.sin(pitch)], dtype=float)
+
+    def _trace_distance(self, start: np.ndarray, direction: np.ndarray,
+                        maximum_cm: float) -> tuple[float | None, Mapping[str, Any] | None]:
+        result = _line_trace(self.game, start, start + direction * maximum_cm)
+        if result is None:
+            raise RuntimeError("visibility line trace API unavailable")
+        point = _hit_point_from_trace(result)
+        return (None if point is None else float(np.linalg.norm(point - start))), result
+
+    @staticmethod
+    def _pose_axes(pose: Mapping[str, Any]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        from spear.utils import math_utils
+        rotation = math_utils.to_numpy_matrix_from_spear_rotator(pose["rotation"])
+        # The matrix maps camera-local Unreal axes into world space: +X is
+        # forward, +Y is right, and +Z is up.
+        return tuple(np.asarray(rotation[:, axis], dtype=float) for axis in range(3))
+
+    def _eye_near_plane_rays(self, candidate: Mapping[str, Any], eye: str,
+                             distance_cm: float) -> list[tuple[np.ndarray, np.ndarray]]:
+        """Return eye-origin to distortion-aware axial near-plane segments."""
+        if self.calibration is None:
+            raise RuntimeError("calibrated stereo extrinsics unavailable")
+        import sewer_stereo_raw as stereo
+        eye_pose = stereo.stereo_eye_poses(candidate["pose"], self.calibration)[eye]
+        origin = np.array([eye_pose["location"][axis] for axis in "xyz"], dtype=float)
+        forward, right, up = self._pose_axes(eye_pose)
+        camera = self.calibration["cameras"][f"flir_{eye}"]
+        k = np.asarray(camera["K"], dtype=float)
+        d_values = np.asarray(camera.get("D", ()), dtype=float)
+        d = d_values if d_values.size else None
+        width, height = map(int, camera["image_size"])
+        # These are the same destination distorted pixel centers consumed by
+        # sewer_stereo_raw.lens_warp.  undistortPoints yields the ideal
+        # normalized pinhole coordinates sampled from the overscan render.
+        pixels = np.asarray(((k[0, 2], k[1, 2]),
+                             (0., 0.), (width - 1., 0.),
+                             (0., height - 1.), (width - 1., height - 1.)),
+                            dtype=np.float64).reshape(-1, 1, 2)
+        ideal = cv2.undistortPoints(pixels, k, d).reshape(-1, 2)
+        rays = []
+        for x, y in ideal:
+            # Do not normalize: the forward coefficient stays exactly one,
+            # so multiplying by distance_cm lands at that optical-axis depth
+            # instead of shortening corner probes to a Euclidean radius.
+            endpoint = origin + distance_cm * (forward + right * x - up * y)
+            rays.append((origin, endpoint))
+        return rays
+
+    def _beacon_rays(self, candidate: Mapping[str, Any], thresholds: Mapping[str, float]) \
+            -> list[tuple[np.ndarray, np.ndarray]]:
+        pose = candidate["pose"]
+        origin = self._location(candidate)
+        if self.calibration is not None:
+            import sewer_stereo_raw as stereo
+            light = stereo.stereo_eye_poses(pose, self.calibration)["light"]
+            origin = np.array([light["location"][axis] for axis in "xyz"], dtype=float)
+        forward, right, up = self._pose_axes(pose)
+        count = max(4, int(thresholds.get("beacon_footprint_ray_count", 8)))
+        half_angle = math.radians(float(thresholds.get("beacon_footprint_half_angle_degrees", 30.0)))
+        rays = [(origin, forward)]
+        radius = math.tan(half_angle)
+        for angle in np.linspace(0.0, 2.0 * math.pi, count, endpoint=False):
+            direction = forward + radius * (right * math.cos(angle) + up * math.sin(angle))
+            rays.append((origin, direction / np.linalg.norm(direction)))
+        return rays
+
+    def _floor(self, location: np.ndarray) -> tuple[np.ndarray, np.ndarray, Mapping[str, Any]]:
+        result = _line_trace(self.game, location + np.array([0., 0., 25.]),
+                             location - np.array([0., 0., 250.]))
+        if result is None:
+            raise RuntimeError("floor trace unavailable")
+        point = _hit_point_from_trace(result)
+        normal = _hit_normal_from_trace(result)
+        if point is None:
+            raise RuntimeError("floor support unavailable")
+        if normal is None:
+            raise RuntimeError("floor support normal unavailable")
+        return point, normal, result
+
+    def _rig_clearance(self, candidate: Mapping[str, Any],
+                       thresholds: Mapping[str, float]) -> tuple[bool, Mapping[str, Any]]:
+        """Conservatively clear the calibrated rig as a chain of swept spheres."""
+        if self.calibration is None:
+            raise RuntimeError("calibrated stereo rig extents unavailable")
+        import sewer_stereo_raw as stereo
+        poses = stereo.stereo_eye_poses(candidate["pose"], self.calibration)
+        anchors = {
+            name: np.array([poses[name]["location"][axis] for axis in "xyz"], dtype=float)
+            for name in ("left", "right", "light")
+        }
+        clearance = float(thresholds.get("rig_minimum_clearance_cm", POSE_CLEARANCE_CM))
+        if not math.isfinite(clearance) or clearance <= 0:
+            raise ValueError("rig_minimum_clearance_cm must be positive")
+        baseline = float(np.linalg.norm(anchors["right"] - anchors["left"]))
+        # Each engine sphere sweep covers the complete capsule between its
+        # anchors, including obstacles off any finite set of radial rays and
+        # obstacles between sampled baseline points. The three calibrated
+        # edges conservatively cover the camera/light mounting triangle.
+        segments = (("left_to_right", anchors["left"], anchors["right"]),
+                    ("left_to_light", anchors["left"], anchors["light"]),
+                    ("light_to_right", anchors["light"], anchors["right"]))
+        sweeps = []
+        collision = False
+        for name, start, end in segments:
+            result = _sphere_trace(self.game, start, end, clearance)
+            hit = _trace_blocks(result)
+            collision = collision or hit
+            sweeps.append({"segment": name, "start_cm": start.tolist(), "end_cm": end.tolist(),
+                           **_trace_hit_evidence(result)})
+        return not collision, {
+            "model": "calibrated_anchor_capsule_sweeps",
+            "minimum_clearance_cm": clearance,
+            "calibrated_baseline_cm": baseline,
+            "anchors_cm": {name: point.tolist() for name, point in anchors.items()},
+            "shape_query": "UKismetSystemLibrary.SphereTraceSingle",
+            "sweep_count": len(sweeps),
+            "sweeps": sweeps,
+        }
+
+    def check(self, name: str, candidate: Mapping[str, Any],
+              thresholds: Mapping[str, float]) -> tuple[bool, Mapping[str, Any]]:
+        location = self._location(candidate)
+        if name in ("floor_support", "expected_camera_height", "ceiling_enclosure"):
+            point, normal, result = self._floor(location)
+            height = float(location[2] - point[2])
+            interior = _interior_evidence(self.game, point, normal, result)
+            if name == "floor_support":
+                return bool(normal[2] >= float(thresholds.get("floor_normal_z", .7))), {
+                    "floor_point_cm": point.tolist(), "floor_normal": normal.tolist()}
+            if name == "expected_camera_height":
+                tolerance = float(thresholds.get("camera_height_tolerance_cm", 15.0))
+                return abs(height - POSE_HEIGHT_ABOVE_FLOOR_CM) <= tolerance, {
+                    "observed_height_cm": height, "requested_height_cm": POSE_HEIGHT_ABOVE_FLOOR_CM,
+                    "tolerance_cm": tolerance}
+            return bool(interior["accepted"]), interior
+        if name == "rig_collision_clearance":
+            return self._rig_clearance(candidate, thresholds)
+        if name in ("left_near_plane", "right_near_plane"):
+            maximum = float(thresholds.get("near_plane_probe_cm", 30.0))
+            eye = "left" if name.startswith("left") else "right"
+            distances = []
+            for start, end in self._eye_near_plane_rays(candidate, eye, maximum):
+                result = _line_trace(self.game, start, end)
+                if result is None:
+                    raise RuntimeError("visibility line trace API unavailable")
+                point = _hit_point_from_trace(result)
+                distances.append(None if point is None else float(np.linalg.norm(point - start)))
+            hits = [value for value in distances if value is not None]
+            return not hits, {"nearest_hit_cm": min(hits) if hits else None,
+                              "ray_count": len(distances), "eye": eye,
+                              "calibrated_extrinsics": True,
+                              "distortion_aware": True,
+                              "optical_axis_depth_cm": maximum}
+        if name == "beacon_footprint_clearance":
+            maximum = float(thresholds.get("beacon_min_distance_cm", 30.0))
+            distances = [self._trace_distance(start, direction, maximum)[0]
+                         for start, direction in self._beacon_rays(candidate, thresholds)]
+            hits = [value for value in distances if value is not None]
+            return not hits, {"nearest_hit_cm": min(hits) if hits else None,
+                              "ray_count": len(distances),
+                              "half_angle_degrees": float(thresholds.get(
+                                  "beacon_footprint_half_angle_degrees", 30.0))}
+        if name == "segment_wall_intersection":
+            predecessor = candidate.get("segment_predecessor_pose")
+            if predecessor is None:
+                return True, {"route_start": True}
+            previous = np.array([predecessor["location"][axis] for axis in "xyz"], dtype=float)
+            delta = location - previous
+            length = float(np.linalg.norm(delta))
+            distance, _ = self._trace_distance(previous, delta / length, length) if length else (None, None)
+            accepted = distance is None or distance + 1.0 >= length
+            return accepted, {"segment_length_cm": length, "first_hit_cm": distance}
+        raise RuntimeError(f"unknown recorded-path gate: {name}")
+
+    def extract(self, candidate: Mapping[str, Any]) -> dict[str, Any]:
+        location = self._location(candidate)
+        rays = []
+        identities = []
+        hit_normals = []
+        maximum_cm = 1000.0
+        for yaw in range(-80, 81, 20):
+            distance, trace = self._trace_distance(location, self._forward(candidate, yaw), maximum_cm)
+            rays.append(maximum_cm if distance is None else distance)
+            identities.append(_trace_hit_identity(trace, "physicalmaterial", "material"))
+            normal_value = _hit_normal_from_trace(trace) if trace is not None else None
+            if normal_value is not None:
+                normal = np.asarray(normal_value, dtype=float)
+                length = float(np.linalg.norm(normal))
+                if length > 1e-9 and np.all(np.isfinite(normal)):
+                    hit_normals.append(normal / length)
+        values = np.asarray(rays, dtype=float) / self.units_per_meter
+        near = float(np.mean(values <= 1.0))
+        material_count = len({value for value in identities if value is not None})
+        depth_variation = float(np.mean(np.abs(np.diff(values))) / max(float(np.mean(values)), 1e-6))
+        normal_variation = None
+        if len(hit_normals) >= 2:
+            angles = [math.acos(float(np.clip(np.dot(left, right), -1.0, 1.0))) / math.pi
+                      for left, right in zip(hit_normals, hit_normals[1:])]
+            normal_variation = float(np.mean(angles))
+        provenance = {"method": "runtime_collision_ray_bundle", "ray_count": len(rays),
+                      "maximum_distance_cm": maximum_cm}
+        def measured(value: Any) -> dict[str, Any]:
+            return {"value": value, "provenance": provenance}
+        return {
+            "center_ray_distance_m": measured(float(values[len(values) // 2])),
+            "depth_near_m": measured(float(np.min(values))),
+            "depth_median_m": measured(float(np.median(values))),
+            "depth_far_m": measured(float(np.max(values))),
+            "geometry_within_1m_fraction": measured(near),
+            "geometry_within_2m_fraction": measured(float(np.mean(values <= 2.0))),
+            "geometry_within_5m_fraction": measured(float(np.mean(values <= 5.0))),
+            "geometry_beyond_5m_fraction": measured(float(np.mean(values > 5.0))),
+            "enclosure_score": measured(float(np.mean(values < maximum_cm / self.units_per_meter))),
+            "depth_asymmetry_left_right": measured(float(abs(np.mean(values[:4]) - np.mean(values[-4:])))),
+            "surface_normal_variation": ({"value": normal_variation,
+                                            "provenance": {**provenance,
+                                                           "method": "runtime_hit_normal_angular_variation",
+                                                           "hit_normal_count": len(hit_normals)}}
+                                           if normal_variation is not None else
+                                           {"value": None,
+                                            "unavailable_reason": "fewer than two runtime hit normals"}),
+            "geometric_edge_density": measured(float(np.mean(np.abs(np.diff(values)) > .5))),
+            "material_categories": measured(sorted(str(value) for value in set(identities) if value is not None)),
+            "fine_texture_score": measured(min(1.0, material_count / max(1, len(rays)) + depth_variation)),
+            "predicted_saturation_risk": measured(min(1.0, near + depth_variation * .25)),
+            "semantic_configuration": {
+                "value": None,
+                "unavailable_reason": "runtime collision geometry has no supported semantic classifier"},
+            "_orientation_opportunities": {
+                "left": float(min(1.0, abs(np.mean(values[:4]) - np.mean(values[4:])) /
+                                  max(float(np.mean(values)), 1e-6))),
+                "right": float(min(1.0, abs(np.mean(values[-4:]) - np.mean(values[:-4])) /
+                                   max(float(np.mean(values)), 1e-6))),
+                "target": {"available": False,
+                           "unavailable_reason": "collision rays provide no reliable target identity"},
+            },
+        }
 
 
 def _world_actor_bounds(game, diagnostics: dict[str, Any]) -> list[tuple[np.ndarray, np.ndarray]]:
@@ -894,13 +1306,12 @@ def _world_bounds_poses(game, environment_id: str, count: int, seed: int,
         end = np.array([xy[0], xy[1], origin[2] - extent[2] - 500.0], dtype=float)
         trace_attempts += 1
         floor_result = _line_trace(game, start, end) or {}
-        hit = _hit_from_trace(floor_result)
-        if hit is None or float(hit[1][2]) < 0.7:
+        point = _hit_point_from_trace(floor_result)
+        normal = _hit_normal_from_trace(floor_result)
+        if point is None or normal is None or float(normal[2]) < 0.7:
             continue
         floor_hits += 1
-        point = hit[0]
-        camera_location = point + np.array([0.0, 0.0, POSE_HEIGHT_ABOVE_FLOOR_CM])
-        interior_evidence = _interior_evidence(game, point, hit[1], floor_result)
+        interior_evidence = _interior_evidence(game, point, normal, floor_result)
         if not interior_evidence["accepted"]:
             interior_rejections += 1
             continue
@@ -1089,14 +1500,17 @@ def _write_pair(scene_writer: dataset.SceneWriter, linear: Mapping[str, np.ndarr
                                            "render_scale": policy.render_scale,
                                            "sampling": {"contract": sampling.get("contract"),
                                                         "samples": sampling.get("samples"),
+                                                        "records": sampling.get("records"),
                                                         "constituent_array_sha256": sampling.get("constituent_array_sha256"),
                                                         "constituents_retained": sampling.get("constituents_retained")}})
 
 
 def _capture_one_scene(session, writer: dataset.DatasetWriter, environment: dataset.EnvironmentSpec,
                        scene_id: str, pose: Mapping[str, Any], policy: CapturePolicy,
-                       deadline_check=None, pose_source: str | None = None,
-                       interior_evidence: Mapping[str, Any] | None = None) -> Path:
+                       deadline_check=None, resource_check=None, pose_source: str | None = None,
+                       interior_evidence: Mapping[str, Any] | None = None,
+                       provenance: Mapping[str, Any] | None = None,
+                       stage_timings: Any | None = None) -> Path:
     from sequence_sampling import capture_mean
     scene = writer.begin_scene(environment_id=environment.environment_id, scene_id=scene_id,
                                pose=pose, map_path=environment.map_path,
@@ -1106,10 +1520,15 @@ def _capture_one_scene(session, writer: dataset.DatasetWriter, environment: data
         for power in writer.spec.light_levels_percent:
             if deadline_check is not None:
                 deadline_check()
-            linear, record, _mean, sampling = capture_mean(
-                session, dict(pose, id=scene_id), power, policy.integration_samples)
+            if resource_check is not None:
+                resource_check(power_percent=power, exposure_us=None)
+            timer = stage_timings.measure("render_readback") if stage_timings else contextlib.nullcontext()
+            with timer:
+                linear, record, _mean, sampling = capture_mean(
+                    session, dict(pose, id=scene_id), power, policy.integration_samples)
             sampling_records[str(power)] = {
                 "contract": sampling.get("contract"), "samples": sampling.get("samples"),
+                "records": sampling.get("records"),
                 "constituent_array_sha256": sampling.get("constituent_array_sha256"),
                 "constituents_retained": sampling.get("constituents_retained"),
             }
@@ -1120,7 +1539,13 @@ def _capture_one_scene(session, writer: dataset.DatasetWriter, environment: data
             for exposure in writer.spec.exposures_us:
                 if all((power, exposure, eye) in scene._captures for eye in ("left", "right")):
                     continue
-                _write_pair(scene, linear, record, power, exposure, policy, sampling)
+                if deadline_check is not None:
+                    deadline_check()
+                if resource_check is not None:
+                    resource_check(power_percent=power, exposure_us=exposure)
+                timer = stage_timings.measure("encode_write") if stage_timings else contextlib.nullcontext()
+                with timer:
+                    _write_pair(scene, linear, record, power, exposure, policy, sampling)
         # Keep the quality and sampling contract visible to the viewer/auditor.
         scene.update_metadata(
             capture_policy={"scene_light_intensity_scale": policy.scene_light_scale,
@@ -1128,15 +1553,38 @@ def _capture_one_scene(session, writer: dataset.DatasetWriter, environment: data
                             "render_scale": policy.render_scale,
                             "sampling_contract": "spear.sequence_fixed_pose_mean.v1"},
             visual_quality=quality, sampling=sampling_records,
-                            pose_source=pose_source or "runtime_spatial_floor_backed_sampler")
-        return scene.complete()
+            pose_source=pose_source or "runtime_spatial_floor_backed_sampler",
+            pose_provenance=dict(provenance or {}),
+            stage_timings=stage_timings.json() if stage_timings else {})
+        timer = stage_timings.measure("audit") if stage_timings else contextlib.nullcontext()
+        with timer:
+            return scene.complete()
     except BaseException:
         # Leave the atomic .in_progress directory for the next invocation. It
         # contains enough manifest state to resume; callers can audit it.
         raise
 
 
+def _notify_scene_completed(args: argparse.Namespace, writer: dataset.DatasetWriter,
+                            final: Path, elapsed: float) -> None:
+    """Run QA notification while keeping the live manifest compaction-safe."""
+    callback = getattr(args, "scene_completed_callback", None)
+    if callback is None:
+        return
+    try:
+        callback(final, elapsed)
+    finally:
+        writer.reconcile_scenes()
+
+
+def _prepared_path_identity(prepared: Mapping[str, Any]) -> dict[str, Any]:
+    """Freeze the route inputs and exact ordered qualified selection pool."""
+    return {"map_path": prepared["map_path"], "routes": prepared["routes"],
+            "selected_qualified_identities": prepared["selection_identity"]}
+
+
 def capture(args: argparse.Namespace) -> dict[str, Any]:
+    import clid_path_collection as path_collection
     root = args.output.expanduser().resolve()
     policy = CapturePolicy(
         scene_light_scale=float(getattr(args, "scene_light_scale", 0.5)),
@@ -1166,12 +1614,45 @@ def capture(args: argparse.Namespace) -> dict[str, Any]:
                              environment=args.environment, limit=args.limit)
         gate = _phase_gate(root, phase, quotas=quotas)
     plan = build_plan(root, quotas, policy, production=args.production)
+    predetermined = getattr(args, "predetermined_poses", None)
+    predetermined_provider = getattr(args, "recorded_pose_preparer", None)
+    predetermined_by_scene: dict[str, Mapping[str, Any]] = {}
+    if predetermined is not None and predetermined_provider is None:
+        for environment_id, values in predetermined.items():
+            if environment_id not in quotas:
+                raise ValueError(f"predetermined pose environment not requested: {environment_id}")
+            offset = plan["existing_counts"].get(environment_id, 0)
+            environment_scenes = [item for item in plan["scenes"]
+                                  if item["environment_id"] == environment_id]
+            if len(values) < offset + len(environment_scenes):
+                raise ValueError(f"{environment_id}: predetermined poses cannot satisfy cumulative quota")
+            for item, pose_record in zip(environment_scenes, values[offset:]):
+                if not isinstance(pose_record, Mapping) or "pose" not in pose_record:
+                    raise ValueError("predetermined pose record requires pose and provenance")
+                predetermined_by_scene[item["scene_id"]] = pose_record
     if args.dry_run:
         return {"mode": "dry_run", "phase_gate": gate, "plan": plan,
                 "runtime_commands": [_runtime_args(dataset.EnvironmentSpec.from_id(e), policy,
                                                     args.rig, args.editor, policy.beacon_power_curve)
                                       for e in quotas]}
-    writer = _ensure_writer(root, policy, args.rig)
+    writer = _ensure_writer(
+        root, policy, args.rig,
+        environment_targets=getattr(args, "environment_targets", None))
+    if predetermined is not None or predetermined_provider is not None:
+        identities = getattr(args, "path_collection_manifest", {})
+        previous = writer.manifest.get("path_collection")
+        if previous is not None:
+            for key in ("selector_version", "pose_source_config"):
+                if previous.get(key) != identities.get(key):
+                    raise RuntimeError("resume path identities or selection config differ from run manifest")
+        writer.manifest["pose_source"] = "recorded_paths"
+        writer.manifest["path_collection"] = previous or identities
+        preparation_timing = getattr(args, "pose_preparation_stage_seconds", None)
+        if preparation_timing:
+            writer.manifest.setdefault("timing", {}).setdefault(
+                "pose_preparation_runs", []).append({"stage_seconds": preparation_timing,
+                                                      "recorded_at": dataset.utc_now()})
+        writer._write_manifest()
     if phase != "collection":
         _set_manifest_phase(writer, {"pilot": "pilot_in_progress", "qa": "qa_in_progress",
                                      "production": "production_in_progress"}[phase])
@@ -1187,13 +1668,15 @@ def capture(args: argparse.Namespace) -> dict[str, Any]:
         for environment_id, items in by_env.items():
             environment = dataset.EnvironmentSpec.from_id(environment_id)
             instance = game = session = settings = None
+            batch_timing = path_collection.StageTimings()
             try:
-                instance, game, controls = _make_runtime(environment, policy, args.rig, args.editor)
+                with batch_timing.measure("launch_setup"):
+                    instance, game, controls = _make_runtime(environment, policy, args.rig, args.editor)
                 import render_recorded_path as replay
                 from stereo_capture_session import StereoCaptureSession
                 from static_render_settings import StaticRenderSettings
                 import sewer_stereo_raw as stereo
-                with instance.begin_frame():
+                with batch_timing.measure("launch_setup"), instance.begin_frame():
                     pc = replay.flashlight_live.get_player_controller(game)
                     replay.flashlight_live.apply_live_runtime_render_config(game, pc, controls)
                     scaled, skipped = replay.flashlight_live.scale_scene_light_intensities(
@@ -1208,22 +1691,74 @@ def capture(args: argparse.Namespace) -> dict[str, Any]:
                         "beacon_created_after_scene_scaling": True,
                     })
                     writer._write_manifest()
-                with instance.end_frame(single_step=True):
+                with batch_timing.measure("launch_setup"), instance.end_frame(single_step=True):
                     pass
-                if policy.render_scale == 2:
-                    settings = StaticRenderSettings(instance, game, {"r.Shadow.Virtual.MaxPhysicalPages": 8192})
-                    settings.apply()
-                calibration = stereo.load_calibration(str(args.rig))
-                session = StereoCaptureSession(instance, game, calibration, controls, policy.overscan)
+                with batch_timing.measure("launch_setup"):
+                    if policy.render_scale == 2:
+                        settings = StaticRenderSettings(instance, game, {"r.Shadow.Virtual.MaxPhysicalPages": 8192})
+                        settings.apply()
+                    calibration = stereo.load_calibration(str(args.rig))
+                    session = StereoCaptureSession(instance, game, calibration, controls, policy.overscan)
                 pose_diagnostics: dict[str, Any] = {}
-                poses = _navmesh_poses_in_frame(instance, game, environment_id,
-                                                len(items), items[0]["candidate_seed"],
-                                                diagnostics=pose_diagnostics)
-                session.open(poses[0])
-                session.warmup(poses[0], policy.startup_frames)
-                session.set_paused(True)
-                for item, pose in zip(items, poses):
-                    session.warmup(pose, policy.warmup_frames)
+                if predetermined is None and predetermined_provider is None:
+                    with batch_timing.measure("pose_generation_validation"):
+                        poses = _navmesh_poses_in_frame(instance, game, environment_id,
+                                                        len(items), items[0]["candidate_seed"],
+                                                        diagnostics=pose_diagnostics)
+                    pose_records = [{"pose": pose} for pose in poses]
+                else:
+                    if predetermined_provider is not None:
+                        with instance.begin_frame():
+                            prepared = predetermined_provider(instance, game, environment_id,
+                                                              count=len(items))
+                        with instance.end_frame(single_step=True):
+                            pass
+                        pose_records = list(prepared["selected"])
+                        if len(pose_records) != len(items):
+                            raise RuntimeError(f"{environment_id}: runtime preparation returned "
+                                               f"{len(pose_records)} poses for {len(items)} requested scenes")
+                        for item, record in zip(items, pose_records):
+                            predetermined_by_scene[item["scene_id"]] = record
+                        identities = dict(writer.manifest.get("path_collection") or
+                                          getattr(args, "path_collection_manifest", {}))
+                        identity = _prepared_path_identity(prepared)
+                        previous_identity = writer.manifest.get("path_collection", {}).get(
+                            "environments", {}).get(environment_id)
+                        if previous_identity is not None and previous_identity != identity:
+                            raise RuntimeError("resume route freeze or selected pose identities differ")
+                        identities.setdefault("environments", {})[environment_id] = identity
+                        writer.manifest["path_collection"] = identities
+                        writer.manifest["path_collection"].setdefault(
+                            "submitted_batches", []).append({
+                                "environment_id": environment_id,
+                                "completion_keys": [record["completion_key"] for record in pose_records],
+                                "pose_load_generation_validation_seconds": prepared.get(
+                                    "pose_load_generation_validation_seconds"),
+                                "recorded_at": dataset.utc_now()})
+                        preparation_seconds = prepared.get("pose_load_generation_validation_seconds")
+                        if preparation_seconds is not None:
+                            writer.manifest.setdefault("timing", {}).setdefault(
+                                "pose_preparation_runs", []).append({
+                                    "environment_id": environment_id,
+                                    "stage_seconds": {"pose_load_generation_validation": preparation_seconds},
+                                    "recorded_at": dataset.utc_now()})
+                        writer._write_manifest()
+                    else:
+                        pose_records = [predetermined_by_scene[item["scene_id"]] for item in items]
+                    poses = [record["pose"] for record in pose_records]
+                    pose_diagnostics["pose_source"] = "recorded_paths_deterministic_selection"
+                with batch_timing.measure("launch_setup"):
+                    session.open(poses[0])
+                    with batch_timing.measure("warmup"):
+                        session.warmup(poses[0], policy.startup_frames)
+                    session.set_paused(True)
+                for item, pose, pose_record in zip(items, poses, pose_records):
+                    scene_timing = path_collection.StageTimings()
+                    before_scene = getattr(args, "before_scene_callback", None)
+                    if before_scene is not None:
+                        before_scene(item)
+                    with scene_timing.measure("warmup"):
+                        session.warmup(pose, policy.warmup_frames)
                     last_error = None
                     scene_started = time.monotonic()
                     for attempt in range(args.max_retries + 1):
@@ -1236,16 +1771,29 @@ def capture(args: argparse.Namespace) -> dict[str, Any]:
                             final = _capture_one_scene(session, writer, environment,
                                                        item["scene_id"], pose, policy,
                                                        deadline_check=deadline_check,
+                                                       resource_check=getattr(args, "resource_check", None),
                                                        pose_source=pose_diagnostics.get("pose_source"),
-                                                       interior_evidence=pose.get("interior_evidence"))
+                                                       interior_evidence=(pose_record.get("interior_evidence") or
+                                                                          pose.get("interior_evidence")),
+                                                       provenance={key: value for key, value in pose_record.items()
+                                                                   if key != "pose"},
+                                                       stage_timings=scene_timing)
+                            # scene.complete performs the strict scene audit. Persist
+                            # the final timing record only after that stage exits.
+                            final_record = json.loads((final / dataset.SCENE_MANIFEST_NAME).read_text())
+                            final_record["stage_timings"] = scene_timing.json()
+                            dataset._atomic_json(final / dataset.SCENE_MANIFEST_NAME, final_record)
                             results.append(str(final.relative_to(root)))
                             elapsed = time.monotonic() - scene_started
                             timing = writer.manifest.setdefault("timing", {"scenes": [], "eta_seconds": None})
+                            timing.setdefault("scenes", [])
+                            timing.setdefault("eta_seconds", None)
                             timing["scenes"] = [entry for entry in timing["scenes"]
                                                 if entry.get("scene_id") != item["scene_id"]]
                             timing["scenes"].append({"scene_id": item["scene_id"],
                                                      "environment_id": environment_id,
                                                      "duration_seconds": elapsed,
+                                                     "stage_seconds": scene_timing.json(),
                                                      "completed_at": dataset.utc_now()})
                             durations = [float(entry["duration_seconds"]) for entry in timing["scenes"]]
                             remaining_after = max(0, len(pending) - len(results))
@@ -1258,12 +1806,24 @@ def capture(args: argparse.Namespace) -> dict[str, Any]:
                             break
                         except BaseException as exc:
                             last_error = exc
+                            health_probe = getattr(args, "runtime_health_check", runtime_is_healthy)
+                            if not health_probe(instance, session):
+                                raise RuntimeUnhealthyError(
+                                    f"{item['scene_id']}: runtime health probe failed after capture error") from exc
                             if attempt >= args.max_retries:
                                 raise
                             print(f"Retrying {item['scene_id']} after bounded failure: {exc}",
                                   file=sys.stderr, flush=True)
                     if last_error is not None:
                         raise last_error
+                    # QA/logging failures happen after atomic scene completion
+                    # and must never cause the completed pixels to be retried.
+                    _notify_scene_completed(args, writer, final, elapsed)
+                    progress = getattr(args, "progress_callback", None)
+                    if progress is not None:
+                        progress({"environment_id": environment_id,
+                                  "scene_id": item["scene_id"],
+                                  "completed": len(results), "total": len(pending)})
             finally:
                 # Cleanup must never replace the capture exception (for
                 # example, a failed pose query can already poison the engine
@@ -1283,9 +1843,16 @@ def capture(args: argparse.Namespace) -> dict[str, Any]:
                         cleanup_errors.append(exc)
                 if instance is not None:
                     try:
-                        instance.close()
+                        with batch_timing.measure("shutdown"):
+                            instance.close()
                     except BaseException as exc:
                         cleanup_errors.append(exc)
+                timing = writer.manifest.setdefault("timing", {"scenes": [], "eta_seconds": None})
+                timing.setdefault("batches", []).append({
+                    "environment_id": environment_id, "scene_ids": [item["scene_id"] for item in items],
+                    "state": "failed" if primary_active or cleanup_errors else "complete",
+                    "stage_seconds": batch_timing.json(), "recorded_at": dataset.utc_now()})
+                writer._write_manifest()
                 if cleanup_errors and not primary_active:
                     raise cleanup_errors[0]
     audit = writer.audit(strict=False)
@@ -1307,6 +1874,61 @@ def capture_custom(args: argparse.Namespace, quotas: Mapping[str, int]) -> dict[
     """
     args.custom_quotas = dict(quotas)
     return capture(args)
+
+
+def capture_pose_batch(args: argparse.Namespace, environment_id: str,
+                       pose_records: Iterable[Mapping[str, Any]], *,
+                       path_collection_manifest: Mapping[str, Any],
+                       recorded_pose_preparer=None,
+                       expected_count: int | None = None) -> dict[str, Any]:
+    """Supported persistent-batch entry point for predetermined poses.
+
+    Records are consumed as lightweight pose/provenance mappings. Pixel arrays
+    remain scoped to ``_capture_one_scene`` and are never accumulated here.
+    The cumulative quota preserves the existing writer's resume semantics.
+    """
+    if environment_id not in dataset.ENVIRONMENTS:
+        raise ValueError(f"unknown environment: {environment_id}")
+    quality_profile = str(getattr(args, "quality_profile", "production"))
+    expected_quality = {"production": (8, 2), "fast_smoke": (2, 1)}
+    actual_quality = (int(getattr(args, "integration_samples", 8)),
+                      int(getattr(args, "render_scale", 2)))
+    if quality_profile not in expected_quality or actual_quality != expected_quality[quality_profile]:
+        raise ValueError(f"recorded-path {quality_profile} full-quality contract mismatch")
+    records = list(pose_records)
+    if recorded_pose_preparer is not None:
+        if records:
+            raise ValueError("provide records or a runtime pose preparer, not both")
+        count = int(expected_count or 0)
+        if not 1 <= count <= 10:
+            raise ValueError("recorded-path batch expected_count must be within 1..10")
+    else:
+        count = len(records)
+    if not records:
+        if recorded_pose_preparer is None:
+            return {"mode": "capture", "completed": [], "audit": None}
+    initial_existing = _existing_counts(args.output.expanduser().resolve()).get(environment_id, 0)
+    target_total = initial_existing + count
+    # Placeholder entries align the cumulative writer quota; capture() skips
+    # them and visits only the supplied incomplete records.
+    if recorded_pose_preparer is not None:
+        args.recorded_pose_preparer = recorded_pose_preparer
+        args.predetermined_poses = None
+    else:
+        placeholders = [{"pose": records[0]["pose"]} for _ in range(initial_existing)]
+        args.predetermined_poses = {environment_id: placeholders + records}
+    args.path_collection_manifest = dict(path_collection_manifest)
+    args.batch_size = min(int(getattr(args, "batch_size", count)), count)
+    restarts = 0
+    while True:
+        try:
+            result = capture_custom(args, {environment_id: target_total})
+            result["runtime_restarts"] = restarts
+            return result
+        except RuntimeUnhealthyError:
+            if restarts >= int(getattr(args, "max_retries", 1)):
+                raise
+            restarts += 1
 
 
 def preflight(args: argparse.Namespace) -> dict[str, Any]:

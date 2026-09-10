@@ -1,9 +1,11 @@
 import json
+import dataclasses
 from pathlib import Path
 import sys
 import tempfile
 import unittest
 from unittest import mock
+import contextlib
 
 import cv2
 import numpy as np
@@ -22,6 +24,9 @@ class FakeLogger:
     def log(self, event, preview, **kwargs):
         self.events.append((dict(event), Path(preview)))
         return True
+
+    def finish(self):
+        pass
 
 
 class ClidSimCollectTests(unittest.TestCase):
@@ -93,6 +98,20 @@ class ClidSimCollectTests(unittest.TestCase):
                          {"sewer": 10, "museum": 10, "shopping_mall_scene": 10})
         self.assertEqual(collect.plan(config)["maximum_attempts"], 90)
 
+    def test_fast_mode_is_explicit_and_updates_plan_and_capture_args(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = self.config(Path(directory))
+            collect.apply_fast_mode(config)
+            self.assertEqual(config.value["capture"]["quality_profile"], "fast_smoke")
+            self.assertEqual(config.value["capture"]["integration_samples"], 2)
+            self.assertEqual(config.value["capture"]["render_scale"], 1)
+            self.assertFalse(config.value["assessment"]["enabled"])
+            self.assertEqual(collect.plan(config)["schedule"]["integration_samples"], 2)
+            self.assertEqual(collect.plan(config)["schedule"]["render_scale"], 1)
+            args = collect._capture_args(config)
+            self.assertEqual((args.quality_profile, args.integration_samples, args.render_scale),
+                             ("fast_smoke", 2, 1))
+
     def test_preview_is_side_by_side_at_exact_coordinate(self):
         with tempfile.TemporaryDirectory() as directory:
             config = self.config(Path(directory))
@@ -116,6 +135,294 @@ class ClidSimCollectTests(unittest.TestCase):
             evidence = json.loads((retained.parent / "rejection.json").read_text())
             self.assertEqual(evidence["removed_array_count"], 2)
             self.assertEqual(len(list(retained.parent.rglob("*.npy"))), 0)
+
+    def test_live_writer_reconciliation_prevents_rejected_scene_reintroduction(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = self.config(Path(directory))
+            scene = self.write_scene(config)
+            writer = dataset.DatasetWriter(config.run_root)
+            preview = collect.create_preview(scene, light=50, exposure=4000)
+            assessment = self.assessment("reject")
+            assessment["preview_sha256"] = dataset.sha256_file(preview)
+            collect._atomic_json(scene / "assessment.json", assessment)
+            collect.compact_rejected(config, scene, assessment, 1)
+            writer.reconcile_scenes()
+            writer._write_manifest()
+            self.assertEqual(writer.manifest["scenes"], [])
+            self.assertEqual(json.loads((config.run_root / dataset.MANIFEST_NAME).read_text())["scenes"], [])
+
+    def test_callback_failure_after_full_contract_compaction_cannot_restore_scene(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = self.config(Path(directory))
+            spec = dataset.DatasetSpec(width=2, height=2)
+            writer = dataset.DatasetWriter(config.run_root, spec=spec)
+            pose = {"location": {"x": 0, "y": 0, "z": 100},
+                    "rotation": {"pitch": 0, "yaw": 0, "roll": 0}}
+            pending = writer.begin_scene(environment_id="sewer", scene_id="sewer-scene-000001",
+                                         pose=pose, map_path=dataset.ENVIRONMENTS["sewer"]["map_path"])
+            pixels = np.ones((2, 2), dtype="<u2")
+            for power in spec.light_levels_percent:
+                for exposure in spec.exposures_us:
+                    for eye in dataset.SUPPORTED_EYES:
+                        pending.write_array(power_percent=power, exposure_us=exposure,
+                                            eye=eye, array=pixels,
+                                            transaction_identity=f"{power}-{exposure}")
+            scene = pending.complete()
+            self.assertEqual(len(collect._scene_manifest(scene)["captures"]), 110)
+
+            def reject_then_fail(final, _elapsed):
+                assessment = self.assessment("reject")
+                assessment["preview_sha256"] = "not-needed-for-compaction"
+                (final / assessment["preview"]).write_bytes(b"preview")
+                collect._atomic_json(final / "assessment.json", assessment)
+                collect.compact_rejected(config, final, assessment, 1)
+                raise OSError("event/state write failed after compaction")
+
+            args = type("Args", (), {})()
+            args.scene_completed_callback = reject_then_fail
+            with self.assertRaisesRegex(OSError, "event/state"):
+                collect.capture._notify_scene_completed(args, writer, scene, 1.0)
+            writer._write_manifest()  # models capture cleanup's final flush
+            self.assertEqual(writer.manifest["scenes"], [])
+            self.assertEqual(json.loads((config.run_root / dataset.MANIFEST_NAME).read_text())["scenes"], [])
+
+    def test_resume_reconciles_accepted_scene_after_finalization_state_gap(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = self.config(Path(directory))
+            scene = self.write_scene(config)
+            record = collect._scene_manifest(scene)
+            key = collect.path_collection.completion_key(
+                "sewer", dataset.ENVIRONMENTS["sewer"]["map_path"], "route", record["pose"])
+            record["quality_assessment"] = {"verdict": "accept"}
+            record["pose_provenance"] = {
+                "completion_key": key, "environment_id": "sewer",
+                "map_path": dataset.ENVIRONMENTS["sewer"]["map_path"], "route_id": "route"}
+            collect._atomic_json(scene / dataset.SCENE_MANIFEST_NAME, record)
+            state = collect._default_state(config)
+            collect._reconcile_path_completions(config, state)
+            self.assertEqual(state["path_completed_keys"], [key])
+
+    def test_full_recorded_coordinator_recovers_restart_rejection_and_orphan_index(self):
+        """Exercise run -> capture_pose_batch -> capture across all recovery edges."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            initial = self.config(root)
+            value = initial.value
+            value["environments"] = {"sewer": 3}
+            value["pose_source"] = {
+                "mode": "recorded_paths", "runtime_evidence_required": True,
+                "paths": {"sewer": ["route.json"]},
+                "candidate_triggers": {"distance_m": 1.5, "heading_degrees": 25},
+                "selection": {"method": "stratified_farthest_point", "target_per_environment": 3},
+                "splits": {"routes": {"route": "validation"}},
+            }
+            config_path = root / "recorded.yaml"
+            config_path.write_text(yaml.safe_dump(value), encoding="utf-8")
+            config = collect.CollectionConfig.load(config_path)
+            config.run_root.mkdir(parents=True)
+            run_manifest = dataset.default_manifest(environments=[
+                dataclasses.replace(dataset.EnvironmentSpec.from_id("sewer"),
+                                    target_scene_count=3)])
+            collect._atomic_json(config.run_root / dataset.MANIFEST_NAME, run_manifest)
+
+            poses = [{"location": {"x": float(i * 100), "y": 0., "z": 100.},
+                      "rotation": {"pitch": 0., "yaw": 0., "roll": 0.}}
+                     for i in range(4)]
+            map_path = dataset.ENVIRONMENTS["sewer"]["map_path"]
+            keys = [collect.path_collection.completion_key("sewer", map_path, "route", pose)
+                    for pose in poses]
+
+            # Authoritative final directory exists, but the root index models
+            # a crash immediately after atomic rename.
+            orphan = config.run_root / "sewer" / "sewer-scene-000001"
+            orphan.mkdir(parents=True)
+            collect._atomic_json(orphan / dataset.SCENE_MANIFEST_NAME, {
+                "state": "complete", "environment_id": "sewer",
+                "scene_id": orphan.name, "map_path": map_path,
+                "pose": poses[0], "pose_sha256": dataset.pose_sha256(poses[0]),
+                "pose_provenance": {"completion_key": keys[0], "environment_id": "sewer",
+                                    "map_path": map_path, "route_id": "route"},
+                "captures": []})
+
+            selected = [{"pose": pose, "pose_sha256": dataset.pose_sha256(pose),
+                         "completion_key": key, "environment_id": "sewer",
+                         "map_path": map_path, "route_id": "route", "split": "validation"}
+                        for pose, key in zip(poses, keys)]
+            prepared = {"map_path": map_path,
+                        "routes": [{"route_id": "route", "sha256": "route-sha"}],
+                        "selection_identity": [
+                            {name: item[name] for name in ("completion_key", "pose_sha256", "route_id", "split")}
+                            for item in selected],
+                        "selected": selected[:3], "replacement_candidates": selected[3:]}
+
+            class Instance:
+                def begin_frame(self): return contextlib.nullcontext()
+                def end_frame(self, single_step=False): return contextlib.nullcontext()
+                def close(self): pass
+            class Session:
+                def __init__(self, *args, **kwargs): pass
+                def apply(self): pass
+                def restore(self): pass
+                def open(self, pose): pass
+                def warmup(self, pose, frames): pass
+                def set_paused(self, paused): pass
+                def close(self): pass
+
+            capture_calls = 0
+            assessed = []
+            def fake_capture_one(_session, writer, environment, scene_id, pose, _policy, **kwargs):
+                nonlocal capture_calls
+                capture_calls += 1
+                if capture_calls == 2:
+                    raise OSError("simulated poisoned editor after partial completion")
+                final = writer.root / environment.environment_id / scene_id
+                final.mkdir(parents=True)
+                provenance = dict(kwargs["provenance"])
+                collect._atomic_json(final / dataset.SCENE_MANIFEST_NAME, {
+                    "state": "complete", "environment_id": environment.environment_id,
+                    "scene_id": scene_id, "map_path": environment.map_path,
+                    "pose": pose, "pose_sha256": dataset.pose_sha256(pose),
+                    "pose_provenance": provenance, "captures": []})
+                writer.reconcile_scenes()
+                return final
+
+            verdicts = iter(("accept", "reject", "accept", "accept"))
+            def fake_assess(_config, scene):
+                verdict = next(verdicts)
+                assessed.append((scene.name, verdict))
+                preview = scene / "preview.png"
+                preview.write_bytes(b"preview")
+                result = self.assessment(verdict)
+                result.update({"scene_id": scene.name, "preview": preview.name,
+                               "preview_sha256": dataset.sha256_file(preview)})
+                collect._atomic_json(scene / "assessment.json", result)
+                return result
+
+            def fake_audit_dataset(run_root, **kwargs):
+                manifest = json.loads((Path(run_root) / dataset.MANIFEST_NAME).read_text())
+                counts = {"sewer": sum(item.get("environment_id") == "sewer"
+                                        for item in manifest.get("scenes", []))}
+                return {"state": "complete", "environment_counts": counts}
+
+            fake_game = type("Game", (), {})()
+            with mock.patch.object(collect, "WandbLogger", side_effect=lambda *a, **k: FakeLogger()), \
+                    mock.patch.object(collect, "_guard_storage", return_value={}), \
+                    mock.patch.object(collect, "prepare_recorded_poses",
+                                      return_value={"sewer": prepared}), \
+                    mock.patch.object(collect, "assess_scene", side_effect=fake_assess), \
+                    mock.patch.object(dataset, "audit_scene", return_value={"state": "complete"}), \
+                    mock.patch.object(dataset, "audit_dataset", side_effect=fake_audit_dataset), \
+                    mock.patch.object(dataset.DatasetWriter, "audit",
+                                      return_value={"state": "complete"}), \
+                    mock.patch.object(collect.capture, "_ensure_writer",
+                                      side_effect=lambda path, policy, rig, **kwargs: dataset.DatasetWriter(path)), \
+                    mock.patch.object(collect.capture, "_make_runtime",
+                                      side_effect=lambda *a: (Instance(), fake_game, object())), \
+                    mock.patch.object(collect.capture, "_capture_one_scene",
+                                      side_effect=fake_capture_one), \
+                    mock.patch.object(collect.capture, "runtime_is_healthy", return_value=False), \
+                    mock.patch("render_recorded_path.flashlight_live.get_player_controller",
+                               return_value=object()), \
+                    mock.patch("render_recorded_path.flashlight_live.apply_live_runtime_render_config"), \
+                    mock.patch("render_recorded_path.flashlight_live.scale_scene_light_intensities",
+                               return_value=(1, 0)), \
+                    mock.patch("stereo_capture_session.StereoCaptureSession", Session), \
+                    mock.patch("static_render_settings.StaticRenderSettings", Session), \
+                    mock.patch("sewer_stereo_raw.load_calibration", return_value={}):
+                state = collect.run(config)
+
+            self.assertEqual(state["accepted"], {"sewer": 3})
+            self.assertEqual(state["rejected"], {"sewer": 1})
+            self.assertEqual(state["attempted"], {"sewer": 4})
+            self.assertEqual(len(state["path_completed_keys"]), 3)
+            self.assertEqual(len(set(state["path_completed_keys"])), 3)
+            self.assertEqual(assessed[0], ("sewer-scene-000001", "accept"))
+            self.assertEqual(capture_calls, 4)
+            final_manifest = json.loads((config.run_root / dataset.MANIFEST_NAME).read_text())
+            scene_ids = [item["scene_id"] for item in final_manifest["scenes"]]
+            self.assertEqual(len(scene_ids), 3)
+            self.assertEqual(len(scene_ids), len(set(scene_ids)))
+            self.assertIn("sewer-scene-000001", scene_ids)
+            self.assertEqual(final_manifest["state"], "complete")
+            self.assertIsNotNone(final_manifest["completed_at"])
+            self.assertEqual(
+                [(item["environment_id"], item["target_scene_count"])
+                 for item in final_manifest["environments"]],
+                [("sewer", 3)])
+
+    def test_completion_reconciliation_removes_stale_and_unqualified_keys(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = self.config(Path(directory))
+            state = collect._default_state(config)
+            state["path_completed_keys"] = ["stale-key"]
+            collect._reconcile_path_completions(config, state)
+            self.assertEqual(state["path_completed_keys"], [])
+
+    def test_recorded_config_requires_exact_bounded_full_quality_contract(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config = self.config(root)
+            value = config.value
+            value["pose_source"] = {
+                "mode": "recorded_paths", "paths": {name: ["route.json"] for name in value["environments"]},
+                "candidate_triggers": {"distance_m": 1.5, "heading_degrees": 25},
+                "selection": {"method": "stratified_farthest_point", "target_per_environment": 1},
+                "splits": {"routes": {"route": "validation"}}}
+            path = root / "recorded.yaml"
+            path.write_text(yaml.safe_dump(value), encoding="utf-8")
+            collect.CollectionConfig.load(path)
+            value["capture"]["integration_samples"] = 4
+            path.write_text(yaml.safe_dump(value), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "full-quality"):
+                collect.CollectionConfig.load(path)
+
+    def test_recorded_config_allows_large_target_with_bounded_runtime_batches(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config = self.config(root)
+            value = config.value
+            value["environments"] = {"sewer": 100}
+            value["pose_source"] = {
+                "mode": "recorded_paths", "paths": {"sewer": ["route.json"]},
+                "candidate_triggers": {"distance_m": 1.5, "heading_degrees": 25},
+                "selection": {"method": "stratified_farthest_point", "target_per_environment": 100},
+                "splits": {"default": "train", "routes": {}}}
+            value["capture"]["environment_batch_size"] = 10
+            path = root / "recorded-large.yaml"
+            path.write_text(yaml.safe_dump(value), encoding="utf-8")
+            loaded = collect.CollectionConfig.load(path)
+            self.assertEqual(loaded.environments, {"sewer": 100})
+            self.assertEqual(collect._capture_args(loaded).batch_size, 10)
+
+            value["capture"]["environment_batch_size"] = 11
+            path.write_text(yaml.safe_dump(value), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "within 1..10"):
+                collect.CollectionConfig.load(path)
+
+    def test_coordinator_wires_live_calibration_gates_and_extractor(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = self.config(Path(directory))
+            config.value["pose_source"] = {
+                "mode": "recorded_paths", "runtime_evidence_required": True,
+                "paths": {"sewer": [str(Path(directory) / "route.json")]},
+                "location_units_per_meter": 100, "runtime_thresholds": {"near_plane_probe_cm": 25}}
+            evidence, gates = object(), (("gate", object()),)
+            expected = {"environment_id": "sewer", "selected": []}
+            with mock.patch("sewer_stereo_raw.load_calibration", return_value={"rig": True}) as calibration, \
+                    mock.patch.object(collect.capture, "RecordedPathRuntimeEvidence",
+                                      return_value=evidence) as evidence_type, \
+                    mock.patch.object(collect.path_collection, "runtime_clearance_gates",
+                                      return_value=gates) as gate_builder, \
+                    mock.patch.object(collect.path_collection, "prepare_environment",
+                                      return_value=expected) as prepare:
+                result = collect.prepare_recorded_poses(config, environment_id="sewer", game=object())
+            self.assertIs(result["sewer"], expected)
+            calibration.assert_called_once_with(config.value["capture"]["rig"])
+            evidence_type.assert_called_once_with(mock.ANY, units_per_meter=100.0,
+                                                  calibration={"rig": True})
+            gate_builder.assert_called_once_with({}, evidence, {"near_plane_probe_cm": 25})
+            self.assertIs(prepare.call_args.kwargs["extractor"], evidence)
+            self.assertEqual(prepare.call_args.kwargs["extra_gates"], gates)
 
     def test_assessment_invokes_luna_read_only_and_persists_provenance(self):
         with tempfile.TemporaryDirectory() as directory:

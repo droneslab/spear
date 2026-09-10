@@ -36,6 +36,7 @@ for path in (HERE, REPO):
 
 import clid_sim_capture as capture
 import clid_sim_dataset as dataset
+import clid_path_collection as path_collection
 
 
 FORMAT = "spear.clid_sim_collection.v1"
@@ -107,7 +108,50 @@ class CollectionConfig:
         envs = {str(name): int(count) for name, count in envs.items()}
         if any(count < 1 for count in envs.values()):
             raise ValueError("every environment count must be positive")
+        pose_source = raw.get("pose_source", {"mode": "random"})
+        if not isinstance(pose_source, dict) or pose_source.get("mode", "random") not in ("random", "recorded_paths"):
+            raise ValueError("pose_source.mode must be random or recorded_paths")
+        if pose_source.get("mode") == "recorded_paths":
+            paths = pose_source.get("paths")
+            if not isinstance(paths, dict):
+                raise ValueError("recorded_paths mode requires pose_source.paths")
+            missing = sorted(set(envs) - set(paths))
+            if missing or any(not isinstance(paths[name], list) or not paths[name] for name in envs):
+                raise ValueError(f"recorded_paths mode requires non-empty path arrays; missing={missing}")
+            triggers, selection = pose_source.get("candidate_triggers", {}), pose_source.get("selection", {})
+            if float(triggers.get("distance_m", 0)) <= 0 or float(triggers.get("heading_degrees", 0)) <= 0:
+                raise ValueError("recorded path distance and heading triggers must be positive")
+            if selection.get("method") not in ("stratified_farthest_point", "fixed_path_order"):
+                raise ValueError("pose_source.selection.method must be stratified_farthest_point or fixed_path_order")
+            if int(selection.get("target_per_environment", 0)) < 1:
+                raise ValueError("target_per_environment must be positive")
+            target = int(selection["target_per_environment"])
+            if any(count != target for count in envs.values()):
+                raise ValueError("recorded-path environment counts must exactly match target_per_environment")
+            splits = pose_source.get("splits", {})
+            if not isinstance(splits, dict):
+                raise ValueError("pose_source.splits must be an object")
+            if splits.get("default", "train") not in ("train", "validation", "test"):
+                raise ValueError("pose_source.splits.default must be train, validation, or test")
+            if not isinstance(splits.get("routes", {}), dict):
+                raise ValueError("pose_source.splits.routes must be an object")
+            capture_config = raw.get("capture", {})
+            quality_profile = capture_config.get("quality_profile", "production")
+            expected_quality = {"production": (8, 2), "fast_smoke": (2, 1)}
+            if quality_profile not in expected_quality:
+                raise ValueError("capture.quality_profile must be production or fast_smoke")
+            actual_quality = (int(capture_config.get("integration_samples", 0)),
+                              int(capture_config.get("render_scale", 0)))
+            if actual_quality != expected_quality[quality_profile]:
+                raise ValueError(f"{quality_profile} full-quality contract requires integration_samples="
+                                 f"{expected_quality[quality_profile][0]} and render_scale="
+                                 f"{expected_quality[quality_profile][1]}")
+            batch_size = int(capture_config.get("environment_batch_size", 10))
+            if not 1 <= batch_size <= 10:
+                raise ValueError("capture.environment_batch_size must be within 1..10")
+            pose_source["runtime_evidence_required"] = True
         assessment = raw.get("assessment", {})
+        assessment["enabled"] = bool(assessment.get("enabled", True))
         if assessment.get("exposure_us") not in dataset.DEFAULT_EXPOSURES_US:
             raise ValueError("assessment exposure must exist in the capture schedule")
         if assessment.get("light_percent") not in dataset.DEFAULT_LIGHT_LEVELS:
@@ -122,6 +166,14 @@ class CollectionConfig:
         return json.loads(json.dumps(self.value))
 
 
+def apply_fast_mode(config: CollectionConfig) -> None:
+    """Apply the validated bulk-capture profile before run identity is hashed."""
+    capture_config = config.value["capture"]
+    capture_config.update({"quality_profile": "fast_smoke", "integration_samples": 2,
+                           "render_scale": 1})
+    config.value["assessment"]["enabled"] = False
+
+
 def _default_state(config: CollectionConfig) -> dict[str, Any]:
     return {
         "schema_version": FORMAT, "collection_id": config.collection_id,
@@ -132,6 +184,8 @@ def _default_state(config: CollectionConfig) -> dict[str, Any]:
         "rejected": {name: 0 for name in config.environments},
         "assessment_failures": 0, "consecutive_assessment_failures": 0,
         "wandb_run_id": None,
+        "path_completed_pose_sha256": [],
+        "path_completed_keys": [],
     }
 
 
@@ -141,6 +195,7 @@ def _load_state(config: CollectionConfig) -> dict[str, Any]:
     expected = _default_state(config)["config_sha256"]
     if state.get("config_sha256") != expected:
         raise RuntimeError("resume config differs from the collection's saved config")
+    state.setdefault("path_completed_keys", [])
     return state
 
 
@@ -197,6 +252,17 @@ def _run_spec(run_root: Path) -> dataset.DatasetSpec:
         gain_db=float(schedule["gain_db"]),
         integration_samples=int(schedule.get("integration_samples", 8)),
         render_scale=int(schedule.get("render_scale", 2)))
+
+
+def _reconcile_root_manifest(config: CollectionConfig) -> dict[str, Any]:
+    """Index valid final scene directories before coordinator accounting."""
+    manifest = config.run_root / dataset.MANIFEST_NAME
+    if not manifest.is_file():
+        return {"reconciled": False, "scene_count": 0}
+    before = json.loads(manifest.read_text(encoding="utf-8")).get("scenes", [])
+    writer = dataset.DatasetWriter(config.run_root, spec=_run_spec(config.run_root))
+    after = writer.manifest.get("scenes", [])
+    return {"reconciled": before != after, "scene_count": len(after)}
 
 
 def _capture_path(record: Mapping[str, Any], eye: str, light: int, exposure: int) -> str:
@@ -440,12 +506,78 @@ def _capture_args(config: CollectionConfig) -> argparse.Namespace:
         output=config.run_root, rig=Path(c["rig"]), editor=Path(c["editor"]),
         matched_beacon_asset=None, beacon_power_curve=None,
         pilot=False, qa=False, production=False, environment=None, limit=None, dry_run=False,
-        batch_size=1, startup_frames=int(c["startup_frames"]), warmup_frames=int(c["warmup_frames"]),
+        batch_size=int(c.get("environment_batch_size", 10)),
+        startup_frames=int(c["startup_frames"]), warmup_frames=int(c["warmup_frames"]),
         max_retries=int(c["max_capture_retries"]), custom_quotas=None,
         scene_light_scale=float(c["scene_light_intensity_scale"]),
         integration_samples=int(c["integration_samples"]), render_scale=int(c["render_scale"]),
+        quality_profile=str(c.get("quality_profile", "production")),
+        environment_targets=dict(config.environments),
         scene_deadline_seconds=int(g["scene_deadline_seconds"]),
         batch_deadline_seconds=int(g["batch_deadline_seconds"]))
+
+
+def prepare_recorded_poses(config: CollectionConfig, *, environment_id: str | None = None,
+                           game: Any | None = None) -> dict[str, Any]:
+    source = config.value.get("pose_source", {"mode": "random"})
+    if source.get("mode", "random") != "recorded_paths":
+        return {}
+    prepared = {}
+    selection_root = config.run_root / "pose_selection"
+    names = [environment_id] if environment_id is not None else list(config.environments)
+    if source.get("runtime_evidence_required") and game is None:
+        raise RuntimeError("recorded-path preparation must run inside the live environment")
+    for name in names:
+        spec = dataset.EnvironmentSpec.from_id(name)
+        paths = [Path(value).expanduser() for value in source["paths"][name]]
+        paths = [path if path.is_absolute() else config.source.parent / path for path in paths]
+        if game is not None:
+            import sewer_stereo_raw as stereo
+            calibration = stereo.load_calibration(str(config.value["capture"]["rig"]))
+            evidence = capture.RecordedPathRuntimeEvidence(
+                game, units_per_meter=float(source.get("location_units_per_meter", 100.0)),
+                calibration=calibration)
+        else:
+            evidence = None
+        if evidence is None:
+            gates = ()
+        elif "runtime_gate_names" in source:
+            gates = path_collection.runtime_clearance_gates(
+                {}, evidence, source.get("runtime_thresholds", {}),
+                names=source["runtime_gate_names"])
+        else:
+            gates = path_collection.runtime_clearance_gates(
+                {}, evidence, source.get("runtime_thresholds", {}))
+        prepared[name] = path_collection.prepare_environment(
+            name, spec.map_path, paths, source, selection_root,
+            extractor=evidence, extra_gates=gates)
+    return prepared
+
+
+def _reconcile_path_completions(config: CollectionConfig, state: dict[str, Any]) -> None:
+    """Recover the assessment-to-state crash window from authoritative scenes."""
+    keys: set[str] = set()
+    manifest = config.run_root / dataset.MANIFEST_NAME
+    if manifest.is_file():
+        for entry in json.loads(manifest.read_text()).get("scenes", []):
+            scene = config.run_root / entry["path"]
+            try:
+                record = _scene_manifest(scene)
+                provenance = record.get("pose_provenance", {})
+                key = provenance.get("completion_key")
+                expected_map = dataset.EnvironmentSpec.from_id(record["environment_id"]).map_path
+                expected_key = path_collection.completion_key(
+                    record["environment_id"], expected_map, provenance["route_id"], record["pose"])
+                if (record.get("quality_assessment", {}).get("verdict") == "accept" and
+                        key == expected_key and
+                        record.get("map_path") == expected_map and
+                        provenance.get("environment_id") == record.get("environment_id") and
+                        provenance.get("map_path") == expected_map):
+                    keys.add(key)
+            except (OSError, ValueError, KeyError):
+                continue
+    state["path_completed_keys"] = sorted(keys)
+    _save_state(config, state)
 
 
 def _accepted_scenes(config: CollectionConfig) -> dict[str, list[Path]]:
@@ -495,13 +627,34 @@ def _event(assessment: Mapping[str, Any], scene: Path, attempt: int,
 def process_scene(config: CollectionConfig, state: dict[str, Any], logger: WandbLogger,
                   scene: Path, *, capture_seconds: float | None = None) -> str:
     environment = _scene_manifest(scene)["environment_id"]
+    timings = path_collection.StageTimings()
     # Luna is only a perceptual gate. The complete sweep contract remains a
     # deterministic prerequisite and is rechecked when resuming after a crash.
-    dataset.audit_scene(scene, _run_spec(config.run_root), strict=True)
+    with timings.measure("audit"):
+        dataset.audit_scene(scene, _run_spec(config.run_root), strict=True)
     state["attempted"][environment] += 1
     attempt = sum(state["attempted"].values())
     try:
-        assessment = assess_scene(config, scene)
+        if config.value["assessment"].get("enabled", True):
+            with timings.measure("luna"):
+                assessment = assess_scene(config, scene)
+        else:
+            settings = config.value["assessment"]
+            record = _scene_manifest(scene)
+            preview = create_preview(scene, light=int(settings["light_percent"]),
+                                     exposure=int(settings["exposure_us"]))
+            assessment = {
+                "schema_version": ASSESSMENT_FORMAT, "verdict": "accept", "confidence": 1.0,
+                "summary": "Assessment deferred for offline review.", "issues": [], "checks": {},
+                "model": "deferred", "prompt_version": PROMPT_VERSION,
+                "scene_id": record["scene_id"], "environment_id": record["environment_id"],
+                "created_at": _now(), "preview": preview.name,
+                "preview_sha256": dataset.sha256_file(preview),
+                "representative": {"eyes": ["left", "right"],
+                                   "light_percent": int(settings["light_percent"]),
+                                   "exposure_us": int(settings["exposure_us"])},
+            }
+            _atomic_json(scene / "assessment.json", assessment)
     except Exception:
         state["assessment_failures"] += 1
         state["consecutive_assessment_failures"] += 1
@@ -514,21 +667,28 @@ def process_scene(config: CollectionConfig, state: dict[str, Any], logger: Wandb
     _update_scene_assessment(scene, assessment)
     preview = scene / assessment["preview"]
     event = _event(assessment, scene, attempt, capture_seconds)
-    _append_jsonl(config.run_root / EVENTS_NAME, event)
+    event["pose_load_generation_validation_seconds"] = _scene_manifest(scene).get(
+        "pose_provenance", {}).get("pose_load_generation_validation_seconds")
     if assessment["verdict"] == "accept":
         state["accepted"][environment] += 1
-        logger.log(event, preview)
+        with timings.measure("wandb"):
+            logger.log(event, preview)
     else:
         state["rejected"][environment] += 1
         preview = compact_rejected(config, scene, assessment, attempt)
         event["scene_path"] = str(preview.parent)
-        logger.log(event, preview)
+        with timings.measure("wandb"):
+            logger.log(event, preview)
+    event["stage_seconds"] = timings.json()
+    _append_jsonl(config.run_root / EVENTS_NAME, event)
     _save_state(config, state)
     return str(assessment["verdict"])
 
 
 def plan(config: CollectionConfig) -> dict[str, Any]:
-    spec = dataset.DatasetSpec()
+    capture_config = config.value["capture"]
+    spec = dataset.DatasetSpec(integration_samples=int(capture_config["integration_samples"]),
+                               render_scale=int(capture_config["render_scale"]))
     accepted_bytes = capture._estimate_bytes(sum(config.environments.values()), spec)
     attempts = sum(config.environments.values()) * int(config.value["assessment"]["max_attempts_per_accepted_scene"])
     return {
@@ -540,17 +700,20 @@ def plan(config: CollectionConfig) -> dict[str, Any]:
         "maximum_attempts": attempts, "estimated_accepted_bytes": accepted_bytes,
         "maximum_run_bytes": config.value["guards"]["maximum_run_bytes"],
         "wandb": config.value["wandb"],
+        "pose_source": config.value.get("pose_source", {"mode": "random"}),
     }
 
 
 def preflight(config: CollectionConfig, *, runtime: bool) -> dict[str, Any]:
-    if shutil.which("codex") is None:
+    if config.value["assessment"].get("enabled", True) and shutil.which("codex") is None:
         raise RuntimeError("codex executable is unavailable")
     json.loads(SCHEMA_PATH.read_text())
     storage = _guard_storage(config)
     checks: dict[str, Any] = {"state": "pass", "storage": storage,
-                              "codex": subprocess.run(["codex", "--version"], text=True,
-                                                      capture_output=True, check=True).stdout.strip()}
+                              "codex": (subprocess.run(["codex", "--version"], text=True,
+                                                       capture_output=True, check=True).stdout.strip()
+                                        if config.value["assessment"].get("enabled", True)
+                                        else "assessment-deferred")}
     try:
         import wandb
         checks["wandb"] = {"installed": True, "authenticated": False,
@@ -566,10 +729,55 @@ def preflight(config: CollectionConfig, *, runtime: bool) -> dict[str, Any]:
         checks["wandb"].update({"error": str(exc), "action": "run `wandb login`"})
     if runtime:
         runtime_checks = {}
-        for environment in config.environments:
-            args = _capture_args(config)
-            args.environment, args.pose_count, args.dry_run = environment, 3, False
-            runtime_checks[environment] = capture.preflight(args)
+        source = config.value.get("pose_source", {"mode": "random"})
+        if source.get("mode") == "recorded_paths":
+            # This is deliberately a no-pixel, one-runtime-per-map gate.  It
+            # is the only supported way to certify route candidates before a
+            # full 110-array scene sweep is allowed to start.
+            policy_args = _capture_args(config)
+            policy = capture.CapturePolicy(
+                scene_light_scale=policy_args.scene_light_scale,
+                integration_samples=policy_args.integration_samples,
+                render_scale=policy_args.render_scale,
+                startup_frames=policy_args.startup_frames,
+                warmup_frames=policy_args.warmup_frames,
+                scene_deadline_seconds=policy_args.scene_deadline_seconds,
+                batch_deadline_seconds=policy_args.batch_deadline_seconds)
+            for environment_id, target in config.environments.items():
+                environment = dataset.EnvironmentSpec.from_id(environment_id)
+                instance = None
+                try:
+                    instance, game, _controls = capture._make_runtime(
+                        environment, policy, policy_args.rig, policy_args.editor)
+                    with instance.begin_frame():
+                        prepared = prepare_recorded_poses(
+                            config, environment_id=environment_id, game=game)[environment_id]
+                    with instance.end_frame(single_step=True):
+                        pass
+                    runtime_checks[environment_id] = {
+                        "state": "pass", "map_path": environment.map_path,
+                        "target": target,
+                        "candidate_count": prepared["candidate_count"],
+                        "accepted_count": prepared["accepted_count"],
+                        "selected_count": len(prepared["selected"]),
+                        "replacement_count": len(prepared.get("replacement_candidates", [])),
+                        "outputs": prepared["outputs"],
+                    }
+                except Exception as exc:
+                    runtime_checks[environment_id] = {
+                        "state": "blocked", "map_path": environment.map_path,
+                        "error": f"{type(exc).__name__}: {exc}",
+                    }
+                    checks["state"] = "blocked"
+                finally:
+                    if instance is not None:
+                        with contextlib.suppress(Exception):
+                            instance.close()
+        else:
+            for environment in config.environments:
+                args = _capture_args(config)
+                args.environment, args.pose_count, args.dry_run = environment, 3, False
+                runtime_checks[environment] = capture.preflight(args)
         checks["runtime"] = runtime_checks
     return checks
 
@@ -614,10 +822,78 @@ def run(config: CollectionConfig) -> dict[str, Any]:
         logger = WandbLogger(config, state, required=True)
         try:
             state["state"] = "running"; _save_state(config, state)
+            # Recover the atomic-final-directory-rename/root-index crash
+            # window before pending, accepted, and replacement accounting.
+            _reconcile_root_manifest(config)
             for scene in _pending_scenes(config):
                 process_scene(config, state, logger, scene)
             accepted = _accepted_scenes(config)
             state["accepted"] = {name: len(paths) for name, paths in accepted.items()}
+            if config.value.get("pose_source", {}).get("mode") == "recorded_paths":
+                _reconcile_path_completions(config, state)
+                collection_manifest = {
+                    "selector_version": path_collection.SELECTOR_VERSION,
+                    "pose_source_config": config.value["pose_source"],
+                }
+                max_factor = int(config.value["assessment"]["max_attempts_per_accepted_scene"])
+                for environment, target in config.environments.items():
+                    submitted_keys: set[str] = set()
+                    while state["accepted"][environment] < target:
+                        if state["attempted"][environment] >= target * max_factor:
+                            raise RuntimeError(f"{environment}: bounded recorded-path replacement limit reached")
+                        remaining = target - state["accepted"][environment]
+                        def prepare_runtime(_instance, game, current_environment, *, count):
+                            pose_timer = path_collection.StageTimings()
+                            with pose_timer.measure("pose_load_generation_validation"):
+                                record = prepare_recorded_poses(
+                                    config, environment_id=current_environment, game=game)[current_environment]
+                            completed_keys = set(state.get("path_completed_keys", []))
+                            pool = record["selected"] + record.get("replacement_candidates", [])
+                            pending = [item for item in pool if item["completion_key"] not in completed_keys
+                                       and item["completion_key"] not in submitted_keys]
+                            if len(pending) < count:
+                                raise RuntimeError(f"{current_environment}: only {len(pending)} safe replacement "
+                                                   f"poses remain for {count} required accepted scenes")
+                            selected = pending[:count]
+                            seconds = pose_timer.json()["pose_load_generation_validation"]
+                            selected = [{**item,
+                                         "pose_load_generation_validation_seconds": seconds}
+                                        for item in selected]
+                            return {**record, "selected": selected,
+                                    "pose_load_generation_validation_seconds": seconds}
+
+                        args = _capture_args(config)
+                        batch_count = min(remaining, int(args.batch_size))
+
+                        def completed(scene: Path, elapsed: float):
+                            manifest = _scene_manifest(scene)
+                            provenance = manifest.get("pose_provenance", {})
+                            key = provenance.get("completion_key")
+                            if key:
+                                submitted_keys.add(key)
+                            verdict = process_scene(config, state, logger, scene, capture_seconds=elapsed)
+                            if verdict == "accept" and key and key not in state["path_completed_keys"]:
+                                state["path_completed_keys"].append(key)
+                                _save_state(config, state)
+
+                        args.scene_completed_callback = completed
+                        args.before_scene_callback = lambda item: _guard_storage(config)
+                        args.resource_check = lambda **_unused: _guard_storage(config)
+                        result = capture.capture_pose_batch(
+                            args, environment, [], path_collection_manifest=collection_manifest,
+                            recorded_pose_preparer=prepare_runtime, expected_count=batch_count)
+                        if result.get("audit", {}).get("state") != "complete":
+                            raise RuntimeError(f"{environment}: dataset audit failed after recorded-path batch")
+                audit = dataset.audit_dataset(config.run_root, strict=True)
+                actual = audit.get("environment_counts", {})
+                if any(actual.get(name) != target for name, target in config.environments.items()):
+                    raise RuntimeError(f"recorded-path accepted target mismatch: {actual}")
+                writer = dataset.DatasetWriter(config.run_root, spec=_run_spec(config.run_root))
+                writer.finalize_dataset()
+                state["state"] = "complete"
+                state["completed_at"] = _now()
+                _save_state(config, state)
+                return state
             max_factor = int(config.value["assessment"]["max_attempts_per_accepted_scene"])
             for environment, target in config.environments.items():
                 while state["accepted"][environment] < target:
@@ -626,6 +902,7 @@ def run(config: CollectionConfig) -> dict[str, Any]:
                         raise RuntimeError(f"{environment}: bounded Luna rejection attempt limit reached")
                     existing_total = capture._existing_counts(config.run_root).get(environment, 0)
                     args = _capture_args(config)
+                    args.resource_check = lambda **_unused: _guard_storage(config)
                     started = time.monotonic()
                     result = capture.capture_custom(args, {environment: existing_total + 1})
                     completed = result.get("completed", [])
@@ -634,6 +911,8 @@ def run(config: CollectionConfig) -> dict[str, Any]:
                     scene = config.run_root / completed[0]
                     process_scene(config, state, logger, scene,
                                   capture_seconds=time.monotonic() - started)
+            writer = dataset.DatasetWriter(config.run_root, spec=_run_spec(config.run_root))
+            writer.finalize_dataset()
             state["state"] = "complete"; state["completed_at"] = _now(); _save_state(config, state)
             return state
         except BaseException:
@@ -649,8 +928,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("command", choices=("plan", "preflight", "run", "resume", "sync-wandb"))
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--runtime", action="store_true", help="launch each Unreal map during preflight")
+    parser.add_argument("--fast", action="store_true",
+                        help="use 1x rendering, 2 integration samples, and defer Luna assessment")
     args = parser.parse_args(argv)
     config = CollectionConfig.load(args.config)
+    if args.fast:
+        apply_fast_mode(config)
     if args.command == "plan":
         value = plan(config)
     elif args.command == "preflight":

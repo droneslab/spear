@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "type": "spear.teleop_camera_path",
+  "route_id": "sewer-pilot-route",
+  "map": "sewer",
+  "map_path": "/Game/ASewerage/Maps/Sewerage",
+  "source_provenance": {
+    "derivation": "ordered_subset_of_runtime_observed_integrity_audited_scenes",
+    "source_dataset": {
+      "path": "/mnt/share/local/eph/clid-sim-dataset/runs/all-environments-100-v1",
+      "run_manifest_sha256": "d50e611217fcfdf14cecd68cc1490665c77384c4b782bce9cffbbaad7bc3bd43",
+      "sim_audit_sha256": "5b1ec871b237d6a345be40c8aa46b6e7304bb09829d0ee61499186b8c27a5014"
+    },
+    "observations": [
+      {"sample_index": 0, "scene_id": "sewer-scene-000112", "scene_manifest_path": "sewer/sewer-scene-000112/scene.json", "scene_manifest_sha256": "36ff246d00b56bed66ce70e283f1b317adfd0f70a784f6e8028addd1d1be62c7", "pose_sha256": "cdcc1fa2af1fc0c54818f91a4972a3db05436ff8f5acff73f817c00a9e47cf86", "audit_state": "complete", "array_count": 110, "quality_verdict": "accept"},
+      {"sample_index": 1, "scene_id": "sewer-scene-000058", "scene_manifest_path": "sewer/sewer-scene-000058/scene.json", "scene_manifest_sha256": "dedcaf1794016811bcee3f11c2da2b230c244de22dc6d7c9114ff12a0a24745e", "pose_sha256": "87e08fadd8beff97553b95e6405cc82752f3e7efcca7b1f2cf5cd8d03945b52a", "audit_state": "complete", "array_count": 110, "quality_verdict": "accept"},
+      {"sample_index": 2, "scene_id": "sewer-scene-000081", "scene_manifest_path": "sewer/sewer-scene-000081/scene.json", "scene_manifest_sha256": "69b780560073f40026eecdad3dd03b3b18edbdc2e8a5d002a41617b6ce5e96ac", "pose_sha256": "94a9b077178fff4d91870bbc71e7c53f933abc06d49e4943cc148a6b5857fb17", "audit_state": "complete", "array_count": 110, "quality_verdict": "accept"}
+    ]
+  },
+  "samples": [
+    {"index": 0, "time_seconds": 0.0, "camera": {"camera_location": {"X": -804.750649422, "Y": -2994.975375305, "Z": -37.88178504}, "camera_rotation": {"Pitch": 0.0, "Yaw": -140.678114803, "Roll": 0.0}}, "annotations": {"source_scene_id": "sewer-scene-000112"}},
+    {"index": 1, "time_seconds": 1.0, "camera": {"camera_location": {"X": -641.082553211, "Y": -3169.137611448, "Z": -37.88178504}, "camera_rotation": {"Pitch": 0.0, "Yaw": -123.68088554, "Roll": 0.0}}, "annotations": {"source_scene_id": "sewer-scene-000058"}},
+    {"index": 2, "time_seconds": 2.0, "camera": {"camera_location": {"X": -428.4973464, "Y": -3183.608653634, "Z": -37.88178504}, "camera_rotation": {"Pitch": 0.0, "Yaw": -150.932263829, "Roll": 0.0}}, "annotations": {"source_scene_id": "sewer-scene-000081"}}
+  ]
+}

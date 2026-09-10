@@ -57,8 +57,8 @@ def _first(mapping: Mapping[str, Any], *names: str, default=None):
     return default
 
 
-def _scene_key(environment_id: str, scene_id: str) -> str:
-    return f"{environment_id}/{scene_id}"
+def _scene_key(collection_id: str, environment_id: str, scene_id: str) -> str:
+    return f"{collection_id}/{environment_id}/{scene_id}" if collection_id else f"{environment_id}/{scene_id}"
 
 
 class Dataset:
@@ -96,25 +96,38 @@ class Dataset:
 
     def _index_scenes(self) -> dict[str, dict[str, Any]]:
         records: list[dict[str, Any]] = []
-        envs = self.manifest.get("environments", [])
-        if isinstance(envs, list):
-            for env in envs:
-                if not isinstance(env, dict):
-                    continue
-                env_id = str(_first(env, "environment_id", "id", "name", default="environment"))
-                env_root = str(_first(env, "path", "output_path", default="."))
-                scenes = env.get("scenes", [])
-                if isinstance(scenes, dict):
-                    scenes = [dict(v, scene_id=k) if isinstance(v, dict) else {"scene_id": k, "path": v}
-                              for k, v in scenes.items()]
-                for scene in scenes if isinstance(scenes, list) else []:
-                    if isinstance(scene, str):
-                        scene = {"scene_id": scene, "path": scene}
-                    if isinstance(scene, dict):
-                        records.append(self._normal_scene(env_id, scene, env_root))
-        for scene in self.manifest.get("scenes", []) if isinstance(self.manifest.get("scenes", []), list) else []:
-            if isinstance(scene, dict):
-                records.append(self._normal_scene(str(_first(scene, "environment_id", "environment", default="environment")), scene, "."))
+        sources = []
+        if self.manifest_path is not None:
+            sources.append((self.manifest, Path(".")))
+        # Dataset roots can also retain a legacy root manifest while containing
+        # multiple immutable collection runs. Always index the explicit runs;
+        # their directory names are the stable collection namespace.
+        for manifest_path in sorted(self.root.glob("runs/*/run_manifest.json")):
+            sources.append((self._read_json(manifest_path), manifest_path.parent.relative_to(self.root)))
+        for manifest, prefix in sources:
+            collection_id = str(manifest.get("collection_id") or (prefix.name if prefix != Path(".") else ""))
+            envs = manifest.get("environments", [])
+            if isinstance(envs, list):
+                for env in envs:
+                    if not isinstance(env, dict):
+                        continue
+                    env_id = str(_first(env, "environment_id", "id", "name", default="environment"))
+                    env_root = str(_first(env, "path", "output_path", default="."))
+                    scenes = env.get("scenes", [])
+                    if isinstance(scenes, dict):
+                        scenes = [dict(v, scene_id=k) if isinstance(v, dict) else {"scene_id": k, "path": v}
+                                  for k, v in scenes.items()]
+                    for scene in scenes if isinstance(scenes, list) else []:
+                        if isinstance(scene, str):
+                            scene = {"scene_id": scene, "path": scene}
+                        if isinstance(scene, dict):
+                            records.append(self._normal_scene(env_id, scene, env_root,
+                                                              collection_id=collection_id, prefix=prefix))
+            for scene in manifest.get("scenes", []) if isinstance(manifest.get("scenes", []), list) else []:
+                if isinstance(scene, dict):
+                    records.append(self._normal_scene(
+                        str(_first(scene, "environment_id", "environment", default="environment")), scene, ".",
+                        collection_id=collection_id, prefix=prefix))
         if not records:
             # A useful fallback for an interrupted/early collector run: discover
             # scene_manifest.json files, but never follow paths outside root.
@@ -125,20 +138,24 @@ class Dataset:
                     local = self._read_json(path)
                     rel = path.parent.relative_to(self.root)
                     env_id = str(local.get("environment_id", rel.parts[0] if rel.parts else "environment"))
-                    records.append(self._normal_scene(env_id, local, str(rel.parent if rel.parts else rel)))
+                    records.append(self._normal_scene(env_id, local, str(rel.parent if rel.parts else rel),
+                                                      collection_id=self.root.name))
         indexed = {}
         for record in records:
-            key = _scene_key(record["environment_id"], record["scene_id"])
+            key = _scene_key(record["collection_id"], record["environment_id"], record["scene_id"])
             if key in indexed:
                 raise DatasetError(f"duplicate scene: {key}")
             indexed[key] = record
         return indexed
 
-    def _normal_scene(self, env_id: str, scene: Mapping[str, Any], env_root: str) -> dict[str, Any]:
+    def _normal_scene(self, env_id: str, scene: Mapping[str, Any], env_root: str, *,
+                      collection_id: str, prefix: Path = Path(".")) -> dict[str, Any]:
         scene_id = str(_first(scene, "scene_id", "id", "name", default="scene"))
         rel = str(_first(scene, "path", "output_path", default=scene_id))
         if env_root not in ("", "."):
             rel = f"{env_root.rstrip('/')}/{rel.lstrip('/')}"
+        if prefix != Path("."):
+            rel = f"{prefix.as_posix().rstrip('/')}/{rel.lstrip('/')}"
         scene_dir = _relative(self.root, rel)
         captures = scene.get("captures", scene.get("samples", []))
         if not isinstance(captures, list):
@@ -149,7 +166,7 @@ class Dataset:
                 normalized.append(self._normal_capture(scene_dir, capture))
         if not normalized:
             normalized = self._discover_captures(scene_dir)
-        return {"environment_id": env_id, "scene_id": scene_id, "path": rel,
+        return {"collection_id": collection_id, "environment_id": env_id, "scene_id": scene_id, "path": rel,
                 "metadata": dict(scene.get("metadata", {})) if isinstance(scene.get("metadata", {}), dict) else {},
                 "captures": normalized, "audit": scene.get("audit", {})}
 
@@ -208,9 +225,11 @@ class Dataset:
 
     def summary(self) -> dict[str, Any]:
         envs = sorted({s["environment_id"] for s in self.scenes.values()})
+        collections = sorted({s["collection_id"] for s in self.scenes.values() if s["collection_id"]})
         return {"root": str(self.root), "manifest": str(self.manifest_path.relative_to(self.root)) if self.manifest_path else None,
-                "environments": envs, "scene_count": len(self.scenes),
-                "scenes": [{"key": key, "environment_id": s["environment_id"], "scene_id": s["scene_id"],
+                "collections": collections, "environments": envs, "scene_count": len(self.scenes),
+                "scenes": [{"key": key, "collection_id": s["collection_id"],
+                            "environment_id": s["environment_id"], "scene_id": s["scene_id"],
                             "capture_count": len(s["captures"]), "audit": s["audit"], "metadata": s["metadata"]}
                            for key, s in sorted(self.scenes.items())]}
 

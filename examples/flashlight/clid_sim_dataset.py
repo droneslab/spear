@@ -404,10 +404,10 @@ class DatasetWriter:
         _atomic_json(self.manifest_path, self.manifest)
 
     def reconcile_scenes(self) -> dict[str, Any]:
-        """Re-add valid complete final directories missing from the root index."""
-        indexed = {(item.get("environment_id"), item.get("scene_id")): item
-                   for item in self.manifest.get("scenes", [])}
-        changed = False
+        """Make the live index exactly match valid authoritative final directories."""
+        previous = {(item.get("environment_id"), item.get("scene_id")): item
+                    for item in self.manifest.get("scenes", [])}
+        indexed: dict[tuple[Any, Any], dict[str, Any]] = {}
         for environment in self.manifest["environments"]:
             env_id = environment["environment_id"]
             env_root = self.root / env_id
@@ -435,9 +435,8 @@ class DatasetWriter:
                          "pose_sha256": record.get("pose_sha256"), "state": "complete",
                          "array_count": self.spec.array_count,
                          "pair_count": self.spec.pair_count}
-                if indexed.get(key) != entry:
-                    indexed[key] = entry
-                    changed = True
+                indexed[key] = entry
+        changed = indexed != previous
         if changed:
             self.manifest["scenes"] = sorted(indexed.values(),
                                               key=lambda item: (item["environment_id"], item["scene_id"]))
@@ -663,6 +662,31 @@ def audit_scene(scene_path: os.PathLike[str] | str, spec: DatasetSpec, *, strict
                 errors.append("interior evidence horizontal enclosure check is invalid")
             if not isinstance(floor, Mapping) or not isinstance(floor.get("normal_z"), (int, float)):
                 errors.append("interior evidence floor record is invalid")
+    if record.get("pose_source") == "recorded_paths_deterministic_selection":
+        provenance = record.get("pose_provenance")
+        if (not isinstance(provenance, Mapping) or not provenance.get("completion_key")
+                or provenance.get("environment_id") != record.get("environment_id")
+                or provenance.get("map_path") != record.get("map_path")
+                or not provenance.get("route_id")):
+            errors.append("recorded-path qualified pose provenance is missing")
+        sampling = record.get("sampling")
+        if not isinstance(sampling, Mapping):
+            errors.append("recorded-path sampling evidence is missing")
+        else:
+            for power in spec.light_levels_percent:
+                power_record = sampling.get(str(power))
+                records = power_record.get("records") if isinstance(power_record, Mapping) else None
+                if not isinstance(records, list) or len(records) != spec.integration_samples:
+                    errors.append(f"recorded-path sampling records missing at power {power}")
+                    continue
+                for sample in records:
+                    if (not isinstance(sample, Mapping) or not isinstance(sample.get("rig_pose"), Mapping)
+                            or not isinstance(sample.get("actual_eye_transforms"), Mapping)
+                            or not isinstance(sample.get("actual_light_transform"), Mapping)
+                            or not isinstance(sample.get("transform_deltas"), Mapping)
+                            or not isinstance(sample.get("light_transform_delta"), Mapping)):
+                        errors.append(f"recorded-path requested/observed pose evidence missing at power {power}")
+                        break
     captures = record.get("captures", [])
     seen: set[tuple[int, int, str]] = set()
     for item in captures:
@@ -810,7 +834,8 @@ def audit_dataset(root: os.PathLike[str] | str, *, strict: bool = False,
     expected_scene_ids = {(item["environment_id"], item["scene_id"]) for item in manifest["scenes"]}
     actual = {(env.name, scene.name) for env in root.iterdir()
               if env.is_dir() and not env.name.startswith(".")
-              and not env.name.startswith("_quarantine_") and env.name != "qa_review"
+              and not env.name.startswith("_quarantine_")
+              and env.name not in ("pose_selection", "qa_review")
               for scene in env.iterdir() if scene.is_dir() and not scene.name.startswith(".")}
     undeclared = sorted(actual - expected_scene_ids)
     if undeclared: errors.extend(f"undeclared scene: {env}/{scene}" for env, scene in undeclared)

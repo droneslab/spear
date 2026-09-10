@@ -56,3 +56,90 @@ is explicit and read-only:
 ```bash
 PYTHONPATH=python python examples/flashlight/clid_sim_capture.py viewer --bind 127.0.0.1 --port 8778
 ```
+# Recorded-path pose collection
+
+The config-driven collector supports both the legacy random floor-backed pose
+source and deterministic recorded paths. Existing configs require no changes;
+omitting `pose_source` is equivalent to `pose_source: {mode: random}`.
+
+Use
+`examples/flashlight/configs/clid_sim_recorded_path_pilot.yaml` as the bounded
+pilot template. Recorded paths use the existing
+`spear.teleop_camera_path` 1.0.0 document written by `path_recording.py`.
+Relative path filenames are resolved relative to the collection config.
+
+In `recorded_paths` mode, the collector validates the path and authoritative
+map identity, hashes the untouched source bytes, interpolates every crossed path
+arc-length or heading threshold (including sparse-segment overshoot), records
+runtime floor/height/rig/stereo-near-plane/beacon/segment/enclosure gate outcomes,
+and performs seeded stratified farthest-point selection. The collision-ray
+extractor records depth/enclosure/geometry/material-identity proxy provenance in
+the same live map frame used for capture. Missing runtime descriptor values
+are recorded under `unavailable`; material or semantic values are never
+inferred when the extractor cannot provide them. A dense recorded-keyframe
+descriptor pass adds candidates when measured depth, enclosure, material,
+texture, or saturation-risk thresholds change, even without a source annotation.
+Stereo clearance traces the calibrated origin, center, and four near-plane
+corners for each eye. Beacon clearance traces the calibrated light midpoint plus
+a configurable center-and-footprint ray bundle over the required near distance.
+Side orientations are only
+created when the runtime extractor identifies distinct coverage, then are gated,
+re-extracted, and diversity-suppressed. Target-facing views require a reliable
+runtime target location; otherwise their status is explicitly unavailable.
+
+Selection artifacts are written beneath
+`runs/<collection_id>/pose_selection/<environment>/`:
+
+- `candidate_ledger.json` contains accepted, rejected, and repaired records
+  with gate names and reasons.
+- `pose_selection.json` contains path/environment identities and hashes,
+  source indices and distances, descriptors and unavailable fields, selector
+  version/seed/thresholds, pose hashes, split assignments, and suppression
+  reasons.
+- `coverage_report.json`, `trajectory_keyframes.svg`, `selected_pose_contact_sheet.jpg`, and
+  `contact_sheet_report.json` provide split-specific distributions, deterministic
+  random/fixed-distance nearest-neighbor baselines, a top-down route/keyframe view,
+  and an image contact sheet. Scene previews are embedded only when their recorded
+  pose hash exactly matches the selected pose; interpolated and orientation-augmented
+  poses receive an explicit unavailable placeholder unless captured at that exact pose.
+  Split-leakage reporting separately attributes source-path, spatial-cell,
+  approximate-orientation, exact-pose, distance, and descriptor overlap.
+  Rig clearance uses engine sphere sweeps over all edges between the calibrated
+  stereo and midpoint light/body anchors, conservatively covering the continuous
+  capsule volume between anchors. Surface-normal variation is computed only from
+  at least two finite runtime-provided hit normals, while semantic configuration is
+  explicitly unavailable without a supported classifier.
+
+All poses in one configured environment batch share one Unreal runtime and one
+stereo session. Startup warmup occurs once; each pose then receives bounded
+warmup, the unchanged 11-level × 8-sample × 5-exposure × stereo sweep, atomic
+finalization, manifest flush, strict audit, Luna assessment, and W&B logging.
+Only a failed scene is retried. A failed runtime health probe closes and replaces
+the runtime; authoritative completed manifests are reconciled before retry so
+completed environment/map/route/pose-qualified keys are not resubmitted. Arrays
+are written and released per scene rather than accumulated across the batch.
+Resume replaces the completion-key set from authoritative accepted scene
+manifests and rejects route or selected-qualified-identity drift.
+
+Recorded-path configuration is a bounded pilot contract: every environment
+target must equal `target_per_environment`, the target is at most 10, route split
+assignments are mandatory, and integration samples/render scale are fixed at
+8 and 2. The schedule remains exactly 11 levels × 5 derived exposures × 2 eyes
+= 110 arrays. Luna rejection consumes a bounded attempt and selects the next
+eligible candidate; completion is written only after strict audit and exact
+accepted target counts. Random-mode configuration remains independently tunable.
+
+The run and scene manifests contain only measured timings. Depending on the
+available boundary, these can include `launch_setup`,
+`pose_load_generation_validation`, `pose_generation_validation`, `warmup`,
+`render_readback`, `encode_write`, `audit`, `luna`, `wandb`, and `shutdown`;
+an unavailable measurement is omitted rather than reported as zero.
+
+Routes must be assigned wholly to `train`, `validation`, or `test`. The split
+guard rejects a route or source-keyframe family whose derived orientations
+cross splits and reports cross-split spatial, exact-pose, and descriptor overlap.
+Selected poses and every capturable replacement receive and validate the frozen
+route split. The selection record freezes route assignments, source hashes, and
+the exact qualified completion-key/pose-hash/split identities. Pose preparation
+timing is retained in run timing records, submitted-batch evidence, scene
+provenance, and assessment events.

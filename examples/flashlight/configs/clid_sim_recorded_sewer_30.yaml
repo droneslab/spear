@@ -1,0 +1,62 @@
+schema_version: spear.clid_sim_collection.v1
+collection_id: recorded-teleop-sewer-30-v2
+output_root: /mnt/share/local/eph/clid-sim-dataset
+
+environments:
+  sewer: 30
+
+pose_source:
+  mode: recorded_paths
+  location_units_per_meter: 100
+  paths:
+    sewer: [/mnt/share/local/eph/clid-sim-dataset/paths/sewer/route-001.json]
+  candidate_triggers:
+    distance_m: 1.5
+    heading_degrees: 25
+    scene_change_enabled: true
+  selection:
+    method: stratified_farthest_point
+    target_per_environment: 30
+    # The recorded route contains distinct headings at nearby path positions.
+    # Preserve those views; descriptor deduplication and runtime safety gates
+    # still reject equivalent or unsafe poses.
+    minimum_path_distance_m: 0.0
+    duplicate_distance: 0.02
+    seed: 0
+  orientation_augmentation:
+    enabled: false
+  splits:
+    default: train
+    routes: {}
+
+capture:
+  rig: /home/yashturkar/Downloads/camera-rig_20260816_145419
+  editor: /home/yashturkar/UnrealEngine-5.5.4-source/Engine/Binaries/Linux/UnrealEditor
+  scene_light_intensity_scale: 0.5
+  integration_samples: 8
+  render_scale: 2
+  startup_frames: 90
+  warmup_frames: 30
+  max_capture_retries: 1
+  environment_batch_size: 10
+
+assessment:
+  model: gpt-5.6-luna
+  reasoning_effort: low
+  exposure_us: 4000
+  light_percent: 50
+  timeout_seconds: 180
+  command_retries: 1
+  max_consecutive_failures: 2
+  max_attempts_per_accepted_scene: 3
+
+wandb:
+  project: spear-clid-sim
+  entity: null
+  mode: online
+
+guards:
+  minimum_free_bytes: 53687091200
+  maximum_run_bytes: 25769803776
+  scene_deadline_seconds: 1800
+  batch_deadline_seconds: 14400

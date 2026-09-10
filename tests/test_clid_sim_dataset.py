@@ -97,6 +97,63 @@ class ClidSimDatasetTests(unittest.TestCase):
             self.assertEqual(audit["quarantine"], [{"path": "_quarantine_old", "scene_count": 1,
                                                      "file_count": 1, "bytes": 10}])
 
+    def test_audit_excludes_pose_selection_metadata_but_rejects_real_undeclared_scene(self):
+        spec = self.small_spec()
+        with tempfile.TemporaryDirectory() as directory:
+            writer = sim.DatasetWriter(directory, spec=spec)
+            selection = Path(directory) / "pose_selection" / "sewer"
+            selection.mkdir(parents=True)
+            for name in ("candidate_ledger.json", "coverage_report.json", "pose_selection.json"):
+                (selection / name).write_text("{}", encoding="utf-8")
+
+            audit = sim.audit_dataset(directory, strict=True)
+            self.assertEqual(audit["state"], "complete")
+            self.assertNotIn("undeclared scene: pose_selection/sewer", audit["errors"])
+
+            (Path(directory) / "sewer" / "sewer-scene-999999").mkdir(parents=True)
+            audit = sim.audit_dataset(directory)
+            self.assertEqual(audit["state"], "failed")
+            self.assertIn("undeclared scene: sewer/sewer-scene-999999", audit["errors"])
+            with self.assertRaisesRegex(
+                    sim.DatasetValidationError,
+                    "undeclared scene: sewer/sewer-scene-999999"):
+                sim.audit_dataset(directory, strict=True)
+
+    def test_finalize_stays_in_progress_when_real_undeclared_scene_exists(self):
+        spec = self.small_spec()
+        environment = sim.EnvironmentSpec(
+            environment_id="sewer", display_name="Sewerage",
+            map_path=sim.ENVIRONMENTS["sewer"]["map_path"], target_scene_count=1,
+            usability=sim.ENVIRONMENTS["sewer"]["usability"])
+        manifest = sim.default_manifest(spec=spec, environments=(environment,))
+        with tempfile.TemporaryDirectory() as directory:
+            writer = sim.DatasetWriter(directory, spec=spec, manifest=manifest)
+            scene = writer.begin_scene(
+                environment_id="sewer", scene_id="sewer-scene-000001", pose=self.pose(),
+                map_path=environment.map_path)
+            image = np.zeros((4, 4), dtype="<u2")
+            for power in spec.light_levels_percent:
+                for exposure in spec.exposures_us:
+                    for eye in sim.SUPPORTED_EYES:
+                        scene.write_array(
+                            power_percent=power, exposure_us=exposure, eye=eye, array=image,
+                            transaction_identity=f"{power}-{exposure}")
+            scene.complete()
+            selection = Path(directory) / "pose_selection" / "sewer"
+            selection.mkdir(parents=True)
+            (selection / "pose_selection.json").write_text("{}", encoding="utf-8")
+            (Path(directory) / "sewer" / "sewer-scene-999999").mkdir()
+
+            with self.assertRaisesRegex(
+                    sim.DatasetValidationError,
+                    "undeclared scene: sewer/sewer-scene-999999"):
+                writer.finalize_dataset()
+
+            persisted = json.loads((Path(directory) / sim.MANIFEST_NAME).read_text())
+            self.assertEqual(persisted["state"], "in_progress")
+            self.assertIsNone(persisted["completed_at"])
+            self.assertFalse((Path(directory) / sim.AUDIT_NAME).exists())
+
     def test_writer_rejects_wrong_dtype_duplicate_and_partial_finalize(self):
         spec = self.small_spec()
         with tempfile.TemporaryDirectory() as directory:

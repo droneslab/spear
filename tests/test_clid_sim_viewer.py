@@ -143,6 +143,46 @@ class ClidSimViewerTests(unittest.TestCase):
         capture = canonical.capture("sewer/sewer-scene-000001", light=50, exposure=4000)
         self.assertEqual(capture["left"], "sewer/sewer-scene-000001/P0.50/sewer-scene-000001_P0.50_E004000_G12.00_R001_left.npy")
 
+    def test_dataset_root_namespaces_identical_scene_ids_by_collection(self):
+        root = self.root / "multi-run"
+        for collection in ("first", "second"):
+            scene = root / "runs" / collection / "sewer" / "sewer-scene-000001" / "P0.50"
+            scene.mkdir(parents=True)
+            image = np.zeros((4, 6), dtype=np.uint16)
+            for eye in ("left", "right"):
+                np.save(scene / f"sewer-scene-000001_P0.50_E004000_{eye}.npy", image)
+            (scene.parent / "scene.json").write_text(json.dumps({
+                "environment_id": "sewer", "scene_id": "sewer-scene-000001", "state": "complete"}),
+                encoding="utf-8")
+            manifest = {"collection_id": collection, "environments": [], "scenes": [{
+                "environment_id": "sewer", "scene_id": "sewer-scene-000001",
+                "path": "sewer/sewer-scene-000001", "state": "complete"}]}
+            (root / "runs" / collection / "run_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        dataset = Dataset(root)
+        self.assertEqual(dataset.summary()["scene_count"], 2)
+        self.assertIn("first/sewer/sewer-scene-000001", dataset.scenes)
+        self.assertIn("second/sewer/sewer-scene-000001", dataset.scenes)
+
+    def test_legacy_root_manifest_does_not_hide_namespaced_runs(self):
+        root = self.root / "legacy-plus-runs"
+        root.mkdir()
+        (root / "run_manifest.json").write_text(json.dumps({
+            "dataset_id": "shared-id", "environments": [], "scenes": []}), encoding="utf-8")
+        for collection in ("first", "second"):
+            scene = root / "runs" / collection / "sewer" / "sewer-scene-000003"
+            scene.mkdir(parents=True)
+            (scene / "scene.json").write_text(json.dumps({
+                "environment_id": "sewer", "scene_id": "sewer-scene-000003", "state": "complete"
+            }), encoding="utf-8")
+            manifest = {"dataset_id": "shared-id", "environments": [], "scenes": [{
+                "environment_id": "sewer", "scene_id": "sewer-scene-000003",
+                "path": "sewer/sewer-scene-000003", "state": "complete"}]}
+            (root / "runs" / collection / "run_manifest.json").write_text(
+                json.dumps(manifest), encoding="utf-8")
+        dataset = Dataset(root)
+        self.assertEqual(set(dataset.scenes), {
+            "first/sewer/sewer-scene-000003", "second/sewer/sewer-scene-000003"})
+
     def test_review_api_data_is_read_only_and_missing_is_explicit(self):
         dataset = Dataset(self.root)
         self.assertEqual(dataset.review_manifest()["state"], "not_started")

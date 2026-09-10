@@ -1,0 +1,63 @@
+schema_version: spear.clid_sim_collection.v1
+collection_id: recorded-path-pilot-v1
+output_root: /mnt/share/local/eph/clid-sim-dataset
+
+environments:
+  sewer: 3
+
+pose_source:
+  mode: recorded_paths
+  location_units_per_meter: 100
+  paths:
+    sewer:
+      - fixtures/clid_sim_pilot_sewer_route.json
+  candidate_triggers:
+    distance_m: 1.5
+    heading_degrees: 25
+    scene_change_enabled: true
+  selection:
+    method: stratified_farthest_point
+    target_per_environment: 3
+    minimum_path_distance_m: 1.5
+    duplicate_distance: 0.02
+    seed: 0
+  orientation_augmentation:
+    enabled: true
+    side_angle_degrees: 35
+    diversity_threshold: 0.15
+    only_when_diverse: true
+  splits:
+    routes:
+      sewer-pilot-route: validation
+
+capture:
+  rig: /path/to/calibrated/camera-rig
+  editor: /path/to/UnrealEditor
+  scene_light_intensity_scale: 0.5
+  integration_samples: 8
+  render_scale: 2
+  startup_frames: 90
+  warmup_frames: 30
+  max_capture_retries: 1
+  environment_batch_size: 10
+
+assessment:
+  model: gpt-5.6-luna
+  reasoning_effort: low
+  exposure_us: 4000
+  light_percent: 50
+  timeout_seconds: 180
+  command_retries: 1
+  max_consecutive_failures: 2
+  max_attempts_per_accepted_scene: 3
+
+wandb:
+  project: spear-clid-sim
+  entity: null
+  mode: online
+
+guards:
+  minimum_free_bytes: 8589934592
+  maximum_run_bytes: 6442450944
+  scene_deadline_seconds: 1800
+  batch_deadline_seconds: 14400

@@ -5,13 +5,346 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
+import cv2
 import numpy as np
 
 from examples.flashlight import clid_sim_capture as capture
 
 
 class ClidSimCapturePlanTests(unittest.TestCase):
+    def test_visibility_trace_channel_uses_reflected_call_not_python_attribute(self):
+        class EngineTypes:
+            # Deliberately no ConvertToTraceType Python method: this mirrors
+            # SPEAR's UnrealObject proxy when reflection metadata is absent.
+            def __init__(self): self.calls = []
+            def call(self, name, args=None, **kwargs):
+                self.calls.append((name, args, kwargs))
+                return "TraceTypeQuery7"
+        engine_types = EngineTypes()
+        game = mock.Mock()
+        game.get_unreal_object.return_value = engine_types
+        channel, evidence = capture._visibility_trace_channel(game)
+        self.assertEqual(channel, "TraceTypeQuery7")
+        self.assertEqual(evidence["source"], "UEngineTypes.ConvertToTraceType")
+        self.assertEqual(engine_types.calls, [("ConvertToTraceType",
+                                               {"CollisionChannel": "ECC_Visibility"},
+                                               {"as_value": True})])
+
+    def test_trace_result_requires_return_value_instead_of_silently_looking_clear(self):
+        library = mock.Mock()
+        library.call.return_value = {"OutHit": {}}
+        game = mock.Mock()
+        game.get_unreal_object.return_value = library
+        with self.assertRaisesRegex(capture.TraceQueryError, "omitted ReturnValue"):
+            capture._trace_result(game, "LineTraceSingle", {})
+
+    def test_explicit_nonblocking_sphere_result_does_not_reject_rig(self):
+        calibration = {
+            "R_left_to_right": np.eye(3).tolist(), "T_left_to_right_m": [-.2, 0, 0],
+            "cameras": {eye: {"K": [[100, 0, 50], [0, 100, 50], [0, 0, 1]],
+                                "image_size": [100, 100]}
+                        for eye in ("flir_left", "flir_right")}}
+        candidate = {"pose": {"location": {"x": 0, "y": 0, "z": 100},
+                                "rotation": {"pitch": 0, "yaw": 0, "roll": 0}},
+                     "route_id": "route"}
+        evidence = capture.RecordedPathRuntimeEvidence(object(), calibration=calibration)
+        response = {"ReturnValue": True, "OutHit": {"bBlockingHit": False}}
+        with mock.patch.object(capture, "_sphere_trace", return_value=response):
+            accepted, details = evidence.check("rig_collision_clearance", candidate, {})
+        self.assertTrue(accepted)
+        self.assertFalse(any(item["hit"] for item in details["sweeps"]))
+
+    def test_runtime_health_probes_real_spear_process_and_client_state(self):
+        class Process:
+            def __init__(self, running): self.running = running
+            def is_running(self): return self.running
+            def status(self): return "running" if self.running else "dead"
+        dead = Process(False)
+        instance = type("Instance", (), {"_process": dead, "_client": None})()
+        self.assertFalse(capture.runtime_is_healthy(instance))
+        live = Process(True)
+        client = mock.Mock()
+        client.ping.return_value = "ping"
+        instance = type("Instance", (), {"_process": live, "_client": client})()
+        self.assertTrue(capture.runtime_is_healthy(instance))
+        client.ping.side_effect = RuntimeError("rpc lost")
+        self.assertFalse(capture.runtime_is_healthy(instance))
+
+    def test_running_process_without_client_is_unhealthy(self):
+        process = mock.Mock()
+        process.poll.return_value = None
+        instance = type("Instance", (), {"_process": process, "_client": None})()
+        self.assertFalse(capture.runtime_is_healthy(instance))
+
+    def test_distorted_near_plane_rays_hit_exact_axial_endpoints_for_both_eyes(self):
+        calibration = {
+            # Repository calibration values exercise the small nonzero
+            # right-eye roll that exposed the former hand-derived sign error.
+            "R_left_to_right": [
+                [.999888138333105, -.011548903824955482, .009504401148909223],
+                [.01128220071661852, .9995539457129878, .027651791200342033],
+                [-.009819509547191798, -.02754146746343247, .9995724309934789]],
+            "T_left_to_right_m": [-.16477062610704896, 1.7104643245552197e-06,
+                                    .0011046270386535614],
+            "cameras": {
+                "flir_left": {"K": [[915., 0, 961.], [0, 918., 603.], [0, 0, 1]],
+                              "D": [-.18, .045, .0012, -.0008, -.006],
+                              "image_size": [1920, 1200]},
+                "flir_right": {"K": [[908., 0, 956.], [0, 912., 598.], [0, 0, 1]],
+                               "D": [-.16, .039, -.001, .0007, -.004],
+                               "image_size": [1920, 1200]},
+            }}
+        pose = {"location": {"x": 10., "y": 20., "z": 100.},
+                "rotation": {"pitch": 0., "yaw": 0., "roll": 0.}}
+        evidence = capture.RecordedPathRuntimeEvidence(object(), calibration=calibration)
+        candidate = {"pose": pose, "route_id": "route"}
+        depth = 30.
+        from spear.utils import math_utils
+        stereo = __import__("examples.flashlight.sewer_stereo_raw",
+                            fromlist=["stereo_eye_poses"])
+        for eye in ("left", "right"):
+            segments = evidence._eye_near_plane_rays(candidate, eye, depth)
+            eye_pose = stereo.stereo_eye_poses(pose, calibration)[eye]
+            origin = np.array([eye_pose["location"][axis] for axis in "xyz"])
+            rotation = math_utils.to_numpy_matrix_from_spear_rotator(eye_pose["rotation"])
+            if eye == "right":
+                self.assertGreater(abs(float(eye_pose["rotation"]["roll"])), .5)
+            camera = calibration["cameras"][f"flir_{eye}"]
+            pixels = np.array([[[camera["K"][0][2], camera["K"][1][2]]],
+                               [[0., 0.]], [[1919., 0.]],
+                               [[0., 1199.]], [[1919., 1199.]]])
+            ideal = cv2.undistortPoints(pixels, np.asarray(camera["K"]),
+                                        np.asarray(camera["D"])).reshape(-1, 2)
+            expected = [origin + depth * (rotation @ np.array([1., x, -y]))
+                        for x, y in ideal]
+            for (_, endpoint), wanted in zip(segments, expected):
+                np.testing.assert_allclose(endpoint, wanted, rtol=0, atol=1e-9)
+                self.assertAlmostEqual(np.dot(endpoint - origin, rotation[:, 0]), depth)
+
+            # A collision at the canonical corner endpoint covers the thin
+            # fringe missed when right-eye roll used the opposite sign.
+            exact_endpoint = expected[-1]
+            def endpoint_hit(_game, _start, end):
+                if np.allclose(end, exact_endpoint, rtol=0, atol=1e-9):
+                    return {"ReturnValue": True, "OutHit": {
+                        "ImpactPoint": dict(zip("XYZ", exact_endpoint)),
+                        "Normal": {"X": -1, "Y": 0, "Z": 0}}}
+                return {"ReturnValue": False}
+            with mock.patch.object(capture, "_line_trace", side_effect=endpoint_hit):
+                accepted, details = evidence.check(f"{eye}_near_plane", candidate,
+                                                   {"near_plane_probe_cm": depth})
+            self.assertFalse(accepted)
+            self.assertTrue(details["distortion_aware"])
+
+    def test_calibrated_eye_corner_and_beacon_edge_collisions_reject_center_clearance(self):
+        calibration = {
+            "R_left_to_right": np.eye(3).tolist(), "T_left_to_right_m": [-.1, 0, 0],
+            "cameras": {eye: {"K": [[100, 0, 50], [0, 100, 50], [0, 0, 1]],
+                                "image_size": [100, 100]}
+                        for eye in ("flir_left", "flir_right")}}
+        pose = {"location": {"x": 0, "y": 0, "z": 100},
+                "rotation": {"pitch": 0, "yaw": 0, "roll": 0}}
+        candidate = {"pose": pose, "route_id": "route"}
+        game = object()
+        evidence = capture.RecordedPathRuntimeEvidence(game, calibration=calibration)
+
+        def corner_hit(_game, start, end):
+            delta = np.asarray(end) - np.asarray(start)
+            if abs(delta[1]) > 1 or abs(delta[2]) > 1:
+                point = np.asarray(start) + delta * .5
+                return {"ReturnValue": True, "OutHit": {"ImpactPoint": dict(zip("XYZ", point)),
+                                                          "Normal": {"X": 0, "Y": 0, "Z": 1}}}
+            return {"ReturnValue": False}
+        with mock.patch.object(capture, "_line_trace", side_effect=corner_hit):
+            accepted, eye = evidence.check("left_near_plane", candidate, {"near_plane_probe_cm": 30})
+            self.assertFalse(accepted)
+            self.assertEqual(eye["ray_count"], 5)
+            accepted, beam = evidence.check("beacon_footprint_clearance", candidate, {
+                "beacon_min_distance_cm": 30, "beacon_footprint_ray_count": 8,
+                "beacon_footprint_half_angle_degrees": 30})
+            self.assertFalse(accepted)
+            self.assertEqual(beam["ray_count"], 9)
+
+    def test_full_rig_clearance_rejects_off_ray_obstacle(self):
+        calibration = {
+            "R_left_to_right": np.eye(3).tolist(), "T_left_to_right_m": [-.2, 0, 0],
+            "cameras": {eye: {"K": [[100, 0, 50], [0, 100, 50], [0, 0, 1]],
+                                "image_size": [100, 100]}
+                        for eye in ("flir_left", "flir_right")}}
+        candidate = {"pose": {"location": {"x": 0, "y": 0, "z": 100},
+                                "rotation": {"pitch": 0, "yaw": 0, "roll": 0}},
+                     "route_id": "route"}
+        evidence = capture.RecordedPathRuntimeEvidence(object(), calibration=calibration)
+
+        calls = []
+        def off_ray_hit(_game, start, end, radius):
+            calls.append((np.asarray(start), np.asarray(end), radius))
+            # A point ten centimetres perpendicular to the middle of the
+            # baseline is inside the swept radius but does not lie on a ray.
+            if len(calls) == 1:
+                midpoint = (np.asarray(start) + np.asarray(end)) / 2
+                point = midpoint + np.array([0., 0., 10.])
+                return {"ReturnValue": True, "OutHit": {"ImpactPoint": dict(zip("XYZ", point))}}
+            return {"ReturnValue": False}
+
+        with mock.patch.object(capture, "_sphere_trace", side_effect=off_ray_hit):
+            accepted, details = evidence.check("rig_collision_clearance", candidate, {})
+        self.assertFalse(accepted)
+        self.assertEqual(details["model"], "calibrated_anchor_capsule_sweeps")
+        self.assertAlmostEqual(details["calibrated_baseline_cm"], 20.0)
+        self.assertEqual(details["shape_query"], "UKismetSystemLibrary.SphereTraceSingle")
+        self.assertEqual(details["sweep_count"], 3)
+        self.assertTrue(all(radius == 30 for _, _, radius in calls))
+
+    def test_full_rig_clearance_rejects_between_anchor_obstacle(self):
+        calibration = {
+            "R_left_to_right": np.eye(3).tolist(), "T_left_to_right_m": [-.8, 0, 0],
+            "cameras": {eye: {"K": [[100, 0, 50], [0, 100, 50], [0, 0, 1]],
+                                "image_size": [100, 100]}
+                        for eye in ("flir_left", "flir_right")}}
+        candidate = {"pose": {"location": {"x": 0, "y": 0, "z": 100},
+                                "rotation": {"pitch": 0, "yaw": 0, "roll": 0}},
+                     "route_id": "route"}
+        evidence = capture.RecordedPathRuntimeEvidence(object(), calibration=calibration)
+
+        def between_anchor_hit(_game, start, end, _radius):
+            start, end = np.asarray(start), np.asarray(end)
+            if np.linalg.norm(end - start) > 70:
+                point = start + .5 * (end - start)
+                return {"ReturnValue": True, "OutHit": {"ImpactPoint": dict(zip("XYZ", point))}}
+            return {"ReturnValue": False}
+
+        with mock.patch.object(capture, "_sphere_trace", side_effect=between_anchor_hit):
+            accepted, details = evidence.check(
+                "rig_collision_clearance", candidate, {"rig_minimum_clearance_cm": 10})
+        self.assertFalse(accepted)
+        self.assertTrue(details["sweeps"][0]["hit"])
+
+    def test_descriptor_uses_hit_normals_and_marks_semantics_unavailable(self):
+        pose = {"location": {"x": 0, "y": 0, "z": 100},
+                "rotation": {"pitch": 0, "yaw": 0, "roll": 0}}
+        evidence = capture.RecordedPathRuntimeEvidence(object())
+        call = {"index": 0}
+
+        def hit(_game, start, end):
+            index = call["index"]
+            call["index"] += 1
+            point = np.asarray(start) + (np.asarray(end) - np.asarray(start)) * .5
+            normal = ({"X": 1, "Y": 0, "Z": 0} if index % 2 == 0 else
+                      {"X": 0, "Y": 1, "Z": 0})
+            return {"ReturnValue": True, "OutHit": {
+                "ImpactPoint": dict(zip("XYZ", point)), "Normal": normal}}
+
+        with mock.patch.object(capture, "_line_trace", side_effect=hit):
+            descriptor = evidence.extract({"pose": pose, "route_id": "route"})
+        normals = descriptor["surface_normal_variation"]
+        self.assertAlmostEqual(normals["value"], .5)
+        self.assertEqual(normals["provenance"]["method"], "runtime_hit_normal_angular_variation")
+        self.assertIsNone(descriptor["semantic_configuration"]["value"])
+        self.assertIn("no supported semantic classifier",
+                      descriptor["semantic_configuration"]["unavailable_reason"])
+
+    def test_descriptor_does_not_fabricate_missing_hit_normals(self):
+        pose = {"location": {"x": 0, "y": 0, "z": 100},
+                "rotation": {"pitch": 0, "yaw": 0, "roll": 0}}
+        evidence = capture.RecordedPathRuntimeEvidence(object())
+
+        def point_only_hit(_game, start, end):
+            point = np.asarray(start) + (np.asarray(end) - np.asarray(start)) * .5
+            return {"ReturnValue": True, "OutHit": {"ImpactPoint": dict(zip("XYZ", point))}}
+
+        with mock.patch.object(capture, "_line_trace", side_effect=point_only_hit):
+            descriptor = evidence.extract({"pose": pose, "route_id": "route"})
+        normals = descriptor["surface_normal_variation"]
+        self.assertIsNone(normals["value"])
+        self.assertNotIn("provenance", normals)
+        self.assertEqual(normals["unavailable_reason"], "fewer than two runtime hit normals")
+
+    def test_resume_identity_includes_exact_qualified_selection_hashes(self):
+        prepared = {"map_path": "/Game/Map", "routes": [{"route_id": "r", "sha256": "source"}],
+                    "selection_identity": [{"completion_key": "qualified-a", "pose_sha256": "pose-a",
+                                            "route_id": "r", "split": "validation"}]}
+        frozen = capture._prepared_path_identity(prepared)
+        drifted = {**prepared, "selection_identity": [{**prepared["selection_identity"][0],
+                                                         "pose_sha256": "pose-b"}]}
+        self.assertNotEqual(frozen, capture._prepared_path_identity(drifted))
+        self.assertEqual(frozen["selected_qualified_identities"][0]["completion_key"], "qualified-a")
+
+    def test_recorded_batch_restarts_poisoned_runtime_and_exhausts_bound(self):
+        pose = {"location": {"x": 0, "y": 0, "z": 100},
+                "rotation": {"pitch": 0, "yaw": 0, "roll": 0}}
+        args = type("Args", (), {"output": Path("/tmp/unit-clid-restart"), "batch_size": 1,
+                                  "integration_samples": 8, "render_scale": 2,
+                                  "max_retries": 1})()
+        outcomes = [capture.RuntimeUnhealthyError("poisoned"), {"completed": ["scene"], "audit": {}}]
+        with mock.patch.object(capture, "_existing_counts", return_value={"sewer": 0}), \
+                mock.patch.object(capture, "capture_custom", side_effect=outcomes) as call:
+            result = capture.capture_pose_batch(args, "sewer", [{"pose": pose}],
+                                                path_collection_manifest={})
+        self.assertEqual(result["runtime_restarts"], 1)
+        self.assertEqual(call.call_count, 2)
+        with mock.patch.object(capture, "_existing_counts", return_value={"sewer": 0}), \
+                mock.patch.object(capture, "capture_custom",
+                                  side_effect=capture.RuntimeUnhealthyError("poisoned")):
+            with self.assertRaises(capture.RuntimeUnhealthyError):
+                capture.capture_pose_batch(args, "sewer", [{"pose": pose}],
+                                           path_collection_manifest={})
+
+    def test_partial_completion_restart_prepares_only_remaining_without_duplication(self):
+        args = type("Args", (), {"output": Path("/tmp/unit-clid-partial-restart"), "batch_size": 2,
+                                  "integration_samples": 8, "render_scale": 2,
+                                  "max_retries": 1})()
+        counts, selected, completed = [], [], []
+        records = [{"pose": {}, "completion_key": key} for key in ("a", "b")]
+        def prepare(_instance, _game, _environment, *, count):
+            counts.append(count)
+            pending = [item for item in records if item["completion_key"] not in completed]
+            chosen = pending[:count]
+            selected.extend(item["completion_key"] for item in chosen)
+            return {"selected": chosen}
+        calls = 0
+        def fake_capture(runtime_args, quotas):
+            nonlocal calls
+            calls += 1
+            remaining = quotas["sewer"] - len(completed)
+            prepared = runtime_args.recorded_pose_preparer(None, None, "sewer", count=remaining)
+            if calls == 1:
+                completed.append(prepared["selected"][0]["completion_key"])
+                raise capture.RuntimeUnhealthyError("second scene poisoned runtime")
+            completed.extend(item["completion_key"] for item in prepared["selected"])
+            return {"completed": list(completed), "audit": {}}
+        with mock.patch.object(capture, "_existing_counts", return_value={"sewer": 0}), \
+                mock.patch.object(capture, "capture_custom", side_effect=fake_capture) as call:
+            result = capture.capture_pose_batch(args, "sewer", [], path_collection_manifest={},
+                                                recorded_pose_preparer=prepare, expected_count=2)
+        self.assertEqual(call.call_args_list[0].args[1], {"sewer": 2})
+        self.assertEqual(call.call_args_list[1].args[1], {"sewer": 2})
+        self.assertEqual(counts, [2, 1])
+        self.assertEqual(completed, ["a", "b"])
+        self.assertEqual(selected, ["a", "b", "b"])
+        self.assertEqual(len(completed), len(set(completed)))
+        self.assertEqual(result["runtime_restarts"], 1)
+
+    def test_recorded_batch_rejects_reduced_quality(self):
+        args = type("Args", (), {"output": Path("/tmp/unit-clid-quality"), "batch_size": 1,
+                                  "integration_samples": 4, "render_scale": 2})()
+        with self.assertRaisesRegex(ValueError, "full-quality"):
+            capture.capture_pose_batch(args, "sewer", [{"pose": {}}], path_collection_manifest={})
+
+    def test_predetermined_batch_entrypoint_uses_cumulative_quota_and_lightweight_records(self):
+        pose = {"location": {"x": 0, "y": 0, "z": 100},
+                "rotation": {"pitch": 0, "yaw": 0, "roll": 0}}
+        args = type("Args", (), {"output": Path("/tmp/unit-clid-batch"), "batch_size": 10})()
+        with mock.patch.object(capture, "_existing_counts", return_value={"sewer": 2}), \
+                mock.patch.object(capture, "capture_custom", return_value={"completed": []}) as call:
+            capture.capture_pose_batch(args, "sewer", [{"pose": pose, "pose_sha256": "a"}],
+                                       path_collection_manifest={"selector_version": "v1"})
+        self.assertEqual(call.call_args.args[1], {"sewer": 3})
+        self.assertEqual(len(args.predetermined_poses["sewer"]), 3)
+        self.assertEqual(args.predetermined_poses["sewer"][-1]["pose_sha256"], "a")
+
     def test_plan_accepts_nested_output_whose_parents_do_not_exist(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory) / "runs" / "new-collection"
@@ -321,6 +654,16 @@ class ClidSimCapturePlanTests(unittest.TestCase):
             writer._write_manifest()
             with self.assertRaisesRegex(RuntimeError, "calibration SHA256"):
                 capture._ensure_writer(root, capture.CapturePolicy())
+
+    def test_config_scoped_writer_uses_exact_environment_targets(self):
+        with tempfile.TemporaryDirectory() as root_name:
+            writer = capture._ensure_writer(
+                Path(root_name), capture.CapturePolicy(),
+                environment_targets={"sewer": 3})
+        self.assertEqual(
+            [(item["environment_id"], item["target_scene_count"])
+             for item in writer.manifest["environments"]],
+            [("sewer", 3)])
 
     def test_scene_ids_use_maximum_known_final_or_in_progress_id(self):
         with tempfile.TemporaryDirectory() as root_name:
