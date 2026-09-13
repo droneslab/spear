@@ -30,6 +30,16 @@ class FakeLogger:
 
 
 class ClidSimCollectTests(unittest.TestCase):
+    def test_runtime_failure_classifier_follows_wrapped_rpc_timeout(self):
+        rpc = RuntimeError("rpc::timeout: Timeout of 60000ms")
+        wrapped = RuntimeError("capture failed")
+        wrapped.__cause__ = rpc
+        self.assertTrue(collect._is_recoverable_runtime_failure(wrapped))
+        self.assertTrue(collect._is_recoverable_runtime_failure(
+            collect.capture.RuntimeUnhealthyError("poisoned runtime")))
+        self.assertFalse(collect._is_recoverable_runtime_failure(
+            RuntimeError("dataset manifest mismatch")))
+
     def config(self, root: Path) -> collect.CollectionConfig:
         value = {
             "schema_version": collect.FORMAT,

@@ -42,6 +42,7 @@ import clid_path_collection as path_collection
 FORMAT = "spear.clid_sim_collection.v1"
 ASSESSMENT_FORMAT = "spear.clid_sim_visual_assessment.v1"
 PROMPT_VERSION = "2.0.0"
+MAX_CONSECUTIVE_RUNTIME_FAILURES = 5
 SCHEMA_PATH = HERE / "clid_sim_assessment.schema.json"
 DEFAULT_CONFIG = HERE / "configs/clid_sim_all_environments_10.yaml"
 STATE_NAME = "collection_state.json"
@@ -183,6 +184,7 @@ def _default_state(config: CollectionConfig) -> dict[str, Any]:
         "attempted": {name: 0 for name in config.environments},
         "rejected": {name: 0 for name in config.environments},
         "assessment_failures": 0, "consecutive_assessment_failures": 0,
+        "runtime_recovery_failures": 0, "consecutive_runtime_failures": 0,
         "wandb_run_id": None,
         "path_completed_pose_sha256": [],
         "path_completed_keys": [],
@@ -196,7 +198,25 @@ def _load_state(config: CollectionConfig) -> dict[str, Any]:
     if state.get("config_sha256") != expected:
         raise RuntimeError("resume config differs from the collection's saved config")
     state.setdefault("path_completed_keys", [])
+    state.setdefault("runtime_recovery_failures", 0)
+    state.setdefault("consecutive_runtime_failures", 0)
     return state
+
+
+def _is_recoverable_runtime_failure(exc: BaseException) -> bool:
+    """Recognize engine/RPC failures while leaving data/config errors fatal."""
+    current: BaseException | None = exc
+    seen: set[int] = set()
+    markers = ("rpc::timeout", "couldn't connect to rpc server",
+               "runtime health probe failed", "unexpected frame state")
+    while current is not None and id(current) not in seen:
+        seen.add(id(current))
+        if isinstance(current, capture.RuntimeUnhealthyError):
+            return True
+        if any(marker in str(current).lower() for marker in markers):
+            return True
+        current = current.__cause__ or current.__context__
+    return False
 
 
 def _save_state(config: CollectionConfig, state: dict[str, Any]) -> None:
@@ -879,9 +899,34 @@ def run(config: CollectionConfig) -> dict[str, Any]:
                         args.scene_completed_callback = completed
                         args.before_scene_callback = lambda item: _guard_storage(config)
                         args.resource_check = lambda **_unused: _guard_storage(config)
-                        result = capture.capture_pose_batch(
-                            args, environment, [], path_collection_manifest=collection_manifest,
-                            recorded_pose_preparer=prepare_runtime, expected_count=batch_count)
+                        try:
+                            result = capture.capture_pose_batch(
+                                args, environment, [], path_collection_manifest=collection_manifest,
+                                recorded_pose_preparer=prepare_runtime, expected_count=batch_count)
+                        except Exception as exc:
+                            if not _is_recoverable_runtime_failure(exc):
+                                raise
+                            state["runtime_recovery_failures"] += 1
+                            state["consecutive_runtime_failures"] += 1
+                            failures = state["consecutive_runtime_failures"]
+                            _append_jsonl(config.run_root / EVENTS_NAME, {
+                                "event": "runtime_recovery", "environment_id": environment,
+                                "consecutive_failure": failures,
+                                "total_runtime_failures": state["runtime_recovery_failures"],
+                                "error": f"{type(exc).__name__}: {exc}", "logged_at": _now()})
+                            _save_state(config, state)
+                            if failures >= MAX_CONSECUTIVE_RUNTIME_FAILURES:
+                                raise RuntimeError(
+                                    f"{environment}: {failures} consecutive Unreal/RPC failures; "
+                                    "manual intervention required") from exc
+                            delay = min(15 * (2 ** (failures - 1)), 120)
+                            print(f"Recovering {environment} after Unreal/RPC failure "
+                                  f"{failures}/{MAX_CONSECUTIVE_RUNTIME_FAILURES}; retrying in {delay}s: {exc}",
+                                  file=sys.stderr, flush=True)
+                            time.sleep(delay)
+                            continue
+                        state["consecutive_runtime_failures"] = 0
+                        _save_state(config, state)
                         if result.get("audit", {}).get("state") != "complete":
                             raise RuntimeError(f"{environment}: dataset audit failed after recorded-path batch")
                 audit = dataset.audit_dataset(config.run_root, strict=True)
