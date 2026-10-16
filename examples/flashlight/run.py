@@ -21,6 +21,8 @@ if FLASHLIGHT_DIR not in sys.path:
 import flashlight_profiles
 import camera_calibration
 import path_recording
+import matched_beacon
+import beacon_power_response
 
 
 INPUT_POLL_PERIOD_SECONDS = 1.0 / 60.0
@@ -137,8 +139,8 @@ parser.add_argument("--pose-output-file", default=os.path.realpath(os.path.join(
 parser.add_argument("--record-path", action="store_true")
 parser.add_argument('--static-sweep-dir', help='Controller capture key runs a complete static stereo sweep here')
 parser.add_argument('--static-rig-dir', default='/home/yashturkar/Downloads/camera-rig_20260816_145419')
-parser.add_argument('--matched-beacon', action='store_true', help='Opt-in measured radial IES candidate for stereo capture (runtime verified)')
-parser.add_argument('--beacon-power-curve', help='Opt-in training-derived power JSON for stereo captures; default remains linear')
+parser.add_argument('--matched-beacon', action='store_true', help='Apply fitted IES to live flashlight and stereo captures (runtime verified)')
+parser.add_argument('--beacon-power-curve', help='Power JSON for live flashlight and stereo captures; default remains linear')
 parser.add_argument('--matched-beacon-asset', help='Explicit supported IES asset for --matched-beacon')
 parser.add_argument('--static-validation-mode', choices=('capture', 'strict'), default='capture',
                     help='Bounded capture (default) saves RAW without certifying lighting; strict runs expensive convergence/reverse checks')
@@ -156,6 +158,18 @@ parser.add_argument("--idle-period-seconds", type=float, default=0.5)
 def parse_args(argv=None):
     raw_argv = sys.argv[1:] if argv is None else list(argv)
     args = parser.parse_args(argv)
+    if args.matched_beacon:
+        explicit = {flag.split('=', 1)[0] for flag in raw_argv}
+        if '--flashlight-profile' not in explicit:
+            args.flashlight_profile = 'beacon_physical_60'
+        if '--live-lighting-mode' not in explicit:
+            args.live_lighting_mode = 'realistic'
+        if '--intensity' not in explicit:
+            args.intensity = 3400.0
+        if '--intensity-max' not in explicit:
+            args.intensity_max = 3400.0
+        if '--intensity-adjust-rate' not in explicit:
+            args.intensity_adjust_rate = 680.0
     if args.sewer_decal_fallback and get_resolved_map_path(args) != '/Game/ASewerage/Maps/Sewerage':
         parser.error('The sewer decal fallback requires the Sewerage map')
     if args.static_sweep_dir:
@@ -176,6 +190,24 @@ def parse_args(argv=None):
     try:
         flashlight_profiles.apply_profile_to_args(args=args, argv=raw_argv)
     except ValueError as exc:
+        parser.error(str(exc))
+    if args.matched_beacon:
+        # Profile defaults must not override the matched command range above.
+        if '--intensity' not in explicit:
+            args.intensity = 3400.0
+        if args.flashlight_profile != 'beacon_physical_60':
+            parser.error('--matched-beacon requires --flashlight-profile beacon_physical_60')
+        if args.intensity > 3400 or args.intensity_max > 3400:
+            parser.error('Matched beacon intensity commands must be within 0..3400 (0..100%)')
+        args.inner_cone_angle, args.outer_cone_angle = matched_beacon.INNER, matched_beacon.OUTER
+        if args.intensity_units != 'Candelas' or not args.use_inverse_squared_falloff:
+            parser.error('Matched beacon requires candela units and inverse-square falloff')
+    try:
+        args.live_power_response = (beacon_power_response.load(args.beacon_power_curve)
+                                    if args.beacon_power_curve else None)
+        if args.matched_beacon:
+            matched_beacon.asset_file(args.matched_beacon_asset or matched_beacon.ASSET)
+    except (OSError, ValueError) as exc:
         parser.error(str(exc))
     if args.static_sweep_dir and args.flashlight_profile != 'beacon_physical_60':
         parser.error('Static sweeps require the physical beacon profile')
@@ -495,8 +527,31 @@ def update_live_flashlight_intensity_from_triggers(
     state["decrease_axis"] = decrease_axis
     state["increase_axis"] = increase_axis
     if state["changed"]:
-        spot_light_component.SetIntensity(NewIntensity=state["intensity"])
+        spot_light_component.SetIntensity(NewIntensity=live_beacon_intensity(args, state['intensity']))
     return state
+
+
+def live_beacon_intensity(args, command):
+    """Keep controller state in linear-equivalent cd, map output only once."""
+    if getattr(args, 'matched_beacon', False):
+        return beacon_power_response.intensity(command / 34.0,
+                                                getattr(args, 'live_power_response', None))
+    return command
+
+
+def apply_live_matched_beacon(game, spot, args):
+    if not args.matched_beacon:
+        return None
+    profile = matched_beacon.apply(game, spot, args.matched_beacon_asset or matched_beacon.ASSET)
+    spot.SetIntensity(NewIntensity=live_beacon_intensity(args, args.intensity))
+    record = matched_beacon.readback(spot, *profile)
+    record['actual_inner_half_angle_degrees'] = spot.get_property_value('InnerConeAngle', as_value=True)
+    record['actual_outer_half_angle_degrees'] = spot.get_property_value('OuterConeAngle', as_value=True)
+    matched_beacon.require_cones(dict(record, matched_beacon=record.copy()))
+    record['command_percent'] = args.intensity / 34.0
+    record['output_candela'] = live_beacon_intensity(args, args.intensity)
+    record['power_response'] = args.live_power_response
+    return record
 
 
 def was_input_key_pressed_since_last_poll(player_controller, key_name, previous_key_down_by_name):
@@ -1278,6 +1333,7 @@ if __name__ == "__main__":
             light_inverse_square_state = None
             light_shadow_state = None
             light_ray_traced_shadow_state = None
+            live_matched_beacon_state = None
             if not args.disable_flashlight:
                 light = game.unreal_service.spawn_actor(
                     uclass="ASpotLight",
@@ -1306,6 +1362,7 @@ if __name__ == "__main__":
                     spot_light_component=spot_light_component,
                     args=args,
                     runtime_render_config_state=runtime_render_config_state)
+                live_matched_beacon_state = apply_live_matched_beacon(game, spot_light_component, args)
 
         with instance.end_frame():
             pass
@@ -1336,6 +1393,8 @@ if __name__ == "__main__":
         else:
             spear.log("Spawned camera flashlight. Press Ctrl+C to stop.")
         spear.log("Live lighting mode: ", args.live_lighting_mode)
+        if live_matched_beacon_state is not None:
+            spear.log('Live matched beacon verified: ', live_matched_beacon_state)
         spear.log("Hardware ray tracing requested config: ", get_hardware_ray_tracing_requested_state(args=args))
         spear.log("Hardware ray tracing runtime command/readback state: ", runtime_render_config_state["hardware_ray_tracing"])
         spear.log("Hardware ray tracing readback caveat: readback must confirm requested CVars; unsupported Vulkan SM5/RHI paths may reject or ignore the request.")
@@ -1512,6 +1571,9 @@ if __name__ == "__main__":
                         ", right trigger ",
                         intensity_state["increase_axis"],
                         ")")
+                    if args.matched_beacon:
+                        spear.log('Matched beacon command: ', flashlight_intensity / 34.0,
+                                  '%; output: ', live_beacon_intensity(args, flashlight_intensity), ' cd')
 
             if light is not None and (aim_yaw_direction != 0.0 or aim_pitch_direction != 0.0):
                 aim_yaw_offset_degrees = clamp(
