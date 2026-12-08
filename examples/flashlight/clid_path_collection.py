@@ -1052,7 +1052,8 @@ def prepare_environment(environment_id: str, map_path: str, path_files: Sequence
         diversity_threshold=float(orientation.get("diversity_threshold", .15)),
         gate=augmentation_gate if extra_gates else None,
         extractor=extractor)
-    target = int(selection["target_per_environment"])
+    target_spec = selection["target_per_environment"]
+    target = int(target_spec[environment_id] if isinstance(target_spec, Mapping) else target_spec)
     method = selection.get("method", "stratified_farthest_point")
     if method == "fixed_path_order":
         ordered = sorted(selection_pool,

@@ -23,11 +23,34 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def verify_capture_sessions(manifest):
+    """Transaction counters and frozen animation time belong to one Unreal process."""
+    sessions = manifest.get('capture_sessions')
+    declared = None if sessions is None else {session['id'] for session in sessions}
+    if sessions is not None:
+        require(len(declared) == len(sessions), 'Duplicate capture session identifier')
+    transactions, world_times = set(), {}
+    for entry in manifest['frames']:
+        session_id = entry.get('capture_session_id', 'legacy')
+        require(declared is None or session_id in declared, 'Unknown capture session')
+        record = entry['runtime']
+        key = (session_id, record['transaction_identity'])
+        require(key not in transactions, 'Repeated capture transaction within session')
+        transactions.add(key)
+        world_times.setdefault(session_id, []).extend(
+            float(record['world_times'][eye]['actual']) for eye in ('left', 'right'))
+    require(bool(world_times) and all(np.isfinite(values).all() and max(values)-min(values) <= 1.e-6
+                                    for values in world_times.values()),
+            'Scene animation time advanced within capture session')
+    return len(world_times)
+
+
 def audit_sequence(root, allow_in_progress=False):
     root = Path(root).resolve()
     m = json.loads((root/'manifest.json').read_text())
     require(m['contract'] == 'spear.stereo_sequence.v1' and
         m['status'] in (('in_progress','complete') if allow_in_progress else ('complete',)), 'Incomplete sequence')
+    capture_session_count = verify_capture_sessions(m)
     require(stereo.sha256_file(root/'source_path.json') == m['source_path_sha256'], 'Source path hash mismatch')
     calibration = stereo.load_calibration(root)
     require(calibration['source_sha256'] == m['calibration']['source_sha256'], 'Calibration hash mismatch')
@@ -44,7 +67,7 @@ def audit_sequence(root, allow_in_progress=False):
     expected_cd=stereo.beacon_power_response.intensity(50,m.get('power_response'))
     require(m['beacon_percent'] == 50 and math.isclose(m['intensity_cd'],expected_cd,abs_tol=1e-3) and m['exposure_us'] > 0, 'Fixed capture settings mismatch')
     warps = {e:stereo.lens_warp(calibration['cameras']['flir_'+e], m['arguments']['overscan'],m['arguments'].get('render_scale',1)) for e in ('left','right')}
-    actual_poses, world_times, transactions = [], [], []
+    actual_poses = []
     raw_paths = {}
     for index,(entry,sample) in enumerate(zip(m['frames'],samples)):
         require(entry['index'] == index and math.isclose(entry['time_seconds'],sample['time_seconds'],abs_tol=1.e-9), 'Taught timing changed')
@@ -66,7 +89,6 @@ def audit_sequence(root, allow_in_progress=False):
         require(math.isclose(record['actual_intensity_cd'],expected_cd,abs_tol=1e-3) and 'candela' in str(record['actual_intensity_units']).lower(), 'Actual light power mismatch')
         matched_beacon.require_cones(record)
         require(record['engine_frame_identities']['left'] == record['engine_frame_identities']['right'], 'Stereo engine frame mismatch')
-        transactions.append(record['transaction_identity'])
         rig = stereo.stereo_eye_poses(sample['pose'],calibration)
         for name in ('left','right','light'):
             actual = record['actual_light_transform'] if name == 'light' else record['actual_eye_transforms'][name]
@@ -75,7 +97,6 @@ def audit_sequence(root, allow_in_progress=False):
         actual = record['actual_eye_transforms']['left']
         actual_poses.append(dict(location=actual['location']['actual'], rotation=actual['rotation']['actual']))
         for eye in ('left','right'):
-            world_times.append(float(record['world_times'][eye]['actual']))
             values = lumen.validate_evidence(record['capture_runtime_evidence'][eye], warps[eye]['width'],warps[eye]['height'],63.)
             require(values['capture_transaction_identity'] == record['transaction_identity'], 'Readback transaction mismatch')
             arrays = {}
@@ -87,8 +108,6 @@ def audit_sequence(root, allow_in_progress=False):
             require(np.array_equal(stereo.warp_linear_rgb(arrays['renderer'],warps[eye]).astype('<f2'),arrays['linear']), 'Linear warp mismatch')
             require(np.array_equal(stereo.rggb_from_linear(arrays['linear'],m['exposure_us']),arrays['raw']), 'RAW derivation mismatch')
             raw_paths[(stamp,eye)] = root/entry['eyes'][eye]['raw']['path']
-    require(len(set(transactions)) == len(transactions), 'Repeated capture transaction')
-    require(bool(world_times) and np.isfinite(world_times).all() and max(world_times)-min(world_times) <= 1.e-6, 'Scene animation time advanced')
     kin = sequence.trajectory_kinematics(actual_poses,[s['time_seconds'] for s in samples])
     expected = {e['stamp_ns']:(e,k) for e,k in zip(m['frames'],kin)}
     for e,k in zip(m['frames'],kin):
@@ -137,6 +156,10 @@ def audit_sequence(root, allow_in_progress=False):
             elif conn.topic == '/spear/capture_metadata':
                 metadata = json.loads(msg.data)
                 require(metadata['beacon_percent'] == 50 and metadata['exposure_us'] == m['exposure_us'] and metadata['synthetic'] is True, 'Bag capture metadata mismatch')
+                require(metadata.get('native_sensor_raw') is False
+                        and math.isclose(metadata['gain_db'], m.get('gain_db', stereo.GAIN_DB))
+                        and math.isclose(metadata['intensity_cd'], m['intensity_cd'], abs_tol=1.e-3),
+                        'Bag gain or realized intensity mismatch')
             elif conn.topic == '/tf':
                 require(len(msg.transforms) == 1, 'Dynamic TF count mismatch')
                 check_tf(msg.transforms[0],'world','rig',k['position'],k['quaternion_xyzw'])
@@ -162,6 +185,9 @@ def audit_sequence(root, allow_in_progress=False):
     cap.release()
     require(count == len(samples)+1, 'Missing video frames or terminal hold')
     return dict(verdict='pass',frames=len(samples),bag_raw_images=len(raw_paths),video_frames=count,
+                capture_session_count=capture_session_count,
+                world_animation_frozen_within_capture_session=True,
+                cross_session_animation_equivalence_verified=False if capture_session_count > 1 else None,
                 integration_samples=m['arguments'].get('integration_samples',1),
                 constituent_mean_independently_recomputed=False if m['arguments'].get('integration_samples',1)>1 else None,
                 diagnostic_truncation=m['diagnostic_truncation'],hardware_calibrated=False,

@@ -103,7 +103,8 @@ def trajectory_kinematics(poses, times):
 
 class StereoBagWriter:
     """Stream native-sized synthetic RGGB16, calibration, TF and GT to ROS2."""
-    def __init__(self, output, calibration, exposure_us=4000, power_percent=50):
+    def __init__(self, output, calibration, exposure_us=4000, power_percent=50, *,
+                 gain_db=stereo.GAIN_DB, intensity_cd=None, power_response=None):
         from rosbags.rosbag2 import Writer, StoragePlugin
         from rosbags.typesys import Stores, get_typestore
         self.output = local_output(output)
@@ -113,6 +114,13 @@ class StereoBagWriter:
             raise ValueError('Invalid fixed exposure or beacon power')
         self.calibration = calibration
         self.exposure_us, self.power = float(exposure_us), float(power_percent)
+        self.gain_db = float(gain_db)
+        self.power_response = power_response
+        self.intensity_cd = (stereo.beacon_power_response.intensity(self.power, power_response)
+                             if intensity_cd is None else float(intensity_cd))
+        if (not math.isfinite(self.gain_db) or self.gain_db < 0
+                or not math.isfinite(self.intensity_cd) or self.intensity_cd < 0):
+            raise ValueError('Invalid gain or resolved light intensity')
         self.store = get_typestore(Stores.ROS2_HUMBLE)
         self.writer = Writer(self.output, version=8, storage_plugin=StoragePlugin.MCAP)
         self.connections = {}
@@ -178,8 +186,9 @@ class StereoBagWriter:
         if not np.isclose(np.linalg.norm(kinematics['quaternion_xyzw']), 1., atol=1.e-6):
             raise ValueError('Ground truth quaternion is not unit length')
         metadata = json.dumps(dict(synthetic=True, native_sensor_raw=False,
-            exposure_us=self.exposure_us, gain_db=12., beacon_percent=self.power,
-            intensity_cd=34. * self.power, sensor_model='ideal uncalibrated RGGB',
+            exposure_us=self.exposure_us, gain_db=self.gain_db, beacon_percent=self.power,
+            intensity_cd=self.intensity_cd, power_response=self.power_response,
+            sensor_model='ideal uncalibrated RGGB',
             provenance=provenance), allow_nan=False, sort_keys=True)
         if self.frames == 0:
             self.write_static_tf(stamp_ns)
@@ -229,6 +238,8 @@ class StereoBagWriter:
         (self.output / 'spear_manifest.json').write_text(json.dumps(dict(
             status='complete' if exc_type is None and self.frames else 'failed', frames=self.frames,
             synthetic=True, exposure_us=self.exposure_us, beacon_percent=self.power,
+            native_sensor_raw=False, gain_db=self.gain_db, intensity_cd=self.intensity_cd,
+            power_response=self.power_response,
             calibration_sha256=self.calibration.get('source_sha256'),
             world_axes='X forward, Y left, Z up; meters; right handed',
             rig_origin='left camera optical center; FLU orientation, not robot chassis',

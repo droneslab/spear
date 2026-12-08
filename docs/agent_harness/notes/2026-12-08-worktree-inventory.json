@@ -1,0 +1,3067 @@
+{
+  "copyright": [
+    "Copyright (c) 2025 The SPEAR Development Team",
+    "Copyright (c) 2022 Intel"
+  ],
+  "verified_date": "2026-12-08",
+  "repository": "/home/yashturkar/Workspace/spear",
+  "scope": "All pre-existing tracked unstaged and untracked files before harness documentation edits. Ignored scene map is described in the companion review, not included in this Git-status inventory.",
+  "head": "bbb42885fd4fb2645f867c226c0fd169e50f6c9a",
+  "branch": "main",
+  "files": [
+    {
+      "status": " M",
+      "path": "README.md",
+      "bytes": 24263,
+      "sha256": "cacdec42328e81036d0c42229cdbb30c1bc84b20ee7113ea2a72b1090194f3e8"
+    },
+    {
+      "status": " M",
+      "path": "examples/flashlight/clid_path_collection.py",
+      "bytes": 62934,
+      "sha256": "aecbb591a4535d2464cec4f1dfbed6a16de1ac47f354f0a2023ae2734bad6d74"
+    },
+    {
+      "status": " M",
+      "path": "examples/flashlight/clid_sim_capture.py",
+      "bytes": 114319,
+      "sha256": "09d05491813d0085f5ce206d9d99d7bfc38f0a216f483faac758ecb860fa48d6"
+    },
+    {
+      "status": " M",
+      "path": "examples/flashlight/clid_sim_collect.py",
+      "bytes": 53788,
+      "sha256": "05875c16bf0263cd0d3b76c970ac1b7d2235c3c7efcf53824df111576eae1f61"
+    },
+    {
+      "status": " M",
+      "path": "examples/flashlight/clid_sim_dataset.py",
+      "bytes": 46924,
+      "sha256": "b4c4ebe50ecd6d59a9b8e0a89db164aab9b400db3aec94031335ac058bd85980"
+    },
+    {
+      "status": " M",
+      "path": "python/spear/instance.py",
+      "bytes": 53468,
+      "sha256": "53b836e281d9abe74a45147fa723c7993c445ee6db549def282a84eb7ff0500f"
+    },
+    {
+      "status": " M",
+      "path": "tests/test_clid_sim_capture.py",
+      "bytes": 39329,
+      "sha256": "c911cb812744612f8e679aafe8da9196c3969169b11c661a689e37b284ad2f0e"
+    },
+    {
+      "status": " M",
+      "path": "tests/test_instance_shutdown.py",
+      "bytes": 6094,
+      "sha256": "4abea584b951737393233c9a5cf37d3d1a95223db16f3512fcf0ea2fa492ce2f"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_BeverageFridgeFactory_234267__spawn_asset_9776080_.uasset",
+      "bytes": 9495,
+      "sha256": "bf523d41c315c9892acdb33ef4ddafe77d6ce9a1ac29acbfd6d21cd9fe9db5ff"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_BookColumnFactory_4113387__spawn_asset_6977543_.uasset",
+      "bytes": 12661,
+      "sha256": "d1f90653212b7c62ae9679e3779fa42952a1064de4ed1cbd5001689249ea2d34"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_BookStackFactory_6252764__spawn_asset_8562014_.uasset",
+      "bytes": 13229,
+      "sha256": "bd2160271b71fb904d7ff39711be4e1c054be94ed2feedb5488e07222f89e66f"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_BookStackFactory_9653183__spawn_asset_1463972_.uasset",
+      "bytes": 13144,
+      "sha256": "1c169b81a761f41414d48c609affb8604edfeb1329eb2fdb806ecff23594500d"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_BookStackFactory_975028__spawn_asset_832474_.uasset",
+      "bytes": 12886,
+      "sha256": "d3b793f898a9d256d895b0c4d67250873c0c8d004cb59c46410ef9252480e8d9"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_BottleFactory_3388886__spawn_asset_2597338_.uasset",
+      "bytes": 10016,
+      "sha256": "5f7392010c98fab667abf507767f604505e6ff2b703e593ffde47f39cc2c1b9d"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_BottleFactory_6222427__spawn_asset_2669149_.uasset",
+      "bytes": 10129,
+      "sha256": "a694237a06195c25d95e0c637b8906fd4c9141dd870ad3988a10dc2b9e2866af"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_CanFactory_3734239__spawn_asset_3555549_.uasset",
+      "bytes": 10038,
+      "sha256": "26dab28aa181cf81026655aa6c8fe3f218dea1d8ff9b75d351dbb6b7eecab96b"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_CanFactory_4569096__spawn_asset_1514516_.uasset",
+      "bytes": 9947,
+      "sha256": "c323beda7f6e62a866a4c43986f96ec0f47b293ae84fcd8fd30e0fc982509273"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_CeilingLightFactory_9364639__spawn_asset_216460_.uasset",
+      "bytes": 9479,
+      "sha256": "fd79ad3a0a570a0d415c712bd5c2de87da1f9a7ac042b1d0f86b7f9d275d40a7"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_CeilingLightFactory_9364639__spawn_asset_4158922_.uasset",
+      "bytes": 9487,
+      "sha256": "c019755723a9c94af3609d49d67a715f14b5e053e6d6084a895ad2b63eb4ec3f"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_CeilingLightFactory_9364639__spawn_asset_7828700_.uasset",
+      "bytes": 9487,
+      "sha256": "96f2ec05ab78ebb35ecd481b8c0f0103a0d586beec586265297d3b370add471e"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_CellShelfFactory_2818440__spawn_asset_8200824_.uasset",
+      "bytes": 11588,
+      "sha256": "350b8558f0f4510987c85e138d777bf6f0716a3f97d89c8442a495ff3e7dd5cf"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_CellShelfFactory_9389423__spawn_asset_7822605_.uasset",
+      "bytes": 9776,
+      "sha256": "fbc4f7237156fc0d2a3fe1c88b5dc94496cf202944d1cfcfcfb135c9c2944e16"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_CupFactory_7367731__spawn_asset_9897554_.uasset",
+      "bytes": 10084,
+      "sha256": "27d548ab3d5c2730d7f5186f8d12065650aba3a559cdd1d7d848f86451483f01"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_DishwasherFactory_1248021__spawn_asset_2842400_.uasset",
+      "bytes": 9506,
+      "sha256": "20ffc02ba13058a8c1408de8cae95f13860d5067294e55d2d013fd4bf6d1f2a1"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_FoodBagFactory_1030378__spawn_asset_1763434_.uasset",
+      "bytes": 12213,
+      "sha256": "f4e8d2893b68e0062f246e15ac69ec640a5dfdf8813741d44ab4e98c09dd5bf0"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_FoodBagFactory_4857191__spawn_asset_9522319_.uasset",
+      "bytes": 12334,
+      "sha256": "e0ae09ae96a716f8c3532d8e80c1572c58ee13bcc7e6d1f28d88fbda60a3409f"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_FoodBagFactory_6980951__spawn_asset_1112525_.uasset",
+      "bytes": 12380,
+      "sha256": "939ac520a241896aef970bed5415e57149ab139e2f28087f67e71344f6868481"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_FoodBagFactory_808321__spawn_asset_7648256_.uasset",
+      "bytes": 10818,
+      "sha256": "9ecac027dbab4bb668e22b52c063a334ffafa56b0b06e16167dcc84bad6ef4c3"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_FoodBoxFactory_2129869__spawn_asset_700225_.uasset",
+      "bytes": 11454,
+      "sha256": "5c240098d4393e3a205bef39467d00517ba4059e0690465443881af84725594d"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_FoodBoxFactory_4021052__spawn_asset_7752242_.uasset",
+      "bytes": 11005,
+      "sha256": "ea9a47119306e0ac815919bc5aec363ffceff5623fd40e991a7c3bc5cb6bfdd4"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_FoodBoxFactory_559078__spawn_asset_4502181_.uasset",
+      "bytes": 11286,
+      "sha256": "60c4989f943a551c8de0abb706d5ee7c8bde71a30507c13fad08a3ba42931af8"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_GlassPanelDoorFactory_5773508__spawn_asset_2_.uasset",
+      "bytes": 9455,
+      "sha256": "767cd65f2aefec3b868e0dd1f35c865b5a8cd76b201d928281b2bae573512d6e"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_JarFactory_2809847__spawn_asset_7885765_.uasset",
+      "bytes": 11616,
+      "sha256": "7afcc3fefdead842fb06594f5555e4ff6007584622169af1d86b95504a9f33e4"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_JarFactory_3262339__spawn_asset_5193504_.uasset",
+      "bytes": 9415,
+      "sha256": "12f40993fc8cad99b96df98331354b57e1674e30adf9dab76171f09cb0dd0c30"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_JarFactory_6662467__spawn_asset_5842070_.uasset",
+      "bytes": 9423,
+      "sha256": "de94d6938fc760c6f538429d1ee692f5970481184c76c9aac8287a7c5c9b1dc6"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_JarFactory_7379735__spawn_asset_1043418_.uasset",
+      "bytes": 9415,
+      "sha256": "f2f3b0d04fd2e9dc07985d0d2971b4a24715a19c5eeaaf57f56f28e912744901"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_KitchenCabinetFactory_8014694__spawn_asset_1749478_.uasset",
+      "bytes": 11132,
+      "sha256": "f17bb24bc5f93b0a040058c42aaeb0e4d4d38fb9ffeda96d6d6142fc98d6a610"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_KitchenSpaceFactory_3332551__spawn_asset_2462058_.uasset",
+      "bytes": 12958,
+      "sha256": "c2e615b97d436aef0471b3292c8053ba3b699388292a026b3fb5b3c886228839"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_LargePlantContainerFactory_644683__spawn_asset_3536124_.uasset",
+      "bytes": 9543,
+      "sha256": "6af5cfe3638ecc3f51c330e464111d45bfefeb7c31a77b3c0f00d9d44bb4a68e"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_MicrowaveFactory_3159714__spawn_asset_9906727_.uasset",
+      "bytes": 9463,
+      "sha256": "14500ab3bcba8ab2f5d577f7083a171874eff5730082e3d8f0b811b49246d407"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_NatureShelfTrinketsFactory_194770__spawn_asset_9695034_.uasset",
+      "bytes": 11628,
+      "sha256": "198559aa0330afd1469cf1473c7cc2d4ac0781388127bbb2ade93498d4c5d27a"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_NatureShelfTrinketsFactory_30175__spawn_asset_8984706_.uasset",
+      "bytes": 11218,
+      "sha256": "0fa6f09ed4aabbb4a0d07341ac72579e737d0f48b99eeb93ef117e904cfd676d"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_NatureShelfTrinketsFactory_7601641__spawn_asset_656953_.uasset",
+      "bytes": 9626,
+      "sha256": "9925674307e7102751761831a712cd6769a97bb03b87a89489fc057fac6df0df"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_NatureShelfTrinketsFactory_7716614__spawn_asset_9660202_.uasset",
+      "bytes": 10633,
+      "sha256": "f2a0ea995a010a669ca37bc2452fba456883711086d430b16838c4666b0e2435"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_NatureShelfTrinketsFactory_8045114__spawn_asset_5687400_.uasset",
+      "bytes": 9629,
+      "sha256": "1c2e8c801f01206c5ecf66bbbd20c1daedbbf96220f8c449f5fc76ec5e366ca6"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_NatureShelfTrinketsFactory_9140244__spawn_asset_8241610_.uasset",
+      "bytes": 10452,
+      "sha256": "fe8b0edb7aef053aed8eb3999c2d26bb6f71f81ac894dbb368c50638a2414519"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_NatureShelfTrinketsFactory_9559606__spawn_asset_7250467_.uasset",
+      "bytes": 9543,
+      "sha256": "b725c79a036a7419c93b91cec0a4ff2ebcd6c7e244725a4858fe877f7b5023b9"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_OvenFactory_5938841__spawn_asset_7202688_.uasset",
+      "bytes": 9429,
+      "sha256": "b3f03d8c7b6767001b4060cab90939761ea7195e089424e67c7f10daab835ec4"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_PlantContainerFactory_9925241__spawn_asset_9469746_.uasset",
+      "bytes": 9507,
+      "sha256": "ea2741cb37ea2110b2ba07c21eaa6aa8fc3f401fe9af17647fa3fecdc57f9a32"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_SimpleBookcaseFactory_1974445__spawn_asset_4966276_.uasset",
+      "bytes": 11046,
+      "sha256": "86b4052d2ed12bc985e127c320991ce26677ad3b02a0583ef7d18ce81da801f8"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_SimpleBookcaseFactory_2541392__spawn_asset_9454499_.uasset",
+      "bytes": 11016,
+      "sha256": "10d0cacaa7b2b49ec31e781b32d07b3a08ec330eba0d5e9c96932f9067b04ea7"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_WindowFactory_24704__spawn_asset_0_.uasset",
+      "bytes": 11577,
+      "sha256": "2f2900af13cbd2c08a1a78a8b326a96757d61bb31995e945fb74a300acc9b932"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_kitchen_0_0_ceiling.uasset",
+      "bytes": 9247,
+      "sha256": "c80ebbc5e2c9fe845a12008b71ee82675bd19966365039d3d6b39c3bf889dddb"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_kitchen_0_0_floor.uasset",
+      "bytes": 9419,
+      "sha256": "d31c35fe18ae031c5d3e4a3eb5f2c1d5994909d43c4bed9f60b194a764d707c1"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMaterials/M_raanak_kitchen_0_0_wall.uasset",
+      "bytes": 10389,
+      "sha256": "2319bae6c7092f25e8a003c6eeee42e2171f3e9c327faa9f11368e325f28ec10"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_BeverageFridgeFactory_234267__spawn_asset_9776080_.uasset",
+      "bytes": 4924,
+      "sha256": "96acfa35589689cdc66c34dabc92c3f62b456d8ab2dab9a437a0ddb22ec44c11"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_BeverageFridgeFactory_234267__spawn_asset_9776080__baked.uasset",
+      "bytes": 9580,
+      "sha256": "0505442d12747c19a9b1f9afcae8f5749f0d02b48207d02d5c6751823cbda257"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_BookColumnFactory_4113387__spawn_asset_6977543_.uasset",
+      "bytes": 256442,
+      "sha256": "4680a312a41b41c4fa776a343a13670dc69b83ff15efa4f0daa4f6c3f48a4164"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_BookColumnFactory_4113387__spawn_asset_6977543__baked.uasset",
+      "bytes": 11249,
+      "sha256": "e1734976e4ccf7085503a07af9eb1e5354e5e5947c2a5758867fd6c8ed2ebf15"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_BookStackFactory_6252764__spawn_asset_8562014_.uasset",
+      "bytes": 226636,
+      "sha256": "9c51fdb141b93b70320267ac133c4837555a4a36a79c580e8b30ec99c97c9036"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_BookStackFactory_6252764__spawn_asset_8562014__baked.uasset",
+      "bytes": 11870,
+      "sha256": "7d4b20d947ec80199bedfe347829c756f2f6889dfe7547e15b0ecaad75b9f7f7"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_BookStackFactory_9653183__spawn_asset_1463972_.uasset",
+      "bytes": 257923,
+      "sha256": "867d1e08121e9688b55ac676faec03b0ac9d286ad31acf8e0dd28a69c496cd9e"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_BookStackFactory_9653183__spawn_asset_1463972__baked.uasset",
+      "bytes": 11557,
+      "sha256": "84ba53393202740092b12b40840e8c07d21417648f3473a75d48fe7d6e660634"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_BookStackFactory_975028__spawn_asset_832474_.uasset",
+      "bytes": 229270,
+      "sha256": "9294da469c0624adb34d989122be9478d5745df5e414dce84d7ab981900a64d4"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_BookStackFactory_975028__spawn_asset_832474__baked.uasset",
+      "bytes": 11572,
+      "sha256": "1ba7b592ad09906c650e18cf5dd67da31b87af266e1dab9ec244991315088e19"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_BottleFactory_3388886__spawn_asset_2597338_.uasset",
+      "bytes": 33363,
+      "sha256": "1ce4661501797a686d818cee9840d3f8cb03bd6071878c7ae24a125671374bd2"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_BottleFactory_3388886__spawn_asset_2597338__baked.uasset",
+      "bytes": 10013,
+      "sha256": "a239784f716939124f8693ec35fd0ab03cdb42c9645e7eb326b58712a5474ada"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_BottleFactory_6222427__spawn_asset_2669149_.uasset",
+      "bytes": 21022,
+      "sha256": "cbdbdab2489a6f47933d9beee26e759087f1a46945313173da429c78b6e77284"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_BottleFactory_6222427__spawn_asset_2669149__baked.uasset",
+      "bytes": 10106,
+      "sha256": "7156a4cac904d501a722f060abca5ea836a8aeb9223c7a138666e673e28ccd2a"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_CanFactory_3734239__spawn_asset_3555549_.uasset",
+      "bytes": 6853,
+      "sha256": "808420d595df5b73257593420f144d84ee0e51389aefa3faa2671e91e9115587"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_CanFactory_3734239__spawn_asset_3555549__baked.uasset",
+      "bytes": 9712,
+      "sha256": "849506dfca5d1a47936d9a720324c82d78e9c2b8a0832155fbd9e27da1884c71"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_CanFactory_4569096__spawn_asset_1514516_.uasset",
+      "bytes": 30328,
+      "sha256": "762d5ba58f1b245f75d1316b5e2756d23105eda44cb4321fa683ea21be10f8d8"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_CanFactory_4569096__spawn_asset_1514516__baked.uasset",
+      "bytes": 9909,
+      "sha256": "9aba2264a3f82624f4b6fce78d2254b135bffbd1f3c2f365702790699a2b5809"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_CeilingLightFactory_9364639__spawn_asset_216460_.uasset",
+      "bytes": 4910,
+      "sha256": "bb940821f0c9ebaed99b679503a269c720f5182dd52ec3be5f68e52aec3dd14c"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_CeilingLightFactory_9364639__spawn_asset_216460__baked.uasset",
+      "bytes": 9564,
+      "sha256": "d422e75ba7b9cc24f12d2660629547111882761ca9693e91400ae336e7e1984e"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_CeilingLightFactory_9364639__spawn_asset_4158922_.uasset",
+      "bytes": 4917,
+      "sha256": "04715f1620773d24448e5a9335ae8ad69e298a882e3f22a5d65327d9947c96a7"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_CeilingLightFactory_9364639__spawn_asset_4158922__baked.uasset",
+      "bytes": 9572,
+      "sha256": "853bbd325a8c34f73d5537d0c371237473966cc00207b65904c9ab4c5f1d52ca"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_CeilingLightFactory_9364639__spawn_asset_7828700_.uasset",
+      "bytes": 4917,
+      "sha256": "dae5f4b7a04b167f79e5468f670d44850e94bbcc3d3147cfa04af406dcf8c780"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_CeilingLightFactory_9364639__spawn_asset_7828700__baked.uasset",
+      "bytes": 9572,
+      "sha256": "9161c27f90d1155d54158e8355c8e139f8f593f7607735fffa228ecfb524990e"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_CellShelfFactory_2818440__spawn_asset_8200824_.uasset",
+      "bytes": 6668,
+      "sha256": "3478ae15d40ef3518d4e0678f21ccdd48bb23e59408ea7f3e557bbc42603e880"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_CellShelfFactory_2818440__spawn_asset_8200824__baked.uasset",
+      "bytes": 10042,
+      "sha256": "7789aaf092e11cdb53954f144b448b31575f602aca62bc36ca3ea5fa0503d368"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_CellShelfFactory_9389423__spawn_asset_7822605_.uasset",
+      "bytes": 441469,
+      "sha256": "a58a9188bcb7ecea08ac0ca916c69fe54c450b8c13d1c8b40142159db44cb3b5"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_CellShelfFactory_9389423__spawn_asset_7822605__baked.uasset",
+      "bytes": 9598,
+      "sha256": "822e00a3e6b68e53a74cb7823b3ac898cdad9244ccd537d20847ea7e0d98b049"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_CupFactory_7367731__spawn_asset_9897554_.uasset",
+      "bytes": 30894,
+      "sha256": "172ef2be2767622a3367253a9b3cd78fe73c1b06d1583f55081a1dce6dcd8ec7"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_CupFactory_7367731__spawn_asset_9897554__baked.uasset",
+      "bytes": 10014,
+      "sha256": "450d6f436c40085b9e5765799eba8c63a767da68cd62cc2c45262b89f7612977"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_DishwasherFactory_1248021__spawn_asset_2842400_.uasset",
+      "bytes": 79019,
+      "sha256": "b2e3204c99c5b75d59e20d7b5a8fe4ae17dadaad2bca19032532687091064b14"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_DishwasherFactory_1248021__spawn_asset_2842400__baked.uasset",
+      "bytes": 9586,
+      "sha256": "0864effbccc75d539bbeec62afce092d875917e3be09e83feebf0067611c74c0"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_FoodBagFactory_1030378__spawn_asset_1763434_.uasset",
+      "bytes": 144330,
+      "sha256": "19c65e8839850ec0d6115efa2bc98af40e2e3e70727ab9435379679e7c57bd8c"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_FoodBagFactory_1030378__spawn_asset_1763434__baked.uasset",
+      "bytes": 10928,
+      "sha256": "14afdb8b134f6d544b56b7693b7ce6f20171f65afef5bf5a45a8462fcda26c3b"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_FoodBagFactory_4857191__spawn_asset_9522319_.uasset",
+      "bytes": 112807,
+      "sha256": "53b0ff0b835e6510f2b6f3a2d0913c846b7f0b1442e0ac0b5235cbea10067e13"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_FoodBagFactory_4857191__spawn_asset_9522319__baked.uasset",
+      "bytes": 11546,
+      "sha256": "7288f70716970553bbd36e42f916ccaa0cf83e30e566b929b85d3d8de198b08f"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_FoodBagFactory_6980951__spawn_asset_1112525_.uasset",
+      "bytes": 141256,
+      "sha256": "fa069f6b93062a768096973a81832065042c17bb8996b61fef9317fdd8a8e1b8"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_FoodBagFactory_6980951__spawn_asset_1112525__baked.uasset",
+      "bytes": 11203,
+      "sha256": "f088d83c0783bf0e2357ba10807928d5f864bf074665bb114e8d6bae01e47843"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_FoodBagFactory_808321__spawn_asset_7648256_.uasset",
+      "bytes": 116141,
+      "sha256": "8fe5502a18db1bbeb99f24cdd8403435dfdf665fb6dc8c3871024363c2b6e18e"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_FoodBagFactory_808321__spawn_asset_7648256__baked.uasset",
+      "bytes": 10590,
+      "sha256": "4a7820fead67db735b20c927fd76472070d5cd95b4c629cede54956bfad02022"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_FoodBoxFactory_2129869__spawn_asset_700225_.uasset",
+      "bytes": 93475,
+      "sha256": "c8bd95f04466b8b47a210f35d8538e91fa117c9fe8dd112ea2720747a0a999ad"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_FoodBoxFactory_2129869__spawn_asset_700225__baked.uasset",
+      "bytes": 10031,
+      "sha256": "d6ca474ccb75d577edac56bcf91262250760cb16ce6a74b0c989cc10fa1e6522"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_FoodBoxFactory_4021052__spawn_asset_7752242_.uasset",
+      "bytes": 139687,
+      "sha256": "95853d8b912f1e57ab75d56b1c8787d20f78fbbf4ea31bb9b27df2e1bb627b48"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_FoodBoxFactory_4021052__spawn_asset_7752242__baked.uasset",
+      "bytes": 10752,
+      "sha256": "a78108154cb6979d4b06a2b26b6f8c64ab4671a5abec61fd302abd3588ab134b"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_FoodBoxFactory_559078__spawn_asset_4502181_.uasset",
+      "bytes": 73262,
+      "sha256": "50e1f0680a8845d6f8b0eddca7428a4bff8f0f84b053c9fefd501ba21ce970aa"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_FoodBoxFactory_559078__spawn_asset_4502181__baked.uasset",
+      "bytes": 10625,
+      "sha256": "040da1e5f6e19f984f395d4e112e1168f3da8d48434d386a2503a65972ce9468"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_GlassPanelDoorFactory_5773508__spawn_asset_2_.uasset",
+      "bytes": 4921,
+      "sha256": "c050857f508b1c2fcf77a15ce14e5a509bd205e49cae730b6888ce7fc3a64934"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_GlassPanelDoorFactory_5773508__spawn_asset_2__baked.uasset",
+      "bytes": 9540,
+      "sha256": "93e36253ad3a4a3e423c925ab4071ed81763c7d733f130abe547508ad71dc725"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_JarFactory_2809847__spawn_asset_7885765_.uasset",
+      "bytes": 118364,
+      "sha256": "673525f8372ae95062c382b393008e0ab2a3d4e0c5edeea0a3c1f7614b49aaaa"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_JarFactory_2809847__spawn_asset_7885765__baked.uasset",
+      "bytes": 11255,
+      "sha256": "9356277610071ea79bc4bf49780c38fcc930f1d26ac371821cccccd86681f462"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_JarFactory_3262339__spawn_asset_5193504_.uasset",
+      "bytes": 4854,
+      "sha256": "b966278a2ebfde3e1d470970dd2098a87670c9071099b41cd3d49e8fae70fd4c"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_JarFactory_3262339__spawn_asset_5193504__baked.uasset",
+      "bytes": 9500,
+      "sha256": "b898bf5d5466ce3ce4995d06355b697023257143460178da9ce6aa5a8cb2a6e6"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_JarFactory_6662467__spawn_asset_5842070_.uasset",
+      "bytes": 64112,
+      "sha256": "28be94429a73485d67065127cb358a017954ca9ce7ab7efcbc07211068589003"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_JarFactory_6662467__spawn_asset_5842070__baked.uasset",
+      "bytes": 9507,
+      "sha256": "da067167cf1f193fa897c86a587dad1e749e70b14a363d0948fbbca0fcff5107"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_JarFactory_7379735__spawn_asset_1043418_.uasset",
+      "bytes": 4854,
+      "sha256": "be096a78fb9fd7c9b673f171111734271158fff0f65cbdea488fb4bc79b24fba"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_JarFactory_7379735__spawn_asset_1043418__baked.uasset",
+      "bytes": 9500,
+      "sha256": "13aa0906f3103ff60354b9bc3c0a6ff77573aa910cfa6fe5ecfafeac65c3a6e5"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_KitchenCabinetFactory_8014694__spawn_asset_1749478_.uasset",
+      "bytes": 195021,
+      "sha256": "d8abaad3ee0c7544cf591bb019e7813008bec61e9c0c07fcd834edecb01861c2"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_KitchenCabinetFactory_8014694__spawn_asset_1749478__baked.uasset",
+      "bytes": 10938,
+      "sha256": "29dcd6d8a70ac825cbf077483e7778d1537b0c7340e4ed3462bbb7b194f91f56"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_KitchenSpaceFactory_3332551__spawn_asset_2462058_.uasset",
+      "bytes": 341136,
+      "sha256": "1136253da647b4b296ea233ec34d590fc2359fbc55e599b449f1e160c35aa557"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_KitchenSpaceFactory_3332551__spawn_asset_2462058__baked.uasset",
+      "bytes": 12235,
+      "sha256": "96c5905a71e1ce2f40041c0f0c7108ff9b2ab7d41eb004b811a760e998d0f37d"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_LargePlantContainerFactory_644683__spawn_asset_3536124_.uasset",
+      "bytes": 8470,
+      "sha256": "7a6768beb74b6e8af4866940f27910e58107391a5f2adf43a89cc4fee40b2d58"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_LargePlantContainerFactory_644683__spawn_asset_3536124__baked.uasset",
+      "bytes": 9633,
+      "sha256": "21706b4a0d3d6e04f2cba495d3caf27f623a8811effccfb45c97b0adb632d9d7"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_MicrowaveFactory_3159714__spawn_asset_9906727_.uasset",
+      "bytes": 4896,
+      "sha256": "5fb377a313a356085de7546dd0b917be2b21108720046da6784f7553cfbb1791"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_MicrowaveFactory_3159714__spawn_asset_9906727__baked.uasset",
+      "bytes": 9548,
+      "sha256": "66c6fadb85d2fe33c270741b013a24b8dca8ff1f9a7830b49282b3acc7fa1ace"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_NatureShelfTrinketsFactory_194770__spawn_asset_9695034_.uasset",
+      "bytes": 95836,
+      "sha256": "d8f8762825077a2a6ec5653c2bb06b400739739c7b08e8cbeeecb7a8513791ed"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_NatureShelfTrinketsFactory_194770__spawn_asset_9695034__baked.uasset",
+      "bytes": 11396,
+      "sha256": "0da2c99ac9b0664e1ee4a117640be9652544e7bddf615c650cd6bece5620845a"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_NatureShelfTrinketsFactory_30175__spawn_asset_8984706_.uasset",
+      "bytes": 114652,
+      "sha256": "a2792d49b2679871030a6d524463e31ce053176e71c064924c296388288a2cea"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_NatureShelfTrinketsFactory_30175__spawn_asset_8984706__baked.uasset",
+      "bytes": 11077,
+      "sha256": "28e2d30fae7a35cf69fdb68670188378aa524ebc7abfba5cfd8acf8d83336352"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_NatureShelfTrinketsFactory_7601641__spawn_asset_656953_.uasset",
+      "bytes": 46988,
+      "sha256": "4208c28ca00dd72620682ccd4271961e117bb956a398e49073b486688dede169"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_NatureShelfTrinketsFactory_7601641__spawn_asset_656953__baked.uasset",
+      "bytes": 9699,
+      "sha256": "9c18f47efcea5d1853aa1ff407d2b4982c9ad4a3c612606d986b21a8699c449c"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_NatureShelfTrinketsFactory_7716614__spawn_asset_9660202_.uasset",
+      "bytes": 51823,
+      "sha256": "1766801a6869237ac395f4c74b1551a970f1986f59c626ad9203619020b6772d"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_NatureShelfTrinketsFactory_7716614__spawn_asset_9660202__baked.uasset",
+      "bytes": 10643,
+      "sha256": "ce82ebe2946cc888c050c8f062e6d07f0f2fb20b51ba7ebf69cfff668165fec1"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_NatureShelfTrinketsFactory_8045114__spawn_asset_5687400_.uasset",
+      "bytes": 8659,
+      "sha256": "b812a4c55b436ce4d21220d7e207667594627061bfeb4a838e30f533c56f73c9"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_NatureShelfTrinketsFactory_8045114__spawn_asset_5687400__baked.uasset",
+      "bytes": 9710,
+      "sha256": "cd414ac888707dfabfda3e8038c3a4d7faf1e136d2ca43b0aaa88584a99bd714"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_NatureShelfTrinketsFactory_9140244__spawn_asset_8241610_.uasset",
+      "bytes": 49536,
+      "sha256": "2061e70030f381ac6b06b81161aa68eff5d3168c7d9c1ab0bd9fc591fae5f080"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_NatureShelfTrinketsFactory_9140244__spawn_asset_8241610__baked.uasset",
+      "bytes": 10491,
+      "sha256": "68e7735c4cf48b57fdc9776bed5d5b2448ea27a17098f8442d702fb0e66039e8"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_NatureShelfTrinketsFactory_9559606__spawn_asset_7250467_.uasset",
+      "bytes": 8762,
+      "sha256": "5e019d4543ffcfe299ef515f93d51febbbdcad3f12ea50c2919d8b4976648396"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_NatureShelfTrinketsFactory_9559606__spawn_asset_7250467__baked.uasset",
+      "bytes": 9628,
+      "sha256": "a14ee0e81eefeb8320183846de42560ea8efe4c788fbcf95bf66785e2322cb60"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_OvenFactory_5938841__spawn_asset_7202688_.uasset",
+      "bytes": 35596,
+      "sha256": "258662de694cfc8a0b593d81b7158a9fd5990de7d0b04a3d4e9ffd21e95f689e"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_OvenFactory_5938841__spawn_asset_7202688__baked.uasset",
+      "bytes": 9537,
+      "sha256": "e01ae4ddf8b3c51b72eab39d014b2c52f96aecc43a0aa695c2573c17e812ebf0"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_PlantContainerFactory_9925241__spawn_asset_9469746_.uasset",
+      "bytes": 6408,
+      "sha256": "6c7d11fcf1ce7f0a7cfd9d85dc1337546066bbe75a67d9de7f9dc77bca47a7f0"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_PlantContainerFactory_9925241__spawn_asset_9469746__baked.uasset",
+      "bytes": 9586,
+      "sha256": "a28b1196b4d20e7a63fd92603ffe841bf0f1c5ca60b388d83cd6c42a73b79fc3"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_SimpleBookcaseFactory_1974445__spawn_asset_4966276_.uasset",
+      "bytes": 7717,
+      "sha256": "3fc91ded30cfd84cf9022c5a5e6ef21792b5944109c5d0d188da5a3fd695b88a"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_SimpleBookcaseFactory_1974445__spawn_asset_4966276__baked.uasset",
+      "bytes": 9466,
+      "sha256": "fd6ef93e393a368632ce0678d949ae75052090d37da99c8b869adf5ad67885cf"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_SimpleBookcaseFactory_2541392__spawn_asset_9454499_.uasset",
+      "bytes": 6624,
+      "sha256": "07ca28c35a8f4c5a4116750659380a86f292308017e77cb41cde8a0689a237a8"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_SimpleBookcaseFactory_2541392__spawn_asset_9454499__baked.uasset",
+      "bytes": 9676,
+      "sha256": "ea1f20b0dae449d28f46b7602c13f9b13b33ed7fdeb22bdd8ca08c130f20d64e"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_WindowFactory_24704__spawn_asset_0_.uasset",
+      "bytes": 819473,
+      "sha256": "ab794588d40cc922c5546ef82398a667963b074f98d496970c2d3e1ec4d4dc66"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_WindowFactory_24704__spawn_asset_0__baked.uasset",
+      "bytes": 11117,
+      "sha256": "4f7f0933a1e3639eba33078dd11a01c922640ec17c588d338238ea1883241818"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_kitchen_0_0_ceiling.uasset",
+      "bytes": 4739,
+      "sha256": "f3e8f551ac8e4268db1b672cfa40b50911e22e756dff746b6ff3520c222b4c65"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_kitchen_0_0_ceiling_baked.uasset",
+      "bytes": 9332,
+      "sha256": "cb99e8f846889e9507616e1f0cd89464d23b69116dd5aaec9faedff52e72e3bb"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_kitchen_0_0_floor.uasset",
+      "bytes": 1098667,
+      "sha256": "d17193c5b597b0b4766704a7bf3fcad2c20f7d9ee87f90093d93d8edea101a42"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_kitchen_0_0_floor_baked.uasset",
+      "bytes": 9413,
+      "sha256": "a025acce134bdc7c68388b8b71a04d106952df2393e18c200b35801f3dc556ba"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_kitchen_0_0_wall.uasset",
+      "bytes": 1263506,
+      "sha256": "5712738932a284143fa971dae3f9fe5b308861b6860692405eb61463abf4470a"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/raanak_kitchen_0_0_wall_baked.uasset",
+      "bytes": 9623,
+      "sha256": "a5ddec77ddd856bcdef591d8ee22e76cdbe4b62efb6e96793bb31dfc8cdd3b7b"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_BeverageFridgeFactory_234267__spawn_asset_9776080_.uasset",
+      "bytes": 342611,
+      "sha256": "809f92ba42144dfd76fb148a384f71de8b6a8a9ea0add0d0c4d76b69f1945620"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_BookColumnFactory_4113387__spawn_asset_6977543_.uasset",
+      "bytes": 34703,
+      "sha256": "70b9dacd5191298e01965fbd22f34fe0436adcb25887fd2d929a2c1466160f5b"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_BookStackFactory_6252764__spawn_asset_8562014_.uasset",
+      "bytes": 46744,
+      "sha256": "10c0edaf0c8c6240f6951f8f2371768b3a7855faee9d25f6addc41d67b655c94"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_BookStackFactory_9653183__spawn_asset_1463972_.uasset",
+      "bytes": 29391,
+      "sha256": "06e7f3ae9277cb4a9c042cc9ed792daa58031b979c3b1f187825134f07b9ce8d"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_BookStackFactory_975028__spawn_asset_832474_.uasset",
+      "bytes": 55195,
+      "sha256": "3d217b8f52048910a76274be6c5f6e3979ad12f6aa36d02ed1145b1c79d6f2cb"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_BottleFactory_3388886__spawn_asset_2597338_.uasset",
+      "bytes": 896928,
+      "sha256": "6050a9fcb1e754f0c09acca44df7e707fc52c367976c6d063820be099eac0e82"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_BottleFactory_6222427__spawn_asset_2669149_.uasset",
+      "bytes": 1256618,
+      "sha256": "ff7cefc97f77294b21b2b455aa55861db38f4a703f9cff9e96ebb40ae1c81140"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_CanFactory_3734239__spawn_asset_3555549_.uasset",
+      "bytes": 45359,
+      "sha256": "f66efcae62e7458b1728887fe0543fbb11e0bf5048ff98a2ea6a8c7a21b5fc8b"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_CanFactory_4569096__spawn_asset_1514516_.uasset",
+      "bytes": 108649,
+      "sha256": "68978dc7054203e3b97ef3e1db7c8027ea2d7c42c8e39cac2488529f5f5aa77a"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_CeilingLightFactory_9364639__spawn_asset_216460_.uasset",
+      "bytes": 337573,
+      "sha256": "d57c27a58d38e7a05b65bc8d18c5299198d50aa9da21a3d5eb35b76982a81c25"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_CeilingLightFactory_9364639__spawn_asset_4158922_.uasset",
+      "bytes": 336964,
+      "sha256": "a930a35e7ac56bb294c6966ccfaadcfc2d9c1b9f71b943821dbad2e423925489"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_CeilingLightFactory_9364639__spawn_asset_7828700_.uasset",
+      "bytes": 336676,
+      "sha256": "9e248fbadb5795c3ce21bf2066a94ddeeaa8e1006b66e8a8b812a9bc9810ebc3"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_CellShelfFactory_2818440__spawn_asset_8200824_.uasset",
+      "bytes": 42087,
+      "sha256": "c503e13bf7bea246b286160eb1dd99d0089849bf0dd7d469b0cd20d3c317e270"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_CellShelfFactory_9389423__spawn_asset_7822605_.uasset",
+      "bytes": 44423,
+      "sha256": "b919639776be122ec705a13f16c3cbd6bb01a2e7cf211019b0e755f3c3c134df"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_CupFactory_7367731__spawn_asset_9897554_.uasset",
+      "bytes": 1536503,
+      "sha256": "09fb499cf9bdd8a33efb6db58c685816b1d5f92e175ea4b9fdd5d84f55124cde"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_DishwasherFactory_1248021__spawn_asset_2842400_.uasset",
+      "bytes": 773147,
+      "sha256": "29a8620833525c32072faf3d645a5789e8868e09ec16abf030f97896462695bb"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_FoodBagFactory_1030378__spawn_asset_1763434_.uasset",
+      "bytes": 1859739,
+      "sha256": "75f17579f5a9181e947b72d0c57a01b92d3adb6cd802acea4891bb1b2d88c7e2"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_FoodBagFactory_4857191__spawn_asset_9522319_.uasset",
+      "bytes": 1875504,
+      "sha256": "be4475459e08b5930b1c8d8eb8396db9dd5f55ef52faa2b4adf8ad9ef14d0453"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_FoodBagFactory_6980951__spawn_asset_1112525_.uasset",
+      "bytes": 1829036,
+      "sha256": "af355f7115b4b1891b34c4d53c69154c998a9a66a0fcba0d49e77d95adb95a3a"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_FoodBagFactory_808321__spawn_asset_7648256_.uasset",
+      "bytes": 1830879,
+      "sha256": "e3d22d0ef2fed70c856f59537eb1afdd54dbba0ec3f18fb3d22af79d6ae18679"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_FoodBoxFactory_2129869__spawn_asset_700225_.uasset",
+      "bytes": 17967,
+      "sha256": "bcfd068c58ab304cd0deb675d10bd61c08ed8e1fc006856f056c99bfca6a99a6"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_FoodBoxFactory_4021052__spawn_asset_7752242_.uasset",
+      "bytes": 17153,
+      "sha256": "ec2a35217d0e7590ae8b2bee2ee1dcdd88d8988153a08f52002273421f318f86"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_FoodBoxFactory_559078__spawn_asset_4502181_.uasset",
+      "bytes": 18297,
+      "sha256": "fc725b91bf7d36aa4ca2ef5c5042861911c1d103b782a7b24310afd9b48255c2"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_GlassPanelDoorFactory_5773508__spawn_asset_2_.uasset",
+      "bytes": 31109,
+      "sha256": "e8371b9756fd741cfeff40116f8cb8ac9fc4b3d5c3f20772da6c2c1fba4bb2ea"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_JarFactory_2809847__spawn_asset_7885765_.uasset",
+      "bytes": 5585292,
+      "sha256": "5bf80c277aa358b10e329e09980a0fefe85ebbe55c85cea1251e9a47309aa8de"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_JarFactory_3262339__spawn_asset_5193504_.uasset",
+      "bytes": 2529923,
+      "sha256": "5e6c04ba89289a8748e35e7d29402ccbb39780a9f54c8807ded4b3f4bfe188b0"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_JarFactory_6662467__spawn_asset_5842070_.uasset",
+      "bytes": 5855405,
+      "sha256": "e2c0cdb69f4eb758a465923f82f0e8752ee39032353fd22308ab7cefe85708fa"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_JarFactory_7379735__spawn_asset_1043418_.uasset",
+      "bytes": 5842729,
+      "sha256": "5cdb54da5614a3241068154a7a08522406021cc31cb6ba79dcd7bcf30f3db28e"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_KitchenCabinetFactory_8014694__spawn_asset_1749478_.uasset",
+      "bytes": 835217,
+      "sha256": "525ae023603fc4d45864ca59d53f352b6d2fd3f8dcac2e6f6fa4972da447ae07"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_KitchenSpaceFactory_3332551__spawn_asset_2462058_.uasset",
+      "bytes": 1734681,
+      "sha256": "e43026148f27f362389c9bf482e333209ef3457ede264fbc235bbb18efb8c203"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_LargePlantContainerFactory_644683__spawn_asset_3536124_.uasset",
+      "bytes": 8291448,
+      "sha256": "7b555b5b9bbe0f1a8397f2e05dca91eb868c9c659800018ef5d616f30b68377e"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_MicrowaveFactory_3159714__spawn_asset_9906727_.uasset",
+      "bytes": 313917,
+      "sha256": "a475eb590edbbd823576815d79723763fd19c5e4506abbc69984ada8d4157e89"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_NatureShelfTrinketsFactory_194770__spawn_asset_9695034_.uasset",
+      "bytes": 3622256,
+      "sha256": "e94cd8b778f78fad2c1e73cb1fa3695b7a4dd25d289ac61e7d606380f3d288dd"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_NatureShelfTrinketsFactory_30175__spawn_asset_8984706_.uasset",
+      "bytes": 3661018,
+      "sha256": "1a88c36c91cd8c2b4a27b022d87ab16f2395430a46fc1fe7e8a413c8755539be"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_NatureShelfTrinketsFactory_7601641__spawn_asset_656953_.uasset",
+      "bytes": 3856675,
+      "sha256": "44c3defd0442deb74cb078ce798a02f67e89e26eb255cb49b3ad97e1b01594fb"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_NatureShelfTrinketsFactory_7716614__spawn_asset_9660202_.uasset",
+      "bytes": 3975032,
+      "sha256": "0ccc5b031687e154869ca0e69b86d1f6c2f03f9a99a4165a32feda23bbb38b26"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_NatureShelfTrinketsFactory_8045114__spawn_asset_5687400_.uasset",
+      "bytes": 4636715,
+      "sha256": "6d4de1b6eaa4ccbc89c2d694071cebc9a6582a9b32cf12fd6f51f28046d2fbfa"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_NatureShelfTrinketsFactory_9140244__spawn_asset_8241610_.uasset",
+      "bytes": 3021280,
+      "sha256": "1e4137146e29b94cdad531feb39e029743212ed8936dda45b82004c2587f0441"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_NatureShelfTrinketsFactory_9559606__spawn_asset_7250467_.uasset",
+      "bytes": 4348727,
+      "sha256": "fa67c5ad14a458c0c76353322beb971c3a85cf4e4f2a8d67490ddef8f95032cf"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_OvenFactory_5938841__spawn_asset_7202688_.uasset",
+      "bytes": 2216458,
+      "sha256": "1cc9cfdaeed0283339637c7d2874753b29f74499b95c01aeab464e9022882003"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_PlantContainerFactory_9925241__spawn_asset_9469746_.uasset",
+      "bytes": 9290244,
+      "sha256": "8ec0259409e35eafc7c851cb2e0bf54290482ca1a02756588deee516693a85a3"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_SimpleBookcaseFactory_1974445__spawn_asset_4966276_.uasset",
+      "bytes": 87381,
+      "sha256": "692271d48b9968620a708aeb61ad2849fdb4091fbaf4d4732c714bf0118354a0"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_SimpleBookcaseFactory_2541392__spawn_asset_9454499_.uasset",
+      "bytes": 84475,
+      "sha256": "309ab47c57ad7bcccabb3b3c401ebac06ea8fef29f6aba4a3e21b4d6cfb0d358"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_WindowFactory_24704__spawn_asset_0_.uasset",
+      "bytes": 38281,
+      "sha256": "a03a83869f5b551a46cc131ba79e91ca2a09f66efdb49aef7f6c369f6f848528"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_kitchen_0_0_ceiling.uasset",
+      "bytes": 15826,
+      "sha256": "4ba6b2ddb0b44ddaab16923a6ed8802fe93fd58e7820ec390697846423c1a79e"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_kitchen_0_0_floor.uasset",
+      "bytes": 16382,
+      "sha256": "2e287789d95d294d84f2784605b64ae2557b863f30f2604006116e291a5c247f"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedMeshes/scene_baked_raanak_kitchen_0_0_wall.uasset",
+      "bytes": 19663,
+      "sha256": "408f2fab233047843111b1ea952e631f49827c56431955f733f0d583fea1fdad"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_BeverageFridgeFactory_234267__spawn_asset_9776080_.uasset",
+      "bytes": 12507,
+      "sha256": "08d2604c517603294774a53cebbb751b16080d52a8459e49aaff197877d80572"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_BookColumnFactory_4113387__spawn_asset_6977543_.uasset",
+      "bytes": 270927,
+      "sha256": "922d999d8f5a47a9f766195a3dc2345ed9d3b01905901fe3558c30ce99222a5c"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_BookStackFactory_6252764__spawn_asset_8562014_.uasset",
+      "bytes": 241543,
+      "sha256": "d07c46a8a859f1e6f1416c7c59e8700c8b414813f832c1a26d6456ff66e76f6b"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_BookStackFactory_9653183__spawn_asset_1463972_.uasset",
+      "bytes": 271922,
+      "sha256": "e561fb5168c5d6a107aad8a6edf435f38d56e12f0e4c6536ce30d3a0e741fb50"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_BookStackFactory_975028__spawn_asset_832474_.uasset",
+      "bytes": 244131,
+      "sha256": "3a740d6c870d9625d7857c9c8f53619c7be1a0bfd23274e464d45af5a3a13368"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_BottleFactory_3388886__spawn_asset_2597338_.uasset",
+      "bytes": 42179,
+      "sha256": "ddcff449977117ddae4e1c65315b82626c696b0c99493d39902809409de60f83"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_BottleFactory_6222427__spawn_asset_2669149_.uasset",
+      "bytes": 29259,
+      "sha256": "ec58570c9f6801df8a0d4b8c87770cd9a80f86db95d0a27193e308ce7019834f"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_CanFactory_3734239__spawn_asset_3555549_.uasset",
+      "bytes": 16081,
+      "sha256": "419ced939ac0a5a398e2ccd3aa3c0f4cc77044e3da4cecd171a928a221adcd30"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_CanFactory_4569096__spawn_asset_1514516_.uasset",
+      "bytes": 39076,
+      "sha256": "217f7c947ad53aba34bffb9c8ce2cabd7c7f2e9ab2e17d2ce73baae04af4ebdd"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_CeilingLightFactory_9364639__spawn_asset_216460_.uasset",
+      "bytes": 12464,
+      "sha256": "a42e4eb74d5059c22c97245c646aeba789d3a39b3b4286dff34013e201cf2eb0"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_CeilingLightFactory_9364639__spawn_asset_4158922_.uasset",
+      "bytes": 12486,
+      "sha256": "261facabcc564cc795faf5c0b156402b5b9bd7048fba04aac16fbed6dce754dd"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_CeilingLightFactory_9364639__spawn_asset_7828700_.uasset",
+      "bytes": 12486,
+      "sha256": "802ff043fab4b1be8d7397cc741db88777490d183cb7d70d510e8f26d8ff5807"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_CellShelfFactory_2818440__spawn_asset_8200824_.uasset",
+      "bytes": 16359,
+      "sha256": "c5a88ae983c5451d663132cc713732e0534178111a672815c0d357c30535aeca"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_CellShelfFactory_9389423__spawn_asset_7822605_.uasset",
+      "bytes": 449873,
+      "sha256": "7853b5f0972e976e5eee9cd338f09f6c4761909dd082a0c3b400efb3f998dacb"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_CupFactory_7367731__spawn_asset_9897554_.uasset",
+      "bytes": 39506,
+      "sha256": "a1a9b7637af8f4b6ea3de38c4a3a7a6d3f5da1743ba7d979c2ef20bfc803b68f"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_DishwasherFactory_1248021__spawn_asset_2842400_.uasset",
+      "bytes": 87171,
+      "sha256": "dbee5a2d1c9826aca530e13a4b4b6bb84bd4ecac4ea9ecf216dad9083b4a5f0d"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_FoodBagFactory_1030378__spawn_asset_1763434_.uasset",
+      "bytes": 157305,
+      "sha256": "57a015495827acccd26422bd2abca4b0e344cfbb7888771031b044e094ee8b52"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_FoodBagFactory_4857191__spawn_asset_9522319_.uasset",
+      "bytes": 125746,
+      "sha256": "02401a2640ee1ecf0dbe9cb52534706b45c1e5272f0644a360379e16e954dbb8"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_FoodBagFactory_6980951__spawn_asset_1112525_.uasset",
+      "bytes": 154239,
+      "sha256": "2d51baf49064f4da91e8a36dbad23efbbada02efe05514d053c2b63e38e3eb63"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_FoodBagFactory_808321__spawn_asset_7648256_.uasset",
+      "bytes": 127559,
+      "sha256": "50222ff81f858bbcf5ef688b999c8bbc6574803cf801964039092731099eb37e"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_FoodBoxFactory_2129869__spawn_asset_700225_.uasset",
+      "bytes": 105104,
+      "sha256": "a7dc5c85b7706c30a766bcff401c32892f2b08e87e6d24b45e53af570c17ec66"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_FoodBoxFactory_4021052__spawn_asset_7752242_.uasset",
+      "bytes": 149889,
+      "sha256": "19790d5cd3471dc0642b4da1f213d5a66335e789eb5caa3b0f99ffbf442a73ce"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_FoodBoxFactory_559078__spawn_asset_4502181_.uasset",
+      "bytes": 85014,
+      "sha256": "f9718dfd2627a9f19d6a59eab905cc1bf363a8873b8c3775e7fc9d1c7fa82829"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_GlassPanelDoorFactory_5773508__spawn_asset_2_.uasset",
+      "bytes": 12431,
+      "sha256": "a79d61ac22d2845256a7d7e770fff9569c741ba558578d0bfadf7e03015b1d36"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_JarFactory_2809847__spawn_asset_7885765_.uasset",
+      "bytes": 129901,
+      "sha256": "1875d0e2f4e23b185ab831f139f9ecec2482323525def9091a73010dd362c2f7"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_JarFactory_3262339__spawn_asset_5193504_.uasset",
+      "bytes": 12288,
+      "sha256": "3b4be469fd3ba1dc881c8e85c93f2269d286d2dffde6a55be718862fca2c7296"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_JarFactory_6662467__spawn_asset_5842070_.uasset",
+      "bytes": 71909,
+      "sha256": "130f745a92f3c851f2889a1b1968bef310efce703ca890ddde693fc65d25a865"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_JarFactory_7379735__spawn_asset_1043418_.uasset",
+      "bytes": 12288,
+      "sha256": "83e4a35ea59ae1f0aae06de857420e787bcb22900ccedd133482ce1a011aa32a"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_KitchenCabinetFactory_8014694__spawn_asset_1749478_.uasset",
+      "bytes": 207213,
+      "sha256": "1e774b09bc6f5f73545e47c92812bf67e4d62278b3cdee1f280a5f52b9fdd1d1"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_KitchenSpaceFactory_3332551__spawn_asset_2462058_.uasset",
+      "bytes": 355958,
+      "sha256": "5cd16218708343bfedac67913158fc68f74c16e30558188b165fb20bdbbfc18c"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_LargePlantContainerFactory_644683__spawn_asset_3536124_.uasset",
+      "bytes": 16349,
+      "sha256": "b6a869acaeec9c8e84b8f9104417ed3f1c5d47b8006b3e4b529b2e1e3ba8816e"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_MicrowaveFactory_3159714__spawn_asset_9906727_.uasset",
+      "bytes": 12420,
+      "sha256": "221d311ad19ddfe7a216b8f8d34228cbfa489a3c4fbf441d2ba1bfb0a721ed9e"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_NatureShelfTrinketsFactory_194770__spawn_asset_9695034_.uasset",
+      "bytes": 108959,
+      "sha256": "f61e590a698da1f5b57241222e2102a47ecfdc20a6a0d10387e3be8c1b10b8ef"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_NatureShelfTrinketsFactory_30175__spawn_asset_8984706_.uasset",
+      "bytes": 127107,
+      "sha256": "736f15783f661738c335e34f4ed34696cd4ecb32558546840501eaa66b0c975b"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_NatureShelfTrinketsFactory_7601641__spawn_asset_656953_.uasset",
+      "bytes": 56081,
+      "sha256": "9627b79b60732ae8010cc1a0e8c277fbc562a877d9a705bbaa7701d26fae60ba"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_NatureShelfTrinketsFactory_7716614__spawn_asset_9660202_.uasset",
+      "bytes": 62911,
+      "sha256": "4539d642f89af09f2da05ac4cafc2c41c1bd70a2352a2f7b4d0a60ac96093150"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_NatureShelfTrinketsFactory_8045114__spawn_asset_5687400_.uasset",
+      "bytes": 16738,
+      "sha256": "7ab40b30036bda1526bee67f0f4f75b9de0f1b73e6f858bfd321966d7a7b3265"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_NatureShelfTrinketsFactory_9140244__spawn_asset_8241610_.uasset",
+      "bytes": 60466,
+      "sha256": "56386eb900d3caa413af87cfaac65de9bd5d7ff418fc303aba05e281ad3440c1"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_NatureShelfTrinketsFactory_9559606__spawn_asset_7250467_.uasset",
+      "bytes": 16544,
+      "sha256": "f42a63bf7978f355a4a141ae8bcdb0da7dbd0ed9ab8d33429563dea8e69f68a3"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_OvenFactory_5938841__spawn_asset_7202688_.uasset",
+      "bytes": 43418,
+      "sha256": "617bfcf88e65a70a33a970860564231a008b77f86ed9eaaaf71bc83baeb014a2"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_PlantContainerFactory_9925241__spawn_asset_9469746_.uasset",
+      "bytes": 14252,
+      "sha256": "1ff55ee54ba51c9ce2864eb9dc2cbf6bb0b44dd64161d90585b0b5fe7f38bde5"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_SimpleBookcaseFactory_1974445__spawn_asset_4966276_.uasset",
+      "bytes": 16455,
+      "sha256": "be1ce7a0ba58f6fa27638c608b10a083b982f574fea5d7bc585a0b8f198a75d3"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_SimpleBookcaseFactory_2541392__spawn_asset_9454499_.uasset",
+      "bytes": 15808,
+      "sha256": "2fd4ed96c8739ea0adc9d4426f0eab75b885a16ce1935152bd86df227108291e"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_WindowFactory_24704__spawn_asset_0_.uasset",
+      "bytes": 831865,
+      "sha256": "896852674c4342aeae2ac47ddb1d77f2def1112fd52d8e708fe47384bbad5304"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_kitchen_0_0_ceiling.uasset",
+      "bytes": 11859,
+      "sha256": "ecc4ac385aff9edfb96067f35227b23c49b62f5bbbeaab178cca9436a62ad81e"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_kitchen_0_0_floor.uasset",
+      "bytes": 1106440,
+      "sha256": "a6540afb681db08fb77069407a1e0d6aa4891ce2d50127690984a94d7eda9d57"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/BakedTextures/raanak_kitchen_0_0_wall.uasset",
+      "bytes": 1273311,
+      "sha256": "da825f6808d73ebb15ea7c49cf9a95b660a1204d6918a89ab20ce5231c7cd681"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_BeverageFridgeFactory_234267__spawn_asset_9776080_.uasset",
+      "bytes": 224458,
+      "sha256": "1eefca58b9b2406a0cd954a2a27d7eea308deca4d8f8f38063f166f88285dd33"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_BookColumnFactory_4113387__spawn_asset_6977543_.uasset",
+      "bytes": 45117,
+      "sha256": "49d3a407a7045ad3e083e225070830547f5e18665d5551272f3ac9429ac8634c"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_BookStackFactory_6252764__spawn_asset_8562014_.uasset",
+      "bytes": 49019,
+      "sha256": "827329e5e33eb4a2b535d7b22543bc9f2b67d19aa375675b1d0744d80e356fcf"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_BookStackFactory_9653183__spawn_asset_1463972_.uasset",
+      "bytes": 32974,
+      "sha256": "225c134ca5cc8922fa0e7279ba33b433c98048d787e2d6dae2f3db4796a07ac7"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_BookStackFactory_975028__spawn_asset_832474_.uasset",
+      "bytes": 55319,
+      "sha256": "521d3287c749e36c9d0195e2fc43b5c1fc0d1fb48d7d9f991a2f44023984a777"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_BottleFactory_3388886__spawn_asset_2597338_.uasset",
+      "bytes": 673281,
+      "sha256": "3587ccd34eb2c09df88b92038c1a61c17e41bd1962ddd7b2765abd3e7aec5ddf"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_BottleFactory_6222427__spawn_asset_2669149_.uasset",
+      "bytes": 909659,
+      "sha256": "c9f2e91172feeea8da4574cf1c34ceade83629820af047a6594a74bca7e55ce2"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_CanFactory_3734239__spawn_asset_3555549_.uasset",
+      "bytes": 38166,
+      "sha256": "6fd107ff432d56583d794b29d84fb715405bb850058f8da26d7e14797754896e"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_CanFactory_4569096__spawn_asset_1514516_.uasset",
+      "bytes": 78536,
+      "sha256": "5f15c55e50272acbc2e12980c7a162626cc2b02b343767a6ba445b1533858b13"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_CeilingLightFactory_9364639__spawn_asset_216460_.uasset",
+      "bytes": 189587,
+      "sha256": "27e8c9bac0ae5d8533c014ccad7d7f836cf366c5c5c752a7b707d5dd141744a7"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_CeilingLightFactory_9364639__spawn_asset_4158922_.uasset",
+      "bytes": 189254,
+      "sha256": "87110406793874512485551de4cb152e22af85a8e6a294456c05908bb19629f9"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_CeilingLightFactory_9364639__spawn_asset_7828700_.uasset",
+      "bytes": 189035,
+      "sha256": "2ca39ab40d7e7319f836256d34e9b82f397949c80a0b2b2af22ef8c09ba642e4"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_CellShelfFactory_2818440__spawn_asset_8200824_.uasset",
+      "bytes": 34363,
+      "sha256": "1e38bb7179a301b9a2abdc93632c3ba916ae93843902eb0d8e06f655b025a923"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_CellShelfFactory_9389423__spawn_asset_7822605_.uasset",
+      "bytes": 35294,
+      "sha256": "7a3b444512cb37adc19cff844d25bec1a17f88182b388242c401d11589fd1345"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_Cube.uasset",
+      "bytes": 51742,
+      "sha256": "48762fedda8e2917cbb77dc4a1ed2a3059534e25c7938db3d8f306cf25e11a60"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_Cube_001.uasset",
+      "bytes": 15049,
+      "sha256": "78cc23bf2d88ac303419892796c636277b0c379965b5991611f7a21655444d56"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_Cube_002.uasset",
+      "bytes": 50036,
+      "sha256": "579aeaee295fc89302a7a56ef7a69b131f7f76299b395d3ff4fe03fb5e8713a6"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_Cube_003.uasset",
+      "bytes": 15049,
+      "sha256": "67b80d68c55a91224d50f4aad78beaf92843895821913743103a6befa73fc59f"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_Cube_004.uasset",
+      "bytes": 49732,
+      "sha256": "96015de01aa788c7e6d3481910215b4147e6d6ec04a06707524edf7135434a96"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_Cube_005.uasset",
+      "bytes": 15049,
+      "sha256": "c9c6f792cc4277281333062f3ab8bc45a500b5545ec6cc846c3b7b1b48cab951"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_Cube_006.uasset",
+      "bytes": 28119,
+      "sha256": "754b6b55771944b7a7ff618b125d3d8c03e583583e29d3982a73fe77daccce12"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_Cube_007.uasset",
+      "bytes": 15049,
+      "sha256": "f890f4e40607ada6db2836efa091e7440e3474c7fc149e707dce687ffa8c0ecd"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_Cube_008.uasset",
+      "bytes": 28044,
+      "sha256": "106f64c6c517ef23993a8485cca6fa50bc7541197c6ee06a5cc459ffa9da03c2"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_Cube_009.uasset",
+      "bytes": 15049,
+      "sha256": "9e5a9e7621fa34f3fd3d0bec1cf8e99c1e0f119b5b1f7dfcab515162da3aed18"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_CupFactory_7367731__spawn_asset_9897554_.uasset",
+      "bytes": 1099952,
+      "sha256": "b6c8e3e6815cfbd67d111a7762dc89b2e9e94749d6688a0745a9a56ac7716bde"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_DishwasherFactory_1248021__spawn_asset_2842400_.uasset",
+      "bytes": 401091,
+      "sha256": "0d662619f574dfeaffeb1c109b885515868f6ea184f86cc6bfc135e01ae20fbb"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_FoodBagFactory_1030378__spawn_asset_1763434_.uasset",
+      "bytes": 1840614,
+      "sha256": "723708fb5cf8348d4dbbf303f4baa83466096b20f94abab66c91e30a3bea28a1"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_FoodBagFactory_4857191__spawn_asset_9522319_.uasset",
+      "bytes": 1814785,
+      "sha256": "026a46fc2994ac0b80be8127bda7ada6083b41948c46e03bcea4f8cc8f8b56c2"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_FoodBagFactory_6980951__spawn_asset_1112525_.uasset",
+      "bytes": 1759451,
+      "sha256": "13b2798a0205f7eac51c316146c2b8111e043906f1b8e9415d72f0a4c819109f"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_FoodBagFactory_808321__spawn_asset_7648256_.uasset",
+      "bytes": 1815177,
+      "sha256": "076ac49c74ec942481e97c329a1716f9450b58f58039871046d057560c0d7925"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_FoodBoxFactory_2129869__spawn_asset_700225_.uasset",
+      "bytes": 16891,
+      "sha256": "043e4ef912a358944a7b6fdeaf2bebc81e79aef8b039a67f33a9408230941de8"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_FoodBoxFactory_4021052__spawn_asset_7752242_.uasset",
+      "bytes": 17045,
+      "sha256": "cfc9a26ae5c058d4590090ae7d90544e7e73bd894bf267262d42a72d75292a80"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_FoodBoxFactory_559078__spawn_asset_4502181_.uasset",
+      "bytes": 16885,
+      "sha256": "0473693538648c87a540c50dbd57ddaff261b44dce79512b7bfebf803fe1a8af"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_GlassPanelDoorFactory_5773508__spawn_asset_2_.uasset",
+      "bytes": 30572,
+      "sha256": "3e1908404a79a24f52aa1b13f0f92d98d2f6052559c1093a2b2d726dae16db8d"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_JarFactory_2809847__spawn_asset_7885765_.uasset",
+      "bytes": 12999751,
+      "sha256": "37cc187b8757187999fe32f7f2d646bb014d6ee7639762f77e4b71de618157df"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_JarFactory_3262339__spawn_asset_5193504_.uasset",
+      "bytes": 2397032,
+      "sha256": "20eb47912202cf035f8b08274b8fb6288cbf3df4ccf420f667804f2a84e92a6d"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_JarFactory_6662467__spawn_asset_5842070_.uasset",
+      "bytes": 14643692,
+      "sha256": "527445d505eaa1353de44ca89844349416e44b2b2dea720ff2dedee427ae262e"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_JarFactory_7379735__spawn_asset_1043418_.uasset",
+      "bytes": 14787999,
+      "sha256": "e0d22b1d62cd43e359128bf5d9df6b416364d272e5c930f816afe52e22f0d4f3"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_KitchenCabinetFactory_8014694__spawn_asset_1749478_.uasset",
+      "bytes": 412268,
+      "sha256": "39f6cef86721aaa03c5b1c509423a1c50a1cfd66ed7936963c3f066b505fb24e"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_KitchenSpaceFactory_3332551__spawn_asset_2462058_.uasset",
+      "bytes": 941274,
+      "sha256": "8e3e0683c25b587adbfa9fcc015042d33ab7d1f27e7c0f31e2c8585e5dc43ece"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_LargePlantContainerFactory_644683__spawn_asset_3536124_.uasset",
+      "bytes": 22665039,
+      "sha256": "47a6e4828dff16ad116f543fef5aeeb5e448cf434fadd5b0d8111a884c3aa49d"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_Mesh.uasset",
+      "bytes": 23178,
+      "sha256": "d5710657dc90518fddc30c6ad1681ce583e0f8928b18db496d344c434f95a938"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_Mesh_003.uasset",
+      "bytes": 23199,
+      "sha256": "c97110ffc8e01fec64ee4d2cf575406373e3fc2d68250759f0f228e8b2098e0a"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_Mesh_005.uasset",
+      "bytes": 23199,
+      "sha256": "2730fab71ebfe6ed0d9cea3e2db7c60a84c3c5c0fa3b4cc27a1a2815354ab85c"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_MicrowaveFactory_3159714__spawn_asset_9906727_.uasset",
+      "bytes": 165362,
+      "sha256": "3e772b7b42481fee7b736def3bf55791de4b3e514239bac7a7027758ff30ace9"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_NatureShelfTrinketsFactory_194770__spawn_asset_9695034_.uasset",
+      "bytes": 2526151,
+      "sha256": "7cb25a2513ec9e3a88876cf123b1ab2d08cdcaa85a78074315cc1cd68256e8fa"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_NatureShelfTrinketsFactory_30175__spawn_asset_8984706_.uasset",
+      "bytes": 2595495,
+      "sha256": "890d974a3930faae33db28ba5e29221cef93b0b88c967d20b8fd8cf695d4d5b6"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_NatureShelfTrinketsFactory_7601641__spawn_asset_656953_.uasset",
+      "bytes": 4046200,
+      "sha256": "a971f6ad128da0736087418fdcc4d67c1128ab53c2b557dcbad5f6c9e4ae6ef8"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_NatureShelfTrinketsFactory_7716614__spawn_asset_9660202_.uasset",
+      "bytes": 4774424,
+      "sha256": "eba560c365e9ad08b4e417f1e7e8a63178d8a9a81c53b185f999a74caaffa2db"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_NatureShelfTrinketsFactory_8045114__spawn_asset_5687400_.uasset",
+      "bytes": 54325993,
+      "sha256": "ca6297e9e145b3062478e6b144e4da8dc031513f98b26e021bf18b0322d64b9f"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_NatureShelfTrinketsFactory_9140244__spawn_asset_8241610_.uasset",
+      "bytes": 2094350,
+      "sha256": "9f865be3996c3072e5d806a9c30ecb03e07a26ef2737136e39ec71477061f472"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_NatureShelfTrinketsFactory_9559606__spawn_asset_7250467_.uasset",
+      "bytes": 54480873,
+      "sha256": "5fc8c8686a418880fdfe6826e1d38ac9814fd4209a8e59ec6ebb2933a71e4974"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_OvenFactory_5938841__spawn_asset_7202688_.uasset",
+      "bytes": 1284483,
+      "sha256": "a6378c92b8167e4edee1d2b2f7f9c4e915cf9404d4214c8bf798d350529b1610"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_Plane.uasset",
+      "bytes": 17698,
+      "sha256": "9020e1579ed3560c6508a4844a1d4194019c2252bdd65d99a9e26c2c0159f79b"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_Plane_001.uasset",
+      "bytes": 17718,
+      "sha256": "5dcc24ced123c15b1eb19a9746bd6f06aa677a3ab13f3623ceb8ac0f53d5202a"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_Plane_002.uasset",
+      "bytes": 17718,
+      "sha256": "f457e08bec8f218ccbae1ba34811b73cc06c0cde10d5c14a409c33658e335c24"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_Plane_003.uasset",
+      "bytes": 16126,
+      "sha256": "d8955e7db1e0b659ab29358ce2762d7f84be9824df11316f056e5b5e53ef173e"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_Plane_004.uasset",
+      "bytes": 16126,
+      "sha256": "df64d82a3f94b497e2627ae999caefe68d4f51dfa161f448b22b177a18231fcb"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_PlantContainerFactory_9925241__spawn_asset_9469746_.uasset",
+      "bytes": 29455895,
+      "sha256": "4f4da6cb13a83f72bad52e64f45443efc67e728235e74a2b5977c3e189a162db"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_SimpleBookcaseFactory_1974445__spawn_asset_4966276_.uasset",
+      "bytes": 69788,
+      "sha256": "93f650733dfc6c0b07a1f0303d0f3618a3a32ae47e58ea772e3a5c5af0282c74"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_SimpleBookcaseFactory_2541392__spawn_asset_9454499_.uasset",
+      "bytes": 67933,
+      "sha256": "f9addc88c55cc64fc6ea35906ab7e0acc43ab6015929d12374768f7cffe329ad"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_WindowFactory_24704__spawn_asset_0_.uasset",
+      "bytes": 28266,
+      "sha256": "c45c6f3557444611537d3d102fc2337fdac75ccb4f0c0c2b127c02591c60c6ab"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_bathroom_0_0.uasset",
+      "bytes": 16588,
+      "sha256": "f93c426221aa6e9a782ddaa9a82c73c90ea5aab1445e8fb55208a57008455531"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_bathroom_0_0_meshed.uasset",
+      "bytes": 19335,
+      "sha256": "61db099211d051a257d4c544f2fdc9a4976a06ec863f5938e06239ac1d6ebfc1"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_bedroom_0_0.uasset",
+      "bytes": 21043,
+      "sha256": "f05a0acc2e22f11f999ba29b36c5dcc8bb16fa7173449bf882765ead095f62c0"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_bedroom_0_0_meshed.uasset",
+      "bytes": 30411,
+      "sha256": "2ded94f668890fd00c3e32f8a249a2951725cc0e625bd35be8f94e2cd3f094e2"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_dining-room_0_0.uasset",
+      "bytes": 17654,
+      "sha256": "1b884fdc817a35953b7bd2f95a9a70be0171fed4f910646e4154f345b008f85e"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_dining-room_0_0_meshed.uasset",
+      "bytes": 22715,
+      "sha256": "660d2da59648026fc580d2caf142acd24d584bd8cf945d207aabc470976e65f2"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_door_002.uasset",
+      "bytes": 15625,
+      "sha256": "eab594861cbaac9ac82849329e7bbe2b652bc90849537e22f4925c02337102be"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_kitchen_0_0.uasset",
+      "bytes": 18524,
+      "sha256": "61f19a29ec81154eb33d02647b4299fc22d5075fb34e4da3c053e7376f0e7cb7"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_kitchen_0_0_ceiling.uasset",
+      "bytes": 15646,
+      "sha256": "05edb9bc7b3badb491d4713a6e6aa829b75c45fecb77d88f747b0f67f6325cb2"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_kitchen_0_0_exterior.uasset",
+      "bytes": 17928,
+      "sha256": "70296a9e2da8d2249c05e91d41eb8764a75682b91eb39a608c4f64d9d1eeb2d8"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_kitchen_0_0_floor.uasset",
+      "bytes": 16211,
+      "sha256": "17878b06120ff5984a5578f9adb70c264e2730c4ef9aba0d9b5339f79656294e"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_kitchen_0_0_meshed.uasset",
+      "bytes": 22036,
+      "sha256": "bde411cc55cc675f5af3ea21d340515c6adf7e73473c852c864c051a7332444d"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_kitchen_0_0_wall.uasset",
+      "bytes": 18529,
+      "sha256": "54fb07f1a77dfa5bcf882e3aade400e1067d2b036476060dd16a7256799d5485"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_living-room_0_0.uasset",
+      "bytes": 21672,
+      "sha256": "48bc49d90b41f7c0cd624432c0780ed9cac17140a5d19d37bb145fd4a17d5933"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_living-room_0_0_meshed.uasset",
+      "bytes": 33168,
+      "sha256": "023374b05fd89066c8ad0d063acb06d87d4bd5349d0e988c6251604871a28879"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/scene_raanak_window.uasset",
+      "bytes": 15620,
+      "sha256": "0e83a67fd5a34d4e5ce6db5dfb3ab3d1b6cf01d9f9997bf28451860fccae347f"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_MOUNTAIN.uasset",
+      "bytes": 4886,
+      "sha256": "f75715137fa056f1e5e8b4200931fa6cb3c756a29ae66992af5817616bef3347"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_basic_bsdf.uasset",
+      "bytes": 4898,
+      "sha256": "c17c84bf42e7eb581823966a5fd4866e0ba3a21f906ce104ab2dd4a1fed9ae55"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_bone.uasset",
+      "bytes": 4862,
+      "sha256": "a2d96926b665399e6e0a8e55a2982a34c2a885c712449eae04bb0f5b52de2fae"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_bone_001.uasset",
+      "bytes": 4886,
+      "sha256": "f86ebbb147307174d29970c4137f7f79ec1ff2b325f02eefac943f9a6e9af4d1"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_brushed_black_metal_031.uasset",
+      "bytes": 4976,
+      "sha256": "db2cdf5d7579400647a793dd4242a9cfe45d89c9ad5f5b473e8d7dd2af4e958b"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_brushed_black_metal_032.uasset",
+      "bytes": 4976,
+      "sha256": "d262e04fcf12628ad6dfddccc4d8c6439bdd733b2b4b1410cb503bf9234ded31"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_brushed_black_metal_033.uasset",
+      "bytes": 4976,
+      "sha256": "279eabd5f13f67ab4322001be548940064b8bc7bb620270358a6a88d8fb47541"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_brushed_metal_002.uasset",
+      "bytes": 4940,
+      "sha256": "6338f9caf411587cf16baa66e113350d039d1851b041997b17091bbdfeb4d33c"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_brushed_metal_021.uasset",
+      "bytes": 4940,
+      "sha256": "a429d0d6ae4243b15cbd2633647bd2ae6e7d3ab86e12819fb82502d37e204436"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_brushed_metal_075.uasset",
+      "bytes": 4940,
+      "sha256": "687a6d77099c5ea7d3cca1f990124f7387a7fd1c92e9010f4ce68a5e6983187d"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_brushed_metal_076.uasset",
+      "bytes": 4940,
+      "sha256": "9e60364cacf3df53692befe7de304f74933f5e4efa6c955b82d6ac8b0c4cd2b5"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_brushed_metal_078.uasset",
+      "bytes": 4940,
+      "sha256": "5667a33e071009b2d7d9821bce55a33b3826e1ce8a96686b43575c14c6d5f5e0"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_colored_glass_011.uasset",
+      "bytes": 4940,
+      "sha256": "b764295f9a63e513fd73b3fc697b63bc03202fc8752860eaed2a99c361f1be5c"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_colored_glass_015.uasset",
+      "bytes": 4940,
+      "sha256": "005af44a6bec2abc696301c3056703952e4964a020a5e2fbba8b1282526996c8"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_coral.uasset",
+      "bytes": 4868,
+      "sha256": "f21ffdc6242353a0118b7f9bce3c403e669de8a719788c68ccb8daf78c6c22ad"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_dirt.uasset",
+      "bytes": 4862,
+      "sha256": "f88c5314deb63c54a9a027ed28d08d9f5ece163870667c126011d25cd1b7a426"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_galvanized_metal_003.uasset",
+      "bytes": 4958,
+      "sha256": "4337ab662336861c28dc7707b33beebc0552aa118e30e4a66205031a31d90713"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_galvanized_metal_046.uasset",
+      "bytes": 4958,
+      "sha256": "6acb0adb2efeb6bef5927d92dd915fc7109c30c61b7390c2d2194ff175a266e4"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_galvanized_metal_048.uasset",
+      "bytes": 4958,
+      "sha256": "aa511bad958bd0858454767ec2c1834b130da7efde8768fbcc72990c31def4b5"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_galvanized_metal_049.uasset",
+      "bytes": 4958,
+      "sha256": "8bdf26bf744d489f00b5b0b458576743417d88d6052ccf8d1ec1650c8ff8ddbc"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_glass_001.uasset",
+      "bytes": 4892,
+      "sha256": "e423f3bad184909fa1a65984f16a8327261f73e2766b36c6fdd3fca333adf96a"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_glass_006.uasset",
+      "bytes": 4892,
+      "sha256": "76f9b1bcb3448a26d628edf2691b47cf4553fc7da029dd9d046ed28e827331ba"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_glass_018.uasset",
+      "bytes": 4892,
+      "sha256": "870a4ca1437a696b0854c1e6e0ae4e6b02ebdf4182e979fea92dc1a26ed23e10"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_glass_086.uasset",
+      "bytes": 4892,
+      "sha256": "f65e2f50fac2cc479e6a6872793e5311b351052f67c7a7b647dbeafcbfc45a14"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_glass_090.uasset",
+      "bytes": 4892,
+      "sha256": "6b6a99d3dd65614754fd9e0ce69ec5958fa1732c27d2bd28dd7b76f63720a26e"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_glass_091.uasset",
+      "bytes": 4892,
+      "sha256": "24e1edbc41f3e16021ed978b69811b7486909bcaa5a0e7fbfa46f79a0a3b9a07"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_grained_metal_004.uasset",
+      "bytes": 4940,
+      "sha256": "874466501e88c9726b46be72ce6c35a3916ce19c5500f87d7ca8f62c8e22bcc5"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_grained_metal_015.uasset",
+      "bytes": 4940,
+      "sha256": "47c7178b03482eef987c15c2fc7af0fe6f11cca34b7f125e52499bfac860288f"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_grained_metal_049.uasset",
+      "bytes": 4940,
+      "sha256": "abb7173e7687a3c5a4bed5b5686a57040076a62e168fc48cc35d254cb5586013"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_grained_metal_050.uasset",
+      "bytes": 4940,
+      "sha256": "75ddf55bad2177282c7e523c19e80c89ed91d47f49775e559bf0c2d2b30a195e"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_grained_metal_062.uasset",
+      "bytes": 4940,
+      "sha256": "da890d347009a4835fe6d02a242d1de9133710d9cc24a24cca41b39c7ed50f22"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_grained_metal_063.uasset",
+      "bytes": 4940,
+      "sha256": "e1e09076d7bc386cc0e1478d9f3ed2575629b943dea498f16b2ce7fb2337a8cd"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_grained_metal_064.uasset",
+      "bytes": 4940,
+      "sha256": "8b59f31f6784f29bd3364deba56fb0ca4a11f9bdcb8beef752618e60316d9baf"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_hammered_metal.uasset",
+      "bytes": 4922,
+      "sha256": "9969a95f881e8a2b4f7208baed0b128c54dc6cbf2d0913c17221ed4eacb8249e"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_hammered_metal_030.uasset",
+      "bytes": 4946,
+      "sha256": "579e8f9638a87155426eaf92167402d612b3432bc4e13f19a116f7c4e755b8bd"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_invisible.uasset",
+      "bytes": 4892,
+      "sha256": "93d0e6d1f47139601298e71d413b661859aba8e94e532f86c4b1f598cbb8954f"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_invisible_001.uasset",
+      "bytes": 4916,
+      "sha256": "a3a679d4a0782c9f93d40997969192161c1587ccdbb1df324a2d25c5bcbedfae"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_marble_062.uasset",
+      "bytes": 4898,
+      "sha256": "4d82e48b2f2e95e444b2746b1d73f118b7c9f792074b3455e502ae9fe2e19b2b"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_metal_002.uasset",
+      "bytes": 4892,
+      "sha256": "a0de8a43980c533d0734af00a90017c1cb671b26f00a4058896790b74f081a00"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_metal_020.uasset",
+      "bytes": 4892,
+      "sha256": "2b406719abbca3f06de50e2ace941b17a9986410c73ffc558b92a41a12a44e7b"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_metal_021.uasset",
+      "bytes": 4892,
+      "sha256": "cbb8fa65b0e1b2653dbfc7589e06e763b6c61baa14035eb5041db4251e956656"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_metal_039.uasset",
+      "bytes": 4892,
+      "sha256": "e90551eb74700e2ddcafcce2a391db8635d33018ea2d62073da636f02a8fdcbe"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_metal_124.uasset",
+      "bytes": 4884,
+      "sha256": "1074b7d59aa033331f8c5ac3ce75ba32c5d47ef6be39c101ebdabbb9009dd286"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_metal_129.uasset",
+      "bytes": 4884,
+      "sha256": "08dfcd1a288450238f527eed5749d49a1c13e2ab36450a9a06b1b1e8465b7081"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_metal_130.uasset",
+      "bytes": 4884,
+      "sha256": "ee644032f9a7f583b63adfa40f396573f8e866351e8919a02e964f8e22a5ea42"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_metal_132.uasset",
+      "bytes": 4884,
+      "sha256": "ef64f8e8f203b55fd4f91711263669d701d3fed5078b3ab0dc8ec08f6e0bcfd4"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_metal_133.uasset",
+      "bytes": 4884,
+      "sha256": "0e7fff72ff10262757a0407e09c37b52b5e02dab36e6d0bf84f3419afada8d75"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_metal_134.uasset",
+      "bytes": 4884,
+      "sha256": "f85271578c84771a912fe37076e1006e32aba95dce4d3388c67d487b2bf5ffe9"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_metal_135.uasset",
+      "bytes": 4884,
+      "sha256": "f0e06b30005f7070aa302ba1191cd07b14e03a711932a26e4bf664818b87ab1a"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_metal_136.uasset",
+      "bytes": 4884,
+      "sha256": "62ae9a6f001328846ecf5bf935812a1216581f27601e580de4ee4baf1d6b117b"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_metal_137.uasset",
+      "bytes": 4884,
+      "sha256": "29cad3bd66ab3141299731ceb771f0d767a09c948a83b1a9b5b944b8398c16df"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_metal_138.uasset",
+      "bytes": 4884,
+      "sha256": "296b3426d3f06ff6477733dc2f75734cbd5474f4c97dcb618685473a426ce684"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_metal_139.uasset",
+      "bytes": 4884,
+      "sha256": "e932ca8d066b1af1255fe4b5833d00204105776b6975d60554c117d6162bae49"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_mollusk.uasset",
+      "bytes": 4880,
+      "sha256": "309006db6ffd602b7a83f1ea8ab91fd66876b27f46920f5166b096ae9c82e7d6"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_mollusk_001.uasset",
+      "bytes": 4904,
+      "sha256": "9b812750d9bd2aab8d7c1fc3cfa91a7cff802c649224a1223c5ec6b887f02b90"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_mollusk_003.uasset",
+      "bytes": 4904,
+      "sha256": "634352ee2d28078bf0b993efc0ba640b38177c9c3f8df1b9d0d067567bc358e0"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_monocot.uasset",
+      "bytes": 4880,
+      "sha256": "f9974e57ce90665e1340c0d4b13a00cc9078040ee4d1b4bff24e0e1f35ae78f6"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_nose.uasset",
+      "bytes": 4862,
+      "sha256": "99addf4fd0658a54c97515f1082b444fd064a66d358801a847642aa034074657"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_nose_001.uasset",
+      "bytes": 4886,
+      "sha256": "4149027a52b804bdcfccf4a02332c43bca4c7e26ba161520a73cee94b5e08ad2"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster.uasset",
+      "bytes": 4880,
+      "sha256": "b450f29d634de0eb083186fab664114e0d787f5fd6747523e8276bd7d952b7c5"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_001.uasset",
+      "bytes": 4904,
+      "sha256": "e4db4b5f84dd9212a89261fac621d0f1f63815a25608440295160d966583ccb7"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_002.uasset",
+      "bytes": 4904,
+      "sha256": "1e2f982cf78124d5c2efb37c7c8bf33899150f877cdf56b87f162610f4b45fe1"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_003.uasset",
+      "bytes": 4904,
+      "sha256": "a5105e5f27ff01bad9123a51ff309b62c1f65d7904bdab7e577ba7bfe1d018ee"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_004.uasset",
+      "bytes": 4904,
+      "sha256": "c037e4fe1a3583b3d10b692962f61a4ed70017ea6eb70a599c636a1e4a523bd4"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_005.uasset",
+      "bytes": 4904,
+      "sha256": "15c91f40cbe6172c26dc69dd9d8983476cae7e986bd57f17086def5d356c98b7"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_006.uasset",
+      "bytes": 4904,
+      "sha256": "093372c9772fc288f8c30ea22122bec7c83d5dc9395ac140afbf6e9089dbc4fd"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_007.uasset",
+      "bytes": 4904,
+      "sha256": "13b58232fc859c8542a023c08883fc1be87c78a4cab6feb6592ff929db644655"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_008.uasset",
+      "bytes": 4904,
+      "sha256": "fa2c77a65c794881e3be1ae601414d896a37ccbe85b7e6433ea7fb7fc249bf34"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_009.uasset",
+      "bytes": 4904,
+      "sha256": "d35fa6a19ee350f76656c5a970566703332844459fa24cb2b954b159eda290b6"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_010.uasset",
+      "bytes": 4904,
+      "sha256": "fbd930dc721752625f784551c5078b2848018a4addea2cee85f59d523af90fce"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_011.uasset",
+      "bytes": 4904,
+      "sha256": "f3c59c84844d69cba896b66648894787dd9f7f483a396729acc0864289c96a76"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_012.uasset",
+      "bytes": 4904,
+      "sha256": "7ffe75e53ac3f3c46ed4fc7e235eda1f4bd8f987fea59e113589a75a00b44142"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_013.uasset",
+      "bytes": 4904,
+      "sha256": "a34dbea1b30d0847c21f16fea54df7962594e50f6aebbae24dc37b5606a4e578"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_014.uasset",
+      "bytes": 4904,
+      "sha256": "3aa2c5f9fee1bfe9d386be60070e833b3dabe6d144cdd39966f25acf35282d09"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_015.uasset",
+      "bytes": 4904,
+      "sha256": "9134a23ba8c1ccc8cdbeaaa22f6423f9bc03535546fa8512796b5f5d3252dbce"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_016.uasset",
+      "bytes": 4904,
+      "sha256": "c15c94c94564020d72195b4ea36220e4342cd7822e4063ce956c54956562e508"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_017.uasset",
+      "bytes": 4904,
+      "sha256": "5a6002c2f54fa403ac871f3a30f944a0a9565d9f0fa3e80af93d359df2575cfd"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_018.uasset",
+      "bytes": 4904,
+      "sha256": "7bd23840b26a0013706c84ee2451cab19316b5066d0f592cfc48d03c93aa6c36"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_019.uasset",
+      "bytes": 4904,
+      "sha256": "fc07f3132800414da851c325922147972cbd541494edbf7b1fd23d0f467317dc"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_020.uasset",
+      "bytes": 4904,
+      "sha256": "2d5545c2bbbada5c9b14efef396b3734ca3173a063629f7b1090ee5aa570de27"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_021.uasset",
+      "bytes": 4904,
+      "sha256": "ab1ff627388b77a59bfbb4e83166c965325c8d5a39f9d0921832019bc2f5333e"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_022.uasset",
+      "bytes": 4904,
+      "sha256": "4410e606ea52d301eb69d8e4f309bd817b79e0d2f8420b5971345c27f670ffbc"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_023.uasset",
+      "bytes": 4904,
+      "sha256": "606e99815ddf5eef8f1e47e171f98f3fe51f3029dd9907005e18dcfc20566741"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_024.uasset",
+      "bytes": 4904,
+      "sha256": "44ec977d18b217ef5a02aa5436e858129e4aa6d6360b01fe8941dba16b5a599c"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_025.uasset",
+      "bytes": 4904,
+      "sha256": "c4f0c4324e32a925822bdb901bd73fabfc9a64c387ec74fa164c8d4a4fef95b3"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_026.uasset",
+      "bytes": 4904,
+      "sha256": "b8ed992e368ed709c9dce382e522aca1c34411de01294c3666542ef597b682c3"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_027.uasset",
+      "bytes": 4904,
+      "sha256": "51512dcfdbf01b28c133fc24ac6934863a5a27f13242915b24991c3b03f16cef"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_028.uasset",
+      "bytes": 4904,
+      "sha256": "cc6605bbb2d4ce65eaeb60b8c7666bf572caaf9b53af438a2c12ce4f8d0ee41b"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_029.uasset",
+      "bytes": 4904,
+      "sha256": "27730f80aaa9fa169a95486d733a1b21dd877576450539162948b15900753fd4"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_030.uasset",
+      "bytes": 4904,
+      "sha256": "4038310f52d699df09e14e4cb878f25b229f7276f00d674e06afe6c86f13581d"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_031.uasset",
+      "bytes": 4904,
+      "sha256": "9577d23856b9b3d9b84863423883b97cdcf9b7640752e59521d7fc7d8ef60149"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_032.uasset",
+      "bytes": 4904,
+      "sha256": "97d8676c50952577525f5c8c74eb2e40bd910c7b30093c292135c3621f56a38b"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_033.uasset",
+      "bytes": 4904,
+      "sha256": "609c741ee16b8b6c75c4da47c6251b0621de81a269c9071a39861f7341ecc783"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_034.uasset",
+      "bytes": 4904,
+      "sha256": "83e1b6bde0fe904c56cc7e3bdd4310cdc9dbcbc042bf1679d78164ed2ed7e1e5"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_035.uasset",
+      "bytes": 4904,
+      "sha256": "cb5138bc8f5149df813dd92ae6764448fdf9830ca049139f562b1d946061aabd"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_036.uasset",
+      "bytes": 4904,
+      "sha256": "e311099ee0410606aa385f4d0c70e8f9eafdf8a6e7a7f09b2d835f35ff66e897"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_037.uasset",
+      "bytes": 4904,
+      "sha256": "a433127c098eb97b7fefec2c011c89278a8cc42d1224fdcadd6d49a79ed26a51"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_038.uasset",
+      "bytes": 4904,
+      "sha256": "eab206db0bbf9183ebe1cad9c3425260d72601e7320ec5ef46311b667b18a75a"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_039.uasset",
+      "bytes": 4904,
+      "sha256": "2501d0ccee2e5f87eab17907eb06912166e198c04f74274f1e25445c9bf3cba4"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_040.uasset",
+      "bytes": 4904,
+      "sha256": "abf3526f24fdb1ce69598512d36e54e1dbe6b411bbc450eff3b35cefe2685db3"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_041.uasset",
+      "bytes": 4904,
+      "sha256": "6e06a962fd3935525b6c4a34e0d95f586ba7afc183c393a55be33c8f3fb4b767"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_042.uasset",
+      "bytes": 4904,
+      "sha256": "96758bd25326f4fb8d98b1b432218b223e1d367e1b6faab7402844d752424b90"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_043.uasset",
+      "bytes": 4904,
+      "sha256": "5153e5f96c86375ae8fb8d22d6890f6ecc5be73112a1c9b268bb7aa844a7b973"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_plaster_044.uasset",
+      "bytes": 4904,
+      "sha256": "e5da80dd048d23933352010efb283a1f40bf18fefe035e04b000edfaf51c3666"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_rough_plastic_094.uasset",
+      "bytes": 4940,
+      "sha256": "c1618e85d0c1b1a03f464fad940e05d0af8a2f4399ed053215cd85163da5373a"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_rough_plastic_095.uasset",
+      "bytes": 4940,
+      "sha256": "f55a0ce7f12893d97409cae6891eec718e3f4c6fdc2d4e91427f1b244ea84de2"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_rough_plastic_096.uasset",
+      "bytes": 4940,
+      "sha256": "7f05458bd604d229115e044f87c8223e030114acaded9a06e7b716f42a30dd5d"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_rough_plastic_109.uasset",
+      "bytes": 4932,
+      "sha256": "d09ec09cf392112a8a2d37fa882541fa7147994f0b531bece7b620c8758212a4"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_rough_plastic_110.uasset",
+      "bytes": 4932,
+      "sha256": "ddb3454f2f4d2998e8312c59b0c9c05d738ffe38e6ecf6e5d422b85d1f860828"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_rough_plastic_111.uasset",
+      "bytes": 4932,
+      "sha256": "154a8d86c726deb6d5bee75b6ad10966cf0f01be96d7eec88ef93df7fcba67d3"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_rough_plastic_113.uasset",
+      "bytes": 4932,
+      "sha256": "30bee19ef0474a460c409c6e20bd4e436cf6806e8783d178b8726e9e3a96cb8a"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_shelves_black_wood_003.uasset",
+      "bytes": 4970,
+      "sha256": "60a17e317713bfd42649281ee009869c81a7f46a999d0b57826804b4f18676b9"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_shelves_black_wood_167.uasset",
+      "bytes": 4962,
+      "sha256": "9177e175c772affd13fc5b9cf855344c5ee27b86eaf8f4b2f367ffb471174a5d"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_shelves_black_wood_169.uasset",
+      "bytes": 4962,
+      "sha256": "860d808b2847a98b58d3f8ac78e5e55ef55215359bc0cfa985562d7e6451e768"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_shelves_black_wood_170.uasset",
+      "bytes": 4962,
+      "sha256": "c1a757450d20b0cefee3a684ef20978fbc3ae26b234b5dcbdabde2935130ac91"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_shelves_black_wood_172.uasset",
+      "bytes": 4962,
+      "sha256": "15e58ee4f9d322605723d0dbc81f9d17eb7c54012ca407a790cf16e15d5d5d4d"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_shelves_black_wood_197.uasset",
+      "bytes": 4962,
+      "sha256": "bd149cbea8c7782b17e9cf984ca25658e1ff9f8f172fb9fd9f769dd365e73184"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_shelves_black_wood_z_023.uasset",
+      "bytes": 4982,
+      "sha256": "36c52adde873de7d100e32cf0580d5a1cc049af2c77885e087ec14db04d9f7bc"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_shelves_white.uasset",
+      "bytes": 4916,
+      "sha256": "c0fc27853f6d595e94aeada59d04a22d599a7b5e321d4a7f7f7d67a83622cca7"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_shelves_white_185.uasset",
+      "bytes": 4932,
+      "sha256": "d10f7104aebb92174778d530ae0592012820b3a0ecc4a497b567fc2f4c3b5030"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_shelves_white_189.uasset",
+      "bytes": 4932,
+      "sha256": "3c79af5540530368b20b03b1cadbe3aee85d84be97bdda20b9a50b66aa8c5c06"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_shelves_white_193.uasset",
+      "bytes": 4932,
+      "sha256": "8b388dd355eb7dfd7cd45cd83b973f1246cfd065d1ef5e25c90697321b53d57b"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_shelves_white_195.uasset",
+      "bytes": 4932,
+      "sha256": "16db76622a913b32f18fa01037b3552861439eee7c6386230980de75abb8d816"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_shelves_wood_075.uasset",
+      "bytes": 4934,
+      "sha256": "1f5bd48a4f8cb1b501a41186607bfbd794ee2d86fd7cace2dcc804eb823c362a"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_shelves_wood_076.uasset",
+      "bytes": 4934,
+      "sha256": "1c472fe3dffdbc82f17c731b0b6091e4d7bb49fc9373d1a7428a17546e18e2e8"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_shelves_wood_077.uasset",
+      "bytes": 4934,
+      "sha256": "e8019a4dd8a5fe5d6f77c72e61b13f5ed30b65bfcbaf61746a7ad9999873e13b"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_shelves_wood_078.uasset",
+      "bytes": 4934,
+      "sha256": "02fbb904f74985e870979bffbdeb18172decfea177fda48fafd5cd3546f5d741"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_shelves_wood_z_016.uasset",
+      "bytes": 4946,
+      "sha256": "5740f0839bd68120bed45f978e6688c43bdcb6114f6ae4ac90793ca2efc6ab93"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_shelves_wood_z_017.uasset",
+      "bytes": 4946,
+      "sha256": "617257b3ddd5c0ed74ec28d739606311504947cfda83694d0419e6c4d30e4a7b"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_shelves_wood_z_018.uasset",
+      "bytes": 4946,
+      "sha256": "0dbe6fdacd2cc3e59bbe6c29dadcdd48a996a305ea5505eaec17c47e256f03f2"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_shelves_wood_z_019.uasset",
+      "bytes": 4946,
+      "sha256": "8344f19a64c38f7857f5ac23cf9413107539e7e384a8386599ba0479950589af"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_simple_greenery.uasset",
+      "bytes": 4928,
+      "sha256": "fb1d9286fb008772a732a2c1b9675a725773d5e4849fd50b3cb5f26f65a80e06"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_soil.uasset",
+      "bytes": 4862,
+      "sha256": "22059402d832825803061912885fed196ce1ed2a3cc23d6d1e882a02856c7289"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_spots_sparse_attr.uasset",
+      "bytes": 4940,
+      "sha256": "982ef2907e6d753319ad47fae311dddba98295a590f647dc681fcdda4f0fbf08"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_spots_sparse_attr_001.uasset",
+      "bytes": 4964,
+      "sha256": "b5fe8cb74cf79109b75546ff4ae567e21679eadd3e6a8dad0c9ab0dfe8e892ca"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_spots_sparse_attr_002.uasset",
+      "bytes": 4964,
+      "sha256": "df5beef5039d9ff6dcf8e0dae769cb4a15990d70f20920d72df8c722b34fd269"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_spots_sparse_attr_003.uasset",
+      "bytes": 4964,
+      "sha256": "a7849e8dc3e084634d84324bf86db71cf9e7e198d8ed890494c9af52359f46e7"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_text_022.uasset",
+      "bytes": 4914,
+      "sha256": "c68964dcc97bc1152704afbfe10f1d24f05ee315d2abd665e301d2b1c1e06176"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_text_023.uasset",
+      "bytes": 4914,
+      "sha256": "ab54968488c23fbf93f7578cb193feeb80281496c530788a8f2544a01c05df94"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_text_024.uasset",
+      "bytes": 4914,
+      "sha256": "976bba01c441dcfb8c9d504086051c6a60fd8f9ae8b5c9290515c06767fba3b8"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_text_025.uasset",
+      "bytes": 4914,
+      "sha256": "3bc71a452e2b98d717466eb0b9648f7cf2128fd652ac017968af9f01a43c175c"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_text_026.uasset",
+      "bytes": 4914,
+      "sha256": "0b276aaa73d898949336e46e20257efcd8253fd22a4a4223ede5620007e001cd"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_text_027.uasset",
+      "bytes": 4914,
+      "sha256": "9230335b0c3b95a75d129d705f2d95f2fcbe5e07d5a506ebd215bcb601d8c3f2"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_text_028.uasset",
+      "bytes": 4914,
+      "sha256": "378d9211ccec95185150ee879b07f75dcc2bf0ba14408ec1e186bf677ff36caf"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_text_049.uasset",
+      "bytes": 4914,
+      "sha256": "c729bd3b716a5632a8e732d5a34ed798a72dd14d90640b1d9b0e308e28bccb20"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_text_050.uasset",
+      "bytes": 4914,
+      "sha256": "62308f526246843e8f19436c46f4143312a9f7edbd22ad2834a59e83f5ebc2c1"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_text_052.uasset",
+      "bytes": 4914,
+      "sha256": "4f7db764c5e2f87f2f27419e4381a992b781cebd72cd609a648778306f952251"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_text_053.uasset",
+      "bytes": 4914,
+      "sha256": "687f4d2d788d332b4218f77b89519450266c05459eb22da3694312a84385661b"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_text_057.uasset",
+      "bytes": 4914,
+      "sha256": "0210f036643b396193cd26d4c39b0caa66d8781924442ed209894a7d9233bded"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_text_066.uasset",
+      "bytes": 4914,
+      "sha256": "8bde23cab54e20a3d26dd8626442f46e0b71a5727cf1865f8df11958a2e82b50"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_text_073.uasset",
+      "bytes": 4914,
+      "sha256": "d622c5cb9435796af90cd563833a5e5e6a5881375376e576f3fccdb8b5027366"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_text_077.uasset",
+      "bytes": 4914,
+      "sha256": "069be7594fe75502c794475d5a188d8c1f80b3dd12a9bfbc0c111280a7083bbc"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_text_078.uasset",
+      "bytes": 4914,
+      "sha256": "920507174dad32d91e033cda44589a4b8be1510ef967d1785d5e4c32a4bb5af5"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_text_101.uasset",
+      "bytes": 4898,
+      "sha256": "6d66bbe6002066fa7a5327aba4c5dd1e82eac4a98fa057bde5c47287f5f39df7"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_text_102.uasset",
+      "bytes": 4898,
+      "sha256": "17a6295d90f9c4f149ee450978c2d0c72719f6a2b5afd607603a210b5ad6c516"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_text_103.uasset",
+      "bytes": 4898,
+      "sha256": "973b0e7d45cfa8dd500412720280cc0a8fe5d82b165c1d12081ee2abb085e9a6"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_text_104.uasset",
+      "bytes": 4898,
+      "sha256": "356e859648fc2d0e7e88bf8c8f7eea71f4aee50842d8c77ec3256290c26245fe"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_tongue.uasset",
+      "bytes": 4874,
+      "sha256": "f03d275474973dfbcb16d272e5f09206e857292f42bf6fd6693e5f83b127d345"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_tongue_001.uasset",
+      "bytes": 4898,
+      "sha256": "37c1b02a7f6641c7d4bb2377752e7305cb733788892ef3c144d4eefe8999e5f3"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_translucent_plastic_032.uasset",
+      "bytes": 4976,
+      "sha256": "bcb71fabee63797aa07f5ac6ad5827779c1eaaa7ab3f5e537fc5e78a029a46bd"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_translucent_plastic_035.uasset",
+      "bytes": 4976,
+      "sha256": "76196a8348241e9f010ad728bf015de452c0978e9234aeae82ab13b1f97817fc"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_vase_ceramic.uasset",
+      "bytes": 4910,
+      "sha256": "3d39902f02ecc0f3d9c1c995d38e1adeef2a0ab037e9510392ae8b0e145a3253"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_window_glass_002.uasset",
+      "bytes": 4934,
+      "sha256": "dd732cce0477c5d670642190193ca9edfcdc9a2ed4ddf5608ad38dc4a0ab47ec"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_wood_092.uasset",
+      "bytes": 4886,
+      "sha256": "53f92124c3c1eb7243a6d0a61476e046109c8788a8d4c9e8b14eab6a2b4cdd57"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_wood_095.uasset",
+      "bytes": 4886,
+      "sha256": "dadc59a8da8069e1a6b110d210470f72f0764c88b8f821fac104d4ffa3886e13"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_wood_shader_rectangle_tile_tile.uasset",
+      "bytes": 5024,
+      "sha256": "b7ac98929c09b0d8514898f0986128057f7f42a46b5bd4d63df13bbcf7807a6b"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/shader_wood_shader_square_tile_tile.uasset",
+      "bytes": 5006,
+      "sha256": "8867f340b5f53e8fab977e70ed16a3d588663b3ba49ba161527a9a3ee02075fe"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/text_texture_026.uasset",
+      "bytes": 43795,
+      "sha256": "cfe7912d749110663c888fb6df51484eca0a50facdf5bb66c6a056833389df85"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/text_texture_027.uasset",
+      "bytes": 54013,
+      "sha256": "182b80c5f88b1358e973f93aeca693236d022a49cb5dfc5eb4a1dd6bf7ffdff0"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/text_texture_028.uasset",
+      "bytes": 59616,
+      "sha256": "44ae21a8b5991b2fe5c7e0da075354bb07120f189b8687abd4d09ac5d7420a23"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/text_texture_029.uasset",
+      "bytes": 58100,
+      "sha256": "31fee14261bf510e93a3cef8385523460f71d915119c958067162a994c8e04f6"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/text_texture_030.uasset",
+      "bytes": 51412,
+      "sha256": "7261804f419507d72695493796c281bc10ef8f5ea1ca2b7f434ed5b785d97552"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/text_texture_031.uasset",
+      "bytes": 56408,
+      "sha256": "b364edb7b08f89a943a1d07074ca7446f01f3939ef936b20ede400d7aa4fd42b"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/text_texture_032.uasset",
+      "bytes": 56547,
+      "sha256": "9d294d0f4dfd26b7b7ab40c89d7632347952e24e79e5b542f2d66f2fbfe60d3b"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/text_texture_053.uasset",
+      "bytes": 43259,
+      "sha256": "77d1ee8cb400df35de92811fd7dfd70a9dae615d709db986b2f877856e8750cc"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/text_texture_054.uasset",
+      "bytes": 44110,
+      "sha256": "5a04307595f185fa06709a4fcf2b2af9bb0c89f0f84eff8f1daff3c92681c2d6"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/text_texture_056.uasset",
+      "bytes": 51286,
+      "sha256": "c4a01c3131986b4d892af3158aa2b0cf02fa48fc577db70af82600419a6e34d4"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/text_texture_057.uasset",
+      "bytes": 67822,
+      "sha256": "b844f68b2882737e4e923ba393cd9239ee60c94fe2ddfd7778fbcaf17711cb05"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/text_texture_061.uasset",
+      "bytes": 44174,
+      "sha256": "1546cc140cd3ade670a337b2c89f91215c65c824353f4b6dace6a4f26afe6b7d"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/text_texture_070.uasset",
+      "bytes": 65981,
+      "sha256": "b1e26185acafa172ea9bdd834200739502b58194444e04948c45871daa122884"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/text_texture_077.uasset",
+      "bytes": 54842,
+      "sha256": "cb9e24c2fb938b72dd11529f192f133882f47ce546ff710e76fed6d9418c5ce8"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/text_texture_081.uasset",
+      "bytes": 58189,
+      "sha256": "93d85c9fc6cbbd9926f2aeb7d6bdafd26b90940d76578a0ef3e47587c76b99c1"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/text_texture_082.uasset",
+      "bytes": 57226,
+      "sha256": "dbdddfd468a37e6d83d352b56ccc829babb3195f386672aa1f070ee6ad4c26f6"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/text_texture_105.uasset",
+      "bytes": 67390,
+      "sha256": "584f44df3602606e0528591ac695ad1c5ddd2bf59252b36eab1b9edecf9e9c69"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/text_texture_106.uasset",
+      "bytes": 50476,
+      "sha256": "8171e5410a4e416d84380ff248452d18e8d8496235cf089c9b6f99b248cd3132"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/text_texture_107.uasset",
+      "bytes": 55554,
+      "sha256": "5fc5fc2db6439692d96135e49fd40ef23ad26f3d07a0d78a481a3708428333d8"
+    },
+    {
+      "status": "??",
+      "path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Meshes/text_texture_108.uasset",
+      "bytes": 34992,
+      "sha256": "c1fdb23c1ac7bae96da6bedbc9a3aa6fb4a0a146c0729674a4a1f1e9e8870e81"
+    },
+    {
+      "status": "??",
+      "path": "examples/flashlight/configs/clid_sim_recorded_christo_2m_first_set.yaml",
+      "bytes": 2467,
+      "sha256": "894ed731e42749de39104b130de83e9d2e7f8bd434c26c1cdc9a9fd2ceaad6d1"
+    }
+  ]
+}

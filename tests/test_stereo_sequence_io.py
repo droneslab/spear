@@ -110,6 +110,27 @@ class SequenceIOTests(unittest.TestCase):
                     writer.write_frame(0, dict(left=np.zeros((12,16), np.uint8), right=np.zeros((12,16), np.uint8)), k, {})
             self.assertEqual(json.loads((output / 'spear_manifest.json').read_text())['status'], 'failed')
 
+    def test_nonlinear_power_and_resolved_gain_survive_bag_roundtrip(self):
+        curve = dict(curve=dict(contract='spear.beacon_power_response.v1',
+            commands_percent=list(range(0, 101, 10)), center_cd=3400,
+            output_fractions=[0., .2, .3, .4, .5, .64, .7, .8, .9, .95, 1.]),
+            source_sha256='a'*64)
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)/'bag'
+            raw = np.zeros((12, 16), dtype='<u2')
+            kinematics = sequence.trajectory_kinematics([pose()], [0.])[0]
+            with sequence.StereoBagWriter(output, calibration(), gain_db=6., power_response=curve) as writer:
+                writer.write_frame(0, dict(left=raw, right=raw), kinematics, {})
+            store = get_typestore(Stores.ROS2_HUMBLE)
+            with Reader(output) as reader:
+                for connection, _stamp, data in reader.messages():
+                    if connection.topic == '/spear/capture_metadata':
+                        metadata = json.loads(store.deserialize_cdr(data, connection.msgtype).data)
+                        self.assertEqual(metadata['gain_db'], 6.)
+                        self.assertEqual(metadata['intensity_cd'], 2176.)
+                        self.assertEqual(metadata['power_response'], curve)
+                        self.assertFalse(metadata['native_sensor_raw'])
+
 
 if __name__ == '__main__':
     unittest.main()

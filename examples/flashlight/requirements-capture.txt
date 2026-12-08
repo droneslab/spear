@@ -1,2 +1,6 @@
 # Offline ROS2 MCAP writing/reading; no ROS daemon or ROS installation required.
 rosbags==0.11.3
+# Validate exported metadata against the existing CLID dataset schemas.
+jsonschema>=4.0,<5
+# CLID's existing audit CLI uses Rich for its console report.
+rich>=13.7,<15

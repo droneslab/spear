@@ -45,6 +45,26 @@ def run_launcher(*args):
 
 
 class SpearLauncherTests(unittest.TestCase):
+    def test_generated_route_uses_same_path_interface_and_preserves_options(self):
+        result = run_launcher('sequence', 'generate', 'museum', '--path-file',
+                              '/tmp/spear-generated-route-test.json', '--length-m', '3',
+                              '--seed', '12', '--dry-run')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('generate_camera_route.py museum', result.stdout)
+        self.assertIn('--length-m 3 --seed 12', result.stdout)
+        result = run_launcher('sequence', 'generate', 'museum', '--path-file',
+                              '/mnt/share/nas/generated.json', '--dry-run')
+        self.assertNotEqual(result.returncode, 0)
+
+    def test_dataset_commands_route_to_static_collector_and_exporter(self):
+        result = run_launcher('dataset', 'resume', '--config', '/tmp/collection.yaml', '--dry-run')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('clid_sim_collect.py resume --config /tmp/collection.yaml', result.stdout)
+        result = run_launcher('dataset', 'export', '--input', '/tmp/capture', '--output',
+                              '/tmp/export', '--dry-run')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('clid_sim_export.py --input /tmp/capture --output /tmp/export', result.stdout)
+
     def test_static_sweep_command_and_nas_guard(self):
         result = run_launcher('sweep','sewer','--output-dir','/tmp/spear-sweep-test','--dry-run')
         self.assertEqual(result.returncode,0,result.stderr)
@@ -110,6 +130,10 @@ class SpearLauncherTests(unittest.TestCase):
         self.assertEqual(result.returncode,0,result.stderr)
         self.assertIn('render_stereo_sequence.py',result.stdout)
         self.assertIn('--fps 10',result.stdout)
+        resumed = run_launcher('sequence', 'render', '--path-file', '/tmp/route.json',
+                               '--output-dir', '/tmp/sequence-out', '--resume', '--dry-run')
+        self.assertEqual(resumed.returncode, 0, resumed.stderr)
+        self.assertIn('--resume', resumed.stdout)
         result = run_launcher('sequence','teach','sewer','--path-file','/mnt/share/nas/eph/forbidden.json','--dry-run')
         self.assertNotEqual(result.returncode,0)
         self.assertIn('NAS is read-only',result.stderr)
@@ -252,6 +276,8 @@ class SpearLauncherTests(unittest.TestCase):
                 "detective_office",
                 "home_interior",
                 "cyberpunk_market",
+                "abandoned_room",
+                "raanak_scene",
             },
         )
         packaged_envs = [
@@ -301,7 +327,6 @@ class SpearLauncherTests(unittest.TestCase):
             "japanese_office",
             "college_cafeteria",
             "japanese_office_dark",
-            "abandoned_room",
             "advanced_lighting",
             "debug_0000",
             "debug_0001",
@@ -360,6 +385,8 @@ class SpearLauncherTests(unittest.TestCase):
                 "detective_office",
                 "home_interior",
                 "cyberpunk_market",
+                "abandoned_room",
+                "raanak_scene",
             },
         )
 

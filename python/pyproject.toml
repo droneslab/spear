@@ -29,6 +29,8 @@ dependencies = [
 
 [project.optional-dependencies]
 capture = [
+    "jsonschema>=4.0,<5",       # CLID still-scene export validation
+    "rich>=13.7,<15",           # CLID sequence audit CLI
     "rosbags==0.11.3",          # synthetic stereo ROS2/MCAP export
     "wandb==0.29.0"]            # optional observed CLID simulation collection
 editor = [

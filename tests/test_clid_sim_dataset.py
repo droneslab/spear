@@ -1,8 +1,10 @@
 import json
 from pathlib import Path
+import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -12,6 +14,21 @@ import clid_sim_dataset as sim
 
 
 class ClidSimDatasetTests(unittest.TestCase):
+    def complete_scene(self, directory):
+        spec = self.small_spec()
+        writer = sim.DatasetWriter(directory, spec=spec)
+        pending = writer.begin_scene(
+            environment_id="sewer", scene_id="sewer-scene-000001", pose=self.pose(),
+            map_path=sim.ENVIRONMENTS["sewer"]["map_path"])
+        for power in spec.light_levels_percent:
+            for exposure in spec.exposures_us:
+                for eye in sim.SUPPORTED_EYES:
+                    pending.write_array(
+                        power_percent=power, exposure_us=exposure, eye=eye,
+                        array=np.zeros((spec.height, spec.width), dtype="<u2"),
+                        transaction_identity=f"{power}-{exposure}")
+        return writer, pending.complete()
+
     def small_spec(self):
         return sim.DatasetSpec(width=4, height=4, exposures_us=(1000, 2000),
                                light_levels_percent=(0, 100), integration_samples=2,
@@ -33,6 +50,61 @@ class ClidSimDatasetTests(unittest.TestCase):
         self.assertEqual(sim.ENVIRONMENTS["sewer"]["map_path"], "/Game/ASewerage/Maps/Sewerage")
         self.assertEqual(sim.ENVIRONMENTS["museum"]["map_path"], "/Game/Museum/Maps/Demo")
         self.assertEqual(sim.ENVIRONMENTS["shopping_mall_scene"]["map_path"], "/Game/Shopping_Mall_Scene/Maps/SHOPPING_MALL")
+
+    def test_registry_follows_ledger_without_expanding_legacy_default_targets(self):
+        ledger = json.loads((ROOT / "docs" / "environment_ledger.json").read_text())
+        self.assertEqual(
+            {name: item["map_path"] for name, item in sim.ENVIRONMENTS.items()},
+            {item["alias"]: item["unreal_map_path"] for item in ledger["environments"]})
+        manifest = sim.default_manifest()
+        self.assertEqual([item["environment_id"] for item in manifest["environments"]],
+                         ["sewer", "museum", "shopping_mall_scene"])
+        self.assertEqual(sum(item["target_scene_count"] for item in manifest["environments"]), 500)
+        self.assertEqual(sim.ENVIRONMENTS["cyberpunk_market"]["target_scene_count"], 179)
+        self.assertEqual(sim.ENVIRONMENTS["home_interior"]["target_scene_count"], 16)
+        self.assertEqual(sim.ENVIRONMENTS["apartment_0000"]["target_scene_count"], 1)
+
+    def test_strict_reconcile_rejects_damage_before_mutating_root_index(self):
+        for damage in ("corrupt_array", "missing_array", "missing_sidecar", "missing_directory",
+                       "malformed_manifest", "map_drift"):
+            with self.subTest(damage=damage), tempfile.TemporaryDirectory() as directory:
+                writer, scene = self.complete_scene(directory)
+                root_before = writer.manifest_path.read_bytes()
+                record = json.loads((scene / sim.SCENE_MANIFEST_NAME).read_text())
+                array = scene / record["captures"][0]["path"]
+                if damage == "corrupt_array":
+                    array.write_bytes(b"corrupt")
+                elif damage == "missing_array":
+                    array.unlink()
+                elif damage == "missing_sidecar":
+                    (scene / record["captures"][0]["sidecar"]).unlink()
+                elif damage == "missing_directory":
+                    shutil.rmtree(scene)
+                elif damage == "malformed_manifest":
+                    (scene / sim.SCENE_MANIFEST_NAME).write_text("[]")
+                else:
+                    record["map_path"] = "/Game/wrong-map"
+                    (scene / sim.SCENE_MANIFEST_NAME).write_text(json.dumps(record))
+                resumed = sim.DatasetWriter(directory, spec=writer.spec, reconcile=False)
+                with self.assertRaisesRegex(sim.DatasetValidationError, "sewer-scene-000001"):
+                    resumed.reconcile_scenes(strict=True)
+                self.assertEqual(writer.manifest_path.read_bytes(), root_before)
+                if damage == "corrupt_array":
+                    self.assertEqual(array.read_bytes(), b"corrupt")
+                if damage != "missing_directory":
+                    self.assertTrue(scene.is_dir())
+
+    def test_strict_reconcile_recovers_orphan_with_one_scene_audit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            writer, scene = self.complete_scene(directory)
+            writer.manifest["scenes"] = []
+            writer._write_manifest()
+            resumed = sim.DatasetWriter(directory, spec=writer.spec, reconcile=False)
+            with mock.patch.object(sim, "audit_scene", wraps=sim.audit_scene) as audit:
+                result = resumed.reconcile_scenes(strict=True)
+            self.assertEqual(result, {"reconciled": True, "scene_count": 1})
+            self.assertEqual(audit.call_count, 1)
+            self.assertEqual(resumed.manifest["scenes"][0]["scene_id"], scene.name)
 
     def test_deterministic_pose_plan_is_stable_and_spaced(self):
         first = sim.deterministic_pose_plan("sewer", 8, seed=7,

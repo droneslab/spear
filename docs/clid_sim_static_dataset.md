@@ -1,5 +1,8 @@
 # CLID simulation static dataset
 
+For the current end-to-end commands, CLID export, automatic routes, and moving
+sequences, see [CLID simulator workflow](CLID_SIM_WORKFLOW.md).
+
 The resumable capture driver is `examples/flashlight/clid_sim_capture.py`.
 It writes renderer-derived synthetic RGGB `uint16` arrays; these are not native
 FLIR RAW and no ZED/LiDAR records are fabricated.
@@ -48,8 +51,10 @@ After QA is accepted, the bounded full run is:
 PYTHONPATH=python python examples/flashlight/clid_sim_capture.py capture --production
 ```
 
-Production requires 350 GiB free and refuses a projected dataset over 300 GiB;
-it runs at most ten scenes per Unreal instance, retries a failed scene once,
+Legacy production requires 350 GiB free after projected capture and safety space;
+the former fixed 300 GiB cap has been removed. Configured collections additionally
+enforce their own minimum free space and maximum run size. The legacy driver
+runs at most ten scenes per Unreal instance, retries a failed scene once,
 and leaves atomic `.in_progress` scene directories for resumption. The viewer
 is explicit and read-only:
 
@@ -121,10 +126,13 @@ are written and released per scene rather than accumulated across the batch.
 Resume replaces the completion-key set from authoritative accepted scene
 manifests and rejects route or selected-qualified-identity drift.
 
-Recorded-path configuration is a bounded pilot contract: every environment
-target must equal `target_per_environment`, the target is at most 10, route split
-assignments are mandatory, and integration samples/render scale are fixed at
-8 and 2. The schedule remains exactly 11 levels × 5 derived exposures × 2 eyes
+Recorded-path targets can use one scalar shared by all configured environments
+or an environment-to-count mapping that exactly matches their configured quotas.
+The batch size, rather than the total target, is bounded to 1–10 scenes.
+Route assignments can use a declared default split; all orientations from a
+route remain in that split. Production integration samples/render scale are
+8 and 2; the explicit `fast_smoke` profile uses 2 and 1 and does not establish
+production quality. The schedule remains exactly 11 levels × 5 derived exposures × 2 eyes
 = 110 arrays. Luna rejection consumes a bounded attempt and selects the next
 eligible candidate; completion is written only after strict audit and exact
 accepted target counts. Random-mode configuration remains independently tunable.
@@ -143,3 +151,15 @@ route split. The selection record freezes route assignments, source hashes, and
 the exact qualified completion-key/pose-hash/split identities. Pose preparation
 timing is retained in run timing records, submitted-batch evidence, scene
 provenance, and assessment events.
+
+Resume strictly validates existing complete scenes once before launching Unreal;
+corrupt or missing artifacts fail with their paths and remain untouched. New
+scenes are audited incrementally, and finalization performs a full strict audit.
+Rejected-scene compaction updates the live index without rehashing all prior
+scenes. Ctrl+C propagates through startup and scene retries after cleanup.
+
+Available environments come from the environment ledger; adding an available
+map does not alter legacy pilot/QA/production quotas. Additional maps use explicit
+config-driven targets. `wandb.mode: disabled` needs no SDK/authentication;
+`offline` stores events locally without authentication. Online mode retains its
+configured authentication requirements. Visual assessment is independently opt-in.

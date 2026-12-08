@@ -39,11 +39,12 @@ DEFAULT_HEIGHT = 1200
 DEFAULT_EXPOSURES_US = (1000, 2000, 4000, 8000, 16000)
 DEFAULT_LIGHT_LEVELS = tuple(range(0, 101, 10))
 DEFAULT_GAIN_DB = 12.0
+DEFAULT_ENVIRONMENT_IDS = ("sewer", "museum", "shopping_mall_scene")
 
 
 # These names and paths are the authoritative local environment identities.
 # The maps are licensed/local assets; this module never edits or stages them.
-ENVIRONMENTS = {
+_ENVIRONMENT_DEFAULTS = {
     "sewer": {
         "display_name": "Sewerage",
         "map_path": "/Game/ASewerage/Maps/Sewerage",
@@ -62,7 +63,43 @@ ENVIRONMENTS = {
         "target_scene_count": 166,
         "usability": "local-only-licensed-fab-needs-runtime-visual-validation",
     },
+    "cyberpunk_market": {
+        "display_name": "Cyberpunk Market",
+        "map_path": "/Game/CyberMarket/Maps/CiberUndergroundMarket",
+        "target_scene_count": 179,
+        "usability": "local-only-licensed-needs-runtime-visual-validation",
+    },
+    "home_interior": {
+        "display_name": "Home Interior",
+        "map_path": "/Game/Home_Interior/Maps/Home_Interior",
+        "target_scene_count": 16,
+        "usability": "local-only-licensed-needs-runtime-visual-validation",
+    },
 }
+
+
+def _load_environments():
+    ledger_path = Path(__file__).resolve().parents[2] / "docs" / "environment_ledger.json"
+    ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
+    environments = {}
+    for item in ledger["environments"]:
+        name = item["alias"]
+        if name in environments:
+            raise ValueError(f"duplicate environment ledger alias: {name}")
+        defaults = _ENVIRONMENT_DEFAULTS.get(name, {})
+        environments[name] = {
+            "display_name": item["display_name"],
+            "map_path": item["unreal_map_path"],
+            "target_scene_count": defaults.get("target_scene_count", 1),
+            "usability": defaults.get("usability", "needs-runtime-collection-validation"),
+        }
+    missing = set(DEFAULT_ENVIRONMENT_IDS) - set(environments)
+    if missing:
+        raise ValueError(f"environment ledger is missing legacy maps: {sorted(missing)}")
+    return environments
+
+
+ENVIRONMENTS = _load_environments()
 
 
 class DatasetValidationError(ValueError):
@@ -254,7 +291,7 @@ def default_manifest(*, dataset_id: str = "clid-sim-static-v1", spec: DatasetSpe
                      environments: Iterable[EnvironmentSpec] | None = None,
                      calibration: Mapping[str, Any] | None = None) -> dict[str, Any]:
     spec = spec or DatasetSpec()
-    envs = list(environments or (EnvironmentSpec.from_id(name) for name in ENVIRONMENTS))
+    envs = list(environments or (EnvironmentSpec.from_id(name) for name in DEFAULT_ENVIRONMENT_IDS))
     now = utc_now()
     return {
         "schema_version": FORMAT_VERSION,
@@ -385,7 +422,7 @@ class DatasetWriter:
     """Atomic scene writer used by the capture orchestrator."""
 
     def __init__(self, root: os.PathLike[str] | str, *, spec: DatasetSpec | None = None,
-                 manifest: Mapping[str, Any] | None = None):
+                 manifest: Mapping[str, Any] | None = None, reconcile: bool = True):
         self.root = Path(root)
         self.spec = spec or DatasetSpec()
         self.root.mkdir(parents=True, exist_ok=True)
@@ -397,37 +434,62 @@ class DatasetWriter:
         else:
             self.manifest = validate_manifest(manifest or default_manifest(spec=self.spec))
             _atomic_json(self.manifest_path, self.manifest)
-        self.reconcile_scenes()
+        if reconcile:
+            self.reconcile_scenes()
 
     def _write_manifest(self) -> None:
         self.manifest["updated_at"] = utc_now()
         _atomic_json(self.manifest_path, self.manifest)
 
-    def reconcile_scenes(self) -> dict[str, Any]:
+    def reconcile_scenes(self, *, strict=False) -> dict[str, Any]:
         """Make the live index exactly match valid authoritative final directories."""
         previous = {(item.get("environment_id"), item.get("scene_id")): item
                     for item in self.manifest.get("scenes", [])}
         indexed: dict[tuple[Any, Any], dict[str, Any]] = {}
+        errors = []
+        environments = {item["environment_id"]: item for item in self.manifest["environments"]}
+        if strict:
+            for key, item in previous.items():
+                environment = environments.get(key[0])
+                expected_path = f"{key[0]}/{key[1]}"
+                if (environment is None or item.get("path") != expected_path
+                        or item.get("state") != "complete"
+                        or item.get("map_path") != environment.get("map_path")):
+                    errors.append(f"{expected_path}: root scene identity/map/state mismatch")
         for environment in self.manifest["environments"]:
             env_id = environment["environment_id"]
             env_root = self.root / env_id
             if not env_root.is_dir() or env_root.is_symlink():
+                if strict and env_root.is_symlink():
+                    errors.append(f"{env_root}: environment directory is a symlink")
                 continue
             for scene_root in sorted(env_root.iterdir()):
                 if (not scene_root.is_dir() or scene_root.is_symlink()
                         or scene_root.name.startswith(".")):
+                    if strict and scene_root.is_symlink() and not scene_root.name.startswith("."):
+                        errors.append(f"{scene_root}: scene directory is a symlink")
                     continue
                 manifest_path = scene_root / SCENE_MANIFEST_NAME
                 if not manifest_path.is_file():
+                    if strict:
+                        errors.append(f"{scene_root}: missing {SCENE_MANIFEST_NAME}")
                     continue
                 try:
                     record = json.loads(manifest_path.read_text())
+                    if not isinstance(record, Mapping):
+                        raise DatasetValidationError("scene manifest must be an object")
                     result = audit_scene(scene_root, self.spec, strict=False)
-                except (OSError, ValueError, json.JSONDecodeError):
+                except (OSError, ValueError, TypeError, KeyError) as exc:
+                    if strict:
+                        errors.append(f"{scene_root}: {exc}")
                     continue
                 key = (record.get("environment_id"), record.get("scene_id"))
                 if (key != (env_id, scene_root.name) or record.get("state") != "complete"
+                        or record.get("map_path") != environment.get("map_path")
                         or result.get("state") != "complete"):
+                    if strict:
+                        details = "; ".join(result.get("errors", [])) or "scene identity/map/state mismatch"
+                        errors.append(f"{scene_root}: {details}")
                     continue
                 entry = {"scene_id": scene_root.name, "environment_id": env_id,
                          "path": f"{env_id}/{scene_root.name}",
@@ -436,6 +498,11 @@ class DatasetWriter:
                          "array_count": self.spec.array_count,
                          "pair_count": self.spec.pair_count}
                 indexed[key] = entry
+        if strict:
+            for env_id, scene_id in sorted(set(previous) - set(indexed)):
+                errors.append(f"{env_id}/{scene_id}: indexed completed scene is missing or invalid")
+            if errors:
+                raise DatasetValidationError("resume validation failed: " + "; ".join(errors))
         changed = indexed != previous
         if changed:
             self.manifest["scenes"] = sorted(indexed.values(),

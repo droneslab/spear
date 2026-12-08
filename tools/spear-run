@@ -423,10 +423,19 @@ def sewer_beacon(args: argparse.Namespace, extra_args: list[str]) -> int:
 
 
 def sequence_workflow(args: argparse.Namespace, extra_args: list[str]) -> int:
-    target = Path(args.path_file if args.sequence_command == 'teach' else args.output_dir).resolve()
+    target = Path(args.path_file if args.sequence_command in ('teach', 'generate') else args.output_dir).resolve()
     if target == Path('/mnt/share/nas') or Path('/mnt/share/nas') in target.parents:
         return fail('NAS is read-only; use a local output path.')
-    if args.sequence_command == 'teach':
+    if args.sequence_command == 'generate':
+        if target.exists():
+            return fail('Route output already exists; choose a fresh path file.')
+        try:
+            get_environment(args.env)
+        except ValueError as exc:
+            return fail(str(exc))
+        argv = python_cmd('examples/flashlight/generate_camera_route.py') + [
+            args.env, '--path-file', str(target)] + extra_args
+    elif args.sequence_command == 'teach':
         if target.exists():
             return fail('Teach output already exists; choose a fresh path file.')
         if '--path-output-file' in extra_args or any(a.startswith('--path-output-file=') for a in extra_args):
@@ -445,6 +454,19 @@ def sequence_workflow(args: argparse.Namespace, extra_args: list[str]) -> int:
         argv = python_cmd('examples/flashlight/render_stereo_sequence.py') + [
             '--path-file', args.path_file, '--output-dir', str(target)] + extra_args
     return run_or_print(argv, args.dry_run)
+
+
+def dataset_workflow(args, extra_args):
+    if args.dataset_command == 'export':
+        output = Path(args.output).resolve()
+        if output == Path('/mnt/share/nas') or Path('/mnt/share/nas') in output.parents:
+            return fail('NAS is read-only; use a local dataset output directory.')
+        argv = python_cmd('examples/flashlight/clid_sim_export.py') + [
+            '--input', args.input, '--output', str(output), '--clid-repo', args.clid_repo]
+    else:
+        argv = python_cmd('examples/flashlight/clid_sim_collect.py') + [
+            args.dataset_command, '--config', args.config]
+    return run_or_print(argv + extra_args, args.dry_run)
 
 
 def static_sweep_workflow(args: argparse.Namespace, extra_args: list[str]) -> int:
@@ -747,11 +769,29 @@ def build_parser() -> argparse.ArgumentParser:
     sequence_teach.add_argument('--path-file', required=True)
     sequence_teach.add_argument('--dry-run', action='store_true')
     sequence_teach.set_defaults(launch_backend='editor', func=sequence_workflow)
+    sequence_generate = sequence_subparsers.add_parser('generate')
+    sequence_generate.add_argument('env')
+    sequence_generate.add_argument('--path-file', required=True)
+    sequence_generate.add_argument('--dry-run', action='store_true')
+    sequence_generate.set_defaults(func=sequence_workflow)
     sequence_render = sequence_subparsers.add_parser('render', help='Fixed-exposure 50% beacon stereo replay to ROS2 MCAP and video')
     sequence_render.add_argument('--path-file', required=True)
     sequence_render.add_argument('--output-dir', required=True)
     sequence_render.add_argument('--dry-run', action='store_true')
     sequence_render.set_defaults(func=sequence_workflow)
+    dataset_parser = subparsers.add_parser('dataset')
+    dataset_subparsers = dataset_parser.add_subparsers(dest='dataset_command', required=True)
+    for command in ('plan', 'preflight', 'run', 'resume'):
+        dataset_command = dataset_subparsers.add_parser(command)
+        dataset_command.add_argument('--config', required=True)
+        dataset_command.add_argument('--dry-run', action='store_true')
+        dataset_command.set_defaults(func=dataset_workflow)
+    dataset_export = dataset_subparsers.add_parser('export')
+    dataset_export.add_argument('--input', required=True)
+    dataset_export.add_argument('--output', required=True)
+    dataset_export.add_argument('--clid-repo', default='/home/yashturkar/Workspace/clid-dataset')
+    dataset_export.add_argument('--dry-run', action='store_true')
+    dataset_export.set_defaults(func=dataset_workflow)
     sweep_parser = subparsers.add_parser('sweep',help='Teleop, then press Y/Triangle to capture a static stereo light/exposure sweep')
     sweep_parser.add_argument('env')
     sweep_parser.add_argument('--output-dir',required=True)

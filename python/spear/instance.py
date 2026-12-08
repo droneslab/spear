@@ -36,6 +36,7 @@ class Instance():
 
         self._config = config
         self._client = None
+        self._process = None
 
         if spear.__can_import_unreal__:
             spear.log('    Running inside the Unreal Editor Python environment, setting launch mode: "none"')
@@ -64,8 +65,18 @@ class Instance():
             assert False
 
         # Request to launch the unreal instance and initialize the client.
-        self._request_launch_unreal_instance()
-        self._initialize_client()
+        try:
+            self._request_launch_unreal_instance()
+            self._initialize_client()
+        except BaseException:
+            # A failed RPC connection happens after the Unreal child has been
+            # spawned but before construction returns, so callers cannot call
+            # close() on the half-built Instance. Reap that owned child here.
+            self._terminate_client(verbose=True, log_prefix="    ")
+            if (self._process is not None
+                    and self._config.SPEAR.LAUNCH_MODE in ["editor", "game"]):
+                self._force_kill_unreal_instance()
+            raise
 
         # Initialize EngineService.
         self._engine_service = spear.EngineService(client=self._client, config=self._config)

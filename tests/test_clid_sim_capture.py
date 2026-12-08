@@ -1,3 +1,4 @@
+import contextlib
 import json
 from pathlib import Path
 import os
@@ -5,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 
 import cv2
@@ -14,6 +16,113 @@ from examples.flashlight import clid_sim_capture as capture
 
 
 class ClidSimCapturePlanTests(unittest.TestCase):
+    def frame_runtime(self):
+        from spear.services.engine_service import EngineService
+        engine = EngineService(client=None, config=None)
+        engine._frame_state = "idle"
+        engine._begin_frame_impl = mock.Mock(return_value=True)
+        engine._execute_frame_impl = mock.Mock(return_value=True)
+        engine._end_frame_impl = mock.Mock(return_value=True)
+        instance = SimpleNamespace(begin_frame=engine.begin_frame, end_frame=engine.end_frame,
+                                   close=mock.Mock())
+        return engine, instance
+
+    def test_expected_pose_preparation_failure_leaves_capture_frame_healthy(self):
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch("spear.__can_import_unreal__", False), \
+                mock.patch("spear.__can_import_spear_ext__", True):
+            root = Path(directory)
+            failure = RuntimeError("selected exactly 1 poses required, found 0")
+            prepare = mock.Mock(side_effect=failure)
+            args = SimpleNamespace(
+                output=root, matched_beacon_asset=None, beacon_power_curve=None,
+                startup_frames=0, warmup_frames=0, custom_quotas={"sewer": 1},
+                pilot=False, qa=False, production=False, dry_run=False,
+                batch_size=1, max_retries=0, rig=Path("/rig"), editor=Path("/editor"),
+                recorded_pose_preparer=prepare, path_collection_manifest={}, incremental_audit=True)
+            writer = capture.dataset.DatasetWriter(root)
+            engine, instance = self.frame_runtime()
+            session = mock.Mock()
+            plan = {"existing_counts": {"sewer": 0}, "scenes": [{
+                "environment_id": "sewer", "scene_id": "sewer-scene-000001", "candidate_seed": 0}]}
+            with mock.patch.object(capture, "build_plan", return_value=plan), \
+                    mock.patch.object(capture, "_ensure_writer", return_value=writer), \
+                    mock.patch.object(capture, "_make_runtime", return_value=(instance, object(), object())), \
+                    mock.patch("render_recorded_path.flashlight_live.get_player_controller"), \
+                    mock.patch("render_recorded_path.flashlight_live.apply_live_runtime_render_config"), \
+                    mock.patch("render_recorded_path.flashlight_live.scale_scene_light_intensities",
+                               return_value=(1, 0)), \
+                    mock.patch("stereo_capture_session.StereoCaptureSession", return_value=session), \
+                    mock.patch("static_render_settings.StaticRenderSettings"), \
+                    mock.patch("sewer_stereo_raw.load_calibration", return_value={}):
+                with self.assertRaises(RuntimeError) as raised:
+                    capture.capture(args)
+            self.assertIs(raised.exception, failure)
+            self.assertEqual(engine._frame_state, "request_begin_next_frame")
+            self.assertEqual(engine._execute_frame_impl.call_count, 2)
+            self.assertEqual(engine._end_frame_impl.call_args_list,
+                             [mock.call(single_step=True), mock.call(single_step=True)])
+            prepare.assert_called_once()
+            session.close.assert_called_once()
+            instance.close.assert_called_once()
+
+    def test_pose_preparation_success_returns_record_after_paired_frame(self):
+        with mock.patch("spear.__can_import_unreal__", False), \
+                mock.patch("spear.__can_import_spear_ext__", True):
+            engine, instance = self.frame_runtime()
+            record = {"selected": [{"completion_key": "safe"}]}
+            prepare = mock.Mock(return_value=record)
+            result = capture._prepare_recorded_path_in_frame(instance, None, "sewer", prepare, 1)
+            self.assertIs(result, record)
+            self.assertEqual(engine._frame_state, "request_begin_next_frame")
+            engine._end_frame_impl.assert_called_once_with(single_step=True)
+
+    def test_pose_preparation_retains_primary_error_when_frame_rpc_fails(self):
+        with mock.patch("spear.__can_import_unreal__", False), \
+                mock.patch("spear.__can_import_spear_ext__", True):
+            engine, instance = self.frame_runtime()
+            failure = RuntimeError("no safe poses")
+            rpc_failure = RuntimeError("rpc::timeout while completing frame")
+            engine._execute_frame_impl.side_effect = rpc_failure
+            with self.assertRaises(RuntimeError) as raised:
+                capture._prepare_recorded_path_in_frame(
+                    instance, None, "sewer", mock.Mock(side_effect=failure), 1)
+            self.assertIs(raised.exception, failure)
+            self.assertIs(raised.exception.__cause__, rpc_failure)
+            self.assertEqual(engine._frame_state, "error")
+            # EngineService already attempts recovery; do not issue a second
+            # end_frame transaction against the poisoned runtime.
+            engine._end_frame_impl.assert_called_once_with()
+
+    def test_pose_preparation_does_not_convert_process_cancellation(self):
+        for cancellation in (KeyboardInterrupt, SystemExit):
+            with self.subTest(cancellation=cancellation.__name__), \
+                    mock.patch("spear.__can_import_unreal__", False), \
+                    mock.patch("spear.__can_import_spear_ext__", True):
+                engine, instance = self.frame_runtime()
+                failure = cancellation("cancel requested")
+                prepare = mock.Mock(side_effect=failure)
+                with self.assertRaises(cancellation) as raised:
+                    capture._prepare_recorded_path_in_frame(instance, None, "sewer", prepare, 1)
+                self.assertIs(raised.exception, failure)
+                prepare.assert_called_once()
+                engine._execute_frame_impl.assert_not_called()
+                engine._end_frame_impl.assert_not_called()
+
+    def test_outdoor_floor_and_camera_height_do_not_require_ceiling_enclosure(self):
+        candidate = {"pose": {"location": {"x": 0, "y": 0, "z": 100},
+                              "rotation": {"pitch": 0, "yaw": 0, "roll": 0}}}
+        evidence = capture.RecordedPathRuntimeEvidence(object())
+        floor = (np.zeros(3), np.array([0., 0., 1.]), {})
+        with mock.patch.object(evidence, "_floor", return_value=floor), \
+                mock.patch.object(capture, "_interior_evidence", return_value={
+                    "accepted": False, "ceiling": {"hit": False}}) as interior:
+            self.assertTrue(evidence.check("floor_support", candidate, {})[0])
+            self.assertTrue(evidence.check("expected_camera_height", candidate, {})[0])
+            interior.assert_not_called()
+            self.assertFalse(evidence.check("ceiling_enclosure", candidate, {})[0])
+            interior.assert_called_once()
+
     def test_visibility_trace_channel_uses_reflected_call_not_python_attribute(self):
         class EngineTypes:
             # Deliberately no ConvertToTraceType Python method: this mirrors
@@ -291,6 +400,91 @@ class ClidSimCapturePlanTests(unittest.TestCase):
             with self.assertRaises(capture.RuntimeUnhealthyError):
                 capture.capture_pose_batch(args, "sewer", [{"pose": pose}],
                                            path_collection_manifest={})
+
+    def test_incremental_notification_does_not_reconcile_entire_dataset(self):
+        with tempfile.TemporaryDirectory() as directory:
+            writer = capture.dataset.DatasetWriter(directory)
+            writer.manifest["timing"] = {"live_only": 5}
+            callback = mock.Mock()
+            args = type("Args", (), {"scene_completed_callback": callback,
+                                      "incremental_audit": True})()
+            with mock.patch.object(writer, "reconcile_scenes") as reconcile:
+                capture._notify_scene_completed(args, writer, Path("scene"), 1.0)
+            callback.assert_called_once()
+            reconcile.assert_not_called()
+            self.assertEqual(writer.manifest["timing"], {"live_only": 5})
+
+    def test_make_runtime_converts_launch_failure_to_recoverable_runtime_error(self):
+        environment = capture.dataset.EnvironmentSpec.from_id("sewer")
+        policy = capture.CapturePolicy()
+        fake_config = mock.MagicMock()
+        fake_config.SPEAR.INSTANCE.CLIENT_INTERNAL_TIMEOUT_SECONDS = 2
+        with mock.patch.dict(sys.modules, {"render_recorded_path": mock.MagicMock()}), \
+                mock.patch.object(capture, "REPO", Path("/tmp")), \
+                mock.patch("spear.configure_system"), \
+                mock.patch("spear.Instance", side_effect=AssertionError("rpc unavailable")):
+            replay = sys.modules["render_recorded_path"]
+            replay.parse_args.return_value = mock.MagicMock()
+            replay.build_config.return_value = fake_config
+            with self.assertRaisesRegex(capture.RuntimeUnhealthyError,
+                                        "Unreal launch or RPC initialization failed"):
+                capture._make_runtime(environment, policy, Path("/tmp/rig"), Path("/tmp/editor"))
+
+    def test_make_runtime_propagates_process_cancellation(self):
+        for cancellation in (KeyboardInterrupt, SystemExit):
+            with self.subTest(cancellation=cancellation.__name__):
+                environment = capture.dataset.EnvironmentSpec.from_id("sewer")
+                fake_config = mock.MagicMock()
+                fake_config.SPEAR.INSTANCE.CLIENT_INTERNAL_TIMEOUT_SECONDS = 2
+                with mock.patch.dict(sys.modules, {"render_recorded_path": mock.MagicMock()}), \
+                        mock.patch("spear.configure_system"), \
+                        mock.patch("spear.Instance", side_effect=cancellation("cancel requested")):
+                    replay = sys.modules["render_recorded_path"]
+                    replay.parse_args.return_value = mock.MagicMock()
+                    replay.build_config.return_value = fake_config
+                    with self.assertRaises(cancellation):
+                        capture._make_runtime(environment, capture.CapturePolicy(),
+                                              Path("/tmp/rig"), Path("/tmp/editor"))
+
+    def test_scene_cancellation_closes_runtime_without_health_probe_or_retry(self):
+        for cancellation in (KeyboardInterrupt, SystemExit):
+            with self.subTest(cancellation=cancellation.__name__), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                pose = {"location": {"x": 0, "y": 0, "z": 100},
+                        "rotation": {"pitch": 0, "yaw": 0, "roll": 0}}
+                args = SimpleNamespace(
+                    output=root, matched_beacon_asset=None, beacon_power_curve=None,
+                    startup_frames=0, warmup_frames=0, custom_quotas={"sewer": 1},
+                    pilot=False, qa=False, production=False, dry_run=False,
+                    batch_size=1, max_retries=3, rig=Path("/rig"), editor=Path("/editor"),
+                    predetermined_poses={"sewer": [{"pose": pose}]}, incremental_audit=True)
+                writer = capture.dataset.DatasetWriter(root)
+                instance, session = mock.Mock(), mock.Mock()
+                instance.begin_frame.return_value = contextlib.nullcontext()
+                instance.end_frame.return_value = contextlib.nullcontext()
+                plan = {"existing_counts": {"sewer": 0}, "scenes": [{
+                    "environment_id": "sewer", "scene_id": "sewer-scene-000001", "candidate_seed": 0}]}
+                with mock.patch.object(capture, "build_plan", return_value=plan), \
+                        mock.patch.object(capture, "_ensure_writer", return_value=writer), \
+                        mock.patch.object(capture, "_make_runtime", return_value=(instance, object(), object())), \
+                        mock.patch.object(capture, "_capture_one_scene",
+                                          side_effect=cancellation("cancel requested")) as capture_scene, \
+                        mock.patch.object(capture, "runtime_is_healthy") as health, \
+                        mock.patch.object(capture.time, "sleep") as sleep, \
+                        mock.patch("render_recorded_path.flashlight_live.get_player_controller"), \
+                        mock.patch("render_recorded_path.flashlight_live.apply_live_runtime_render_config"), \
+                        mock.patch("render_recorded_path.flashlight_live.scale_scene_light_intensities",
+                                   return_value=(1, 0)), \
+                        mock.patch("stereo_capture_session.StereoCaptureSession", return_value=session), \
+                        mock.patch("static_render_settings.StaticRenderSettings"), \
+                        mock.patch("sewer_stereo_raw.load_calibration", return_value={}):
+                    with self.assertRaises(cancellation):
+                        capture.capture(args)
+                capture_scene.assert_called_once()
+                health.assert_not_called()
+                sleep.assert_not_called()
+                session.close.assert_called_once()
+                instance.close.assert_called_once()
 
     def test_partial_completion_restart_prepares_only_remaining_without_duplication(self):
         args = type("Args", (), {"output": Path("/tmp/unit-clid-partial-restart"), "batch_size": 2,
@@ -664,6 +858,39 @@ class ClidSimCapturePlanTests(unittest.TestCase):
             [(item["environment_id"], item["target_scene_count"])
              for item in writer.manifest["environments"]],
             [("sewer", 3)])
+
+    def test_registry_growth_keeps_legacy_production_and_resume_at_five_hundred(self):
+        self.assertEqual(capture.PRODUCTION_QUOTAS,
+                         {"sewer": 167, "museum": 167, "shopping_mall_scene": 166})
+        self.assertEqual(sum(capture.PRODUCTION_QUOTAS.values()), 500)
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.object(capture, "_sanitized_calibration", return_value={"source_sha256": "a" * 64}), \
+                mock.patch.object(capture, "_resolved_beacon_policy", return_value={}):
+            root = Path(directory)
+            first = capture._ensure_writer(root, capture.CapturePolicy())
+            saved = first.manifest["environments"]
+            self.assertEqual([item["environment_id"] for item in saved],
+                             ["sewer", "museum", "shopping_mall_scene"])
+            resumed = capture._ensure_writer(root, capture.CapturePolicy())
+            self.assertEqual(resumed.manifest["environments"], saved)
+        with self.assertRaisesRegex(ValueError, "collection config"):
+            capture._quota_plan(pilot=True, environment="home_interior", limit=None)
+
+    def test_config_scoped_five_environment_targets_resume_without_expanding(self):
+        targets = {"sewer": 331, "cyberpunk_market": 179, "museum": 119,
+                   "shopping_mall_scene": 99, "home_interior": 16}
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.object(capture, "_sanitized_calibration", return_value={"source_sha256": "a" * 64}), \
+                mock.patch.object(capture, "_resolved_beacon_policy", return_value={}):
+            root = Path(directory)
+            first = capture._ensure_writer(root, capture.CapturePolicy(), environment_targets=targets)
+            resumed = capture._ensure_writer(root, capture.CapturePolicy(), environment_targets=targets)
+            self.assertEqual({item["environment_id"]: item["target_scene_count"]
+                              for item in resumed.manifest["environments"]}, targets)
+            self.assertEqual(sum(targets.values()), 744)
+            with self.assertRaisesRegex(RuntimeError, "identities/maps/targets"):
+                capture._ensure_writer(root, capture.CapturePolicy(),
+                                       environment_targets={**targets, "home_interior": 17})
 
     def test_scene_ids_use_maximum_known_final_or_in_progress_id(self):
         with tempfile.TemporaryDirectory() as root_name:

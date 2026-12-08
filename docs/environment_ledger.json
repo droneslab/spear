@@ -1190,6 +1190,56 @@
           "SpearSim/Content/Museum/Maps/Demo.uexp"
         ]
       }
+    },
+    {
+      "alias": "abandoned_room",
+      "display_name": "Abandoned Room",
+      "unreal_map_path": "/Game/Fab/Abandoned_Room_Interior/Maps/AbandonedRoom",
+      "local_umap_path": "cpp/unreal_projects/SpearSim/Content/Fab/Abandoned_Room_Interior/Maps/AbandonedRoom.umap",
+      "status": "needs-runtime-visual-validation",
+      "validation": {
+        "summary": "Source map existence verified 2026-12-08; runtime launch, capture and navigation acceptance remain unverified.",
+        "runtime_visual_validation": "not-validated",
+        "source_map_exists": true
+      },
+      "category": "local-source",
+      "source": "Existing local source map; import provenance not reverified",
+      "last_cooked_date": null,
+      "package_version": null,
+      "cook_artifacts": [],
+      "recommended_settings": {
+        "live": "default",
+        "map_argument_preference": "--map-path"
+      },
+      "created_or_imported_date": "source presence verified 2026-12-08; import date unknown",
+      "notes": [
+        "Local-only source evidence; no package or runtime acceptance implied."
+      ]
+    },
+    {
+      "alias": "raanak_scene",
+      "display_name": "Raanak Scene",
+      "unreal_map_path": "/Game/SPEAR/Scenes/raanak_scene/Maps/raanak_scene",
+      "local_umap_path": "cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/raanak_scene/Maps/raanak_scene.umap",
+      "status": "needs-runtime-visual-validation",
+      "validation": {
+        "summary": "Source map existence verified 2026-12-08; runtime launch, capture and navigation acceptance remain unverified.",
+        "runtime_visual_validation": "not-validated",
+        "source_map_exists": true
+      },
+      "category": "local-source",
+      "source": "Existing local source map; import provenance not reverified",
+      "last_cooked_date": null,
+      "package_version": null,
+      "cook_artifacts": [],
+      "recommended_settings": {
+        "live": "default",
+        "map_argument_preference": "--map-path"
+      },
+      "created_or_imported_date": "source presence verified 2026-12-08; import date unknown",
+      "notes": [
+        "Local-only source evidence; no package or runtime acceptance implied."
+      ]
     }
   ]
 }

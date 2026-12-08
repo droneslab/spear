@@ -124,11 +124,19 @@ class CollectionConfig:
                 raise ValueError("recorded path distance and heading triggers must be positive")
             if selection.get("method") not in ("stratified_farthest_point", "fixed_path_order"):
                 raise ValueError("pose_source.selection.method must be stratified_farthest_point or fixed_path_order")
-            if int(selection.get("target_per_environment", 0)) < 1:
-                raise ValueError("target_per_environment must be positive")
-            target = int(selection["target_per_environment"])
-            if any(count != target for count in envs.values()):
-                raise ValueError("recorded-path environment counts must exactly match target_per_environment")
+            target_spec = selection.get("target_per_environment", 0)
+            if isinstance(target_spec, dict):
+                if set(target_spec) != set(envs):
+                    raise ValueError("target_per_environment mapping must exactly match environments")
+                targets = {str(name): int(value) for name, value in target_spec.items()}
+                if any(value < 1 for value in targets.values()) or any(envs[name] != targets[name] for name in envs):
+                    raise ValueError("target_per_environment mapping must match positive environment counts")
+            else:
+                target = int(target_spec)
+                if target < 1:
+                    raise ValueError("target_per_environment must be positive")
+                if any(count != target for count in envs.values()):
+                    raise ValueError("recorded-path environment counts must exactly match target_per_environment")
             splits = pose_source.get("splits", {})
             if not isinstance(splits, dict):
                 raise ValueError("pose_source.splits must be an object")
@@ -275,14 +283,12 @@ def _run_spec(run_root: Path) -> dataset.DatasetSpec:
 
 
 def _reconcile_root_manifest(config: CollectionConfig) -> dict[str, Any]:
-    """Index valid final scene directories before coordinator accounting."""
+    """Validate existing pixels once and recover valid orphan scene directories."""
     manifest = config.run_root / dataset.MANIFEST_NAME
     if not manifest.is_file():
         return {"reconciled": False, "scene_count": 0}
-    before = json.loads(manifest.read_text(encoding="utf-8")).get("scenes", [])
-    writer = dataset.DatasetWriter(config.run_root, spec=_run_spec(config.run_root))
-    after = writer.manifest.get("scenes", [])
-    return {"reconciled": before != after, "scene_count": len(after)}
+    writer = dataset.DatasetWriter(config.run_root, spec=_run_spec(config.run_root), reconcile=False)
+    return writer.reconcile_scenes(strict=True)
 
 
 def _capture_path(record: Mapping[str, Any], eye: str, light: int, exposure: int) -> str:
@@ -480,6 +486,10 @@ class WandbLogger:
     def __init__(self, config: CollectionConfig, state: dict[str, Any], *, required: bool):
         self.config, self.state, self.run = config, state, None
         settings = config.value["wandb"]
+        self.mode = settings.get("mode", "online")
+        self.wandb = None
+        if self.mode in ("disabled", "offline"):
+            return
         try:
             import wandb
             api = wandb.Api(timeout=15)
@@ -501,6 +511,8 @@ class WandbLogger:
         payload = dict(event)
         payload["preview_path"] = str(preview)
         if self.run is None:
+            if getattr(self, "mode", "online") == "disabled":
+                return False
             if spool_on_failure:
                 _append_jsonl(self.config.run_root / PENDING_WANDB_NAME, payload)
             return False
@@ -532,6 +544,7 @@ def _capture_args(config: CollectionConfig) -> argparse.Namespace:
         scene_light_scale=float(c["scene_light_intensity_scale"]),
         integration_samples=int(c["integration_samples"]), render_scale=int(c["render_scale"]),
         quality_profile=str(c.get("quality_profile", "production")),
+        incremental_audit=True,
         environment_targets=dict(config.environments),
         scene_deadline_seconds=int(g["scene_deadline_seconds"]),
         batch_deadline_seconds=int(g["batch_deadline_seconds"]))
@@ -734,19 +747,24 @@ def preflight(config: CollectionConfig, *, runtime: bool) -> dict[str, Any]:
                                                        capture_output=True, check=True).stdout.strip()
                                         if config.value["assessment"].get("enabled", True)
                                         else "assessment-deferred")}
-    try:
-        import wandb
-        checks["wandb"] = {"installed": True, "authenticated": False,
+    wandb_mode = config.value["wandb"].get("mode", "online")
+    if wandb_mode in ("disabled", "offline"):
+        checks["wandb"] = {"mode": wandb_mode, "authentication_required": False,
                            "project": config.value["wandb"]["project"]}
-        api = wandb.Api(timeout=15)
-        if not api.api_key:
-            raise RuntimeError("not authenticated")
-        checks["wandb"]["authenticated"] = True
-    except Exception as exc:
-        checks["state"] = "blocked"
-        checks.setdefault("wandb", {"installed": False, "authenticated": False,
-                                    "project": config.value["wandb"]["project"]})
-        checks["wandb"].update({"error": str(exc), "action": "run `wandb login`"})
+    else:
+        try:
+            import wandb
+            checks["wandb"] = {"installed": True, "authenticated": False,
+                               "project": config.value["wandb"]["project"]}
+            api = wandb.Api(timeout=15)
+            if not api.api_key:
+                raise RuntimeError("not authenticated")
+            checks["wandb"]["authenticated"] = True
+        except Exception as exc:
+            checks["state"] = "blocked"
+            checks.setdefault("wandb", {"installed": False, "authenticated": False,
+                                        "project": config.value["wandb"]["project"]})
+            checks["wandb"].update({"error": str(exc), "action": "run `wandb login`"})
     if runtime:
         runtime_checks = {}
         source = config.value.get("pose_source", {"mode": "random"})

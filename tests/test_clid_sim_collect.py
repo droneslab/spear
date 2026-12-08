@@ -30,6 +30,21 @@ class FakeLogger:
 
 
 class ClidSimCollectTests(unittest.TestCase):
+    def write_valid_scene(self, config):
+        spec = dataset.DatasetSpec(width=2, height=2, exposures_us=(4000,),
+                                   light_levels_percent=(50,))
+        writer = dataset.DatasetWriter(config.run_root, spec=spec)
+        pending = writer.begin_scene(
+            environment_id="sewer", scene_id="sewer-scene-000001",
+            pose={"location": {"x": 0, "y": 0, "z": 100},
+                  "rotation": {"pitch": 0, "yaw": 0, "roll": 0}},
+            map_path=dataset.ENVIRONMENTS["sewer"]["map_path"])
+        for eye in dataset.SUPPORTED_EYES:
+            pending.write_array(power_percent=50, exposure_us=4000, eye=eye,
+                                array=np.ones((2, 2), dtype="<u2"),
+                                transaction_identity="stereo")
+        return writer, pending.complete()
+
     def test_runtime_failure_classifier_follows_wrapped_rpc_timeout(self):
         rpc = RuntimeError("rpc::timeout: Timeout of 60000ms")
         wrapped = RuntimeError("capture failed")
@@ -195,6 +210,65 @@ class ClidSimCollectTests(unittest.TestCase):
             writer._write_manifest()  # models capture cleanup's final flush
             self.assertEqual(writer.manifest["scenes"], [])
             self.assertEqual(json.loads((config.run_root / dataset.MANIFEST_NAME).read_text())["scenes"], [])
+
+    def test_incremental_callback_compaction_preserves_index_even_when_callback_fails(self):
+        for fail_callback in (False, True):
+            with self.subTest(fail_callback=fail_callback), tempfile.TemporaryDirectory() as directory:
+                config = self.config(Path(directory))
+                writer, scene = self.write_valid_scene(config)
+                writer.manifest["timing"] = {"in_memory": 9}
+
+                def reject(final, _elapsed):
+                    assessment = self.assessment("reject")
+                    (final / assessment["preview"]).write_bytes(b"preview")
+                    collect._atomic_json(final / "assessment.json", assessment)
+                    collect.compact_rejected(config, final, assessment, 1)
+                    if fail_callback:
+                        raise OSError("state save failed")
+
+                args = type("Args", (), {"incremental_audit": True,
+                                          "scene_completed_callback": staticmethod(reject)})()
+                with mock.patch.object(writer, "reconcile_scenes") as reconcile:
+                    if fail_callback:
+                        with self.assertRaisesRegex(OSError, "state save failed"):
+                            collect.capture._notify_scene_completed(args, writer, scene, 1.0)
+                    else:
+                        collect.capture._notify_scene_completed(args, writer, scene, 1.0)
+                reconcile.assert_not_called()
+                writer._write_manifest()
+                self.assertFalse(scene.exists())
+                self.assertEqual(writer.manifest["scenes"], [])
+                self.assertEqual(writer.manifest["timing"], {"in_memory": 9})
+                self.assertEqual(json.loads(writer.manifest_path.read_text())["scenes"], [])
+
+    def test_resume_validates_corrupt_pixels_before_any_runtime_launch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = self.config(Path(directory))
+            writer, scene = self.write_valid_scene(config)
+            record = collect._scene_manifest(scene)
+            array = scene / record["captures"][0]["path"]
+            array.write_bytes(b"corrupt")
+            root_before = writer.manifest_path.read_bytes()
+            with mock.patch.object(collect, "WandbLogger", return_value=FakeLogger()), \
+                    mock.patch.object(collect.capture, "_make_runtime") as launch:
+                with self.assertRaisesRegex(dataset.DatasetValidationError, "sewer-scene-000001"):
+                    collect.run(config)
+            launch.assert_not_called()
+            self.assertEqual(writer.manifest_path.read_bytes(), root_before)
+            self.assertEqual(array.read_bytes(), b"corrupt")
+
+    def test_resume_recovers_valid_orphan_and_keeps_unchanged_scene_validated(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = self.config(Path(directory))
+            writer, scene = self.write_valid_scene(config)
+            writer.manifest["scenes"] = []
+            writer._write_manifest()
+            first = collect._reconcile_root_manifest(config)
+            self.assertEqual(first, {"reconciled": True, "scene_count": 1})
+            with mock.patch.object(dataset, "audit_scene", wraps=dataset.audit_scene) as audit:
+                second = collect._reconcile_root_manifest(config)
+            self.assertEqual(second, {"reconciled": False, "scene_count": 1})
+            audit.assert_called_once_with(scene, writer.spec, strict=False)
 
     def test_resume_reconciles_accepted_scene_after_finalization_state_gap(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -494,6 +568,41 @@ class ClidSimCollectTests(unittest.TestCase):
             self.assertFalse(logger.log({"attempt_index": 1, "luna_comment": "ok"}, Path("preview.png")))
             queued = (config.run_root / collect.PENDING_WANDB_NAME).read_text()
             self.assertIn('"attempt_index":1', queued)
+
+    def test_disabled_and_offline_wandb_do_not_import_or_authenticate(self):
+        for mode in ("disabled", "offline"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as directory:
+                config = self.config(Path(directory))
+                config.value["wandb"]["mode"] = mode
+                config.value["assessment"]["enabled"] = False
+                state = collect._default_state(config)
+                with mock.patch.dict(sys.modules, {"wandb": None}), \
+                        mock.patch.object(collect, "_guard_storage", return_value={}):
+                    logger = collect.WandbLogger(config, state, required=True)
+                    preflight = collect.preflight(config, runtime=False)
+                    logged = logger.log({"attempt_index": 1, "luna_comment": "ok"},
+                                        Path("preview.png"))
+                    logger.finish()
+                self.assertEqual(preflight["state"], "pass")
+                self.assertEqual(preflight["wandb"]["mode"], mode)
+                self.assertIsNone(logger.run)
+                spool = config.run_root / collect.PENDING_WANDB_NAME
+                if mode == "disabled":
+                    self.assertFalse(logged)
+                    self.assertFalse(spool.exists())
+                else:
+                    self.assertFalse(logged)
+                    self.assertEqual(json.loads(spool.read_text())["attempt_index"], 1)
+
+    def test_online_wandb_still_requires_authentication(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = self.config(Path(directory))
+            fake_wandb = mock.Mock()
+            fake_wandb.Api.return_value.api_key = None
+            with mock.patch.dict(sys.modules, {"wandb": fake_wandb}):
+                with self.assertRaisesRegex(RuntimeError, "not authenticated"):
+                    collect.WandbLogger(config, collect._default_state(config), required=True)
+            fake_wandb.init.assert_not_called()
 
 
 if __name__ == "__main__":

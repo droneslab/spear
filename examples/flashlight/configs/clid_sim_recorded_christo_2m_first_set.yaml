@@ -1,0 +1,71 @@
+schema_version: spear.clid_sim_collection.v1
+collection_id: recorded-christo-2m-first-set-v1
+output_root: /mnt/share/local/eph/clid-sim-dataset
+
+environments:
+  sewer: 331
+  cyberpunk_market: 179
+  museum: 119
+  shopping_mall_scene: 99
+  home_interior: 16
+
+pose_source:
+  mode: recorded_paths
+  location_units_per_meter: 100
+  paths:
+    sewer: [/mnt/share/local/eph/clid-sim-dataset/paths/sewer/route-christo-teleop-001.json, /mnt/share/local/eph/clid-sim-dataset/paths/sewer/route-christo-teleop-002.json, /mnt/share/local/eph/clid-sim-dataset/paths/sewer/route-christo-teleop-003.json]
+    cyberpunk_market: [/mnt/share/local/eph/clid-sim-dataset/paths/cyberpunk_market/route-christo-teleop-001.json, /mnt/share/local/eph/clid-sim-dataset/paths/cyberpunk_market/route-christo-teleop-002.json]
+    museum: [/mnt/share/local/eph/clid-sim-dataset/paths/museum/route-christo-teleop-001.json, /mnt/share/local/eph/clid-sim-dataset/paths/museum/route-christo-teleop-002.json]
+    shopping_mall_scene: [/mnt/share/local/eph/clid-sim-dataset/paths/shopping_mall_scene/route-christo-teleop-001.json]
+    home_interior: [/mnt/share/local/eph/clid-sim-dataset/paths/home_interior/route-christo-teleop-001.json]
+  candidate_triggers:
+    distance_m: 2.0
+    heading_degrees: 1
+    scene_change_enabled: false
+    heading_enabled: false
+    descriptor_scene_change_enabled: false
+  runtime_gate_names: []
+  selection:
+    method: fixed_path_order
+    target_per_environment:
+      sewer: 331
+      cyberpunk_market: 179
+      museum: 119
+      shopping_mall_scene: 99
+      home_interior: 16
+  orientation_augmentation: {enabled: false}
+  splits: {default: train, routes: {}}
+
+capture:
+  rig: /home/yashturkar/Downloads/camera-rig_20260816_145419
+  editor: /home/yashturkar/UnrealEngine-5.5.4-source/Engine/Binaries/Linux/UnrealEditor
+  scene_light_intensity_scale: 0.5
+  quality_profile: fast_smoke
+  integration_samples: 2
+  render_scale: 1
+  startup_frames: 90
+  warmup_frames: 30
+  max_capture_retries: 1
+  environment_batch_size: 10
+
+assessment:
+  enabled: false
+  model: gpt-5.6-luna
+  reasoning_effort: low
+  exposure_us: 4000
+  light_percent: 50
+  timeout_seconds: 180
+  command_retries: 1
+  max_consecutive_failures: 2
+  max_attempts_per_accepted_scene: 3
+
+wandb:
+  project: spear-clid-first-set
+  entity: null
+  mode: online
+
+guards:
+  minimum_free_bytes: 1099511627776
+  maximum_run_bytes: 751619276800
+  scene_deadline_seconds: 1800
+  batch_deadline_seconds: 14400

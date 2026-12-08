@@ -75,11 +75,9 @@ INTERIOR_MIN_HORIZONTAL_HITS = 2
 INTERIOR_MIN_OPPOSING_PAIRS = 1
 INTERIOR_MIN_ENCLOSURE_HITS = 3
 MIN_PRODUCTION_FREE_BYTES = 350 * 1024**3
-HARD_DATASET_CAP_BYTES = 300 * 1024**3
 PILOT_QUOTAS = {"sewer": 2, "museum": 2, "shopping_mall_scene": 1}
 QA_QUOTAS = {"sewer": 17, "museum": 17, "shopping_mall_scene": 16}
-PRODUCTION_QUOTAS = {name: int(spec["target_scene_count"])
-                     for name, spec in dataset.ENVIRONMENTS.items()}
+PRODUCTION_QUOTAS = {"sewer": 167, "museum": 167, "shopping_mall_scene": 166}
 PHASE_PREREQUISITES = {
     "pilot": ("new", "pilot_in_progress", "pilot_complete"),
     "qa": ("pilot_complete", "qa_in_progress", "qa_complete"),
@@ -168,6 +166,9 @@ def _quota_plan(*, pilot: bool, qa: bool = False, production: bool = False, envi
         raise ValueError("--pilot, --qa and --production are mutually exclusive")
     if environment is not None and environment not in dataset.ENVIRONMENTS:
         raise ValueError(f"unknown environment: {environment}")
+    if (pilot or qa or production) and environment is not None and environment not in PRODUCTION_QUOTAS:
+        raise ValueError("legacy phases support sewer, museum, and shopping_mall_scene; "
+                         "use a collection config for additional environments")
     if pilot:
         result = dict(PILOT_QUOTAS)
     elif qa:
@@ -178,7 +179,7 @@ def _quota_plan(*, pilot: bool, qa: bool = False, production: bool = False, envi
         result = {environment: int(limit or 1)}
     else:
         # A bounded default prevents an accidental 500-scene capture.
-        result = {name: 1 for name in dataset.ENVIRONMENTS}
+        result = {name: 1 for name in PRODUCTION_QUOTAS}
     if environment is not None:
         result = {environment: result.get(environment, int(limit or 1))}
     if limit is not None:
@@ -206,11 +207,10 @@ def _manifest(root: Path, policy: CapturePolicy, *, calibration: Mapping[str, An
               beacon_policy: Mapping[str, Any],
               environment_targets: Mapping[str, int] | None = None) -> dict[str, Any]:
     spec = _schedule(policy)
-    environments = None
-    if environment_targets is not None:
-        environments = [dataclasses.replace(dataset.EnvironmentSpec.from_id(name),
-                                             target_scene_count=int(target))
-                        for name, target in environment_targets.items()]
+    targets = PRODUCTION_QUOTAS if environment_targets is None else environment_targets
+    environments = [dataclasses.replace(dataset.EnvironmentSpec.from_id(name),
+                                        target_scene_count=int(target))
+                    for name, target in targets.items()]
     value = dataset.default_manifest(spec=spec, environments=environments)
     value["capture_policy"] = {
         "scene_light_intensity_scale": policy.scene_light_scale,
@@ -516,11 +516,9 @@ def _disk_guard(root: Path, requested: int, spec: dataset.DatasetSpec, productio
     projected = existing + projected_increment + safety_bytes
     result = {"free_bytes": usage.free, "existing_bytes": existing,
               "projected_increment_bytes": projected_increment, "safety_bytes": safety_bytes,
-              "projected_bytes": projected, "hard_cap_bytes": HARD_DATASET_CAP_BYTES,
+              "projected_bytes": projected, "hard_cap_bytes": None,
               "production_free_floor_bytes": MIN_PRODUCTION_FREE_BYTES,
               "free_after_increment_and_safety_bytes": usage.free - projected_increment - safety_bytes}
-    if projected > HARD_DATASET_CAP_BYTES:
-        raise RuntimeError(f"dataset hard cap exceeded: projected {projected / 2**30:.1f} GiB")
     if production and usage.free - projected_increment - safety_bytes < MIN_PRODUCTION_FREE_BYTES:
         raise RuntimeError(f"production requires {MIN_PRODUCTION_FREE_BYTES / 2**30:.0f} GiB free "
                            "after projected increment+safety; "
@@ -553,13 +551,14 @@ def build_plan(root: Path, quotas: Mapping[str, int], policy: CapturePolicy,
 
 
 def _ensure_writer(root: Path, policy: CapturePolicy, rig: Path | None = None, *,
-                   environment_targets: Mapping[str, int] | None = None) -> dataset.DatasetWriter:
+                   environment_targets: Mapping[str, int] | None = None,
+                   reconcile: bool = True) -> dataset.DatasetWriter:
     rig = rig or DEFAULT_RIG
     calibration = _sanitized_calibration(rig)
     beacon_policy = _resolved_beacon_policy(policy)
     manifest_path = root / dataset.MANIFEST_NAME
     if manifest_path.exists():
-        writer = dataset.DatasetWriter(root, spec=_schedule(policy))
+        writer = dataset.DatasetWriter(root, spec=_schedule(policy), reconcile=False)
         if writer.manifest.get("calibration", {}).get("source_sha256") != calibration["source_sha256"]:
             raise RuntimeError("resume calibration SHA256 does not match the current rig")
         expected_manifest = _manifest(root, policy, calibration=calibration,
@@ -580,8 +579,10 @@ def _ensure_writer(root: Path, policy: CapturePolicy, rig: Path | None = None, *
         for environment in writer.manifest.get("environments", []):
             if environment.get("environment_id") in dataset.ENVIRONMENTS and environment.get("map_path") != dataset.ENVIRONMENTS[environment["environment_id"]]["map_path"]:
                 raise RuntimeError("resume environment map identity does not match the authoritative map")
+        if reconcile:
+            writer.reconcile_scenes(strict=True)
         return writer
-    return dataset.DatasetWriter(root, spec=_schedule(policy),
+    return dataset.DatasetWriter(root, spec=_schedule(policy), reconcile=reconcile,
                                  manifest=_manifest(root, policy, calibration=calibration,
                                                    beacon_policy=beacon_policy,
                                                    environment_targets=environment_targets))
@@ -623,7 +624,13 @@ def _make_runtime(environment: dataset.EnvironmentSpec, policy: CapturePolicy,
         60.0, float(config.SPEAR.INSTANCE.CLIENT_INTERNAL_TIMEOUT_SECONDS))
     config.freeze()
     spear.configure_system(config=config)
-    instance = spear.Instance(config=config)
+    try:
+        instance = spear.Instance(config=config)
+    except Exception as exc:
+        # Treat startup/RPC failures as recoverable runtime failures. Instance
+        # owns and reaps any child created before its constructor failed.
+        raise RuntimeUnhealthyError(
+            f"{environment.environment_id}: Unreal launch or RPC initialization failed") from exc
     game = instance.get_game()
     return instance, game, controls
 
@@ -1130,7 +1137,6 @@ class RecordedPathRuntimeEvidence:
         if name in ("floor_support", "expected_camera_height", "ceiling_enclosure"):
             point, normal, result = self._floor(location)
             height = float(location[2] - point[2])
-            interior = _interior_evidence(self.game, point, normal, result)
             if name == "floor_support":
                 return bool(normal[2] >= float(thresholds.get("floor_normal_z", .7))), {
                     "floor_point_cm": point.tolist(), "floor_normal": normal.tolist()}
@@ -1139,6 +1145,7 @@ class RecordedPathRuntimeEvidence:
                 return abs(height - POSE_HEIGHT_ABOVE_FLOOR_CM) <= tolerance, {
                     "observed_height_cm": height, "requested_height_cm": POSE_HEIGHT_ABOVE_FLOOR_CM,
                     "tolerance_cm": tolerance}
+            interior = _interior_evidence(self.game, point, normal, result)
             return bool(interior["accepted"]), interior
         if name == "rig_collision_clearance":
             return self._rig_clearance(candidate, thresholds)
@@ -1574,13 +1581,46 @@ def _notify_scene_completed(args: argparse.Namespace, writer: dataset.DatasetWri
     try:
         callback(final, elapsed)
     finally:
-        writer.reconcile_scenes()
+        if getattr(args, "incremental_audit", False):
+            # The callback may compact/reject a scene and update the disk index,
+            # including before raising. Preserve that update without rehashing
+            # all completed arrays or discarding live timing metadata.
+            manifest = dataset.validate_manifest(json.loads(writer.manifest_path.read_text()))
+            writer.manifest["scenes"] = manifest["scenes"]
+        else:
+            writer.reconcile_scenes()
 
 
 def _prepared_path_identity(prepared: Mapping[str, Any]) -> dict[str, Any]:
     """Freeze the route inputs and exact ordered qualified selection pool."""
     return {"map_path": prepared["map_path"], "routes": prepared["routes"],
             "selected_qualified_identities": prepared["selection_identity"]}
+
+
+def _prepare_recorded_path_in_frame(instance, game, environment_id, prepare, count):
+    """Finish healthy transactions before raising an expected planning failure.
+
+    If frame completion itself fails, retain the preparation error as primary
+    and chain the RPC/frame failure for runtime recovery. Cancellation continues
+    through the normal owner cleanup path without being converted or retried.
+    """
+    prepared = None
+    preparation_error = None
+    try:
+        with instance.begin_frame():
+            try:
+                prepared = prepare(instance, game, environment_id, count=count)
+            except Exception as exc:
+                preparation_error = exc
+        with instance.end_frame(single_step=True):
+            pass
+    except Exception as exc:
+        if preparation_error is not None:
+            raise preparation_error from exc
+        raise
+    if preparation_error is not None:
+        raise preparation_error
+    return prepared
 
 
 def capture(args: argparse.Namespace) -> dict[str, Any]:
@@ -1637,7 +1677,8 @@ def capture(args: argparse.Namespace) -> dict[str, Any]:
                                       for e in quotas]}
     writer = _ensure_writer(
         root, policy, args.rig,
-        environment_targets=getattr(args, "environment_targets", None))
+        environment_targets=getattr(args, "environment_targets", None),
+        reconcile=not getattr(args, "incremental_audit", False))
     if predetermined is not None or predetermined_provider is not None:
         identities = getattr(args, "path_collection_manifest", {})
         previous = writer.manifest.get("path_collection")
@@ -1708,11 +1749,8 @@ def capture(args: argparse.Namespace) -> dict[str, Any]:
                     pose_records = [{"pose": pose} for pose in poses]
                 else:
                     if predetermined_provider is not None:
-                        with instance.begin_frame():
-                            prepared = predetermined_provider(instance, game, environment_id,
-                                                              count=len(items))
-                        with instance.end_frame(single_step=True):
-                            pass
+                        prepared = _prepare_recorded_path_in_frame(
+                            instance, game, environment_id, predetermined_provider, len(items))
                         pose_records = list(prepared["selected"])
                         if len(pose_records) != len(items):
                             raise RuntimeError(f"{environment_id}: runtime preparation returned "
@@ -1804,7 +1842,7 @@ def capture(args: argparse.Namespace) -> dict[str, Any]:
                             writer._write_manifest()
                             last_error = None
                             break
-                        except BaseException as exc:
+                        except Exception as exc:
                             last_error = exc
                             health_probe = getattr(args, "runtime_health_check", runtime_is_healthy)
                             if not health_probe(instance, session):
@@ -1855,7 +1893,15 @@ def capture(args: argparse.Namespace) -> dict[str, Any]:
                 writer._write_manifest()
                 if cleanup_errors and not primary_active:
                     raise cleanup_errors[0]
-    audit = writer.audit(strict=False)
+    if getattr(args, "incremental_audit", False):
+        # SceneWriter.complete() strictly audits every new scene before its
+        # atomic rename and manifest insertion. The collection coordinator
+        # performs one full reconciliation on resume and a strict dataset
+        # audit at finalization, avoiding quadratic re-hashing between them.
+        audit = {"state": "complete", "mode": "incremental",
+                 "new_scene_count": len(results)}
+    else:
+        audit = writer.audit(strict=False)
     if audit.get("state") == "complete" and phase != "collection":
         if phase == "qa":
             generate_qa_review(root)
@@ -1929,6 +1975,7 @@ def capture_pose_batch(args: argparse.Namespace, environment_id: str,
             if restarts >= int(getattr(args, "max_retries", 1)):
                 raise
             restarts += 1
+            time.sleep(min(5.0 * restarts, 15.0))
 
 
 def preflight(args: argparse.Namespace) -> dict[str, Any]:

@@ -55,6 +55,26 @@ def make_instance(process, request_timeout=2.0, force_timeout=1.0):
 
 
 class InstanceShutdownTests(unittest.TestCase):
+    def test_constructor_reaps_owned_process_when_client_initialization_fails(self):
+        config = SimpleNamespace(SPEAR=SimpleNamespace(
+            LAUNCH_MODE="game", INSTANCE=SimpleNamespace(GAME_EXECUTABLE="fake-game")))
+
+        def launch(instance):
+            instance._process = FakeProcess(["sleeping"])
+
+        with mock.patch.object(instance_module.spear, "__can_import_unreal__", False), \
+                mock.patch.object(instance_module.spear, "__can_import_spear_ext__", True), \
+                mock.patch.object(instance_module.Instance, "_request_launch_unreal_instance", launch), \
+                mock.patch.object(instance_module.Instance, "_initialize_client",
+                                  side_effect=RuntimeError("rpc unavailable")), \
+                mock.patch.object(instance_module.Instance, "_terminate_client") as terminate_client, \
+                mock.patch.object(instance_module.Instance, "_force_kill_unreal_instance") as force_kill:
+            with self.assertRaisesRegex(RuntimeError, "rpc unavailable"):
+                instance_module.Instance(config=config)
+
+        terminate_client.assert_called_once_with(verbose=True, log_prefix="    ")
+        force_kill.assert_called_once_with()
+
     def test_unsupported_external_python_fails_before_launch_or_client_retry(self):
         config = SimpleNamespace(SPEAR=SimpleNamespace(
             LAUNCH_MODE="editor",
