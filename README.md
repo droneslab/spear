@@ -139,17 +139,65 @@ with instance.end_frame():
 
 ## Saving and Sharing Worlds
 
-Imported SPEAR worlds are self-contained at the Unreal source-content directory level, but not as standalone `.umap` files. To share a world with another SPEAR developer, archive the whole per-world directory under `cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/` and restore it to the same relative path in a compatible SPEAR checkout:
+Environment source assets live under `cpp/unreal_projects/SpearSim/Content/`.
+Vendor environments use folders such as `ASewerage`, `Museum`, `CyberMarket`,
+`Shopping_Mall_Scene`, and `Home_Interior`; our imported worlds generally live
+under `SPEAR/Scenes/`. Maps depend on meshes, materials, textures, and sometimes
+assets outside their own folder, so sharing a `.umap` alone is insufficient.
 
-```text
-cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/apartment_0000
-cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/cafeteria_500sqft_v2
-cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_189cc130
-cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_1dcacf23
-cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/infinigen_indoors_0000
-```
+### Sewer example: share, install, and launch
 
-Each world directory contains the map under `Maps/` plus referenced assets such as `Meshes/`; the `.umap` alone is not enough. To share a runnable simulator instead, archive `cpp/unreal_projects/SpearSim/Standalone-Development/Linux`, which contains `SpearSim.sh`, binaries, runtime dependencies, and the monolithic `SpearSim/Content/Paks/SpearSim-Linux.pak`. Single cooked worlds are not cleanly separable from that PAK with the current packaging flow.
+1. **Share the assets.** In Unreal's Content Browser, select
+   `/Game/ASewerage/Maps/Sewerage`, then **Asset Actions → Migrate**. Include its
+   dependencies and choose the recipient project's `Content` directory, or a
+   staging project's `Content` directory that you can archive. Preserve all
+   paths relative to `Content`; the sewer source folder is about 8.9 GB on our
+   machine. Obtain/share purchased Fab content only as permitted by its license;
+   these local vendor assets are ignored by Git and are not included in a clone.
+2. **Use a compatible simulator.** Use this fork's matching revision, Unreal
+   **5.5.4**, and the `SpearSim` project with its SPEAR plugins and native Python
+   client (`spear_ext`) built for that engine/Python environment. Follow
+   [Getting Started](docs/getting_started.md) for installation/build steps. Our
+   tested Linux setup uses the local patched UE 5.5.4 source build and the
+   `spear-env` Conda environment; an unrelated upstream checkout or prebuilt
+   simulator may lack our light assets, APIs, or maps. The source engine patches
+   are also needed for our RAW capture workflow.
+3. **Install and check.** Extract the migrated content into
+   `<repo>/cpp/unreal_projects/SpearSim/Content/`, retaining `ASewerage/...` and
+   any other dependency folders. Open `Maps/Sewerage` in the editor and check
+   for missing assets. Keep this fork's `Content/SpearCalibration` assets,
+   especially `BeaconMatchedCandidate_v2.uasset`, for the matched light, along
+   with `examples/flashlight` and its Python dependencies. Live exploration does
+   not require the FLIR calibration directory; stereo/RAW capture does.
+4. **Set machine paths and launch.** Our convenience launcher currently contains
+   machine-specific Conda and engine paths in [tools/spear-run](tools/spear-run).
+   Adapt those for your machine, then run from the repository root:
+
+   ```bash
+   tools/spear-run live sewer --editor --beacon -- --matched-beacon --enable-auto-exposure --scene-light-intensity-scale 0.1
+   ```
+
+   Alternatively, activate your SPEAR Python environment and supply paths
+   explicitly (replace `/path/to/UE-5.5.4`):
+
+   ```bash
+   PYTHONPATH=python python examples/flashlight/run.py --editor --editor-executable /path/to/UE-5.5.4/Engine/Binaries/Linux/UnrealEditor --editor-uproject "$PWD/cpp/unreal_projects/SpearSim/SpearSim.uproject" --editor-launch-mode game --map-path /Game/ASewerage/Maps/Sewerage --matched-beacon --enable-flashlight --enable-auto-exposure --scene-light-intensity-scale 0.1
+   ```
+
+The matched live light uses the fitted v2 IES with runtime identity checks and a
+3400 cd maximum at 100%. `--beacon-power-curve /path/to/curve.json` optionally
+applies a fitted brightness-command response; without it, power mapping is
+linear. Automatic exposure affects the displayed view, not sensor calibration.
+Focus the window for exploration; gamepad triggers adjust brightness, the D-pad
+aims the light, and the right face button toggles it. Stop with Ctrl+C in the
+launch terminal. Other environment aliases and map paths are listed in
+[the environment ledger](docs/environment_ledger.json).
+
+To share a runnable simulator instead of editable source, package the desired
+maps and distribute the entire `Standalone-Development/Linux` directory,
+including binaries and PAKs. Verify the package contains the requested map;
+source-only imports are not automatically added to an existing package. The
+current packaging flow uses a monolithic PAK rather than one file per world.
 
 For regenerated Infinigen scenes, keep the corresponding `/home/yashturkar/Workspace/infinigen/outputs/<scene>` folder as provenance and reimport source. These Infinigen `.blend`, FBX, script, floorplan, and log files are not SPEAR runtime assets. See [Importing and Exporting Assets](docs/importing_and_exporting_assets.md) for the import, cook, and run commands.
 

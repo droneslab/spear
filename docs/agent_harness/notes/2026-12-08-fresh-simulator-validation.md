@@ -5,6 +5,11 @@ Copyright (c) 2022 Intel
 
 # Fresh simulator validation after GPU release
 
+**Later status:** the user approved deleting the captured outputs after review.
+See the [cleanup receipt](2026-12-08-capture-cleanup-proposal.md). The technical
+results below remain historical evidence; their payload paths and data-viewer
+URLs no longer represent available captures.
+
 Date: **2026-12-08**. User reported the GPU free and authorized continuing the
 already agreed bounded validation. Training PID 3456548 is gone. PID 262989 is
 the preserved idle continuous-blur viewer on port 8508, not training; its

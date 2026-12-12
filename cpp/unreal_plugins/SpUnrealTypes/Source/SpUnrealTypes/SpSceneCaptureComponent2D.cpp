@@ -7,6 +7,7 @@
 
 #include <stdint.h> // uint64_t
 
+#include <atomic>
 #include <chrono>
 #include <cstring> // std::memcpy
 #include <memory>  // std::make_unique
@@ -16,19 +17,28 @@
 #include <Components/SceneCaptureComponent2D.h>
 #include <Containers/Array.h>
 #include <CoreGlobals.h>                 // GFrameNumberRenderThread
-#include <Engine/World.h>
 #include <Delegates/IDelegateInstance.h> // FDelegateHandle
+#include <DynamicRHI.h>                  // RHICreateGPUFence
+#include <Engine/World.h>
+#include <Kismet/GameplayStatics.h>
 #include <Materials/Material.h>
 #include <Materials/MaterialInstanceDynamic.h>
 #include <Math/Color.h>                  // FLinearColor
-#include <Kismet/GameplayStatics.h>
-#include <RenderingThread.h>             // ENQUEUE_RENDER_COMMAND, FlushRenderingCommands
+#include <RenderGraphBuilder.h>          // FRDGBuilder
+#include <RenderGraphDefinitions.h>      // ERDGPassFlags
+#include <RenderGraphEvent.h>            // RDG_EVENT_NAME
 #include <RenderGraphResources.h>        // FRDGTexture
 #include <RenderGraphUtils.h>            // AddEnqueueCopyPass
-#include <RHICommandList.h>              // EImmediateFlushType, ERHIAccess, FRHICommandListImmediate, FRHITexture, FRHITransitionInfo
+#include <RenderingThread.h>             // ENQUEUE_RENDER_COMMAND, FlushRenderingCommands
 #include <RHI.h>                         // GPixelFormats, PF_FloatRGBA
+#include <RHIAccess.h>                   // ERHIAccess
+#include <RHICommandList.h>              // EImmediateFlushType, FRHICommandListImmediate, FRHITexture, FRHITransitionInfo
+#include <RHIFwd.h>                      // FGPUFenceRHIRef
+#include <RHIGPUReadback.h>              // FRHIGPUTextureReadback
+#include <RHIResources.h>                // FRHIGPUFence
 #include <SceneView.h>                   // FSceneViewFamily
 #include <SceneViewExtension.h>          // FAutoRegister, FSceneViewExtensionBase, FSceneViewExtensions
+#include <ShaderParameterMacros.h>       // BEGIN_SHADER_PARAMETER_STRUCT, RDG_TEXTURE_ACCESS
 #include <Templates/SharedPointer.h>     // TSharedPtr
 #include <TextureResource.h>             // FTextureRenderTargetResource
 #include <UObject/UObjectGlobals.h>      // NewObject
@@ -48,6 +58,10 @@
 namespace
 {
 std::atomic<uint64> GNextSpViewSubmissionIdentity = 1;
+
+BEGIN_SHADER_PARAMETER_STRUCT(FSpRenderOnlyCompletionParameters, )
+    RDG_TEXTURE_ACCESS(Output, ERHIAccess::CopySrc)
+END_SHADER_PARAMETER_STRUCT()
 
 TArray<FEngineShowFlagsSetting> getCLIDIsolationShowFlagSettings()
 {
@@ -495,6 +509,8 @@ void USpSceneCaptureComponent2D::Terminate()
     readback_capture_metadata_ = {FSpCaptureMetadata(), FSpCaptureMetadata()};
     clid_snapshot_state_.store(ECLIDSnapshotState::Empty);
     clid_capture_submission_pending_.store(false);
+    clid_render_only_submission_.store(false);
+    render_only_fence_.SafeRelease();
     armed_view_submission_identity_.store(0);
     invalidateCompletedCaptureMetadata();
 
@@ -741,6 +757,7 @@ void USpSceneCaptureComponent2D::PrepareCLIDCapture(int64 CaptureTransactionIden
         SP_ASSERT(previous_snapshot_state == ECLIDSnapshotState::Empty ||
             previous_snapshot_state == ECLIDSnapshotState::Consumed);
     }
+    clid_render_only_submission_.store(false, std::memory_order_release);
     bCameraCutThisFrame = !lumen_raw_linear_capture_configured_;
     lumen_raw_view_observed_.store(false);
     submitted_capture_metadata_ = FSpCaptureMetadata();
@@ -757,6 +774,59 @@ void USpSceneCaptureComponent2D::PrepareCLIDCapture(int64 CaptureTransactionIden
         view_submission_identity);
     SP_ASSERT(renderer_pre_exposure_latch_.arm_GameThread(
         submitted_capture_metadata_.CaptureSerial, view_submission_identity));
+}
+
+void USpSceneCaptureComponent2D::PrepareCLIDRenderOnlyCapture(int64 CaptureTransactionIdentity)
+{
+    SP_ASSERT(BufferingMode == ESpBufferingMode::SingleBuffered);
+    SP_ASSERT(clid_raw_linear_capture_configured_);
+    SP_ASSERT(!bReadPixelsEveryFrame);
+    PrepareCLIDCapture(CaptureTransactionIdentity);
+    render_only_fence_ = RHICreateGPUFence(TEXT("SpRenderOnlyCapture"));
+    SP_ASSERT(render_only_fence_.IsValid());
+    clid_render_only_submission_.store(true, std::memory_order_release);
+}
+
+bool USpSceneCaptureComponent2D::CompleteCLIDRenderOnlyCapture()
+{
+    SP_ASSERT(clid_render_only_submission_.load(std::memory_order_acquire));
+    SP_ASSERT(clid_capture_submission_pending_.load(std::memory_order_acquire));
+    const FSpCaptureMetadata expected_metadata = snapshotSubmittedCaptureMetadata();
+    const FGPUFenceRHIRef fence = render_only_fence_;
+    ENQUEUE_RENDER_COMMAND(SpCompleteRenderOnlyCapture)(
+        [this, expected_metadata, fence](FRHICommandListImmediate& command_list) {
+            ECLIDSnapshotState expected_state = ECLIDSnapshotState::Enqueued;
+            const FSpCaptureMetadata metadata = readback_capture_metadata_.at(0);
+            // Wait for the exact-output fence without staging or mapping pixels.
+            command_list.SubmitAndBlockUntilGPUIdle();
+            const bool valid = fence.IsValid() && fence->Poll() &&
+                clid_snapshot_state_.compare_exchange_strong(
+                    expected_state, ECLIDSnapshotState::Consumed, std::memory_order_acq_rel) &&
+                metadata.CaptureSerial == expected_metadata.CaptureSerial &&
+                metadata.CaptureTransactionIdentity == expected_metadata.CaptureTransactionIdentity &&
+                metadata.ViewSubmissionIdentity == expected_metadata.ViewSubmissionIdentity &&
+                metadata.EngineFrameIdentity >= 0;
+            if (valid) {
+                runtime_readback_row_pitch_bytes_.store(0);
+                runtime_readback_buffer_height_.store(0);
+                publishCompletedCaptureMetadata(metadata, false);
+            } else {
+                clid_snapshot_state_.store(ECLIDSnapshotState::Ambiguous, std::memory_order_release);
+                invalidateCompletedCaptureMetadata();
+                clid_capture_submission_pending_.store(false, std::memory_order_release);
+                armed_view_submission_identity_.store(0, std::memory_order_release);
+            }
+        });
+    FlushRenderingCommands();
+    const bool valid = completed_capture_serial_.load() == expected_metadata.CaptureSerial;
+    clid_render_only_submission_.store(false, std::memory_order_release);
+    render_only_fence_.SafeRelease();
+    return valid;
+}
+
+bool USpSceneCaptureComponent2D::GetRuntimeCompletedCaptureHasPixels()
+{
+    return completed_capture_has_pixels_.load(std::memory_order_acquire);
 }
 
 uint64 USpSceneCaptureComponent2D::GetSceneCaptureViewSubmissionIdentity() const
@@ -1034,7 +1104,18 @@ void USpSceneCaptureComponent2D::enqueueCLIDSubmissionSnapshot_RenderThread(
 
     readback_capture_metadata_.at(0) =
         joinRendererPreExposure_RenderThread(capture_metadata);
-    AddEnqueueCopyPass(graph_builder, readback, exact_output_texture);
+    if (clid_render_only_submission_.load(std::memory_order_acquire)) {
+        auto* parameters = graph_builder.AllocParameters<FSpRenderOnlyCompletionParameters>();
+        parameters->Output = exact_output_texture;
+        const FGPUFenceRHIRef fence = render_only_fence_;
+        graph_builder.AddPass(RDG_EVENT_NAME("SpRenderOnlyCompletion"), parameters,
+            ERDGPassFlags::Copy | ERDGPassFlags::NeverCull,
+            [fence](FRHICommandList& command_list) {
+                command_list.WriteGPUFence(fence);
+            });
+    } else {
+        AddEnqueueCopyPass(graph_builder, readback, exact_output_texture);
+    }
 }
 
 //  
@@ -1075,6 +1156,10 @@ void USpSceneCaptureComponent2D::endFrameHandler()
 
 SpPackedArray USpSceneCaptureComponent2D::readPixelsSingleBuffered()
 {
+    SP_ASSERT(!clid_render_only_submission_.load(std::memory_order_acquire));
+    SP_ASSERT(completed_capture_serial_.load() < 0 ||
+        completed_capture_has_pixels_.load() ||
+        clid_capture_submission_pending_.load(std::memory_order_acquire));
     SP_ASSERT(BufferingMode == ESpBufferingMode::SingleBuffered);
     SP_ASSERT(IsInitialized());
 
@@ -1251,6 +1336,10 @@ SpPackedArray USpSceneCaptureComponent2D::readPixelsTripleBuffered()
 
 SpPackedArray USpSceneCaptureComponent2D::readPixelsImpl()
 {
+    SP_ASSERT(!clid_render_only_submission_.load(std::memory_order_acquire));
+    SP_ASSERT(completed_capture_serial_.load() < 0 ||
+        completed_capture_has_pixels_.load() ||
+        clid_capture_submission_pending_.load(std::memory_order_acquire));
     SP_ASSERT(IsInitialized());
 
     if (bReadPixelData) {
@@ -1416,8 +1505,9 @@ USpSceneCaptureComponent2D::joinRendererPreExposure_RenderThread(
 }
 
 void USpSceneCaptureComponent2D::publishCompletedCaptureMetadata(
-    const FSpCaptureMetadata& capture_metadata)
+    const FSpCaptureMetadata& capture_metadata, bool has_pixels)
 {
+    completed_capture_has_pixels_.store(has_pixels);
     completed_capture_serial_.store(capture_metadata.CaptureSerial);
     completed_capture_transaction_identity_.store(capture_metadata.CaptureTransactionIdentity);
     completed_engine_frame_identity_.store(capture_metadata.EngineFrameIdentity);
@@ -1434,6 +1524,7 @@ void USpSceneCaptureComponent2D::publishCompletedCaptureMetadata(
 
 void USpSceneCaptureComponent2D::invalidateCompletedCaptureMetadata()
 {
+    completed_capture_has_pixels_.store(false);
     runtime_readback_row_pitch_bytes_.store(0);
     runtime_readback_buffer_height_.store(0);
     completed_capture_serial_.store(-1);

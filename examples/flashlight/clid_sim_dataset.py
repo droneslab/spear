@@ -134,6 +134,7 @@ class DatasetSpec:
     gain_db: float = DEFAULT_GAIN_DB
     integration_samples: int = 8
     render_scale: int = 2
+    gains_db: tuple | None = None
 
     def __post_init__(self):
         if self.width <= 0 or self.height <= 0 or self.width % 2 or self.height % 2:
@@ -148,19 +149,44 @@ class DatasetSpec:
             raise DatasetValidationError("light levels must be integer percentages in [0, 100]")
         if not math.isfinite(float(self.gain_db)) or self.gain_db < 0:
             raise DatasetValidationError("gain_db must be finite and non-negative")
+        if self.gains_db is not None:
+            try:
+                gains = tuple(float(value) for value in self.gains_db)
+            except (TypeError, ValueError) as exc:
+                raise DatasetValidationError("gains_db must contain finite non-negative numbers") from exc
+            if (not gains or gains != tuple(sorted(set(gains)))
+                    or any(not math.isfinite(value) or value < 0 for value in gains)):
+                raise DatasetValidationError("gains_db must be sorted, unique, finite and non-negative")
+            object.__setattr__(self, "gains_db", gains)
         if self.integration_samples < 1 or self.render_scale not in (1, 2):
             raise DatasetValidationError("integration_samples must be positive and render_scale must be 1 or 2")
 
     @property
+    def gain_values(self):
+        return self.gains_db if self.gains_db is not None else (float(self.gain_db),)
+
+    def capture_key(self, power_percent, exposure_us, eye, gain_db=None):
+        try:
+            gain = float(self.gain_db if gain_db is None else gain_db)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise DatasetValidationError("gain_db must be a declared finite number") from exc
+        if gain not in self.gain_values:
+            raise DatasetValidationError("gain_db is outside the declared schedule")
+        if self.gains_db is None:
+            return (int(power_percent), int(exposure_us), eye)
+        else:
+            return (int(power_percent), int(exposure_us), gain, eye)
+
+    @property
     def pair_count(self) -> int:
-        return len(self.exposures_us) * len(self.light_levels_percent)
+        return len(self.exposures_us)*len(self.light_levels_percent)*len(self.gain_values)
 
     @property
     def array_count(self) -> int:
         return self.pair_count * len(SUPPORTED_EYES)
 
     def to_json(self) -> dict[str, Any]:
-        return {
+        schedule = {
             "width": self.width,
             "height": self.height,
             "dtype": "uint16",
@@ -176,6 +202,26 @@ class DatasetSpec:
             "pairs_per_scene": self.pair_count,
             "arrays_per_scene": self.array_count,
         }
+        if self.gains_db is not None:
+            schedule["gains_db"] = list(self.gains_db)
+        return schedule
+
+
+def spec_from_schedule(schedule):
+    return DatasetSpec(
+        width=int(schedule["width"]), height=int(schedule["height"]),
+        exposures_us=tuple(schedule["exposures_us"]),
+        light_levels_percent=tuple(schedule["light_levels_percent"]),
+        gain_db=float(schedule["gain_db"]),
+        integration_samples=int(schedule.get("integration_samples", 8)),
+        render_scale=int(schedule.get("render_scale", 2)),
+        gains_db=tuple(schedule["gains_db"]) if "gains_db" in schedule else None)
+
+
+def _record_capture_key(spec, item):
+    if spec.gains_db is not None and item.get("gain_db") is None:
+        raise DatasetValidationError("capture record is missing scheduled gain_db")
+    return spec.capture_key(item["power_percent"], item["exposure_us"], item["eye"], item.get("gain_db"))
 
 
 def utc_now() -> str:
@@ -283,8 +329,14 @@ def _power_folder(power_percent: int) -> str:
     return f"P{int(power_percent) / 100:.2f}"
 
 
-def _capture_stem(scene_id: str, power_percent: int, exposure_us: int, eye: str) -> str:
-    return f"{scene_id}_{_power_folder(power_percent)}_E{int(exposure_us):06d}_{eye}"
+def _capture_stem(scene_id, power_percent, exposure_us, eye, gain_db=None):
+    prefix = f"{scene_id}_{_power_folder(power_percent)}_E{int(exposure_us):06d}"
+    if gain_db is None:
+        return f"{prefix}_{eye}"
+    else:
+        gain = float(gain_db)
+        token = f"{gain:05.2f}" if gain == round(gain, 2) else str(gain)
+        return f"{prefix}_G{token}_R001_{eye}"
 
 
 def default_manifest(*, dataset_id: str = "clid-sim-static-v1", spec: DatasetSpec | None = None,
@@ -339,12 +391,10 @@ def validate_manifest(manifest: Mapping[str, Any]) -> dict[str, Any]:
                   "light_levels_percent", "gain_db", "pairs_per_scene", "arrays_per_scene"):
         if field not in schedule:
             raise DatasetValidationError(f"schedule missing {field}")
-    DatasetSpec(width=int(schedule["width"]), height=int(schedule["height"]),
-                exposures_us=tuple(schedule["exposures_us"]),
-                light_levels_percent=tuple(schedule["light_levels_percent"]),
-                gain_db=float(schedule["gain_db"]),
-                integration_samples=int(schedule.get("integration_samples", 8)),
-                render_scale=int(schedule.get("render_scale", 2)))
+    spec = spec_from_schedule(schedule)
+    if (schedule["pairs_per_scene"] != spec.pair_count
+            or schedule["arrays_per_scene"] != spec.array_count):
+        raise DatasetValidationError("schedule pair/array counts do not match its dimensions")
     if not isinstance(manifest["environments"], list) or not manifest["environments"]:
         raise DatasetValidationError("manifest requires environments")
     env_ids = [item.get("environment_id") for item in manifest["environments"]]
@@ -593,25 +643,41 @@ class SceneWriter:
                 self.record["interior_evidence_required"] = True
                 self.record["interior_evidence"] = dict(interior_evidence)
                 _atomic_json(self.manifest_path, self.record)
-        self._captures = {(item["power_percent"], item["exposure_us"], item["eye"]): item
+        self._captures = {_record_capture_key(self.dataset.spec, item): item
                           for item in self.record.get("captures", [])}
+        if len(self._captures) != len(self.record.get("captures", [])):
+            raise DatasetValidationError("resume contains duplicate capture coordinates")
+
+    def has_capture(self, *, power_percent, exposure_us, eye, gain_db=None):
+        return self.dataset.spec.capture_key(power_percent, exposure_us, eye, gain_db) in self._captures
 
     def write_array(self, *, power_percent: int, exposure_us: int, eye: str,
                     array: np.ndarray, metadata: Mapping[str, Any] | None = None,
-                    transaction_identity: str | int | None = None) -> Path:
+                    transaction_identity: str | int | None = None, gain_db=None) -> Path:
         if power_percent not in self.dataset.spec.light_levels_percent:
             raise DatasetValidationError("power_percent is outside the declared schedule")
         if exposure_us not in self.dataset.spec.exposures_us:
             raise DatasetValidationError("exposure_us is outside the declared schedule")
         if eye not in SUPPORTED_EYES:
             raise DatasetValidationError("eye must be left or right")
-        key = (power_percent, exposure_us, eye)
+        gain = float(self.dataset.spec.gain_db if gain_db is None else gain_db)
+        key = self.dataset.spec.capture_key(power_percent, exposure_us, eye, gain)
         if key in self._captures:
             raise DatasetValidationError(f"duplicate capture coordinate: {key}")
         value = _array_contract(array, self.dataset.spec)
-        relative = f"{_power_folder(power_percent)}/{_capture_stem(self.scene_id, power_percent, exposure_us, eye)}.npy"
+        relative = f"{_power_folder(power_percent)}/{_capture_stem(self.scene_id, power_percent, exposure_us, eye, gain if self.dataset.spec.gains_db is not None else None)}.npy"
         path = self.path / relative
-        _atomic_npy(path, value)
+        if path.exists() or path.is_symlink():
+            if not path.is_file() or path.is_symlink():
+                raise DatasetValidationError(f"unindexed array path is not a regular file: {relative}")
+            try:
+                orphan = np.load(path, allow_pickle=False)
+            except (OSError, ValueError, EOFError) as exc:
+                raise DatasetValidationError(f"invalid unindexed array: {relative}") from exc
+            if orphan.dtype != value.dtype or orphan.shape != value.shape or not np.array_equal(orphan, value):
+                raise DatasetValidationError(f"unindexed array conflicts with requested pixels: {relative}")
+        else:
+            _atomic_npy(path, value)
         digest = sha256_file(path)
         sidecar = {
             "schema_version": FORMAT_VERSION, "format": FORMAT_ID,
@@ -621,17 +687,26 @@ class SceneWriter:
             "dtype": "uint16", "cfa_pattern": "RGGB", "cfa_origin": "top_left_R",
             "environment_id": self.environment_id, "scene_id": self.scene_id,
             "eye": eye, "power_percent": int(power_percent), "exposure_us": int(exposure_us),
-            "gain_db": self.dataset.spec.gain_db,
+            "gain_db": gain,
             "transaction_identity": transaction_identity,
             "native_sensor_raw": False,
             "provenance": "renderer_scene_color_hdr_then_rggb_sample",
             "metadata": dict(metadata or {}),
         }
-        _atomic_json(Path(f"{path}.json"), sidecar)
+        sidecar_path = Path(f"{path}.json")
+        if sidecar_path.exists() or sidecar_path.is_symlink():
+            if sidecar_path.is_symlink() or not sidecar_path.is_file():
+                raise DatasetValidationError(f"unindexed sidecar is not a regular file: {relative}")
+            if canonical_json(json.loads(sidecar_path.read_text())) != canonical_json(sidecar):
+                raise DatasetValidationError(f"unindexed sidecar conflicts with requested metadata: {relative}")
+        else:
+            _atomic_json(sidecar_path, sidecar)
         record = {"eye": eye, "power_percent": int(power_percent), "exposure_us": int(exposure_us),
                   "path": relative, "sidecar": f"{relative}.json", "sha256": digest,
                   "size_bytes": path.stat().st_size,
                   "transaction_identity": transaction_identity}
+        if self.dataset.spec.gains_db is not None:
+            record["gain_db"] = gain
         self.record["captures"].append(record)
         self._captures[key] = record
         _atomic_json(self.manifest_path, self.record)
@@ -755,10 +830,10 @@ def audit_scene(scene_path: os.PathLike[str] | str, spec: DatasetSpec, *, strict
                         errors.append(f"recorded-path requested/observed pose evidence missing at power {power}")
                         break
     captures = record.get("captures", [])
-    seen: set[tuple[int, int, str]] = set()
+    seen = set()
     for item in captures:
         try:
-            key = (int(item["power_percent"]), int(item["exposure_us"]), item["eye"])
+            key = _record_capture_key(spec, item)
             if key in seen: errors.append(f"duplicate coordinate: {key}")
             seen.add(key)
             relative = _portable_relative_path(item["path"], "capture.path")
@@ -780,24 +855,31 @@ def audit_scene(scene_path: os.PathLike[str] | str, spec: DatasetSpec, *, strict
                                                ("scene_id", record.get("scene_id")),
                                                ("eye", item.get("eye")),
                                                ("power_percent", int(item["power_percent"])),
-                                               ("exposure_us", int(item["exposure_us"]))):
+                                               ("exposure_us", int(item["exposure_us"])),
+                                               ("gain_db", float(item.get("gain_db", spec.gain_db)))):
                     if side.get(field) != expected_value:
                         errors.append(f"sidecar {field} mismatch: {relative}")
         except (KeyError, ValueError, OSError, json.JSONDecodeError) as exc:
             errors.append(f"invalid capture record: {exc}")
     expected = spec.array_count
-    expected_keys = {(power, exposure, eye) for power in spec.light_levels_percent
-                     for exposure in spec.exposures_us for eye in SUPPORTED_EYES}
+    expected_keys = {spec.capture_key(power, exposure, eye, gain) for power in spec.light_levels_percent
+                     for exposure in spec.exposures_us for gain in spec.gain_values for eye in SUPPORTED_EYES}
     missing_keys = sorted(expected_keys - seen)
     if missing_keys:
         errors.append(f"missing schedule coordinates: {missing_keys[:3]}" + (" ..." if len(missing_keys) > 3 else ""))
     if len(captures) != expected: errors.append(f"expected {expected} arrays, found {len(captures)}")
-    pairs = {(int(item["power_percent"]), int(item["exposure_us"])) for item in captures if "power_percent" in item and "exposure_us" in item}
-    if len(pairs) != spec.pair_count: errors.append(f"expected {spec.pair_count} stereo pairs, found {len(pairs)}")
-    by_pair: dict[tuple[int, int], dict[str, Mapping[str, Any]]] = {}
+    pairs = set()
+    by_pair = {}
     for item in captures:
-        if "power_percent" in item and "exposure_us" in item and item.get("eye") in SUPPORTED_EYES:
-            by_pair.setdefault((int(item["power_percent"]), int(item["exposure_us"])), {})[item["eye"]] = item
+        try:
+            key = _record_capture_key(spec, item)
+        except (KeyError, TypeError, ValueError):
+            continue
+        pair = key[:-1]
+        pairs.add(pair)
+        if item.get("eye") in SUPPORTED_EYES:
+            by_pair.setdefault(pair, {})[item["eye"]] = item
+    if len(pairs) != spec.pair_count: errors.append(f"expected {spec.pair_count} stereo pairs, found {len(pairs)}")
     for coordinate, eyes in by_pair.items():
         left_id = eyes.get("left", {}).get("transaction_identity")
         right_id = eyes.get("right", {}).get("transaction_identity")
@@ -807,6 +889,9 @@ def audit_scene(scene_path: os.PathLike[str] | str, spec: DatasetSpec, *, strict
             errors.append(f"missing right stereo transaction identity: {coordinate}")
         if left_id != right_id:
             errors.append(f"stereo transaction mismatch: {coordinate}")
+    if record.get("parent_checkpoint_contract") is not None:
+        from clid_parent_checkpoint import audit_parent_checkpoints
+        errors.extend(audit_parent_checkpoints(root, record, spec))
     state_valid = record.get("state") == "complete" or (allow_in_progress and record.get("state") == "in_progress")
     result = {"state": "complete" if not errors and state_valid else "failed",
               "errors": errors, "array_count": len(captures), "pair_count": len(pairs),
@@ -864,9 +949,7 @@ def audit_dataset(root: os.PathLike[str] | str, *, strict: bool = False,
         if strict: raise DatasetValidationError(str(exc)) from exc
         return result
     schedule = manifest["schedule"]
-    spec = DatasetSpec(width=schedule["width"], height=schedule["height"], exposures_us=tuple(schedule["exposures_us"]),
-                       light_levels_percent=tuple(schedule["light_levels_percent"]), gain_db=schedule["gain_db"],
-                       integration_samples=schedule.get("integration_samples", 8), render_scale=schedule.get("render_scale", 2))
+    spec = spec_from_schedule(schedule)
     records = []
     legacy_unverified_scene_count = 0
     interior_evidence_scene_count = 0
@@ -936,5 +1019,5 @@ __all__ = [
     "AUDIT_NAME", "DatasetSpec", "DatasetValidationError", "DatasetWriter", "ENVIRONMENTS",
     "EnvironmentSpec", "FORMAT_ID", "FORMAT_VERSION", "MANIFEST_NAME", "PoseBounds",
     "audit_dataset", "audit_scene", "canonical_pose", "default_manifest", "deterministic_pose_plan",
-    "discover_in_progress", "index_scenes", "pose_sha256", "sha256_file", "validate_manifest",
+    "discover_in_progress", "index_scenes", "pose_sha256", "sha256_file", "spec_from_schedule", "validate_manifest",
 ]

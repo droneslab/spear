@@ -1,3 +1,6 @@
+# Copyright (c) 2025 The SPEAR Development Team
+# Copyright (c) 2022 Intel
+
 """Reusable calibrated stereo scene-linear capture on an existing SPEAR instance.
 
 Owns only its temporary capture actors. It never closes the caller's instance.
@@ -5,6 +8,7 @@ Lighting convergence and output acceptance remain responsibilities of the
 workflow; one successful readback is not proof of static-scene convergence.
 """
 import math
+import time
 import numpy as np
 import beacon_power_response
 import render_lumen_raw_path as lumen
@@ -36,9 +40,15 @@ def _configure_projection(component, warp):
     return read
 
 
-def _capture_evidence(component, warp, require_paused=True):
+def _capture_evidence(component, warp, require_paused=True, render_only=False):
     evidence = lumen.collect_evidence(component)
-    values = lumen.validate_evidence(evidence, warp["width"], warp["height"], 63.)
+    if render_only:
+        pixel_state = orbit.read_runtime_method(component, ('GetRuntimeCompletedCaptureHasPixels',))
+        values = lumen.validate_render_only_evidence(evidence, warp['width'], warp['height'], 63., pixel_state)
+        evidence['output_kind'] = 'render_only'
+        evidence['completed_has_pixels'] = pixel_state
+    else:
+        values = lumen.validate_evidence(evidence, warp["width"], warp["height"], 63.)
     projection = orbit.read_runtime_method(component, ("GetRuntimeCalibratedOffAxisProjectionValid",))
     paused = orbit.read_runtime_method(component, ("GetRuntimeCaptureWorldPaused",))
     world_time = orbit.read_runtime_method(component, ("GetRuntimeCaptureWorldTimeSeconds",))
@@ -86,6 +96,8 @@ class StereoCaptureSession:
         self.power_response = None
         self.power_response_path = None
         self.profile_selection = None
+        self.timing_callback = None
+        self.last_capture_timing = {}
 
     def _select_beacon_profile(self):
         """Called inside a frame. Return whether capture history must reset."""
@@ -103,7 +115,19 @@ class StereoCaptureSession:
         self.profile_selection=selection
         return True
 
-    def capture(self, location, power, require_paused=True):
+    def _capture_timing(self, name, started):
+        seconds = time.perf_counter() - started
+        self.last_capture_timing[name] = seconds
+        callback = getattr(self, 'timing_callback', None)
+        if callback is not None:
+            callback(name, seconds)
+
+    def capture(self, location, power, require_paused=True, *, pixels='linear'):
+        if pixels not in ('linear', 'original', 'discard', 'render_only'):
+            raise ValueError('Unknown stereo capture output mode')
+        total_started = time.perf_counter()
+        self.last_capture_timing = {}
+        started = total_started
         if not math.isfinite(power) or not 0 <= power <= 100:
             raise ValueError('Beacon power must be finite and between 0 and 100')
         instance, game, calibration = self.instance, self.game, self.calibration
@@ -117,44 +141,75 @@ class StereoCaptureSession:
             self.power_response_path=curve_path
         requested_cd=beacon_power_response.intensity(power,self.power_response)
         eye_desc = {}
+        begin_error = None
         with instance.begin_frame():
-            profile_changed=self._select_beacon_profile()
-            for eye in ("left", "right"):
-                warp = warps[eye]
-                eye_desc[eye] = _desc(rig[eye], warp["width"], warp["height"], volumes)
-                replay.align_structured_scene_capture(game, sensors[eye], [components[eye]], descs[eye],
-                    eye_desc[eye], warp["width"], warp["height"], apply_post_process_volumes=False)
-                components[eye].ConfigureLumenRawLinearCapture()
-                _configure_projection(components[eye], warp)
-            command = orbit.LightCommand(True, requested_cd, 0., 0.)
-            flashlight.K2_SetActorLocationAndRotation(NewLocation=rig["light"]["location"],
-                NewRotation=rig["light"]["rotation"], bSweep=False, bTeleport=True)
-            orbit.set_light_enabled(spot, command)
-            orbit.capture_scene([components["left"], components["right"]], disable_render_history=profile_changed,
-                component_descs=[descs["left"][0], descs["right"][0]])
+            try:
+                profile_changed=self._select_beacon_profile()
+                for eye in ("left", "right"):
+                    warp = warps[eye]
+                    eye_desc[eye] = _desc(rig[eye], warp["width"], warp["height"], volumes)
+                    replay.align_structured_scene_capture(game, sensors[eye], [components[eye]], descs[eye],
+                        eye_desc[eye], warp["width"], warp["height"], apply_post_process_volumes=False)
+                    components[eye].ConfigureLumenRawLinearCapture()
+                    _configure_projection(components[eye], warp)
+                command = orbit.LightCommand(True, requested_cd, 0., 0.)
+                flashlight.K2_SetActorLocationAndRotation(NewLocation=rig["light"]["location"],
+                    NewRotation=rig["light"]["rotation"], bSweep=False, bTeleport=True)
+                orbit.set_light_enabled(spot, command)
+                self._capture_timing('configuration', started)
+                started = time.perf_counter()
+                render_options = {'render_only':True} if pixels == 'render_only' else {}
+                orbit.capture_scene([components["left"], components["right"]], disable_render_history=profile_changed,
+                    component_descs=[descs["left"][0], descs["right"][0]], **render_options)
+                self._capture_timing('render_submission', started)
+            except BaseException as error:
+                begin_error = error
+        started = time.perf_counter()
         with instance.end_frame(single_step=True):
-            rendered = {eye: components[eye].read_pixels()["arrays"]["data"].copy()
-                        for eye in ("left", "right")}
-            evidence = {eye: _capture_evidence(components[eye], warps[eye], require_paused)
-                        for eye in ("left", "right")}
-            actual_eye = {eye: orbit.read_world_transform(sensors[eye])
-                          for eye in ("left", "right")}
-            actual_light = orbit.read_world_transform(flashlight)
-            actual_photometry = {
-                "intensity": spot.get_property_value("Intensity", as_value=True),
-                "units": spot.get_property_value("IntensityUnits", as_value=True),
-                "inner": spot.get_property_value("InnerConeAngle", as_value=True),
-                "outer": spot.get_property_value("OuterConeAngle", as_value=True)}
-            light_properties = {key: spot.get_property_value(key, as_value=True)
-                                for key in quality.LIGHT_PROPERTIES}
-            quality.require_light(light_properties)
-            matched_readback=matched_beacon.readback(spot,*self.matched_profile) if self.matched_profile else None
+            if begin_error is None:
+                self._capture_timing('frame_wait', started)
+                started = time.perf_counter()
+                rendered = {}
+                for eye in ('left', 'right'):
+                    if pixels == 'render_only':
+                        completion = orbit.read_runtime_method(components[eye], ('CompleteCLIDRenderOnlyCapture',))
+                        if completion.get('state') != 'verified' or completion.get('actual') is not True:
+                            raise ValueError('Native render-only completion did not verify')
+                    else:
+                        data = components[eye].read_pixels()['arrays']['data']
+                        if pixels != 'discard':
+                            rendered[eye] = data.copy()
+                self._capture_timing('completion_wait' if pixels == 'render_only' else 'readback', started)
+                started = time.perf_counter()
+                evidence_options = {'render_only':True} if pixels == 'render_only' else {}
+                evidence = {eye: _capture_evidence(components[eye], warps[eye], require_paused, **evidence_options)
+                            for eye in ("left", "right")}
+                actual_eye = {eye: orbit.read_world_transform(sensors[eye])
+                              for eye in ("left", "right")}
+                actual_light = orbit.read_world_transform(flashlight)
+                actual_photometry = {
+                    "intensity": spot.get_property_value("Intensity", as_value=True),
+                    "units": spot.get_property_value("IntensityUnits", as_value=True),
+                    "inner": spot.get_property_value("InnerConeAngle", as_value=True),
+                    "outer": spot.get_property_value("OuterConeAngle", as_value=True)}
+                light_properties = {key: spot.get_property_value(key, as_value=True)
+                                    for key in quality.LIGHT_PROPERTIES}
+                quality.require_light(light_properties)
+                matched_readback=matched_beacon.readback(spot,*self.matched_profile) if self.matched_profile else None
+        if begin_error is not None:
+            raise begin_error
+        self._capture_timing('evidence', started)
+        started = time.perf_counter()
         values = {eye: evidence[eye][1] for eye in evidence}
         if values["left"]["capture_transaction_identity"] != values["right"]["capture_transaction_identity"]:
             raise ValueError("Stereo eyes were not captured in one transaction")
         if values["left"]["engine_frame_identity"] != values["right"]["engine_frame_identity"]:
             raise ValueError("Stereo eyes were not rendered in one engine frame")
-        linear = {eye: stereo.warp_linear_rgb(rendered[eye], warps[eye]) for eye in rendered}
+        linear = None
+        if pixels == 'linear':
+            linear = {eye: stereo.warp_linear_rgb(rendered[eye], warps[eye]) for eye in rendered}
+        self._capture_timing('warp', started)
+        started = time.perf_counter()
         pose_deltas = {eye: orbit.make_transform_delta(
             orbit.transform_desc_as_readback(rig[eye]), actual_eye[eye], .01, .01)
             for eye in ("left", "right")}
@@ -191,6 +246,8 @@ class StereoCaptureSession:
             raise ValueError("Physical light runtime photometry did not match the requested level/profile")
 
         self.command = command
+        self._capture_timing('validation', started)
+        self._capture_timing('total', total_started)
         return linear, record, rendered
 
     @classmethod
@@ -209,6 +266,8 @@ class StereoCaptureSession:
         self.power_response = None
         self.power_response_path = None
         self.profile_selection = None
+        self.timing_callback = None
+        self.last_capture_timing = {}
         return self
 
     def open(self, left_pose):

@@ -31,8 +31,12 @@ Read [L1 memory](docs/agent_harness/L1.md) for current state, then the relevant
 For visualizations and experiment results, prefer a polished interactive HTML
 viewer on this machine's Tailscale `100.x` IPv4 address. Discover the address
 with `tailscale ip -4`, use an available port, and provide the clickable URL.
-Keep a requested server running in a durable background session. Preserve
-scientific units; label approximations and independent display exposures.
+Keep the current requested viewer running in a durable background session.
+Reuse its server/port when practical. When a new viewer replaces an older one,
+verify the replacement and stop the superseded viewer servers you started for
+this task; do not accumulate old HTML servers across turns. Keep multiple
+viewers only when explicitly requested. Preserve unrelated project services.
+Preserve scientific units; label approximations and independent display exposures.
 
 ## Memory protocol
 

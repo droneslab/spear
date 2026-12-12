@@ -30,7 +30,18 @@ def collect_evidence(component):
 
 
 def validate_evidence(evidence, width, height, fov):
-    """Separate fail-closed contract. Never relax or impersonate strict CLID."""
+    """Validate completed pixel readbacks with their original strict contract."""
+    return _validate_evidence(evidence, width, height, fov, True)
+
+
+def validate_render_only_evidence(evidence, width, height, fov, pixel_state):
+    """Validate completed warmup renders with explicitly absent CPU pixels."""
+    if pixel_state.get('state') != 'verified' or pixel_state.get('method') != 'GetRuntimeCompletedCaptureHasPixels' or pixel_state.get('actual') is not False:
+        raise ValueError('Render-only completion lacks verified absence of pixels')
+    return _validate_evidence(evidence, width, height, fov, False)
+
+
+def _validate_evidence(evidence, width, height, fov, require_pixels):
     if evidence.get("contract_version") != VERSION:
         raise ValueError("Not Lumen scene-linear evidence")
     reads = evidence.get("readbacks", {})
@@ -57,10 +68,14 @@ def validate_evidence(evidence, width, height, fov):
     for name, value in expected.items():
         if values[name] != value or (isinstance(value, bool) and type(values[name]) is not bool):
             raise ValueError(f"Lumen RAW {name}: expected {value!r}, got {values[name]!r}")
-    for name, minimum in (("row_pitch_bytes", width * 8),
-                          ("mapped_buffer_height", height),
-                          ("engine_frame_identity", 0), ("capture_serial", 0),
-                          ("capture_transaction_identity", 0)):
+    buffer_limits = (("row_pitch_bytes", width * 8), ("mapped_buffer_height", height))
+    if not require_pixels:
+        for name, _ in buffer_limits:
+            if type(values[name]) is not int or values[name] != 0:
+                raise ValueError('Render-only completion unexpectedly contains buffer dimensions')
+        buffer_limits = ()
+    for name, minimum in buffer_limits + (("engine_frame_identity", 0), ("capture_serial", 0),
+                                           ("capture_transaction_identity", 0)):
         value = values[name]
         if type(value) is not int or value < minimum:
             raise ValueError(f"Invalid completed-buffer {name}: {value!r}")

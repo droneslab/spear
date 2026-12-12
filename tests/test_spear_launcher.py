@@ -120,6 +120,41 @@ class SpearLauncherTests(unittest.TestCase):
         self.assertIn("--editor-launch-mode game", result.stdout)
         self.assertIn("--record-path", result.stdout)
 
+    def test_managed_component_options_and_benchmark(self):
+        result = run_launcher('sequence','collect-components','--route','/tmp/route.json',
+                              '--output-dir','/tmp/managed-output','--detach','--stop-after','1','--dry-run')
+        self.assertEqual(result.returncode,0,result.stderr)
+        for value in ('component_sequence_jobs.py collect','--detach','--stop-after 1','--profile quality'):
+            self.assertIn(value,result.stdout)
+        result = run_launcher('sequence','pause-components','--output-dir','/tmp/managed-output',
+                              '--after','position','--dry-run')
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertIn('component_sequence_jobs.py pause',result.stdout)
+        self.assertIn('--after position',result.stdout)
+        result = run_launcher('sequence','benchmark-components','--route','/tmp/route.json',
+                              '--output-dir','/tmp/benchmark-output','--mode','plan','--dry-run')
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertIn('component_sequence_benchmark.py --output /tmp/benchmark-output',result.stdout)
+        self.assertIn('--mode plan',result.stdout)
+
+    def test_component_sequence_commands(self):
+        help_result = run_launcher('sequence','--help')
+        self.assertEqual(help_result.returncode,0,help_result.stderr)
+        self.assertIn('collect-components',help_result.stdout)
+        for command, expected in [('propose','propose'),('plan-components','plan'),('collect-components','collect'),('resume-components','resume'),('audit-components','audit'),('component-status','status')]:
+            args = ['sequence',command]
+            if command == 'propose':
+                args += ['sewer']
+            elif command in ('plan-components','collect-components','resume-components'):
+                args += ['--route','/tmp/a.json','/tmp/b.json']
+            result = run_launcher(*args,'--output-dir','/tmp/component-output','--dry-run')
+            self.assertEqual(result.returncode,0,result.stderr)
+            script = 'component_sequence_jobs.py' if command in ('collect-components','resume-components','component-status') else 'component_sequence_pipeline.py'
+            self.assertIn(script + ' ' + expected,result.stdout)
+            self.assertIn('--output /tmp/component-output',result.stdout)
+        result = run_launcher('sequence','propose','sewer','--output-dir','/mnt/share/nas/forbidden','--dry-run')
+        self.assertNotEqual(result.returncode,0)
+
     def test_sequence_teach_and_render_commands(self):
         result = run_launcher('sequence','teach','sewer','--path-file','/tmp/never-existing-spear-test-path.json','--dry-run')
         self.assertEqual(result.returncode,0,result.stderr)

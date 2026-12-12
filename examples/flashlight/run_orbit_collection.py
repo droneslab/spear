@@ -2048,7 +2048,7 @@ def write_depth_viridis_frames(depth_frame_files, frame_dir, min_depth, max_dept
         cv2.imwrite(os.path.join(frame_dir, f"frame_{frame_index:04d}.png"), depth_frame)
 
 
-def capture_scene(camera_components, disable_render_history=True, component_descs=None):
+def capture_scene(camera_components, disable_render_history=True, component_descs=None, render_only=False):
     """Capture every component under one transaction when CLID raw is present.
 
     A production-raw request enables the renderer identity extension on every
@@ -2063,15 +2063,18 @@ def capture_scene(camera_components, disable_render_history=True, component_desc
         raise ValueError("component_descs must correspond one-to-one with camera_components")
     transaction_members = any(
         desc.get("production_raw") for desc in component_descs)
+    if render_only and not transaction_members:
+        raise ValueError('Render-only capture requires production-raw transaction metadata')
+    prepare_method = 'PrepareCLIDRenderOnlyCapture' if render_only else 'PrepareCLIDCapture'
     for component in camera_components:
         if disable_render_history:
             component.bCameraCutThisFrame = True
         if transaction_members:
             if not try_call_method(
-                    component, "PrepareCLIDCapture",
+                    component, prepare_method,
                     CaptureTransactionIdentity=_capture_transaction_identity):
                 raise RuntimeError(
-                    "Capture transaction member lacks PrepareCLIDCapture")
+                    f"Capture transaction member lacks {prepare_method}")
     for component in camera_components:
         component.CaptureScene()
 

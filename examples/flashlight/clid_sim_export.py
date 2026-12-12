@@ -47,7 +47,7 @@ def _load_clid(repository):
     return repository, loader, auditor, schemas
 
 
-def _export_scene(root, output, entry, schedule, schemas):
+def _export_scene(root, output, entry, schedule, schemas, array_writer=None):
     relative = Path(entry['path'])
     source = root / relative
     destination = output / relative
@@ -68,28 +68,37 @@ def _export_scene(root, output, entry, schedule, schemas):
             'render_scale': schedule['render_scale'],
         },
     }
+    if record.get('gain_response_model') is not None:
+        provenance['gain_response_model'] = record['gain_response_model']
+    if record.get('parent_checkpoint_contract') is not None:
+        provenance['parent_checkpoint_contract'] = record['parent_checkpoint_contract']
     coordinates = sorted({
-        (item['power_percent'], item['exposure_us']) for item in record['captures']
+        (item['power_percent'], item['exposure_us'], float(item.get('gain_db', schedule['gain_db'])))
+        for item in record['captures']
     })
     indices = {coordinate: index + 1 for index, coordinate in enumerate(coordinates)}
     for capture in record['captures']:
         source_array = source / capture['path']
         target_array = destination / capture['path']
         target_array.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source_array, target_array)
-        if sim.sha256_file(target_array) != capture['sha256']:
-            raise ValueError(f'Exported array checksum mismatch: {target_array}')
+        if array_writer is None:
+            shutil.copy2(source_array, target_array)
+            if sim.sha256_file(target_array) != capture['sha256']:
+                raise ValueError(f'Exported array checksum mismatch: {target_array}')
+        else:
+            array_writer(source_array,target_array,capture)
         eye = capture['eye']
+        gain = float(capture.get('gain_db', schedule['gain_db']))
         metadata = {
             'camera': {
                 'side': eye,
                 'serial': f'spear-synthetic-{eye}',
                 'pixel_format': 'BayerRG16',
                 'set_exposure_time_us': capture['exposure_us'],
-                'set_gain_db': schedule['gain_db'],
+                'set_gain_db': gain,
             },
             'capture': {
-                'index': indices[(capture['power_percent'], capture['exposure_us'])],
+                'index': indices[(capture['power_percent'], capture['exposure_us'], gain)],
                 'repeat': 1,
                 'timestamp': record['completed_at'],
             },
@@ -117,7 +126,7 @@ def _export_scene(root, output, entry, schedule, schemas):
         'resolved_schedules': {
             'lights': [ value/100.0 for value in schedule['light_levels_percent'] ],
             'exposures_us': schedule['exposures_us'],
-            'gains_db': [schedule['gain_db']],
+            'gains_db': list(schedule.get('gains_db', [schedule['gain_db']])),
             'repeats': 1,
         },
         'provenance': provenance,

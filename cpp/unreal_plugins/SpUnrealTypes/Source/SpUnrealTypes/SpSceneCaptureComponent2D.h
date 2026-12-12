@@ -14,18 +14,19 @@
 #include <Components/SceneCaptureComponent2D.h>
 #include <Containers/Array.h>
 #include <Containers/EnumAsByte.h>
-#include <Delegates/IDelegateInstance.h>  // FDelegateHandle
-#include <Engine/EngineTypes.h>           // EEndPlayReason
-#include <Engine/TextureRenderTarget2D.h> // ETextureRenderTargetFormat
-#include <HAL/Platform.h>                 // int32, uint32
-#include <RHIGPUReadback.h>               // FRHIGPUTextureReadback
+#include <Delegates/IDelegateInstance.h>      // FDelegateHandle
+#include <Engine/EngineTypes.h>               // EEndPlayReason
+#include <Engine/TextureRenderTarget2D.h>     // ETextureRenderTargetFormat
+#include <HAL/Platform.h>                     // int32, uint32
+#include <RHIFwd.h>                           // FGPUFenceRHIRef
+#include <RHIGPUReadback.h>                   // FRHIGPUTextureReadback
 #include <Runtime/Launch/Resources/Version.h> // ENGINE_*_VERSION
-#include <SceneView.h>                    // FSceneViewFamily
-#include <SceneViewExtension.h>           // FAutoRegister, FSceneViewExtensionBase, FSceneViewExtensions
-#include <Templates/SharedPointer.h>      // TSharedPtr
-#include <Templates/SharedPointerFwd.h>   // ESPMode
-#include <TextureResource.h>              // FTextureRenderTargetResource
-#include <UObject/ObjectMacros.h>         // GENERATED_BODY, UCLASS, UFUNCTION, UPROPERTY
+#include <SceneView.h>                        // FSceneViewFamily
+#include <SceneViewExtension.h>               // FAutoRegister, FSceneViewExtensionBase, FSceneViewExtensions
+#include <Templates/SharedPointer.h>          // TSharedPtr
+#include <Templates/SharedPointerFwd.h>       // ESPMode
+#include <TextureResource.h>                  // FTextureRenderTargetResource
+#include <UObject/ObjectMacros.h>             // GENERATED_BODY, UCLASS, UFUNCTION, UPROPERTY
 
 #include "SpCore/Assert.h"
 #include "SpCore/Boost.h"
@@ -180,6 +181,14 @@ public:
     bool GetRuntimeLumenRawViewObserved();
     UFUNCTION(BlueprintCallable, Category="SPEAR")
     void PrepareCLIDCapture(int64 CaptureTransactionIdentity);
+    // SingleBuffered only. Render the same tagged output while retaining
+    // completion evidence only; buffered frame-driven copies are unsupported.
+    UFUNCTION(BlueprintCallable, Category="SPEAR")
+    void PrepareCLIDRenderOnlyCapture(int64 CaptureTransactionIdentity);
+    UFUNCTION(BlueprintCallable, Category="SPEAR")
+    bool CompleteCLIDRenderOnlyCapture();
+    UFUNCTION(BlueprintCallable, Category="SPEAR")
+    bool GetRuntimeCompletedCaptureHasPixels();
     UFUNCTION(BlueprintCallable, Category="SPEAR")
     float GetRuntimeFOVAngle();
     UFUNCTION(BlueprintCallable, Category="SPEAR")
@@ -394,7 +403,7 @@ private:
     FSpCaptureMetadata snapshotSubmittedCaptureMetadata() const;
     FSpCaptureMetadata joinRendererPreExposure_RenderThread(
         const FSpCaptureMetadata& capture_metadata);
-    void publishCompletedCaptureMetadata(const FSpCaptureMetadata& capture_metadata);
+    void publishCompletedCaptureMetadata(const FSpCaptureMetadata& capture_metadata, bool has_pixels = true);
     void invalidateCompletedCaptureMetadata();
     void clearPixelDestination(void* dest_ptr) const;
 
@@ -450,6 +459,11 @@ private:
     // identity can never be relabeled by an interleaved submission.
     FSpCaptureMetadata submitted_capture_metadata_;
     std::atomic<bool> clid_capture_submission_pending_ = false;
+    // GT arms and completes serialized render-only transactions. RT reads mode
+    // during exact-output submission, writes the fence, and publishes metadata.
+    std::atomic<bool> clid_render_only_submission_ = false;
+    FGPUFenceRHIRef render_only_fence_;
+    std::atomic<bool> completed_capture_has_pixels_ = false;
     std::atomic<uint64> armed_view_submission_identity_ = 0;
     FSpRendererPreExposureLatch renderer_pre_exposure_latch_;
     std::atomic<int64> completed_capture_serial_ = -1;

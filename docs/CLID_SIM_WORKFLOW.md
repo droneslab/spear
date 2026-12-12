@@ -91,6 +91,122 @@ are disabled, and sensor chunk data stays empty rather than fabricated.
 Disabled/offline W&B modes require no authentication. `assessment.enabled: false`
 defers perceptual review; successful file integrity is not visual acceptance.
 
+## Bounded automatic scene pilot: 100 of 1,000
+
+[`clid_auto_pilot.py`](../examples/flashlight/clid_auto_pilot.py) discovers
+independent fixed locations across Sewer, Museum and Mall without requiring a
+taught route or usable navigation. One location counts once; alternative headings
+do not increase the count. The current pilot is bounded to **34/33/33 scenes**,
+at **1 m camera height**, and stops at 100. The remaining 900 need a later
+instruction. Follow [L1](agent_harness/L1.md) for the active worker and live
+state; do not start a second Unreal/capture worker on the same run.
+
+Current run root is
+`/mnt/share/local/eph/clid-sim-dataset/runs/auto-scenes-100-pilot-20261209T001045Z`.
+Its `pilot-config.json` freezes the real-reference profile, rig, exact quotas,
+settings and resource limits. Discovery catalogs are already selected for this
+run. For a different campaign, use a fresh local run directory and unique
+`campaign_id`; keep the reference NAS read-only.
+
+This benchmark is **complete**: 100 visually accepted scenes, a clean full
+native audit, 2,400 exact sampled derivative checks, and a published CLID export
+verified by a fresh strict consumer at its final path. Use `clid-export/` under
+the run root. It contains 22,000 stereo pairs / 44,000 arrays, with 89 train,
+6 validation and 5 test scenes. The remaining 900 have not started.
+
+This profile explicitly selects exposures **250/1,000/4,000/16,667/66,667 µs**,
+gains **0/6/12/18 dB**, 11 powers from 0–100%, one repeat and both eyes:
+**220 stereo pairs / 440 uint16 RGGB arrays per location**. Production remains
+1920×1200, eight integration samples and 2× rendering. Optional explicit gains
+leave the legacy single-gain 55-pair default unchanged. Exposure scaling and
+the empirical relative-gain response are declared synthetic approximations;
+these are not native FLIR acquisitions.
+
+The current-light V2 recipe keeps Lumen GI/reflections and hardware tracing,
+with these capture-only overrides verified at runtime:
+
+```text
+r.LumenScene.Lighting.ForceLightingUpdate = 1
+r.LumenScene.Radiosity.Temporal = 0
+r.Lumen.ScreenProbeGather.Temporal = 0
+r.Lumen.Reflections.Temporal = 0
+r.Lumen.ScreenProbeGather.ScreenTraces = 0
+r.Lumen.Reflections.ScreenTraces = 0
+```
+
+The original acquisition generation uses **eight actual beacon-off stereo
+captures** after main-view warmup and before canonical P0. The first 73 passing
+scenes retain that exact provenance. Mall startup tests subsequently showed
+ambient GI convergence at some locations, so the final 27 use the explicit
+`mall_warm64_v1` generation with **64 actual off captures**. The base config,
+73 scene manifests and their reviews remain immutable; only orchestration and
+warmup changed. Optics, renderer flags, eight-sample integration, grid, gain
+response and all temporal thresholds remain identical. One unstable probe
+location still failed after 128 captures and remains excluded. Longer warmup
+does not waive per-scene qualification.
+
+End-off QA discards five off captures and averages eight
+more; its two retained FP16 parents are outside the scheduled 220 pairs.
+The temporal gate measures unclipped equivalent DN at 4 ms/12 dB, separately
+from visual review or physical calibration. All three V2 map preflights and the
+final 100-scene collection passed their required checks.
+The earlier three V1 engineering sweeps are archived and do not count.
+
+The following is a recovery command, used only after an existing owner has
+stopped. The current run is already complete; use its published export.
+The explicit continuation receipt binds the preserved prefix and the new source
+freeze. `--limit 100` resumes toward the same 34/33/33 totals; it does not add
+another 100. Do not repeat discovery for this run. Fresh campaigns need their
+own config/root, source freeze and three-map preflight before bulk capture.
+
+```bash
+pilot_python=/home/yashturkar/miniconda3/envs/spear-env/bin/python
+pilot_config=/mnt/share/local/eph/clid-sim-dataset/runs/auto-scenes-100-pilot-20261209T001045Z/pilot-config.json
+pilot_continuation=/mnt/share/local/eph/clid-sim-dataset/runs/auto-scenes-100-pilot-20261209T001045Z/mall-warm64-continuation.json
+"$pilot_python" examples/flashlight/clid_auto_pilot.py --config "$pilot_config" --continuation "$pilot_continuation" --phase capture --environments shopping_mall_scene --limit 100
+```
+
+Each power commits immutable calibrated stereo FP16 parents before deriving its
+20 exposure/gain combinations. A spawned CPU writer overlaps encoding with the
+single GPU owner, with at most two powers in flight; it joins before QA and
+scene publication. Resume verifies saved parents and arrays before reuse.
+Missing derivatives can be regenerated from committed parents. Corruption or
+changed source/rig/config fails closed. If missing powers require a new engine
+whose frozen world time cannot match, preserve/quarantine the partial scene and
+use a qualified replacement; cross-engine continuation is not guaranteed.
+For the warmup continuation, interrupted partial acquisitions are preserved in
+quarantine before selecting a replacement. Old engine-local warmup evidence
+cannot authorize skipping actual warmup in a new engine.
+
+Source/config/map/native identities are pinned in `capture-input-freeze.json`
+and the source snapshot. The added generation has its own
+`capture-input-freeze-mall_warm64_v1.json` and source snapshot; it never replaces
+the original freeze. Keep those inputs unchanged during capture. Inspect
+`progress.json`, `pilot-state.json`, scene QA and the current viewer at
+**http://100.90.92.76:8781/**. Only qualified scenes with an explicit visual-review
+receipt count as accepted. `visual-review.json` must contain the current
+`config_sha256`, `accepted_scene_ids`, and a `scene_manifest_sha256` mapping from
+each accepted ID to its exact final `scene.json` SHA256. Viewed previews alone
+do not accept scenes; stale receipts cannot approve changed data.
+
+```bash
+# Audit without publishing, or use export directly when all 100 are accepted.
+"$pilot_python" examples/flashlight/clid_auto_pilot.py --config "$pilot_config" --continuation "$pilot_continuation" --phase audit
+# Export includes the required strict audit; a separate audit immediately before it is unnecessary.
+"$pilot_python" examples/flashlight/clid_auto_pilot.py --config "$pilot_config" --continuation "$pilot_continuation" --phase export
+```
+
+Export requires 100 qualified and visually reviewed scenes. It publishes
+`clid-export/` with unchanged RAW arrays, the real 220-pair schedule in CLID
+schema 3, and actual consumer/auditor verification. Source data, parents,
+quarantine, measurements and receipts remain under the run root. See the
+[pilot evidence and limits](agent_harness/notes/2026-12-08-reusable-100-scene-pilot.md)
+and [real-reference profile](agent_harness/notes/2026-12-08-real-reference-profile.md)
+for provenance; ZED-based distance matching remains an unaligned scene proxy.
+The publication includes `docs/SPEAR_BENCHMARK_QA.md`, the SHA-bound external
+`visual-review.json`, and `final-completion-receipt.json`. These explain later
+visual acceptance without rewriting immutable capture-time scene metadata.
+
 ## Moving sequences
 
 ```bash
@@ -118,7 +234,7 @@ hardware profiles retain their lidar/robot/PTP requirements. Synthetic bags are
 already indexed and bypass the hardware processor; no hardware sensor streams
 are invented. Ground truth describes the simulated rig, not Spot or lidar odometry.
 
-## Current evidence and remaining runtime checks
+## Historical validation and remaining runtime checks
 
 Fresh source-editor checks passed on Sewer, Museum, Shopping Mall, Home Interior,
 and an automatically generated Apartment route: full static sweeps and ten moving
@@ -126,6 +242,9 @@ frames compatible with CLID. Apartment was interrupted after three frames and
 resumed to ten with unchanged prefix arrays/checkpoints. Market remains blocked
 by a corrupt source texture and unsafe old route poses. Other registered maps
 still need their own readiness checks.
+Those earlier capture payloads were subsequently deleted under the approved
+cleanup; retained receipts record the historical checks. The bounded pilot
+above uses fresh collection IDs and new outputs.
 
 The deployed SpServices plugin initially predated the existing WorkQueue fix.
 Rebuild the source plugin after changing native code:
@@ -142,5 +261,7 @@ viewer records this without changing RAW or hiding it with display normalization
 
 See [L1](agent_harness/L1.md) and the
 [fresh validation record](agent_harness/notes/2026-12-08-fresh-simulator-validation.md)
-for paths and measurements. The old 744-scene run is untouched. Leave both
-repositories uncommitted until clean scopes are chosen.
+for paths and measurements. The former 744-scene captured outputs were removed;
+their original input routes/configs remain. Spear checkpoint `56174425` is
+committed locally; the newer pilot changes and sibling CLID changes remain
+uncommitted. Commit/push require a new explicit instruction.

@@ -1,0 +1,215 @@
+<!-- Copyright (c) 2025 The SPEAR Development Team -->
+<!-- Copyright (c) 2022 Intel -->
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Direct render · Component reconstruction</title>
+<style>
+  :root { color-scheme:dark; font:15px/1.6 system-ui; color:#e7eef5; background:#0b121a; }
+  * { box-sizing:border-box; }
+  body { max-width:1500px; margin:36px auto; padding:0 28px; }
+  h1 { font-size:clamp(30px,4vw,54px); line-height:1.12; letter-spacing:-1.8px; margin:12px 0 20px; }
+  h2 { margin:0 0 12px; font-size:23px; }
+  p { margin:8px 0; color:#adc0d0; }
+  a { color:#8be0c5; }
+  .eyebrow { letter-spacing:2px; font-size:11px; color:#8be0c5; }
+  .badge { display:inline-block; padding:4px 10px; border:1px solid #416355; border-radius:20px; font-size:12px; color:#8be0c5; }
+  .intro { max-width:980px; }
+  .panel { background:#14202c; border:1px solid #2a3b4c; border-radius:12px; padding:24px; margin:24px 0; }
+  .controls { display:flex; gap:14px; flex-wrap:wrap; margin:20px 0; }
+  label { display:flex; flex-direction:column; gap:5px; color:#adc0d0; font-size:12px; }
+  select,button { font:inherit; color:#e7eef5; background:#0b141e; border:1px solid #405972; border-radius:6px; padding:10px 12px; }
+  button { cursor:pointer; align-self:end; }
+  button:hover { border-color:#8be0c5; }
+  .metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin:20px 0; }
+  .metric { padding:15px 0; border-top:1px solid #3b4d60; }
+  .metric small { display:block; color:#adc0d0; }
+  .metric strong { font-size:30px; font-weight:500; }
+  .pair { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  figure { margin:0; overflow:hidden; border:1px solid #30465c; border-radius:8px; background:#070c12; }
+  figure img { width:100%; height:auto; display:block; aspect-ratio:1.6; object-fit:contain; }
+  figcaption { padding:12px 16px; color:#adc0d0; font-size:12px; }
+  figcaption strong { display:block; color:#e7eef5; font-size:15px; }
+  .note { color:#dfbf99; font-size:12px; }
+  .details { font:12px/1.7 ui-monospace,monospace; color:#adc0d0; overflow-wrap:anywhere; white-space:pre-wrap; }
+  .row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+  .wipe { position:relative; background:#070c12; }
+  .wipe img { display:block; width:100%; height:auto; }
+  #wipe-top { position:absolute; inset:0; height:100%; clip-path:inset(0 50% 0 0); }
+  input[type=range] { width:100%; accent-color:#8be0c5; }
+  .difference { max-width:960px; margin:0 auto; }
+  .scroll { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th,td { padding:12px; border-bottom:1px solid #304154; text-align:left; white-space:nowrap; }
+  th { color:#adc0d0; font-weight:500; }
+  .chart { width:100%; max-height:260px; }
+  footer { margin:32px 0; border-top:1px solid #2a3b4c; padding-top:20px; font-size:12px; color:#adc0d0; }
+  @media(max-width:750px) { body { padding:0 15px; } .pair { grid-template-columns:1fr; } .metrics { grid-template-columns:1fr 1fr; } .panel { padding:16px; } select { max-width:100%; } }
+</style>
+<header>
+  <div class="eyebrow">SPEAR / RELIGHTABLE COMPONENT TEST</div>
+  <h1>Direct render.<br>Component reconstruction.</h1>
+  <p class="intro">Can a few captured light levels reconstruct the rest? Three saved static scenes, both eyes,
+    ten requested light settings and five exposures. Independent light levels are reserved for testing.</p>
+  <span class="badge">CPU-only · saved simulator captures</span>
+  <p class="note">This tests interpolation at fixed poses. It does not yet validate a moving sequence, exposure-time motion blur,
+    real sensor noise, or physical radiometry.</p>
+</header>
+
+<section class="panel">
+  <div class="row"><h2>Inspect the same pixels</h2><span id="role" class="badge">Held-out light level</span></div>
+  <div class="controls">
+    <label>Scene<select id="scene"></select></label>
+    <label>Eye<select id="eye"><option>left</option><option>right</option></select></label>
+    <label>Model<select id="model"><option value="four_component_fp16">Four components · 4 anchors</option><option value="two_anchor_fp16">Ambient + flash · 2 anchors</option></select></label>
+    <label>Light (%)<select id="power"></select></label>
+    <label>Exposure (µs)<select id="exposure"></select></label>
+    <button id="worst">Worst held-out SSIM</button>
+  </div>
+  <p id="coordinate">Sewer · left eye · 50% light · 1,000 µs · fixed 12 dB gain</p>
+  <p id="scene-name" class="details"></p>
+  <div class="metrics">
+    <div class="metric"><small>RAW PSNR · full-resolution CFA</small><strong id="raw-psnr">{{RAW_PSNR}}</strong><small>dB · higher is better</small></div>
+    <div class="metric"><small>Display RGB PSNR</small><strong id="rgb-psnr">{{RGB_PSNR}}</strong><small>dB · higher is better</small></div>
+    <div class="metric"><small>Display RGB SSIM</small><strong id="ssim">{{SSIM}}</strong><small>unitless · 1 is identical</small></div>
+    <div class="metric"><small>Linear HDR relative RMSE</small><strong id="linear-error">{{LINEAR_ERROR}}</strong><small>% · before clipping, lower is better</small></div>
+  </div>
+  <div class="pair">
+    <figure><img id="direct" src="{{DIRECT}}" alt="Direct render reference"><figcaption><strong>Direct render</strong>Saved RAW derived from its own independently rendered light-level HDR parent.</figcaption></figure>
+    <figure><img id="reconstructed" src="{{RECONSTRUCTED}}" alt="Component reconstruction"><figcaption><strong>Component reconstruction</strong>Predicted from the anchor renders using the shared VSLAM relighting equation.</figcaption></figure>
+  </div>
+  <p class="note">Identical display transform for both images: uint16 CFA → demosaic → gamma 1/2.2 → uint8 RGB.
+    No automatic brightness adjustment or per-image normalization. Display and RGB metrics use 960×600 area-resized images;
+    RAW PSNR uses all native 1920×1200 CFA pixels.</p>
+  <p id="clipping" class="note"></p>
+</section>
+
+<section class="panel">
+  <div class="row"><h2>Wipe comparison</h2><span class="eyebrow">DIRECT ON LEFT / RECONSTRUCTION ON RIGHT</span></div>
+  <div class="wipe"><img id="wipe-base" src="{{RECONSTRUCTED}}" alt="Reconstruction layer"><img id="wipe-top" src="{{DIRECT}}" alt="Direct render layer"></div>
+  <label>Move the boundary<input id="wipe-slider" type="range" min="0" max="100" value="50"></label>
+</section>
+
+<section class="panel">
+  <h2>Where do they differ?</h2>
+  <p>Absolute display RGB error, maximum across channels, amplified <strong>8×</strong> with a fixed magma colour map.
+    Dark purple means little difference; yellow means larger differences.</p>
+  <figure class="difference"><img id="difference" src="{{DIFFERENCE}}" alt="Amplified absolute difference"><figcaption>Fixed error scale: map input = min(8 × max-channel absolute uint8 RGB error, 255). This is a diagnostic, not a captured exposure.</figcaption></figure>
+</section>
+
+<section class="panel">
+  <h2>Held-out performance</h2>
+  <p>Fit powers: four-component model 0/30/70/100%; ambient + flash 0/100%.
+    Both are scored on the same seven held-out powers: 10/20/40/50/60/80/90%, across five exposures and both eyes.</p>
+  <div class="scroll"><table><thead><tr><th>Map</th><th>Model</th><th>Comparisons</th><th>RAW PSNR median / worst (dB)</th><th>RGB SSIM median / worst</th><th>HDR relative RMSE median / worst (%)</th></tr></thead><tbody id="summary">{{SUMMARY_ROWS}}</tbody></table></div>
+  <h3>Median held-out SSIM by light level</h3>
+  <svg id="chart" class="chart" viewBox="0 0 1100 260" role="img" aria-label="Median held-out SSIM by light level"></svg>
+  <p class="note">Clipped and nearly black images can look artificially similar. Use the unclipped HDR error alongside PSNR/SSIM.
+    These are measured errors, not a previously chosen acceptance threshold.</p>
+</section>
+
+<section class="panel">
+  <h2>Reproduce and audit</h2>
+  <p><a href="results.json">Complete results JSON</a> · <a href="metrics.csv">Per-setting CSV</a> ·
+    <a href="plan.json">Frozen experiment plan</a> · <a href="input-selection.json">Input scenes</a> ·
+    <a href="inputs.json">Verified input hashes</a> · <a href="adapter-controls.json">Response adapter controls</a> ·
+    <a href="completion.json">Completion receipt</a> · <a href="/">300-scene dataset viewer</a></p>
+  <details><summary>Representation and metric definitions</summary><pre id="definitions" class="details"></pre></details>
+  <details><summary>Source and calibration identity</summary><pre id="identity" class="details"></pre></details>
+</section>
+<noscript><p class="note">The default comparison images and aggregate results above work without JavaScript. Enable it to select other scenes and settings or use the wipe control.</p></noscript>
+<footer>Direct render and reconstruction both describe synthetic simulator output. Coefficients use the current VSLAM equation and FP16 quantization;
+  this native-resolution test does not change the production renderer or its fixed-size archive loader.</footer>
+
+<script id="report" type="application/json">{{REPORT}}</script>
+<script>
+  'use strict';
+  const report = JSON.parse(document.querySelector('#report').textContent);
+  const $ = selector => document.querySelector(selector);
+  const rows = report.metrics;
+  const names = {sewer:'Sewer', museum:'Museum', shopping_mall_scene:'Mall'};
+  const models = {four_component_fp16:'Four components', two_anchor_fp16:'Ambient + flash'};
+  const fmt = (value, digits=2) => value === null ? '∞' : Number(value).toFixed(digits);
+  const scenes = [...new Map(rows.map(row => [row.scene, row])).values()];
+  $('#scene').replaceChildren(...scenes.map(row => new Option(names[row.environment], row.scene)));
+  $('#power').replaceChildren(...Array.from({length:10}, (_, i) => new Option((i+1)*10, (i+1)*10)));
+  $('#exposure').replaceChildren(...[250,1000,4000,16667,66667].map(value => new Option(value.toLocaleString(), value)));
+  $('#power').value = '50';
+  $('#exposure').value = '1000';
+
+  function update() {
+    const row = rows.find(row => row.scene === $('#scene').value && row.eye === $('#eye').value &&
+      row.model === $('#model').value && row.power === Number($('#power').value) && row.exposure === Number($('#exposure').value));
+    if (!row) return;
+    $('#coordinate').textContent = `${names[row.environment]} · ${row.eye} eye · ${row.power}% light · ${row.exposure.toLocaleString()} µs · fixed 12 dB gain`;
+    $('#scene-name').textContent = row.scene_id;
+    $('#role').textContent = row.held_out ? 'Held-out light level' : 'Anchor light level · fit control';
+    $('#raw-psnr').textContent = fmt(row.raw_psnr_db);
+    $('#rgb-psnr').textContent = fmt(row.rgb_psnr_db);
+    $('#ssim').textContent = fmt(row.rgb_ssim, 5);
+    $('#linear-error').textContent = fmt(row.linear_relative_rmse_percent, 3);
+    $('#clipping').textContent = `${(100*row.direct_clipped_fraction).toFixed(2)}% of direct RAW pixels equal 65,535 DN. The error map uses the same fixed 8× scale for every setting.`;
+    for (const [id, src] of [['direct', row.direct_image], ['reconstructed', row.reconstructed_image],
+      ['wipe-top', row.direct_image], ['wipe-base', row.reconstructed_image], ['difference', row.difference_image]]) {
+      $('#'+id).src = src;
+    }
+  }
+  for (const id of ['scene','eye','model','power','exposure']) $('#'+id).onchange = update;
+  $('#wipe-slider').oninput = event => $('#wipe-top').style.clipPath = `inset(0 ${100-Number(event.target.value)}% 0 0)`;
+  $('#worst').onclick = () => {
+    const worst = rows.filter(row => row.model === $('#model').value && row.held_out).reduce((a,b) => a.rgb_ssim < b.rgb_ssim ? a : b);
+    for (const key of ['scene','eye','model','power','exposure']) $('#'+key).value = String(worst[key]);
+    update();
+    $('#coordinate').scrollIntoView({behavior:'smooth', block:'center'});
+  };
+
+  const summary = $('#summary');
+  summary.replaceChildren();
+  for (const row of report.summary) {
+    const tr = document.createElement('tr');
+    const values = [row.environment === 'all' ? 'All maps' : names[row.environment], models[row.model], row.comparisons,
+      `${fmt(row.raw_psnr_db.median)} / ${fmt(row.raw_psnr_db.min)}`,
+      `${fmt(row.rgb_ssim.median,5)} / ${fmt(row.rgb_ssim.min,5)}`,
+      `${fmt(row.linear_relative_rmse_percent.median,3)} / ${fmt(row.linear_relative_rmse_percent.max,3)}`];
+    for (const text of values) {
+      const td = document.createElement('td');
+      td.textContent = text;
+      tr.append(td);
+    }
+    summary.append(tr);
+  }
+  const chart = $('#chart');
+  function svg(tag, attributes, text) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key,value] of Object.entries(attributes)) node.setAttribute(key,value);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  for (let i=0; i<=4; i++) {
+    const y = 210-i*45;
+    chart.append(svg('line',{x1:65,y1:y,x2:1080,y2:y,stroke:'#30465c'}));
+    chart.append(svg('text',{x:5,y:y+4,fill:'#adc0d0','font-size':12}, (i/4).toFixed(2)));
+  }
+  for (const [model, colour] of [['two_anchor_fp16','#eebc88'],['four_component_fp16','#8be0c5']]) {
+    const points=[];
+    for (const power of [10,20,40,50,60,80,90]) {
+      const values=rows.filter(row=>row.model===model && row.power===power).map(row=>row.rgb_ssim).sort((a,b)=>a-b);
+      const median=(values[Math.floor((values.length-1)/2)]+values[Math.ceil((values.length-1)/2)])/2;
+      const x=65+(power-10)/80*1015, y=210-median*180;
+      points.push(`${x},${y}`);
+      chart.append(svg('circle',{cx:x,cy:y,r:5,fill:colour}));
+      if(model==='two_anchor_fp16') chart.append(svg('text',{x,y:237,fill:'#adc0d0','text-anchor':'middle','font-size':12},power+'%'));
+    }
+    chart.append(svg('polyline',{points:points.join(' '),stroke:colour,fill:'none','stroke-width':2}));
+  }
+  chart.append(svg('text',{x:70,y:20,fill:'#eebc88','font-size':13},'Ambient + flash'));
+  chart.append(svg('text',{x:260,y:20,fill:'#8be0c5','font-size':13},'Four components'));
+  $('#definitions').textContent = JSON.stringify({metrics:report.plan.metrics, fit_powers_percent:report.plan.fit_powers_percent,
+    heldout_powers_percent:report.plan.heldout_powers_percent, quantization:report.plan.quantization,
+    equation:report.plan.equation, domain:report.plan.domain, boundary:report.plan.boundary},null,2);
+  $('#identity').textContent = JSON.stringify({shared_renderer:report.shared_renderer, sha256:report.shared_renderer_sha256,
+    calibration:report.calibration, controls:report.controls, input_root:report.plan.input_root},null,2);
+  update();
+</script>
+</html>

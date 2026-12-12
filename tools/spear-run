@@ -422,6 +422,46 @@ def sewer_beacon(args: argparse.Namespace, extra_args: list[str]) -> int:
         return fail(f"spear sewer-beacon: {exc}")
 
 
+def component_sequence_workflow(args, extra_args):
+    commands = {'propose':'propose', 'plan-components':'plan', 'collect-components':'collect',
+                'resume-components':'resume', 'audit-components':'audit', 'component-status':'status',
+                'pause-components':'pause', 'benchmark-components':'benchmark'}
+    command = commands[args.sequence_command]
+    output = Path(args.output_dir).resolve()
+    if output.is_relative_to('/mnt/share/nas'):
+        return fail('NAS is read-only; use a local output directory.')
+    script = 'examples/flashlight/component_sequence_pipeline.py'
+    if command in ('collect','resume','status','pause'):
+        script = 'examples/flashlight/component_sequence_jobs.py'
+    elif command == 'benchmark':
+        script = 'examples/flashlight/component_sequence_benchmark.py'
+    argv = python_cmd(script)
+    if command != 'benchmark':
+        argv += [command]
+    argv += ['--output', str(output)]
+    if args.sequence_command == 'propose':
+        try:
+            get_environment(args.env)
+        except ValueError as exc:
+            return fail(str(exc))
+        argv += ['--map', args.env]
+    elif getattr(args, 'route', None):
+        argv += ['--route', *args.route]
+    if command in ('collect','resume'):
+        if args.detach:
+            argv += ['--detach']
+        if args.stop_after is not None:
+            argv += ['--stop-after', str(args.stop_after)]
+        if args.profile != 'quality':
+            return fail('Only the validated quality profile is available.')
+        argv += ['--profile', args.profile]
+        if args.dashboard_dir:
+            argv += ['--dashboard-dir', str(Path(args.dashboard_dir).resolve())]
+    elif command == 'pause':
+        argv += ['--after', args.after]
+    return run_or_print(argv + strip_arg_separator(extra_args), args.dry_run)
+
+
 def sequence_workflow(args: argparse.Namespace, extra_args: list[str]) -> int:
     target = Path(args.path_file if args.sequence_command in ('teach', 'generate') else args.output_dir).resolve()
     if target == Path('/mnt/share/nas') or Path('/mnt/share/nas') in target.parents:
@@ -774,11 +814,29 @@ def build_parser() -> argparse.ArgumentParser:
     sequence_generate.add_argument('--path-file', required=True)
     sequence_generate.add_argument('--dry-run', action='store_true')
     sequence_generate.set_defaults(func=sequence_workflow)
-    sequence_render = sequence_subparsers.add_parser('render', help='Fixed-exposure 50% beacon stereo replay to ROS2 MCAP and video')
+    sequence_render = sequence_subparsers.add_parser('render', help='Fixed-exposure 50%% beacon stereo replay to ROS2 MCAP and video')
     sequence_render.add_argument('--path-file', required=True)
     sequence_render.add_argument('--output-dir', required=True)
     sequence_render.add_argument('--dry-run', action='store_true')
     sequence_render.set_defaults(func=sequence_workflow)
+    for command in ('propose', 'plan-components', 'collect-components', 'resume-components', 'audit-components', 'component-status', 'pause-components', 'benchmark-components'):
+        component = sequence_subparsers.add_parser(command)
+        if command == 'propose':
+            component.add_argument('env')
+        elif command in ('plan-components', 'collect-components', 'resume-components'):
+            component.add_argument('--route', nargs='+', required=True)
+        elif command == 'benchmark-components':
+            component.add_argument('--route', nargs='+')
+        if command in ('collect-components','resume-components'):
+            component.add_argument('--detach', action='store_true')
+            component.add_argument('--stop-after', type=int)
+            component.add_argument('--profile', default='quality')
+            component.add_argument('--dashboard-dir')
+        elif command == 'pause-components':
+            component.add_argument('--after', default='sequence')
+        component.add_argument('--output-dir', required=True)
+        component.add_argument('--dry-run', action='store_true')
+        component.set_defaults(func=component_sequence_workflow)
     dataset_parser = subparsers.add_parser('dataset')
     dataset_subparsers = dataset_parser.add_subparsers(dest='dataset_command', required=True)
     for command in ('plan', 'preflight', 'run', 'resume'):

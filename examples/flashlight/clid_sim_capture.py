@@ -874,7 +874,7 @@ def _trace_blocks(result: Mapping[str, Any] | None) -> bool:
 
 
 def _interior_evidence(game, floor_point: np.ndarray, floor_normal: np.ndarray,
-                       floor_result: Mapping[str, Any]) -> dict[str, Any]:
+                       floor_result: Mapping[str, Any], camera_height_cm=None) -> dict[str, Any]:
     """Accept a floor candidate only when bounded ceiling/enclosure evidence exists.
 
     This is intentionally a runtime-only test.  It samples collision, never
@@ -882,7 +882,8 @@ def _interior_evidence(game, floor_point: np.ndarray, floor_normal: np.ndarray,
     accepted.  The upward hit is the decisive roof/exterior discriminator;
     horizontal rays provide a second, independent enclosure/clearance check.
     """
-    camera = np.asarray(floor_point, dtype=float) + np.array([0.0, 0.0, POSE_HEIGHT_ABOVE_FLOOR_CM])
+    height = POSE_HEIGHT_ABOVE_FLOOR_CM if camera_height_cm is None else float(camera_height_cm)
+    camera = np.asarray(floor_point, dtype=float) + np.array([0.0, 0.0, height])
     ceiling_start = camera
     ceiling_end = camera + np.array([0.0, 0.0, INTERIOR_CEILING_MAX_CM])
     ceiling_result = _line_trace(game, ceiling_start, ceiling_end)
@@ -1142,10 +1143,12 @@ class RecordedPathRuntimeEvidence:
                     "floor_point_cm": point.tolist(), "floor_normal": normal.tolist()}
             if name == "expected_camera_height":
                 tolerance = float(thresholds.get("camera_height_tolerance_cm", 15.0))
-                return abs(height - POSE_HEIGHT_ABOVE_FLOOR_CM) <= tolerance, {
-                    "observed_height_cm": height, "requested_height_cm": POSE_HEIGHT_ABOVE_FLOOR_CM,
+                requested_height = float(thresholds.get("camera_height_cm", POSE_HEIGHT_ABOVE_FLOOR_CM))
+                return abs(height - requested_height) <= tolerance, {
+                    "observed_height_cm": height, "requested_height_cm": requested_height,
                     "tolerance_cm": tolerance}
-            interior = _interior_evidence(self.game, point, normal, result)
+            interior = _interior_evidence(self.game, point, normal, result,
+                                          camera_height_cm=thresholds.get("camera_height_cm"))
             return bool(interior["accepted"]), interior
         if name == "rig_collision_clearance":
             return self._rig_clearance(candidate, thresholds)
@@ -1490,12 +1493,17 @@ def _visual_quality(linear: Mapping[str, np.ndarray]) -> dict[str, Any]:
 
 def _write_pair(scene_writer: dataset.SceneWriter, linear: Mapping[str, np.ndarray],
                 record: Mapping[str, Any], power: int, exposure: int,
-                policy: CapturePolicy, sampling: Mapping[str, Any]) -> None:
-    import sewer_stereo_raw as stereo
+                policy: CapturePolicy, sampling: Mapping[str, Any], gain_db=None,
+                parent_checkpoint=None, gain_response_model=None) -> None:
+    import clid_sensor_response as response
     transaction = record.get("transaction_identity")
     for eye in ("left", "right"):
-        raw = stereo.rggb_from_linear(np.asarray(linear[eye], dtype=np.float32), exposure)
-        scene_writer.write_array(power_percent=power, exposure_us=exposure, eye=eye,
+        if scene_writer.has_capture(power_percent=power, exposure_us=exposure, eye=eye, gain_db=gain_db):
+            continue
+        raw = response.rggb_from_linear(linear[eye], exposure, gain_db)
+        parent = None if parent_checkpoint is None else dict(
+            parent_checkpoint, eye_parent_sha256=parent_checkpoint["eye_parent_sha256"][eye])
+        scene_writer.write_array(power_percent=power, exposure_us=exposure, eye=eye, gain_db=gain_db,
                                  array=raw, transaction_identity=transaction,
                                  metadata={"runtime": {"transaction_identity": transaction,
                                                         "actual_intensity_cd": record.get("actual_intensity_cd"),
@@ -1505,6 +1513,9 @@ def _write_pair(scene_writer: dataset.SceneWriter, linear: Mapping[str, np.ndarr
                                            "scene_light_intensity_scale": policy.scene_light_scale,
                                            "integration_samples": policy.integration_samples,
                                            "render_scale": policy.render_scale,
+                                           "parent_checkpoint": parent,
+                                           "gain_response_model": gain_response_model,
+                                           "raw_code_statistics": response.code_statistics(raw),
                                            "sampling": {"contract": sampling.get("contract"),
                                                         "samples": sampling.get("samples"),
                                                         "records": sampling.get("records"),
@@ -1512,47 +1523,226 @@ def _write_pair(scene_writer: dataset.SceneWriter, linear: Mapping[str, np.ndarr
                                                         "constituents_retained": sampling.get("constituents_retained")}})
 
 
+def _parent_checkpoint_identity(writer, scene, policy, provenance, gain_response_model, temporal_qa=False):
+    import clid_parent_checkpoint as parents
+    sources = {}
+    for name in ("clid_sim_capture.py", "sequence_sampling.py", "clid_sensor_response.py",
+                 "clid_parent_checkpoint.py", "clid_encoding_pipeline.py"):
+        source = Path(__file__).with_name(name)
+        sources[name] = parents.sha256_file(source)
+    identity = {
+        "scene_id": scene.record["scene_id"],
+        "environment_id": scene.record["environment_id"],
+        "map_path": scene.record["map_path"],
+        "pose_sha256": scene.record["pose_sha256"],
+        "schedule": writer.spec.to_json(),
+        "calibration": writer.manifest.get("calibration"),
+        "run_capture_policy": writer.manifest.get("capture_policy"),
+        "capture_policy": dataclasses.asdict(policy),
+        "pose_provenance": dict(provenance or {}),
+        "gain_response_model": gain_response_model,
+        "implementation_sha256": sources,
+    }
+    if temporal_qa:
+        identity['temporal_qa'] = parents.temporal_protocol(policy.integration_samples)
+    return json.loads(parents.canonical_json(identity))
+
+
+def _require_same_scene_state(reference, record):
+    import clid_parent_checkpoint as parents
+    parents.require_same_scene_state(reference,record)
+
+
+def _capture_temporal_qa(session, scene, writer, store, identity, pose, scene_id, policy,
+                         deadline_check=None, resource_check=None):
+    import clid_parent_checkpoint as parents
+    from sequence_sampling import capture_mean
+    start = store.load(0)
+    if start is None:
+        raise parents.ParentCheckpointError('Temporal QA requires the canonical beacon-off parent')
+    parents.require_beacon_off(start[1])
+    protocol = identity['temporal_qa']
+    qa_store = parents.temporal_store(scene.path,identity,writer.spec)
+    probe = qa_store.load(0)
+    if probe is None:
+        settling = []
+        for _ in range(protocol['settle_stereo_captures']):
+            if deadline_check is not None:
+                deadline_check()
+            if resource_check is not None:
+                resource_check(power_percent=0,exposure_us=None)
+            unused_linear,record,unused_original = session.capture(dict(pose,id=scene_id),0)
+            parents.require_beacon_off(record)
+            _require_same_scene_state(start[1],record)
+            settling.append(record)
+        if deadline_check is not None:
+            deadline_check()
+        linear,record,unused_mean,sampling = capture_mean(
+            session,dict(pose,id=scene_id),0,policy.integration_samples)
+        parents.require_beacon_off(record)
+        _require_same_scene_state(start[1],record)
+        sampling = dict(sampling,temporal_settle_records=settling,
+                        temporal_settle_pixels_retained=False,temporal_protocol=protocol)
+        probe = qa_store.commit(0,linear,record,sampling)
+    _require_same_scene_state(start[1],probe[1])
+    result = {'protocol':protocol,'start_checkpoint':start[3],'end_checkpoint':probe[3],
+              'drift':parents.temporal_drift(start[0],probe[0]),
+              'assessment_status':'diagnostic_pending_native_threshold_review'}
+    scene.update_metadata(temporal_qa=result)
+    return result
+
+
+def _encode_power(scene, spec, linear, record, power, policy, sampling, checkpoint, gain_response_model,
+                  deadline_check=None, resource_check=None, stage_timings=None, pipeline_check=None):
+    for exposure in spec.exposures_us:
+        for gain in spec.gain_values:
+            if pipeline_check is not None:
+                pipeline_check()
+            gain_argument = gain if spec.gains_db is not None else None
+            if all(scene.has_capture(power_percent=power, exposure_us=exposure, eye=eye,
+                                     gain_db=gain_argument) for eye in ("left", "right")):
+                continue
+            if deadline_check is not None:
+                deadline_check()
+            if resource_check is not None:
+                resource_check(power_percent=power, exposure_us=exposure)
+            timer = stage_timings.measure("encode_write") if stage_timings else contextlib.nullcontext()
+            with timer:
+                _write_pair(scene, linear, record, power, exposure, policy, sampling,
+                            gain_db=gain_argument, parent_checkpoint=checkpoint,
+                            gain_response_model=gain_response_model)
+
+
 def _capture_one_scene(session, writer: dataset.DatasetWriter, environment: dataset.EnvironmentSpec,
                        scene_id: str, pose: Mapping[str, Any], policy: CapturePolicy,
                        deadline_check=None, resource_check=None, pose_source: str | None = None,
                        interior_evidence: Mapping[str, Any] | None = None,
                        provenance: Mapping[str, Any] | None = None,
-                       stage_timings: Any | None = None) -> Path:
+                       stage_timings: Any | None = None, temporal_qa=False, overlap_encoding=False,
+                       encoding_worker_limits=None) -> Path:
+    """Keep GPU calls on the caller and optionally spawn one CPU writer.
+
+    Caller callbacks remain on the GPU owner's thread. The spawned process
+    enforces its own explicit deadline/free-space limits. Scene-record writes
+    remain solely on that process until it is joined and reloaded before QA.
+    """
+    import clid_parent_checkpoint as parents
+    import clid_sensor_response as response
     from sequence_sampling import capture_mean
     scene = writer.begin_scene(environment_id=environment.environment_id, scene_id=scene_id,
                                pose=pose, map_path=environment.map_path,
                                interior_evidence=interior_evidence)
+    encoding = None
     try:
-        sampling_records = {}
-        for power in writer.spec.light_levels_percent:
-            if deadline_check is not None:
-                deadline_check()
-            if resource_check is not None:
-                resource_check(power_percent=power, exposure_us=None)
-            timer = stage_timings.measure("render_readback") if stage_timings else contextlib.nullcontext()
+        gain_response_model = response.response_model(writer.spec.gains_db is not None)
+        identity = _parent_checkpoint_identity(writer, scene, policy, provenance, gain_response_model,temporal_qa)
+        if scene.record.get("parent_checkpoint_contract"):
+            if (scene.record.get("parent_checkpoint_contract") != parents.CONTRACT
+                    or scene.record.get("parent_checkpoint_identity") != identity
+                    or scene.record.get("gain_response_model") != gain_response_model):
+                raise parents.ParentCheckpointError("Resume parent identity, response or implementation changed")
+        elif scene.record.get("captures"):
+            raise parents.ParentCheckpointError(
+                "Legacy partial scene has no committed parents; preserve it and restart with a fresh scene ID")
+        else:
+            scene.update_metadata(parent_checkpoint_contract=parents.CONTRACT,
+                                  parent_checkpoint_identity=identity,
+                                  gain_response_model=gain_response_model)
+        store = parents.ParentCheckpoint(scene.path, identity, writer.spec.width, writer.spec.height)
+        resume_capture_powers = { int(item["power_percent"]) for item in scene.record.get("captures", []) }
+        if overlap_encoding:
+            import clid_encoding_pipeline as pipeline
+            limits = {'deadline_monotonic':time.monotonic() + policy.scene_deadline_seconds}
+            limits.update(encoding_worker_limits or {})
+            parameters = json.loads(parents.canonical_json({
+                'dataset_root':str(writer.root.resolve()),'scene_path':str(scene.path.resolve()),
+                'environment_id':environment.environment_id,'scene_id':scene_id,'pose':pose,
+                'map_path':environment.map_path,'interior_evidence':interior_evidence,
+                'schedule':writer.spec.to_json(),'policy':dataclasses.asdict(policy),
+                'identity':identity,'identity_sha256':store.identity_sha256,
+                'gain_response_model':gain_response_model,'limits':limits,
+            }))
+            def encoded_timing(values):
+                if stage_timings is not None:
+                    for name,value in values.items():
+                        stage_timings.values[name] = stage_timings.values.get(name,0.0) + float(value)
+            timer = stage_timings.measure('encoding_process_startup') if stage_timings else contextlib.nullcontext()
             with timer:
-                linear, record, _mean, sampling = capture_mean(
-                    session, dict(pose, id=scene_id), power, policy.integration_samples)
-            sampling_records[str(power)] = {
-                "contract": sampling.get("contract"), "samples": sampling.get("samples"),
-                "records": sampling.get("records"),
-                "constituent_array_sha256": sampling.get("constituent_array_sha256"),
-                "constituents_retained": sampling.get("constituents_retained"),
-            }
-            if power == 50:
-                quality = _visual_quality(linear)
-                if not quality["accepted"]:
-                    raise RuntimeError(f"{scene_id}: visual rejection at 50% beacon: {quality}")
-            for exposure in writer.spec.exposures_us:
-                if all((power, exposure, eye) in scene._captures for eye in ("left", "right")):
-                    continue
+                encoding = pipeline.ProcessPowerEncodingPipeline(parameters,timing_callback=encoded_timing)
+        sampling_records = {}
+        checkpoints = {}
+        reference_record = None
+        quality_power = 50 if 50 in writer.spec.light_levels_percent else max(writer.spec.light_levels_percent)
+        quality = None
+        for power in writer.spec.light_levels_percent:
+            if encoding:
+                timer = stage_timings.measure('encoding_backpressure') if stage_timings else contextlib.nullcontext()
+                with timer:
+                    reservation = encoding.reserve(deadline_check)
+            else:
+                reservation = contextlib.nullcontext()
+            with reservation as slot:
                 if deadline_check is not None:
                     deadline_check()
                 if resource_check is not None:
-                    resource_check(power_percent=power, exposure_us=exposure)
-                timer = stage_timings.measure("encode_write") if stage_timings else contextlib.nullcontext()
+                    resource_check(power_percent=power, exposure_us=None)
+                timer = stage_timings.measure("parent_load") if stage_timings else contextlib.nullcontext()
                 with timer:
-                    _write_pair(scene, linear, record, power, exposure, policy, sampling)
+                    loaded = store.load(power)
+                if loaded is None:
+                    if power in resume_capture_powers:
+                        raise parents.ParentCheckpointError(f"RAW captures exist without committed parents at power {power}")
+                    timer = stage_timings.measure("render_readback") if stage_timings else contextlib.nullcontext()
+                    with timer:
+                        linear, record, _mean, sampling = capture_mean(
+                            session, dict(pose, id=scene_id), power, policy.integration_samples)
+                    del _mean
+                    if reference_record is not None:
+                        _require_same_scene_state(reference_record, record)
+                    timer = stage_timings.measure("parent_commit") if stage_timings else contextlib.nullcontext()
+                    with timer:
+                        loaded = store.commit(power, linear, record, sampling)
+                linear, record, sampling, checkpoint = loaded
+                if reference_record is None:
+                    reference_record = record
+                else:
+                    _require_same_scene_state(reference_record, record)
+                checkpoints[str(power)] = checkpoint
+                sampling_records[str(power)] = {
+                    "contract": sampling.get("contract"), "samples": sampling.get("samples"),
+                    "records": sampling.get("records"),
+                    "constituent_array_sha256": sampling.get("constituent_array_sha256"),
+                    "constituents_retained": sampling.get("constituents_retained"),
+                }
+                if power == quality_power:
+                    quality = _visual_quality(linear)
+                    if not quality["accepted"]:
+                        raise RuntimeError(f"{scene_id}: empty/nonfinite rendered view at {power}% beacon: {quality}")
+                if encoding:
+                    slot.submit(power)
+                    del linear,loaded
+                else:
+                    _encode_power(scene,writer.spec,linear,record,power,policy,sampling,checkpoint,gain_response_model,
+                                  deadline_check,resource_check,stage_timings)
+        if encoding:
+            timer = stage_timings.measure('encoding_drain') if stage_timings else contextlib.nullcontext()
+            with timer:
+                encoding.finish()
+            scene = writer.begin_scene(environment_id=environment.environment_id,scene_id=scene_id,
+                                       pose=pose,map_path=environment.map_path,
+                                       interior_evidence=interior_evidence)
+        if temporal_qa:
+            timer = stage_timings.measure('temporal_qa') if stage_timings else contextlib.nullcontext()
+            with timer:
+                _capture_temporal_qa(session,scene,writer,store,identity,pose,scene_id,policy,
+                                     deadline_check=deadline_check,resource_check=resource_check)
+        parent_errors = parents.audit_parent_checkpoints(scene.path, scene.record, writer.spec)
+        if parent_errors:
+            raise parents.ParentCheckpointError("; ".join(parent_errors))
+        code_statistics = {}
+        for item in scene.record["captures"]:
+            sidecar = json.loads((scene.path/item["sidecar"]).read_text())
+            code_statistics[item["path"]] = sidecar["metadata"]["raw_code_statistics"]
         # Keep the quality and sampling contract visible to the viewer/auditor.
         scene.update_metadata(
             capture_policy={"scene_light_intensity_scale": policy.scene_light_scale,
@@ -1560,6 +1750,10 @@ def _capture_one_scene(session, writer: dataset.DatasetWriter, environment: data
                             "render_scale": policy.render_scale,
                             "sampling_contract": "spear.sequence_fixed_pose_mean.v1"},
             visual_quality=quality, sampling=sampling_records,
+            parent_checkpoints=checkpoints,
+            sweep_quality={"array_count": len(code_statistics), "code_statistics": code_statistics,
+                           "assessment_status": "deterministic_checks_only_visual_review_pending",
+                           "limitation": "Finite/nonempty render and file/parent checks do not certify visual or physical acceptance."},
             pose_source=pose_source or "runtime_spatial_floor_backed_sampler",
             pose_provenance=dict(provenance or {}),
             stage_timings=stage_timings.json() if stage_timings else {})
@@ -1567,6 +1761,8 @@ def _capture_one_scene(session, writer: dataset.DatasetWriter, environment: data
         with timer:
             return scene.complete()
     except BaseException:
+        if encoding:
+            encoding.finish(abort=True)
         # Leave the atomic .in_progress directory for the next invocation. It
         # contains enough manifest state to resume; callers can audit it.
         raise
