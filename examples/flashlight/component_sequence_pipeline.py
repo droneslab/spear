@@ -563,7 +563,9 @@ class Runtime:
         self.height = route['camera_height_m']*100
         self.previous = None
         self.telemetry = getattr(args, '_telemetry', None)
-        self.warmup_mode = getattr(args, 'warmup_mode', 'readback')
+        self.accelerated = getattr(args, 'accelerated', False)
+        self.warmup_mode = 'render-only' if self.accelerated else getattr(args, 'warmup_mode', 'readback')
+        self.scout = None
         self.route = route
         self.calibration = stereo.load_calibration(args.rig)
         if any(list(self.calibration['cameras']['flir_'+eye]['image_size']) != [1920,1200] for eye in ('left','right')):
@@ -587,6 +589,8 @@ class Runtime:
             self.session = StereoCaptureSession(self.instance,self.game,self.calibration,self.controls,1.12)
             if self.telemetry is not None:
                 self.session.timing_callback = lambda name,seconds:self.telemetry.record('session_' + name,seconds)
+            self.session.batch_evidence = self.accelerated
+            self.session.gpu_mean = self.accelerated
             self.session.open(route['samples'][0]['pose'])
             self.session.set_paused(True)
             from capture_texture_readiness import CaptureTextureReadiness
@@ -660,7 +664,19 @@ class Runtime:
             if eye not in self.scout_warps:
                 self.scout_warps[eye] = scout_warp(calibration['cameras']['flir_left'],1920,1200)
                 self.geometry_maps[eye] = geometry_rays(calibration['cameras']['flir_left'],1920,1200)
-            scout = LowresScoutSession(self.instance,self.game,calibration,self.controls,self.scratch/eye,1920,1200,warp=self.scout_warps[eye])
+            if self.scout is None:
+                scout = LowresScoutSession(self.instance,self.game,calibration,self.controls,self.scratch/eye,1920,1200,warp=self.scout_warps[eye])
+                if self.accelerated:
+                    self.scout = scout
+            else:
+                # The native capture is serialized. Rebind each eye's intrinsics,
+                # distortion map and output before capture_rgbd sets its projection.
+                scout = self.scout
+                warp = self.scout_warps[eye]
+                if any(warp[k] != scout.warp[k] for k in ('width','height')):
+                    raise ValueError('Shared geometry sensor requires matching target extents')
+                scout.warp, scout.calibration, scout.output = warp, calibration, self.scratch/eye
+                scout.output.mkdir(parents=True, exist_ok=True)
             try:
                 data = scout({'id':str(sample['index']),'pose':eye_pose})
                 if data['provenance']['depth_validation']['accepted'] is not True:
@@ -669,7 +685,12 @@ class Runtime:
                 depth,mask,normals = geometry(data['depth_meters'],calibration['cameras']['flir_left'],rays=self.geometry_maps[eye])
                 arrays[eye+'_depth'],arrays[eye+'_valid'],arrays[eye+'_normals'] = depth,mask,normals
             finally:
-                scout.close()
+                if not self.accelerated:
+                    scout.close()
+                elif eye == 'right' and scout.spot is not None:
+                    # A live scout beacon must never illuminate the next HDR block.
+                    from clid_scout_session import paired_frame
+                    paired_frame(self.instance,lambda:scout.spot.SetVisibility(bNewVisibility=False,bPropagateToChildren=True))
             self.measure_stage('geometry',tick)
         return arrays,{'runtime':records,'qa':metrics,'collision':collision,'geometry':geometry_metadata,'eye_poses':self.stereo.stereo_eye_poses(pose,self.calibration)}
 
@@ -679,6 +700,8 @@ class Runtime:
 
     def close(self):
         try:
+            if self.scout is not None:
+                self.scout.close()
             if self.session is not None:
                 self.session.close()
             if self.textures is not None:
@@ -718,13 +741,15 @@ def identity(route, args):
     map_file = capture.REPO/'cpp/unreal_projects/SpearSim/Content'/f'{env.map_path.removeprefix("/Game/")}.umap'
     if route['map_path'] != env.map_path or route['map_sha256'] != parents.sha256_file(map_file):
         raise ValueError('Route map identity changed')
+    accelerated = getattr(args, 'accelerated', False)
     return {'route_sha256':route['sha256'],'map_sha256':route['map_sha256'],
             'rig_sha256':parents.sha256_file(Path(args.rig)/'calibration/rig.json'),
             'implementation':{str(p):parents.sha256_file(p) for p in files},'response':CALIBRATION,
             'native_sha256':parents.sha256_file(REPO/'cpp/unreal_projects/SpearSim/Binaries/Linux/libUnrealEditor-SpServices.so'),
             'native_modules':{p.name:parents.sha256_file(p) for p in sorted((REPO/'cpp/unreal_projects/SpearSim/Binaries/Linux').glob('libUnrealEditor-Sp*.so'))},
             'recipe':{'collision_protocol':'calibrated_rig_sphere_and_supported_floor_v1','samples':8,'render_scale':2,'warmup_off':64,'anchors':[0,30,70,100],
-                      'warmup_mode':getattr(args,'warmup_mode','readback'),'processing':'mean_then_warp_v2'}}
+                      'warmup_mode':'render-only' if accelerated else getattr(args,'warmup_mode','readback'),
+                      'processing':'gpu_mean_batch_persistent_v1' if accelerated else 'mean_then_warp_v2'}}
 
 
 def collect(args, backend_factory=Runtime):
@@ -860,6 +885,7 @@ def main():
     parser.add_argument('--audit-report')
     parser.add_argument('--profile',default='quality')
     parser.add_argument('--warmup-mode',default='readback')
+    parser.add_argument('--accelerated',action='store_true',help='Render-only warmup, GPU mean, batched evidence and persistent geometry')
     args = parser.parse_args()
     assert args.command in ('plan','propose','collect','resume','audit','status')
     assert args.profile == 'quality'

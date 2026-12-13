@@ -127,6 +127,29 @@ def payload(root, frame, eye, height, width, buffers=None):
     return float(mask.mean())
 
 
+def gpu_mean_receipts(metadata, qa):
+    from integrated_stereo_capture import require_same_state
+    powers = {0,30,50,70,100} | ({10,90} if qa else set())
+    runtime = metadata['runtime']
+    if set(runtime) != {str(power) for power in powers}:
+        raise ValueError('GPU mean light schedule changed')
+    for power in powers:
+        sampling = runtime[str(power)]['sampling']
+        records = sampling['records']
+        if sampling['contract'] != 'spear.sequence_gpu_mean.v1' or sampling['samples'] != 8 or len(records) != 8:
+            raise ValueError('Invalid GPU mean receipt')
+        require_same_state(records)
+        for eye in ('left','right'):
+            if len(bytes.fromhex(sampling['mean_rgb_sha256'][eye])) != 32:
+                raise ValueError('Missing GPU mean digest')
+            for index,record in enumerate(records):
+                evidence = record['capture_runtime_evidence'][eye]
+                if (record['power_percent'] != power or evidence['mean_samples'] != index+1 or
+                        (evidence.get('output_kind') == 'render_only') != (index < 7) or
+                        evidence['readbacks']['capture_transaction_identity']['actual'] != record['transaction_identity']):
+                    raise ValueError('GPU accumulation transaction mismatch')
+
+
 def audit(directory):
     root = Path(directory).resolve()
     manifest = json.loads((root/'manifest.json').read_text())
@@ -166,6 +189,10 @@ def audit(directory):
             raise ValueError('Frame pose or timestamp does not bind the route')
         buffers = verified_buffers(root,frame,required)
         metadata = json.loads(buffers['metadata'])
+        identity = next((h['identity'] for h in manifest.get('identity_history',[])
+                         if h['first_frame'] <= i <= h['last_frame']),manifest['identity'])
+        if identity['recipe'].get('processing') == 'gpu_mean_batch_persistent_v1':
+            gpu_mean_receipts(metadata,i in (0,len(route['samples'])//2,len(route['samples'])-1))
         support = collision_receipt(metadata['collision'],expected,None if i == 0 else route['samples'][i-1],radius)
         supports[support] = supports.get(support,0) + 1
         gt = metadata['ground_truth']

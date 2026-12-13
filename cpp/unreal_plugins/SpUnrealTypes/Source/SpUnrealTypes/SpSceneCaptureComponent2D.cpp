@@ -38,6 +38,10 @@
 #include <RHIResources.h>                // FRHIGPUFence
 #include <SceneView.h>                   // FSceneViewFamily
 #include <SceneViewExtension.h>          // FAutoRegister, FSceneViewExtensionBase, FSceneViewExtensions
+#include <ScreenPass.h>
+#include <ScreenRendering.h>
+#include <Serialization/JsonWriter.h>
+#include <ShaderParameterUtils.h>
 #include <ShaderParameterMacros.h>       // BEGIN_SHADER_PARAMETER_STRUCT, RDG_TEXTURE_ACCESS
 #include <Templates/SharedPointer.h>     // TSharedPtr
 #include <TextureResource.h>             // FTextureRenderTargetResource
@@ -62,6 +66,58 @@ std::atomic<uint64> GNextSpViewSubmissionIdentity = 1;
 BEGIN_SHADER_PARAMETER_STRUCT(FSpRenderOnlyCompletionParameters, )
     RDG_TEXTURE_ACCESS(Output, ERHIAccess::CopySrc)
 END_SHADER_PARAMETER_STRUCT()
+
+BEGIN_SHADER_PARAMETER_STRUCT(FSpMeanPassParameters, )
+    RDG_TEXTURE_ACCESS(Input, ERHIAccess::SRVGraphics)
+    RENDER_TARGET_BINDING_SLOTS()
+END_SHADER_PARAMETER_STRUCT()
+
+// Render-thread only. Entries live for exactly one eight-submission block,
+// or until component teardown if the caller cancels a partial block.
+struct FSpMeanBlock
+{
+    TRefCountPtr<IPooledRenderTarget> target;
+    std::shared_ptr<std::atomic<int32>> count;
+};
+
+TMap<USpSceneCaptureComponent2D*, FSpMeanBlock> GSpMeanBlocks;
+
+FRDGTextureRef accumulateMean(FRDGBuilder& graph, FRDGTextureRef input, FSpMeanBlock& block, int32 index)
+{
+    const FIntPoint size = input->Desc.Extent;
+    FRDGTextureRef sum = nullptr;
+    if (index == 0) {
+        sum = graph.CreateTexture(FRDGTextureDesc::Create2D(size, PF_A32B32G32R32F, FClearValueBinding(FLinearColor(0, 0, 0, 0.125f)),
+            TexCreate_RenderTargetable | TexCreate_ShaderResource), TEXT("SpMeanFP32"));
+        block.target = graph.ConvertToExternalTexture(sum);
+    } else {
+        sum = graph.RegisterExternalTexture(block.target);
+        SP_ASSERT(sum->Desc.Extent == size);
+    }
+
+    // Point sampling at matching extents. Scale by the exact binary factor
+    // 1/8 stored in the untouched destination alpha, and add in submission order in FP32. Only the final mean is FP16.
+    auto* parameters = graph.AllocParameters<FSpMeanPassParameters>();
+    parameters->Input = input;
+    parameters->RenderTargets[0] = FRenderTargetBinding(sum, index ? ERenderTargetLoadAction::ELoad : ERenderTargetLoadAction::EClear);
+    const auto* shaders = GetGlobalShaderMap(GMaxRHIFeatureLevel);
+    TShaderMapRef<FScreenPassVS> vertex(shaders);
+    TShaderMapRef<FScreenPS> pixel(shaders);
+    const FScreenPassTextureViewport viewport(size);
+    auto* blend = TStaticBlendState<CW_RGB, BO_Add, BF_DestAlpha, BF_One>::GetRHI();
+    AddDrawScreenPass(graph, RDG_EVENT_NAME("SpMeanAccumulate"), FScreenPassViewInfo(), viewport, viewport,
+        FScreenPassPipelineState(vertex, pixel, blend), parameters,
+        [pixel, input](FRHICommandList& commands) {
+            SetShaderParametersLegacyPS(commands, pixel, TStaticSamplerState<SF_Point>::GetRHI(), input->GetRHI());
+        });
+    if (index != 7) {
+        return sum;
+    }
+    FRDGTextureRef mean = graph.CreateTexture(FRDGTextureDesc::Create2D(size, PF_FloatRGBA, FClearValueBinding::None,
+        TexCreate_RenderTargetable | TexCreate_ShaderResource), TEXT("SpMeanFP16"));
+    AddDrawTexturePass(graph, FScreenPassViewInfo(), sum, mean, FIntPoint::ZeroValue, FIntPoint::ZeroValue, size);
+    return mean;
+}
 
 TArray<FEngineShowFlagsSetting> getCLIDIsolationShowFlagSettings()
 {
@@ -445,6 +501,74 @@ void USpSceneCaptureComponent2D::Initialize()
         return SpFuncDataBundle();
     });
 
+    auto mean_count = std::make_shared<std::atomic<int32>>(0);
+    SpFuncComponent->registerFunc("begin_clid_mean", [this, mean_count](SpFuncDataBundle&) {
+        ENQUEUE_RENDER_COMMAND(SpBeginMean)([this, mean_count](FRHICommandListImmediate&) {
+            SP_ASSERT(!GSpMeanBlocks.Contains(this));
+            mean_count->store(0);
+            GSpMeanBlocks.Add(this).count = mean_count;
+        });
+        return SpFuncDataBundle();
+    });
+
+    // Snapshot the same getters as the scalar path after the transaction completes.
+    SpFuncComponent->registerFunc("clid_evidence", [this, mean_count](SpFuncDataBundle&) {
+        FString json;
+        auto writer = TJsonWriterFactory<>::Create(&json);
+        writer->WriteObjectStart();
+        writer->WriteValue(TEXT("mean_samples"), mean_count->load());
+        writer->WriteValue(TEXT("GetRuntimeCLIDRawConfigurationValid"), GetRuntimeCLIDRawConfigurationValid());
+        writer->WriteValue(TEXT("GetRuntimeReadPixelData"), GetRuntimeReadPixelData());
+        writer->WriteValue(TEXT("GetRuntimeCaptureSourceDeclaration"), GetRuntimeCaptureSourceDeclaration());
+        writer->WriteValue(TEXT("GetRuntimeRenderTargetFormatDeclaration"), GetRuntimeRenderTargetFormatDeclaration());
+        writer->WriteValue(TEXT("GetRuntimePixelFormatDeclaration"), GetRuntimePixelFormatDeclaration());
+        writer->WriteValue(TEXT("GetRuntimeChannelDataTypeDeclaration"), GetRuntimeChannelDataTypeDeclaration());
+        writer->WriteValue(TEXT("GetRuntimeNumChannelsPerPixel"), GetRuntimeNumChannelsPerPixel());
+        writer->WriteValue(TEXT("GetRuntimeWidth"), GetRuntimeWidth());
+        writer->WriteValue(TEXT("GetRuntimeHeight"), GetRuntimeHeight());
+        writer->WriteValue(TEXT("GetRuntimeFOVAngle"), GetRuntimeFOVAngle());
+        writer->WriteValue(TEXT("GetRuntimeRenderTargetSRGB"), GetRuntimeRenderTargetSRGB());
+        writer->WriteValue(TEXT("GetRuntimeRenderTargetForceLinearGamma"), GetRuntimeRenderTargetForceLinearGamma());
+        writer->WriteValue(TEXT("GetRuntimeRenderTargetGamma"), GetRuntimeRenderTargetGamma());
+        writer->WriteValue(TEXT("GetRuntimeOverrideTextureRenderTargetFormat"), GetRuntimeOverrideTextureRenderTargetFormat());
+        writer->WriteValue(TEXT("GetRuntimeOverrideTextureRenderTargetSRGB"), GetRuntimeOverrideTextureRenderTargetSRGB());
+        writer->WriteValue(TEXT("GetRuntimeOverrideTextureRenderTargetForceLinearGamma"), GetRuntimeOverrideTextureRenderTargetForceLinearGamma());
+        writer->WriteValue(TEXT("GetRuntimeOverrideTextureRenderTargetGamma"), GetRuntimeOverrideTextureRenderTargetGamma());
+        writer->WriteValue(TEXT("GetRuntimeUseSceneViewExtension"), GetRuntimeUseSceneViewExtension());
+        writer->WriteValue(TEXT("GetRuntimeCaptureEveryFrame"), GetRuntimeCaptureEveryFrame());
+        writer->WriteValue(TEXT("GetRuntimeCaptureOnMovement"), GetRuntimeCaptureOnMovement());
+        writer->WriteValue(TEXT("GetRuntimeAlwaysPersistRenderingState"), GetRuntimeAlwaysPersistRenderingState());
+        writer->WriteValue(TEXT("GetRuntimePostProcessBlendWeight"), GetRuntimePostProcessBlendWeight());
+        writer->WriteValue(TEXT("GetRuntimeBufferingModeDeclaration"), GetRuntimeBufferingModeDeclaration());
+        writer->WriteValue(TEXT("GetRuntimePreExposureDisabled"), GetRuntimePreExposureDisabled());
+        writer->WriteValue(TEXT("GetRuntimeManualExposureConfigured"), GetRuntimeManualExposureConfigured());
+        writer->WriteValue(TEXT("GetRuntimePostProcessConfigurationIntentValid"), GetRuntimePostProcessConfigurationIntentValid());
+        writer->WriteValue(TEXT("GetRuntimeTemporalStateDisabled"), GetRuntimeTemporalStateDisabled());
+        writer->WriteValue(TEXT("GetRuntimeReadbackRowPitchBytes"), GetRuntimeReadbackRowPitchBytes());
+        writer->WriteValue(TEXT("GetRuntimeReadbackBufferHeight"), GetRuntimeReadbackBufferHeight());
+        writer->WriteValue(TEXT("GetRuntimeReadbackOrientationDeclaration"), GetRuntimeReadbackOrientationDeclaration());
+        writer->WriteValue(TEXT("GetRuntimeEngineFrameIdentity"), GetRuntimeEngineFrameIdentity());
+        writer->WriteValue(TEXT("GetRuntimeCaptureSerial"), GetRuntimeCaptureSerial());
+        writer->WriteValue(TEXT("GetRuntimeCaptureTransactionIdentity"), GetRuntimeCaptureTransactionIdentity());
+        writer->WriteValue(TEXT("GetRuntimeCameraCutAppliedToCompletedCapture"), GetRuntimeCameraCutAppliedToCompletedCapture());
+        writer->WriteValue(TEXT("GetRuntimeCapturePreExposure"), GetRuntimeCapturePreExposure());
+        writer->WriteValue(TEXT("GetRuntimeCaptureExposureScale"), GetRuntimeCaptureExposureScale());
+        writer->WriteValue(TEXT("GetRuntimeLumenRawConfigurationValid"), GetRuntimeLumenRawConfigurationValid());
+        writer->WriteValue(TEXT("GetRuntimeLumenRawViewObserved"), GetRuntimeLumenRawViewObserved());
+        writer->WriteValue(TEXT("GetRuntimeCompletedCaptureHasPixels"), GetRuntimeCompletedCaptureHasPixels());
+        writer->WriteValue(TEXT("GetRuntimeCalibratedOffAxisProjectionValid"), GetRuntimeCalibratedOffAxisProjectionValid());
+        writer->WriteValue(TEXT("GetRuntimeCaptureWorldPaused"), GetRuntimeCaptureWorldPaused());
+        writer->WriteValue(TEXT("GetRuntimeCaptureWorldTimeSeconds"), GetRuntimeCaptureWorldTimeSeconds());
+        writer->WriteValue(TEXT("GetRuntimeEffectiveProjectionMatrixCsv"), GetRuntimeEffectiveProjectionMatrixCsv());
+        writer->WriteValue(TEXT("GetRuntimeEffectiveProjectionWidth"), GetRuntimeEffectiveProjectionWidth());
+        writer->WriteValue(TEXT("GetRuntimeEffectiveProjectionHeight"), GetRuntimeEffectiveProjectionHeight());
+        writer->WriteObjectEnd();
+        writer->Close();
+        SpFuncDataBundle result;
+        result.info_ = TCHAR_TO_UTF8(*json);
+        return result;
+    });
+
     SpFuncComponent->registerFunc("read_pixels", [this](SpFuncDataBundle& args) -> SpFuncDataBundle {
         SpFuncDataBundle return_values;
         SpPackedArray packed_array;
@@ -478,6 +602,11 @@ void USpSceneCaptureComponent2D::Terminate()
     // unregister SpFuncs
     SpFuncComponent->unregisterFunc("enqueue_copy");
     SpFuncComponent->unregisterFunc("read_pixels");
+    SpFuncComponent->unregisterFunc("begin_clid_mean");
+    SpFuncComponent->unregisterFunc("clid_evidence");
+    ENQUEUE_RENDER_COMMAND(SpCancelMean)([this](FRHICommandListImmediate&) {
+        GSpMeanBlocks.Remove(this);
+    });
 
     // Remove game-thread producers first, then publish extension inactivity.
     // FlushRenderingCommands is the ownership boundary: all scene-view-
@@ -1104,6 +1233,15 @@ void USpSceneCaptureComponent2D::enqueueCLIDSubmissionSnapshot_RenderThread(
 
     readback_capture_metadata_.at(0) =
         joinRendererPreExposure_RenderThread(capture_metadata);
+    if (FSpMeanBlock* block = GSpMeanBlocks.Find(this)) {
+        const int32 index = block->count->load();
+        SP_ASSERT(clid_render_only_submission_.load() == (index < 7));
+        exact_output_texture = accumulateMean(graph_builder, exact_output_texture, *block, index);
+        block->count->store(index + 1);
+        if (index == 7) {
+            GSpMeanBlocks.Remove(this);
+        }
+    }
     if (clid_render_only_submission_.load(std::memory_order_acquire)) {
         auto* parameters = graph_builder.AllocParameters<FSpRenderOnlyCompletionParameters>();
         parameters->Output = exact_output_texture;

@@ -7,6 +7,7 @@ Owns only its temporary capture actors. It never closes the caller's instance.
 Lighting convergence and output acceptance remain responsibilities of the
 workflow; one successful readback is not proof of static-scene convergence.
 """
+import json
 import math
 import time
 import numpy as np
@@ -40,21 +41,37 @@ def _configure_projection(component, warp):
     return read
 
 
-def _capture_evidence(component, warp, require_paused=True, render_only=False):
-    evidence = lumen.collect_evidence(component)
+def _capture_evidence(component, warp, require_paused=True, render_only=False, batch=False, mean_index=None):
+    snapshot = json.loads(component.clid_evidence()['info']) if batch else None
+
+    def read(method):
+        if snapshot is None:
+            return orbit.read_runtime_method(component, (method,))
+        return dict(state='verified', method=method, actual=snapshot[method])
+
+    if batch:
+        evidence = dict(contract_version=lumen.VERSION, readbacks={k:read(v) for k,v in lumen.METHODS.items()})
+        if read('GetRuntimeCompletedCaptureHasPixels')['actual'] is not (not render_only):
+            raise ValueError('Batched capture output mode mismatch')
+        if mean_index is not None:
+            if snapshot['mean_samples'] != mean_index + 1:
+                raise ValueError('Unexpected native accumulation count')
+            evidence['mean_samples'] = snapshot['mean_samples']
+    else:
+        evidence = lumen.collect_evidence(component)
     if render_only:
-        pixel_state = orbit.read_runtime_method(component, ('GetRuntimeCompletedCaptureHasPixels',))
+        pixel_state = read('GetRuntimeCompletedCaptureHasPixels')
         values = lumen.validate_render_only_evidence(evidence, warp['width'], warp['height'], 63., pixel_state)
         evidence['output_kind'] = 'render_only'
         evidence['completed_has_pixels'] = pixel_state
     else:
         values = lumen.validate_evidence(evidence, warp["width"], warp["height"], 63.)
-    projection = orbit.read_runtime_method(component, ("GetRuntimeCalibratedOffAxisProjectionValid",))
-    paused = orbit.read_runtime_method(component, ("GetRuntimeCaptureWorldPaused",))
-    world_time = orbit.read_runtime_method(component, ("GetRuntimeCaptureWorldTimeSeconds",))
-    effective_csv = orbit.read_runtime_method(component, ("GetRuntimeEffectiveProjectionMatrixCsv",))
-    effective_width = orbit.read_runtime_method(component, ("GetRuntimeEffectiveProjectionWidth",))
-    effective_height = orbit.read_runtime_method(component, ("GetRuntimeEffectiveProjectionHeight",))
+    projection = read("GetRuntimeCalibratedOffAxisProjectionValid")
+    paused = read("GetRuntimeCaptureWorldPaused")
+    world_time = read("GetRuntimeCaptureWorldTimeSeconds")
+    effective_csv = read("GetRuntimeEffectiveProjectionMatrixCsv")
+    effective_width = read("GetRuntimeEffectiveProjectionWidth")
+    effective_height = read("GetRuntimeEffectiveProjectionHeight")
     if projection.get("actual") is not True or (require_paused and paused.get("actual") is not True):
         raise ValueError("Projection/frozen-world runtime gate failed")
     csv = effective_csv.get("actual", "")
@@ -122,7 +139,11 @@ class StereoCaptureSession:
         if callback is not None:
             callback(name, seconds)
 
-    def capture(self, location, power, require_paused=True, *, pixels='linear'):
+    def capture(self, location, power, require_paused=True, *, pixels='linear', mean_index=None):
+        batch = getattr(self, 'batch_evidence', False)
+        if mean_index is not None and (not batch or not 0 <= mean_index < 8 or
+                pixels != ('original' if mean_index == 7 else 'render_only')):
+            raise ValueError('Invalid GPU mean capture request')
         if pixels not in ('linear', 'original', 'discard', 'render_only'):
             raise ValueError('Unknown stereo capture output mode')
         total_started = time.perf_counter()
@@ -158,6 +179,9 @@ class StereoCaptureSession:
                 orbit.set_light_enabled(spot, command)
                 self._capture_timing('configuration', started)
                 started = time.perf_counter()
+                if mean_index == 0:
+                    for component in components.values():
+                        component.begin_clid_mean()
                 render_options = {'render_only':True} if pixels == 'render_only' else {}
                 orbit.capture_scene([components["left"], components["right"]], disable_render_history=profile_changed,
                     component_descs=[descs["left"][0], descs["right"][0]], **render_options)
@@ -182,6 +206,8 @@ class StereoCaptureSession:
                 self._capture_timing('completion_wait' if pixels == 'render_only' else 'readback', started)
                 started = time.perf_counter()
                 evidence_options = {'render_only':True} if pixels == 'render_only' else {}
+                if batch:
+                    evidence_options.update(batch=True, mean_index=mean_index)
                 evidence = {eye: _capture_evidence(components[eye], warps[eye], require_paused, **evidence_options)
                             for eye in ("left", "right")}
                 actual_eye = {eye: orbit.read_world_transform(sensors[eye])

@@ -20,6 +20,6 @@ public class SpUnrealTypes : SpModuleRules
         //
 
         PublicDependencyModuleNames.AddRange(new string[] {"MovieRenderPipelineCore", "MovieRenderPipelineRenderPasses", "PCG", "SpCore"});
-        PrivateDependencyModuleNames.AddRange(new string[] {});
+        PrivateDependencyModuleNames.Add("Renderer");
     }
 }
