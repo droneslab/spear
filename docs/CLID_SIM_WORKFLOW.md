@@ -48,6 +48,10 @@ pose and records its original hash/time offset; idle startup frames do not quali
 
 ## Choose or create a route
 
+For smooth component sequences with a web map, route proposals, video preview,
+explicit approval and a managed collection queue, use [Route Studio](ROUTE_STUDIO.md).
+Start it over SSH with `/home/yashturkar/Workspace/spear/tools/spear-run sequence studio`.
+
 ```bash
 tools/spear-run sequence teach museum --path-file /absolute/local/museum-taught.json
 tools/spear-run sequence generate museum --path-file /absolute/local/museum-auto.json --length-m 10 --speed-mps 0.5 --camera-height-m 1 --seed 0

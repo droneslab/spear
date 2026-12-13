@@ -1,0 +1,4 @@
+# Copyright (c) 2025 The SPEAR Development Team
+# Copyright (c) 2022 Intel
+fastapi==0.168.0
+uvicorn==0.47.0

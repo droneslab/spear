@@ -423,6 +423,10 @@ def sewer_beacon(args: argparse.Namespace, extra_args: list[str]) -> int:
 
 
 def component_sequence_workflow(args, extra_args):
+    if args.sequence_command == 'propose' and args.motion_profile is not None:
+        return route_studio_workflow(args, extra_args)
+    if not args.output_dir:
+        return fail('--output-dir is required for component sequence commands.')
     commands = {'propose':'propose', 'plan-components':'plan', 'collect-components':'collect',
                 'resume-components':'resume', 'audit-components':'audit', 'component-status':'status',
                 'pause-components':'pause', 'benchmark-components':'benchmark'}
@@ -459,6 +463,30 @@ def component_sequence_workflow(args, extra_args):
             argv += ['--dashboard-dir', str(Path(args.dashboard_dir).resolve())]
     elif command == 'pause':
         argv += ['--after', args.after]
+    return run_or_print(argv + strip_arg_separator(extra_args), args.dry_run)
+
+
+def route_studio_workflow(args, extra_args):
+    commands = {'studio':'start', 'build-map':'build-map', 'preview-route':'preview', 'propose':'propose'}
+    argv = python_cmd('examples/flashlight/route_studio/cli.py', commands[args.sequence_command])
+    if args.sequence_command in ('build-map','propose'):
+        environment = 'shopping_mall_scene' if args.env == 'mall' else args.env
+        try:
+            get_environment(environment)
+        except ValueError as exc:
+            return fail(str(exc))
+        argv += ['--env', environment]
+    if args.sequence_command == 'propose':
+        if args.motion_profile != 'slam':
+            return fail('Route Studio supports --motion-profile slam.')
+        argv += ['--motion-profile', args.motion_profile]
+        if args.output_dir:
+            output = Path(args.output_dir).resolve()
+            if output.is_relative_to('/mnt/share/nas'):
+                return fail('NAS is read-only; use a local output directory.')
+            argv += ['--output-dir', str(output)]
+    elif args.sequence_command == 'preview-route':
+        argv += ['--route', args.route]
     return run_or_print(argv + strip_arg_separator(extra_args), args.dry_run)
 
 
@@ -819,10 +847,19 @@ def build_parser() -> argparse.ArgumentParser:
     sequence_render.add_argument('--output-dir', required=True)
     sequence_render.add_argument('--dry-run', action='store_true')
     sequence_render.set_defaults(func=sequence_workflow)
+    for command in ('studio', 'build-map', 'preview-route'):
+        studio = sequence_subparsers.add_parser(command)
+        if command == 'build-map':
+            studio.add_argument('env')
+        elif command == 'preview-route':
+            studio.add_argument('--route', required=True)
+        studio.add_argument('--dry-run', action='store_true')
+        studio.set_defaults(func=route_studio_workflow)
     for command in ('propose', 'plan-components', 'collect-components', 'resume-components', 'audit-components', 'component-status', 'pause-components', 'benchmark-components'):
         component = sequence_subparsers.add_parser(command)
         if command == 'propose':
             component.add_argument('env')
+            component.add_argument('--motion-profile')
         elif command in ('plan-components', 'collect-components', 'resume-components'):
             component.add_argument('--route', nargs='+', required=True)
         elif command == 'benchmark-components':
@@ -834,7 +871,7 @@ def build_parser() -> argparse.ArgumentParser:
             component.add_argument('--dashboard-dir')
         elif command == 'pause-components':
             component.add_argument('--after', default='sequence')
-        component.add_argument('--output-dir', required=True)
+        component.add_argument('--output-dir', required=command != 'propose')
         component.add_argument('--dry-run', action='store_true')
         component.set_defaults(func=component_sequence_workflow)
     dataset_parser = subparsers.add_parser('dataset')

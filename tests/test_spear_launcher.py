@@ -155,6 +155,29 @@ class SpearLauncherTests(unittest.TestCase):
         result = run_launcher('sequence','propose','sewer','--output-dir','/mnt/share/nas/forbidden','--dry-run')
         self.assertNotEqual(result.returncode,0)
 
+    def test_route_studio_commands_preserve_options_and_legacy_proposals(self):
+        cases = [
+            (['studio','--root','/tmp/studio','--port','8899'], 'start --root /tmp/studio --port 8899'),
+            (['build-map','sewer','--resolution-m','.1'], 'build-map --env sewer --resolution-m .1'),
+            (['build-map','mall'], 'build-map --env shopping_mall_scene'),
+            (['preview-route','--route','/tmp/route.json','--light-percent','70'], 'preview --route /tmp/route.json --light-percent 70'),
+            (['propose','sewer','--motion-profile','slam','--candidates','30','--count','5'],
+             'propose --env sewer --motion-profile slam --candidates 30 --count 5'),
+        ]
+        for arguments, expected in cases:
+            with self.subTest(arguments=arguments):
+                result = run_launcher('sequence',*arguments,'--dry-run')
+                self.assertEqual(result.returncode,0,result.stderr)
+                self.assertIn('route_studio/cli.py ' + expected,result.stdout)
+        legacy = run_launcher('sequence','propose','sewer','--output-dir','/tmp/legacy-proposal','--dry-run')
+        self.assertEqual(legacy.returncode,0,legacy.stderr)
+        self.assertIn('component_sequence_pipeline.py propose',legacy.stdout)
+        blocked = run_launcher('sequence','propose','sewer','--motion-profile','slam',
+                               '--output-dir','/mnt/share/nas/forbidden','--dry-run')
+        self.assertNotEqual(blocked.returncode,0)
+        unsupported = run_launcher('sequence','propose','sewer','--motion-profile','unknown','--dry-run')
+        self.assertNotEqual(unsupported.returncode,0)
+
     def test_sequence_teach_and_render_commands(self):
         result = run_launcher('sequence','teach','sewer','--path-file','/tmp/never-existing-spear-test-path.json','--dry-run')
         self.assertEqual(result.returncode,0,result.stderr)
