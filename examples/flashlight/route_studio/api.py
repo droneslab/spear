@@ -26,6 +26,24 @@ def create_app(root):
         path=request.url.path.rstrip('/');parts=path.split('/');method=request.method
         try:
             body=await request.json() if method=='POST' and request.headers.get('content-length','0')!='0' else {}
+            if parts[2]=='worlds':
+                from world_studio import generator,pipeline as worlds,registry
+                if path=='/api/worlds' and method=='GET':
+                    return JSONResponse(dict(preset=generator.DEFAULT,entries=registry.entries()))
+                if path=='/api/worlds/plan' and method=='POST':
+                    return JSONResponse(await run_in_threadpool(worlds.plan,body))
+                if path=='/api/worlds/generate' and method=='POST':
+                    return JSONResponse(await run_in_threadpool(worlds.enqueue,store,body),status_code=202)
+                if len(parts)==4 and method=='GET':
+                    folder=Path(registry.entries()[parts[3]]['world_manifest']).parent
+                    return JSONResponse({ f.stem:json.loads(f.read_text()) for f in
+                        [folder/(k+'.json') for k in ('manifest','validation','lighting','light-check')] if f.is_file() })
+                if len(parts)==5 and method=='GET':
+                    folder=Path(registry.entries()[parts[3]]['world_manifest']).parent/'previews'
+                    file=(folder/parts[4]).resolve()
+                    if file.parent!=folder or file.suffix!='.jpg' or not file.is_file():
+                        raise ValueError('Unknown preview')
+                    return FileResponse(file,media_type='image/jpeg')
             if path=='/api/decisions' and method=='GET':
                 return JSONResponse(store.decisions(),headers={'Cache-Control':'no-store'})
             if path=='/api/paths' and method=='GET':
@@ -187,6 +205,11 @@ def create_app(root):
                 if job['kind']=='collect':
                     folder=Path(job['arguments']['output']+'.job')
                     files=[folder/name for name in ('worker.log','0-collect.log','0-audit.log')]
+                elif job['kind']=='world':
+                    from world_studio import registry
+                    args=job['arguments']
+                    folder=registry.ROOT/'worlds'/f"pool_{args['spec']['seed']:04d}"/args['environment'].split('_')[-1]
+                    files=[folder/'build.log',folder/'build-error.txt',*(store.root/'runs'/job['id']).glob('*/scan.log')]
                 elif job['kind']=='propose':
                     files=[store.root/'logs'/(job['id']+'.log')]
                 logs=[]

@@ -150,14 +150,14 @@ class Store:
                 config['seed']=secrets.randbits(32)
             arguments['config']=config
         for value in self.all('jobs'):
-            if value['kind']==kind and value['arguments']==arguments and value['status'] in ('queued','running'):
+            if value['kind']==kind and value['arguments']==arguments and value['status'] in ('pending','queued','running'):
                 return value
         return self.save('jobs',self._job(kind,arguments))
 
     def _job(self,kind,arguments):
-        priorities = {'preview':10,'validate':20,'map':30,'propose':0,'collect':100}
+        priorities = {'preview':10,'validate':20,'map':30,'world':40,'propose':0,'collect':100}
         return {'id':kind+'-'+uuid.uuid4().hex[:12],'kind':kind,'arguments':arguments,'priority':priorities[kind],
-                'status':'queued','created_utc':now(),'progress':{},'error':None,'pid':None}
+                'status':'pending' if kind=='world' else 'queued','created_utc':now(),'progress':{},'error':None,'pid':None}
 
     def start_batch(self, identifiers):
         from route_studio import runtime,ledger
@@ -215,7 +215,7 @@ class Store:
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             job=self._get(db,'jobs',identifier)
-            if job['status']!='queued':
+            if job['status'] not in ('pending','queued'):
                 raise ValueError('Only pending jobs can be cancelled')
             if job['kind']=='collect':
                 row=self._get(db,'routes',job['arguments']['route_id'])
@@ -269,7 +269,7 @@ class Store:
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             rows = [json.loads(row[0]) for row in db.execute('SELECT payload FROM jobs')]
-            candidates = [r for r in rows if r['status']=='queued' and ((r['kind']=='propose') == offline)]
+            candidates = [r for r in rows if (r['status']=='queued' or (r['kind']=='world' and r['status']=='pending')) and ((r['kind']=='propose') == offline)]
             for value in sorted(candidates,key=lambda r:(r['priority'],r['created_utc'])):
                 batch=value['arguments'].get('batch_id')
                 if batch and any(r['arguments'].get('batch_id')==batch

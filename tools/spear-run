@@ -117,7 +117,11 @@ def ledger_path() -> Path:
 
 def load_ledger() -> dict:
     with ledger_path().open("r", encoding="utf-8") as f:
-        return json.load(f)
+        ledger=json.load(f)
+    sys.path.insert(0,str(repo_root()/'examples/flashlight'))
+    from world_studio.registry import entries
+    ledger['environments'].extend(entries().values())
+    return ledger
 
 
 def environments_by_alias() -> dict[str, dict]:
@@ -656,6 +660,10 @@ def cook(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="spear")
     subparsers = parser.add_subparsers(dest="command", required=True)
+    world = subparsers.add_parser('world')
+    world.add_argument('operation')
+    world.add_argument('--dry-run',action='store_true')
+    world.set_defaults(func=lambda args,extra:run_or_print(python_cmd('examples/flashlight/world_studio/cli.py',args.operation)+extra,args.dry_run))
 
     env_parser = subparsers.add_parser("env", help="Inspect environment aliases")
     env_subparsers = env_parser.add_subparsers(dest="env_command", required=True)

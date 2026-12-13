@@ -137,6 +137,10 @@ and worker logs are in
 ## Explore Sewer in 3D
 
 Use **Map + 3D** in Plan to keep the route list, map and 3D survey together.
+The cyan dot tracks the 3D camera on the floor map. Its white arrow shows
+the horizontal viewing direction. **Center camera** pans the map to the camera
+without moving it or changing zoom. The dot shows the camera projected onto
+the map, including when flying above or below a walkable surface.
 **Replay beside map** opens this layout for the inspected route. Select
 another route to switch both panes. Scrub below the cloud to move the map
 marker. Drag in the cloud for free flight and choose **Follow route** to

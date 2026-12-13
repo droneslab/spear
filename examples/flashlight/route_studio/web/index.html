@@ -19,17 +19,45 @@ Copyright (c) 2022 Intel
   <script src="explorer.js" defer></script>
   <script src="map-tools.js" defer></script>
   <script src="collection.js" defer></script>
+  <script src="world-builder.js" defer></script>
   <script src="app.js?v=1" defer></script>
 </head>
 <body data-mode="plan">
   <a class="skip-link" href="#workspace">Skip to workspace</a>
   <header class="topbar">
-    <a class="wordmark" href="./" aria-label="SPEAR Route Studio"><span class="brand-mark" aria-hidden="true">↗</span> SPEAR <span class="wordmark-divider"></span><span>Route Studio</span><span class="crumb" id="workspace-name">Sewer</span></a>
-    <nav id="modes" aria-label="Workspace"><button data-mode="plan" aria-pressed="true">Plan</button><button data-mode="review">Review</button><button data-mode="collect">Collect</button><button data-mode="sequences">Sequences</button></nav>
+    <a class="wordmark" href="./" aria-label="SPEAR Route Studio"><span class="brand-mark" aria-hidden="true">↗</span> SPEAR <span class="wordmark-divider"></span><span id="studio-title">Route Studio</span><span class="crumb" id="workspace-name">Sewer</span></a>
+    <nav id="modes" aria-label="Workspace"><button data-mode="worlds">Worlds</button><button data-mode="plan" aria-pressed="true">Plan</button><button data-mode="review">Review</button><button data-mode="collect">Collect</button><button data-mode="sequences">Sequences</button></nav>
     <div class="top-actions"><button id="show-jobs">Jobs <span id="job-total">0</span></button><a class="lightning-link" href="http://100.90.92.76:8504/?view=il&amp;fleet=20261211T192541Z_davis120-oct12-uss-enterprise_5f9733ff" target="_blank" rel="noopener">Lightning ↗</a><span id="connection" class="connection"><i></i>Connecting</span><button id="settings" class="quiet" title="Environments and settings">Settings</button><button id="refresh" class="quiet" type="button">↻ Refresh</button><button data-theme-toggle class="quiet" type="button">Light mode</button></div>
   </header>
   <main>
     <button id="activity" hidden><strong></strong><progress max="100"></progress><span></span></button>
+  <section id="world-builder" hidden>
+    <div class="drawer-head"><div><p class="eyebrow">WORLD STUDIO</p><h2>Abandoned municipal pool</h2></div><span id="wb-state" class="eyebrow"></span></div>
+    <div class="wb-layout">
+      <form id="wb-form">
+        <label>Master seed<input name="seed" type="number" required min="0" max="4294967295" value="42"></label>
+        <button type="button" id="wb-roll">Shuffle unlocked seeds</button>
+        <div id="wb-seeds"></div>
+        <fieldset><legend>Footprint · m</legend>
+          <label>Width<input name="width" type="number" min="38" max="80" value="42" required></label>
+          <label>Length<input name="buildingLength" type="number" min="28" max="60" value="30" required></label>
+          <label>Pool length<input name="poolL" type="number" min="15" max="50" value="25" step=".5" required></label>
+          <label>Pool width<input name="poolW" type="number" min="8" max="25" value="12.5" step=".5" required></label>
+        </fieldset>
+        <label>Clutter<select name="clutterLevel"><option>low</option><option selected>medium</option><option>high</option></select></label>
+        <label>Damage<input type="range" name="damage" min="0" max="1" step=".05" value=".65"></label>
+        <label>Dampness<input type="range" name="dampness" min="0" max="1" step=".05" value=".4"></label>
+        <label>Ambient target · lux<input name="lux" type="number" min="1" max="100" value="10" step=".5" required></label>
+        <div class="wb-buttons"><button type="button" id="wb-save">Save JSON</button><label>Load JSON<input id="wb-load" type="file" accept=".json"></label></div>
+      </form>
+      <section><p class="eyebrow">PREDICTED LAYOUT · SINGLE LEVEL</p><svg id="wb-plan" role="img" aria-label="Pool floor plan"></svg>
+        <div id="wb-stats"></div><p id="wb-status" role="status"></p>
+        <div class="wb-buttons"><button class="primary" id="wb-build" disabled>Build world</button><button id="wb-jobs">View jobs</button></div>
+        <p>Change a setting or shuffle seeds to build a new revision. Review routes in Plan.</p>
+      </section>
+    </div>
+    <h3>World history</h3><div id="wb-history"></div>
+  </section>
     <div id="controls"><button id="toggle-list" aria-expanded="true">☰ Routes</button>
     <button id="pair" aria-pressed="false">Map + 3D</button><label id="split-label">Map width <input type="range" id="split" min="30" max="70" value="47"></label><button id="ledger">Decisions</button><button id="history">Run history</button><button id="generate-open" class="primary" type="button"><span aria-hidden="true">＋</span> Generate candidates</button></div>
     <section id="run" hidden aria-label="Latest route generation">
@@ -61,7 +89,19 @@ Copyright (c) 2022 Intel
         <section class="map-panel panel" aria-labelledby="map-heading">
           <div class="panel-heading"><div><p class="eyebrow">WORLD SPACE · METERS</p><h2 id="map-heading">Floor map</h2></div><div class="map-heading-actions"><button id="fit-map" class="small" type="button">Fit map</button><button id="fit-route" class="small" type="button" disabled>Fit route</button><button id="map-fullscreen" class="icon-button" title="Fullscreen map" aria-label="Fullscreen map" type="button"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M7 3H3v4m10-4h4v4M3 13v4h4m10-4v4h-4"/></svg></button></div></div>
           <div class="map-tools"><div class="tool-group" aria-label="Map interaction"><button class="tool active" data-tool="pan" title="Pan map" type="button">↔ Pan</button><button class="tool" data-tool="start" title="Click and drag to set a start position and heading" type="button">↗ Start + heading</button><button class="tool" data-tool="waypoint" title="Click to place waypoint constraints" type="button">⌖ Waypoints</button><button class="quiet small" id="undo-pin">Undo</button><button id="clear-constraints" class="quiet small" type="button">Clear pins</button></div><div class="tool-group layer-tools"><label class="check"><input id="layer-occupancy" type="checkbox" checked> Occupancy</label><label class="check"><input id="layer-floor" type="checkbox"> Floor height</label><label class="check"><input id="layer-clearance" type="checkbox"> Clearance</label><label class="check"><input id="coverage" type="checkbox"> Coverage</label><label class="check"><input id="grid-visible" type="checkbox" checked> Grid</label></div></div>
-          <p id="map-help" role="status"></p><div class="map-stage" id="map-stage"><canvas id="map-canvas" tabindex="0" aria-label="Interactive floor map with route overlays. Use plus and minus to zoom, arrows to pan, and F to fit."></canvas><div id="map-empty" class="map-empty"><span class="map-cross" aria-hidden="true">⌖</span><h3>No survey loaded</h3><p>Build a survey to see measured surfaces and generate routes.</p><button id="build-map-empty" type="button">Build Sewer map</button></div><div class="map-zoom"><button id="zoom-in" aria-label="Zoom in" type="button">＋</button><button id="zoom-out" aria-label="Zoom out" type="button">−</button></div><div class="map-scale"><span id="scale-bar"></span><span id="scale-label">1 m</span></div><output id="map-coordinates" class="map-coordinates">X — m · Y — m</output><span id="floor-label" class="floor-label">No floor layer</span></div>
+          <p id="map-help" role="status"></p><div class="map-stage" id="map-stage"><canvas id="map-canvas" tabindex="0" aria-label="Interactive floor map with route overlays. Use plus and minus to zoom, arrows to pan, and F to fit."></canvas>
+            <div id="camera-overlay" hidden aria-hidden="true">
+              <svg id="camera-marker" viewBox="-44 -44 88 88" width="88" height="88">
+                <g class="camera-direction">
+                  <path d="M0 0 L34 -21 A40 40 0 0 1 34 21 Z" fill="#34dfff" fill-opacity=".32" stroke="#72eaff" stroke-opacity=".9"/>
+                  <path d="M22 0 L9 -7 V7 Z" fill="#fff" stroke="#073449" stroke-width="1.5"/>
+                </g>
+                <circle r="8" fill="#102b3c" stroke="#fff" stroke-width="2"/>
+                <circle r="5" fill="#34dfff"/>
+              </svg>
+            </div>
+            <button id="locate-camera" hidden type="button" title="Center the floor map on the 3D camera">⌖ Center camera</button>
+            <div id="map-empty" class="map-empty"><span class="map-cross" aria-hidden="true">⌖</span><h3>No survey loaded</h3><p>Build a survey to see measured surfaces and generate routes.</p><button id="build-map-empty" type="button">Build Sewer map</button></div><div class="map-zoom"><button id="zoom-in" aria-label="Zoom in" type="button">＋</button><button id="zoom-out" aria-label="Zoom out" type="button">−</button></div><div class="map-scale"><span id="scale-bar"></span><span id="scale-label">1 m</span></div><output id="map-coordinates" class="map-coordinates">X — m · Y — m</output><span id="floor-label" class="floor-label">No floor layer</span></div>
           <div class="map-legend"><span class="occupancy-key"><i class="swatch unknown"></i>Unknown</span><span class="occupancy-key"><i class="swatch free"></i>Rig center free</span><span class="occupancy-key"><i class="swatch blocked"></i>Blocked</span><span id="scalar-map-legend" class="scalar-map-legend" hidden></span><span class="legend-note">Obstacle inflation: <strong>46.48 cm</strong> rig radius</span></div>
           <p id="map-coverage" class="map-coverage" hidden></p><div class="route-legend" id="route-legend"></div><p id="frustum-note" class="frustum-note" hidden>Viewing cone: 70° horizontal · display approximation</p>
           <div id="constraint-summary" class="constraint-summary" hidden></div>

@@ -31,7 +31,18 @@ def busy():
     return False
 
 
+def configure_world(instance,game,environment):
+    if environment.startswith('ws_pool_'):
+        import render_recorded_path as replay
+        from clid_scout_session import paired_frame
+        paired_frame(instance,lambda:replay.flashlight_live.scale_scene_light_intensities(game,.5))
+
+
 def current_identity(environment):
+    if environment.startswith('ws_pool_'):
+        from world_studio import registry
+        registry.install()
+        registry.verify(environment)
     import clid_sim_capture as capture
     env = capture.dataset.EnvironmentSpec.from_id(environment)
     file = capture.REPO/'cpp/unreal_projects/SpearSim/Content'/(env.map_path.removeprefix('/Game/')+'.umap')
@@ -79,6 +90,7 @@ def validate(store, row, progress):
         try:
             instance,game,controls = capture._make_runtime(capture.dataset.EnvironmentSpec.from_id(value['environment']),capture.CapturePolicy(),Path(RIG),Path(EDITOR))
             pipeline.verify_map(instance,game,value['map_path'])
+            configure_world(instance,game,value['environment'])
             query = pipeline.CollisionQueries(instance,game,__import__('sewer_stereo_raw').load_calibration(RIG),1800)
             height = value['camera_height_m']*100
             points = np.asarray([[sample['pose']['location'][key] for key in 'xyz'] for sample in value['samples']])
@@ -213,6 +225,7 @@ def preview(store, row, job, progress):
         try:
             instance,game,controls = capture._make_runtime(capture.dataset.EnvironmentSpec.from_id(value['environment']),capture.CapturePolicy(),Path(RIG),Path(EDITOR))
             pipeline.verify_map(instance,game,value['map_path'])
+            configure_world(instance,game,value['environment'])
             scout = LowresScoutSession(instance,game,stereo.load_calibration(RIG),controls,folder/'scratch',960,600)
             scout.open(value['samples'][0]['pose'])
             orbit = replay.orbit_collection

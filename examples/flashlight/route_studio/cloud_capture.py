@@ -71,6 +71,7 @@ def run(folder, output, progress=None):
             env = capture.dataset.EnvironmentSpec.from_id(manifest['environment'])
             instance,game,controls = capture._make_runtime(env,capture.CapturePolicy(),Path(runtime.RIG),Path(runtime.EDITOR))
             pipeline.verify_map(instance,game,manifest['map_path'])
+            runtime.configure_world(instance,game,manifest['environment'])
             scout = LowresScoutSession(instance,game,calibration,controls,output/'scratch',960,600)
             camera = calibration['cameras']['flir_left']
             plan = dict(map_id=manifest['id'],identity=identity,stations=poses,headings=6,light_percent=50,

@@ -15,6 +15,8 @@ from route_studio import runtime
 
 
 def environments():
+    from world_studio import registry
+    registry.install()
     import clid_sim_dataset as dataset
     import component_sequence_pipeline as pipeline
     content=pipeline.REPO/'cpp/unreal_projects/SpearSim/Content'

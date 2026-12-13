@@ -193,6 +193,7 @@ window.surveyWorld = (() => {
       redraw();
     }
     const {eye}=basis();
+    cameraListener?.({mapId:map.id,eye,forward});
     const ratio=Math.min(devicePixelRatio,1.6);
     const w=Math.round(canvas.clientWidth*ratio), h=Math.round(canvas.clientHeight*ratio);
     if (canvas.width!==w || canvas.height!==h) {canvas.width=w;canvas.height=h;}
@@ -437,7 +438,9 @@ window.surveyWorld = (() => {
   };
   document.addEventListener('fullscreenchange',redraw);
   let initialAnalysis = new URLSearchParams(location.search).get('view')==='floors';
+  let cameraListener;
   function close() {
+    cameraListener?.(null);
     loading('');
     analysis(false);
     freeFlight();
@@ -550,5 +553,5 @@ window.surveyWorld = (() => {
     follow(clamp(Math.floor(seconds*route.fps+1.e-6),0,route.samples.length-1));
     redraw();
   }
-  return {open,close,replay,freeFlight,stop,seek,exitAnalysis:()=>analysis(false)};
+  return {onCamera(listener){cameraListener=listener;},open,close,replay,freeFlight,stop,seek,exitAnalysis:()=>analysis(false)};
 })();

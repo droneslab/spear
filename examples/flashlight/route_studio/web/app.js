@@ -131,6 +131,10 @@ Copyright (c) 2022 Intel
       state.maps = next.maps || [];
       state.routes = (next.routes || []).map((route) => ({ ...route, id: String(route.id) }));
       state.jobs = next.jobs || [];
+      worldBuilder.update(state.jobs,state.routes);
+      if (state.ready && next.environments?.length!==$('environment').options.length) {
+        for (const env of next.environments || []) if (![...$('environment').options].some(o=>o.value===env.id)) $('environment').add(new Option(env.name,env.id));
+      }
       let numberAssigned = 0;
       for (const route of [...state.routes].reverse()) {
 
@@ -150,7 +154,7 @@ Copyright (c) 2022 Intel
         await loadMap(finished.result.map_id);
       }
       const available = state.maps.filter((map) => environmentOf(map) === $('environment').value);
-      if (!state.map && available.length) {
+      if (mode()!=='worlds' && !state.map && available.length) {
         const query = new URLSearchParams(window.location.search);
         const requested = available.find(map => map.id === query.get('map'));
         await loadMap((requested || available[0]).id);
@@ -160,7 +164,7 @@ Copyright (c) 2022 Intel
           updateFloor();
         }
       }
-      const initial = !state.initialRouteApplied && state.routes.find((route) => route.id === state.initialRoute);
+      const initial = mode()!=='worlds' && !state.initialRouteApplied && state.routes.find((route) => route.id === state.initialRoute);
       if (initial) {
         state.initialRouteApplied = true;
         $('environment').value = environmentOf(initial) || $('environment').value;
@@ -507,7 +511,7 @@ Copyright (c) 2022 Intel
   function renderRun() {
     const run = state.jobs.find(job => job.kind === 'propose' && job.arguments.map_id === state.map?.id);
     $('run').hidden = !run || mode() !== 'plan';
-    $('workspace-name').textContent = title($('environment').value);
+    $('workspace-name').textContent = $('environment').selectedOptions[0]?.text || title($('environment').value);
     if (!run) return;
     const p = run.progress || {};
     const result = run.result || {};
@@ -637,10 +641,43 @@ Copyright (c) 2022 Intel
     return (value < 2 ? 1 : value < 5 ? 2 : value < 10 ? 5 : 10)*exponent;
   }
 
+  // The survey camera and the floor map share world metres. Move just the
+  // marker on camera frames, leaving the floor raster and routes cached.
+  let surveyCamera;
+  function positionCameraMarker() {
+    const overlay=$('camera-overlay'), locate=$('locate-camera');
+    const visible=surveyCamera && paired() && surveyCamera.mapId===surveyForMap()?.id;
+    overlay.hidden=locate.hidden=!visible;
+    if (!visible) return;
+    const {eye,forward}=surveyCamera;
+    const [x,y]=worldToScreen(eye);
+    const {width,height}=state.mapSize;
+    const outside=x<0 || y<0 || x>width || y>height;
+    const marker=$('camera-marker');
+    const angle=Math.atan2(-forward[1],forward[0]);
+    marker.classList.toggle('vertical',Math.hypot(forward[0],forward[1])<.001);
+    marker.style.transform='translate('+x+'px,'+y+'px) rotate('+angle+'rad)';
+    if (locate.classList.contains('outside')!==outside) {
+      locate.classList.toggle('outside',outside);
+      locate.textContent=outside?'⌖ Camera off map · Center':'⌖ Center camera';
+    }
+  }
+  window.surveyWorld.onCamera(camera=>{
+    surveyCamera=camera;
+    positionCameraMarker();
+  });
+  $('locate-camera').onclick=()=>{
+    if (!surveyCamera) return;
+    [state.viewport.x,state.viewport.y]=surveyCamera.eye;
+    drawMap();
+    $('cloud').focus({preventScroll:true});
+  };
+
   function drawMap() {
     const { context: context, width, height } = resizeCanvas($('map-canvas'));
     if (!width || !height) return;
     state.mapSize = { width, height };
+    positionCameraMarker();
     context.clearRect(0, 0, width, height);
     context.fillStyle = '#11171c';
     context.fillRect(0, 0, width, height);
@@ -997,7 +1034,7 @@ Copyright (c) 2022 Intel
   }
 
   function activity() {
-    const live = state.jobs.filter(job => ['running','queued'].includes(job.status));
+    const live = state.jobs.filter(job => ['running','queued','pending'].includes(job.status));
     $('job-total').textContent = live.length;
     const job = live.find(j => j.kind === 'propose' && j.status === 'running') || live.find(j => j.status === 'running') || live.at(-1);
     const bar = $('activity');
@@ -1040,7 +1077,7 @@ Copyright (c) 2022 Intel
     if (enable) {
       requestAnimationFrame(()=>{
         drawMap();
-        if (currentRoute()) fitRoute();
+        if (currentRoute()) fitRoute(); else fitMap();
         if (matchMedia('(max-width: 900px)').matches || $('world').getBoundingClientRect().top < 0) $('world').scrollIntoView({block:'nearest'});
       });
     }
@@ -1052,6 +1089,18 @@ Copyright (c) 2022 Intel
     if (next === 'review') setTool('pan');
     const previous = mode();
     document.body.dataset.mode = next;
+    const worlds = next === 'worlds';
+    $('world-builder').hidden = !worlds;
+    $('studio-title').textContent = worlds ? 'World Studio' : 'Route Studio';
+    document.title = 'SPEAR · ' + $('studio-title').textContent;
+    if (worlds) worldBuilder.open();
+    if (worlds || previous==='worlds') {
+      const url=new URL(location.href);
+      if (worlds) url.searchParams.set('view','worlds');
+      else url.searchParams.set('view',next);
+      window.history.replaceState(null,'',url);
+    }
+    if (previous==='worlds' && !worlds && !state.map) refreshState();
     if (previous !== next) {
       document.body.classList.toggle('rail-hidden',next === 'review' && Boolean(currentRoute() || visibleRoutes().length));
       $('toggle-list').setAttribute('aria-expanded',!document.body.classList.contains('rail-hidden'));
@@ -1393,6 +1442,7 @@ Copyright (c) 2022 Intel
     const resize = new ResizeObserver(() => { drawMap(); drawChart(); });
     resize.observe($('map-stage')); resize.observe($('motion-chart'));
     window.addEventListener('themechange', () => { drawChart(); drawMap(); });
+    if (['worlds','world-builder'].includes(queryParams.get('view'))) showMode('worlds');
     refreshState(); updateActions(); updatePlayback();
     const events = new EventSource('/api/events');
     const update = () => { clearTimeout(state.eventTimer); state.eventTimer = setTimeout(refreshState, 250); };

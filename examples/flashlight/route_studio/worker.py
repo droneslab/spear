@@ -42,7 +42,10 @@ def execute(store, job):
     kind=job['kind'];args=job['arguments'];callback=lambda value:progress(store,job,value)
     store.update('jobs',job['id'],pid=os.getpid())
     try:
-        if kind=='map':
+        if kind=='world':
+            from world_studio import pipeline as worlds
+            result=worlds.build(store,job,callback)
+        elif kind=='map':
             from route_studio import mapping,survey
             config=args.get('config',{})
             if 'max_fine_cells' in config:
@@ -129,6 +132,9 @@ def execute(store, job):
                 from route_studio.ledger import settings
                 reserve=int(settings(store.root)['collection']['minimum_free_gib']*2**30)
                 argv=[str(pipeline.REPO/'tools/spear-run'),'sequence',action,'--route',row['document_path'],'--output-dir',str(output),'--detach','--profile','quality','--max-seconds','86400','--minimum-free-bytes',str(reserve)]
+                if row['environment'].startswith('ws_pool_'):
+                    argv=[sys.executable,str(Path(__file__).resolve().parents[1]/'world_studio/managed.py'),
+                          action.split('-')[0],'--route',row['document_path'],'--output',str(output),*argv[7:]]
                 print(shlex.join(argv),flush=True);subprocess.run(argv,check=True)
             store.update('routes',row['id'],state='collecting')
             while True:

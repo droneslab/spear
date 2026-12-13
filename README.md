@@ -344,6 +344,7 @@ The main project-specific workflows are:
 
 ## More Documentation
 
+- [World Studio](docs/WORLD_STUDIO.md) generates seeded pool layouts and queues them for survey and route review.
 - [Route Studio](docs/ROUTE_STUDIO.md) covers the web workflow for relightable stereo sequences.
 - [CLID simulator collection](docs/CLID_SIM_WORKFLOW.md) covers static sweeps, replay, export and acceptance.
 - Our [Getting Started](docs/getting_started.md) tutorial explains how to set up your development environment.

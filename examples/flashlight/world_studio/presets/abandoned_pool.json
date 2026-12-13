@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "family": "abandoned_pool",
+  "seed": 42,
+  "seeds": {},
+  "building": {
+    "width_m": 42,
+    "length_m": 30,
+    "floors": 1
+  },
+  "pool": {
+    "length_m": 25,
+    "width_m": 12.5,
+    "water": "drained"
+  },
+  "appearance": {
+    "condition": "long_abandoned",
+    "clutter": "medium",
+    "damage": 0.65,
+    "dampness": 0.4
+  },
+  "lighting": {
+    "ambient_target_lux": 10,
+    "profile": "dim_ambient"
+  },
+  "workflow": {
+    "build_survey": true,
+    "generate_point_cloud": true,
+    "propose_routes": true,
+    "validate_shortlist": true
+  }
+}
