@@ -13,7 +13,7 @@ import math
 from pathlib import Path
 
 import numpy as np
-from scipy.ndimage import gaussian_filter1d
+from scipy.ndimage import distance_transform_edt, gaussian_filter1d
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import dijkstra
 from scipy.spatial import cKDTree
@@ -73,6 +73,28 @@ def _configuration(config):
 
 
 class _Grid:
+    @classmethod
+    def from_region(cls, network, region):
+        grid = cls.__new__(cls)
+        grid.manifest = network.manifest
+        grid.resolution = grid.manifest['resolution_m']
+        grid.layer_id = None
+        cells = region['cells']
+        low = cells[:,:2].min(0)-1
+        grid.origin = np.array(grid.manifest['origin_xy_m']) + low.astype(float)*grid.resolution
+        x,y = (cells[:,:2]-low).astype(int).T
+        shape = (y.max()+2,x.max()+2)
+        grid.floors = np.full(shape,np.nan)
+        grid.floors[y,x] = cells[:,2]
+        grid.free = np.isfinite(grid.floors)
+        grid.clearances = np.maximum(0,distance_transform_edt(grid.free)-math.sqrt(2))*grid.resolution
+        grid.edges = np.zeros((*shape,2),bool)
+        flags = cells[:,3].astype(int)
+        grid.edges[y,x,0] = flags & 1
+        grid.edges[y,x,1] = flags & 2
+        grid._connect()
+        return grid
+
     def __init__(self, folder, config):
         path = Path(folder)
         if path.is_file():
@@ -144,6 +166,9 @@ class _Grid:
             self.floors = floors[layer].astype(float)
             self.clearances = np.nan_to_num(clearances[layer].astype(float), nan=0.0, posinf=0.0, neginf=0.0)
             self.edges = edges[layer].copy() if edges is not None else np.ones(self.free.shape + (2,), dtype=bool)
+        self._connect()
+
+    def _connect(self):
         self.height,self.width = self.free.shape
         # A free center is not proof that the segment to another center is free.
         # When native edge evidence is present it is authoritative.
@@ -582,14 +607,34 @@ def propose_routes(map_folder, config, progress=None):
     Native floor projection and rig validation must precede route approval.
     """
     config = _configuration(config)
-    grid = _Grid(map_folder, config)
+    folder = Path(map_folder)
+    if folder.is_file():
+        folder = folder.parent
+    network = None
+    if (folder/'network.npz').is_file() and all(config.get(k) is None for k in ('layer','layer_id','layer_index')):
+        from route_studio.regions import Network
+        network = Network(folder,config)
+    elif config.get('region_id') is not None:
+        raise ValueError('Region selection requires a connected survey without a layer constraint')
+    else:
+        grid = _Grid(map_folder, config)
     rng = np.random.default_rng(config['seed'])
     routes = []
     rejections = []
     for candidate in range(config['candidates']):
         try:
+            if network:
+                region = network.choose(rng)
+                grid = _Grid.from_region(network,region)
             points,distances,start,heading,speed = _guide(grid, config, rng, candidate)
-            states = _follow(grid, points, distances, start, heading, speed, config)
+            motion = config
+            if network:
+                # Preserve headroom for vertical velocity and acceleration on
+                # inclines. The original 3D limits are checked after fitting.
+                relief = np.ptp(grid.floor(points))
+                speed = min(speed,max(config['min_speed_mps'],config['speed_mps']*(.72 if relief>.5 else .97)))
+                motion = dict(config,max_accel_mps2=config['max_accel_mps2']*.75)
+            states = _follow(grid, points, distances, start, heading, speed, motion)
             metrics,components,score,floors,coverage = _metrics(grid, states, config)
             _,clearances = grid.lookup(states[:,:2])
             samples = [
@@ -599,6 +644,20 @@ def propose_routes(map_folder, config, progress=None):
                          'rotation':{'pitch':0.0, 'yaw':float(math.degrees(state[2])), 'roll':0.0}}}
                 for i,state in enumerate(states)
             ]
+            if network:
+                native = np.column_stack((states[:,:2],floors+config['camera_height_m']))*100
+                fitted,profile = fit_supported_height(samples,native,config)
+                for sample,point in zip(samples,fitted):
+                    sample['pose']['location']['z'] = float(point[2])
+                metrics.update(profile['motion_metrics'])
+                metrics.update(region_id=region['id'],height_range_m=float(np.ptp(fitted[:,2])/100),
+                               region_reference_count=region['references'],
+                               elevation_change_m=float((fitted[-1,2]-fitted[0,2])/100))
+                # Favor regions containing a previously reviewed interior view.
+                # Unseen surfaces remain eligible for exploration.
+                if not region['references']:
+                    score *= .8
+                coverage = { (region['id'],*cell) for cell in coverage }
             manifest = grid.manifest
             route = {'contract':'spear.component_route.v1',
                      'environment':manifest.get('environment', manifest.get('env', manifest.get('map_id', manifest.get('map', 'unknown')))),
@@ -615,6 +674,9 @@ def propose_routes(map_folder, config, progress=None):
                                    'unknown_is_blocked':True, 'additional_obstacle_inflation_m':0.0,
                                    'clearance_scope':'additional clearance beyond the already swept rig'},
                      'planner_config':config}
+            if network:
+                route['validation'].update(region_id=region['id'],network_sha256=network.digest)
+                route['motion_summary']['distance_m']=metrics['distance_m']
             route['sha256'] = hashlib.sha256(_canonical(route).encode()).hexdigest()
             routes.append({'route':route, 'metrics':metrics, 'score':score, 'score_components':components,
                            'candidate_index':candidate, '_coverage':coverage})
@@ -629,13 +691,18 @@ def propose_routes(map_folder, config, progress=None):
     # retain every valid route so native qualification can replace a rejection.
     ranked = []
     covered = set()
+    used_regions = set()
     while routes:
         for entry in routes:
             novelty = len(entry['_coverage'] - covered)/max(1,len(entry['_coverage']))
             entry['_rank_score'] = entry['score']*(0.85 + 0.15*novelty)
+            if network and entry['metrics']['region_id'] in used_regions:
+                entry['_rank_score'] *= .8
             entry['score_components']['diversity'] = novelty
         selected = max(routes, key=lambda entry:(entry['_rank_score'], -entry['candidate_index']))
         routes.remove(selected)
+        if network:
+            used_regions.add(selected['metrics']['region_id'])
         covered.update(selected.pop('_coverage'))
         selected['score'] = float(selected.pop('_rank_score'))
         ranked.append(selected)

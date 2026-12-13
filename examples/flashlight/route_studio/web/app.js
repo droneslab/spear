@@ -17,15 +17,17 @@ Copyright (c) 2022 Intel
     legacy_unapproved: { label: 'Original', color: '#aa99a0', dash: [6, 4] },
     rejected: { label: 'Rejected', color: '#c87878', dash: [2, 7] }
   };
+  const queryParams = new URLSearchParams(location.search);
+  const initialSplit = ['split','world','floors'].includes(queryParams.get('view'));
   const state = {
-    maps: [], routes: [], jobs: [], active_job: null, map: null, focused: null,
+    paired: false, maps: [], routes: [], jobs: [], active_job: null, map: null, focused: null,
     selected: new Set(), filters: new Set(Object.keys(states).filter((key) => key !== 'rejected')),
     documents: new Map(), images: new Map(), currentTime: 0, playing: false, speed: 1,
     tool: 'pan', constraints: { start: null, heading_deg: 0, waypoints: [] },
     viewport: { x: 0, y: 0, scale: 12 }, mapSize: { width: 800, height: 440 },
-    generation: 0, refreshing: false, ready: false, previewUrl: '', previewMetadata: null,
+    generation: 0, refreshing: false, ready: false,
     pendingRequests: new Set(), tickTime: 0, eventTimer: null,
-    initialRoute: new URLSearchParams(window.location.search).get('route'), initialRouteApplied: false
+    initialRoute: queryParams.get('route') || queryParams.get('replay'), initialRouteApplied: false
   };
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
   const finite = (value, fallback = 0) => Number.isFinite(Number(value)) ? Number(value) : fallback;
@@ -80,6 +82,10 @@ Copyright (c) 2022 Intel
     }
   }
 
+  function sparseViews(route) {
+    return route.visual_scout?.samples?.filter(s=>s.observable?.valid_depth_fraction_0_20m < .6).length || 0;
+  }
+
   function nativePassed(route) {
     const validation = route?.validation || routeDocument(route)?.validation || {};
     const passed = validation.passed === true || ['passed', 'valid', 'accepted'].includes(validation.status);
@@ -103,7 +109,25 @@ Copyright (c) 2022 Intel
     state.refreshing = true;
     try {
       const next = await request('/api/state');
+      if (!state.ready && next.environments?.length) {
+        const requested=queryParams.get('env') || next.maps.find(m=>m.id===queryParams.get('map'))?.environment || 'sewer';
+        $('environment').replaceChildren(...next.environments.map(item=>{
+          const option=new Option(item.name+(item.available?'':' · missing'),item.id);
+          option.disabled=!item.available;
+          return option;
+        }));
+        if (next.environments.some(item=>item.id===requested)) $('environment').value=requested;
+        const aliases={candidates:'candidate_count',count:'shortlist_count',fps:'sample_rate_hz'};
+        for (const [key,value] of Object.entries(next.planner || {})) {
+          const input=$('generate-form').elements[aliases[key] || key];
+          if (input && key!=='seed') input.value=value;
+        }
+      }
+      state.reserve=next.reserve_gib;
+      state.environments=next.environments || [];
+      state.defaults=next.planner;
       state.storage = next.storage;
+      state.ledger = next.ledger;
       state.maps = next.maps || [];
       state.routes = (next.routes || []).map((route) => ({ ...route, id: String(route.id) }));
       state.jobs = next.jobs || [];
@@ -120,6 +144,11 @@ Copyright (c) 2022 Intel
       if (state.focused && !currentRoute()) state.focused = null;
       if (state.focused && routeDocument(currentRoute())?.sha256 && routeDocument(currentRoute()).sha256 !== currentRoute().sha256) state.documents.delete(state.focused);
       updateMapOptions();
+      const finished=state.jobs.find(j=>j.id===state.pendingMap && j.status==='complete');
+      if (finished && finished.arguments.environment===$('environment').value) {
+        state.pendingMap=null;
+        await loadMap(finished.result.map_id);
+      }
       const available = state.maps.filter((map) => environmentOf(map) === $('environment').value);
       if (!state.map && available.length) {
         const query = new URLSearchParams(window.location.search);
@@ -140,17 +169,25 @@ Copyright (c) 2022 Intel
         const layer = initial.layer_id ?? initial.config?.layer;
         if (layer !== undefined) { $('floor-select').value = String(layer); updateFloor(); }
         await focusRoute(initial.id);
-        showMode('review');
+        if (initialSplit) pair(true);
+        else showMode('review');
       }
-      $('connection').className = 'connection live';
-      $('connection').innerHTML = '<i></i>Workspace online';
+      if (!state.ready && !initial && initialSplit) pair(true);
+      const health=await request('/api/health');state.workerOnline=health.worker;
+      $('connection').className = health.worker ? 'connection live' : 'connection offline';
+      $('connection').innerHTML = '<i></i>'+(health.worker ? (health.simulator_busy ? 'Unreal active' : 'Worker ready') : 'Worker offline');
       $('updated-at').textContent = `Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
       $('notice').hidden = true;
+      if (!state.ready && new URLSearchParams(location.search).get('view')==='decisions') showDecisions();
+      if (!state.ready && ['collect','sequences'].includes(new URLSearchParams(location.search).get('view'))) showMode(new URLSearchParams(location.search).get('view'));
       state.ready = true;
       renderRoutes();
       renderInspector();
       renderJobs();
-      if (state.focused && !state.documents.has(state.focused)) await loadRoute(state.focused);
+      if (state.focused && !state.documents.has(state.focused)) {
+        await loadRoute(state.focused);
+        if (paired()) syncCloud();
+      }
       drawMap();
       drawChart();
     } catch (error) {
@@ -165,7 +202,7 @@ Copyright (c) 2022 Intel
   }
 
   function environmentOf(map) {
-    return String(map.environment || map.environment_id || '').toLowerCase().replace(/^.*\//, '').replace(/\.umap$/, '').replace(/[^a-z]/g, '').replace(/^(.*?)(sewer|museum|mall).*$/, '$2');
+    return map.environment || map.environment_id;
   }
 
   function updateMapOptions() {
@@ -175,10 +212,14 @@ Copyright (c) 2022 Intel
     if (maps.some((map) => String(map.id) === String(value))) $('map-select').value = value;
     $('build-map-empty').textContent = `Build ${title($('environment').value)} map`;
     const building = state.jobs.some((job) => job.kind === 'map' && ['running', 'queued', 'pending'].includes(job.status) && job.arguments?.environment === $('environment').value);
+    $('build-map').textContent=building?'Building…':maps.some(m=>m.coverage?.queried_columns)?'Load cached':'Build map';
+    $('rebuild-map').hidden=!maps.length;
+    $('rebuild-map').disabled=building;
     $('build-map').disabled = building;
     $('build-map-empty').disabled = building;
+    $('map-empty').querySelector('p').textContent=building?'Building geometry and the 3D survey. You can switch environments.':'Build a survey to see measured surfaces and generate routes.';
     $('build-map-empty').textContent = building ? 'Map build in progress…' : `Build ${title($('environment').value)} map`;
-    $('generate-submit').disabled = !state.map;
+    $('generate-submit').disabled = !state.map || state.map.stale;
   }
 
   async function loadMap(id) {
@@ -189,19 +230,22 @@ Copyright (c) 2022 Intel
       pause();
       state.focused = null;
       state.selected.clear();
-      state.map = map;
+      state.map = map;state.pinHistory=[];
+      if (paired()) pair(false);
       renderInspector();
       drawChart();
       state.constraints = { start: null, heading_deg: 0, waypoints: [] };
       $('map-select').value = id;
       $('floor-select').innerHTML = map.layers.length ? map.layers.map((layer, index) => `<option value="${escapeHtml(layer.id)}">${escapeHtml(layer.name || `Floor ${index + 1} · ${number(floorHeight(layer), 2)} m`)}</option>`).join('') : '<option value="">No floor layers</option>';
       if (map.layers[0]?.files?.overview) {
-        $('floor-select').prepend(new Option('All levels · overview', 'all'));
+        $('floor-select').prepend(new Option('Whole environment', 'all'));
         $('floor-select').value = 'all';
       }
       $('map-resolution').textContent = `${number(map.resolution_m*100, 1)} cm / cell`;
-      $('map-extent').textContent = `${number(map.shape[1]*map.resolution_m, 1)} × ${number(map.shape[0]*map.resolution_m, 1)} m`;
+      $('map-extent').textContent = [number(map.shape[1]*map.resolution_m,1)+' × '+number(map.shape[0]*map.resolution_m,1)+' m',map.points?map.points.toLocaleString()+' points':'',map.coverage?.regions?map.coverage.regions+' regions':''].filter(Boolean).join(' · ');
       $('map-heading').textContent = `${title($('environment').value)} floor map`;
+      $('map-extent').title = [map.map_path,map.created_at,map.build_seconds && number(map.build_seconds)+' s',map.coverage?.scope].filter(Boolean).join(' · ');
+      if(map.stale) toast('The source map or calibration changed. Rebuild before generating routes.',true);
       $('map-empty').hidden = true;
       updateFloor();
       fitMap();
@@ -213,12 +257,8 @@ Copyright (c) 2022 Intel
   function updateFloor() {
     renderRun();
     const layer = activeLayer();
-    for (const id of ['layer-floor','layer-clearance']) {
-      $(id).disabled = overview();
-      if (overview()) $(id).checked = false;
-    }
-    if (overview()) $('layer-occupancy').checked = true;
-    $('floor-label').textContent = overview() ? 'All levels · select a height band to plan' : layer ? `${layer.name || `Floor ${state.map.layers.indexOf(layer) + 1}`} · Z ${number(floorHeight(layer), 2)} m` : 'No floor layer';
+    setTool('pan');
+    $('floor-label').textContent = overview() ? 'Whole environment' : layer ? `${layer.name || `Floor ${state.map.layers.indexOf(layer) + 1}`} · Z ${number(floorHeight(layer), 2)} m` : 'No floor layer';
     loadTiles();
     renderRoutes();
     drawMap();
@@ -228,29 +268,32 @@ Copyright (c) 2022 Intel
     if (!state.map || !activeLayer()) return;
     const mapId = state.map.id;
     const layerId = activeLayer().id;
-    for (const kind of overview() ? ['overview'] : ['occupancy', 'elevation', 'clearance']) {
+    for (const kind of overview() ? ['overview','overview-elevation','overview-clearance'] : ['occupancy', 'elevation', 'clearance']) {
       const key = `${mapId}/${layerId}/${kind}`;
       if (state.images.has(key)) continue;
       const image = new Image();
       state.images.set(key, image);
       image.onload = () => drawMap();
-      image.onerror = () => { image.datasetFailed = true; drawMap(); };
+      image.onerror = () => { state.images.delete(key); toast('Map layer failed to load: '+kind,true); drawMap(); };
       image.src = `/api/maps/${encodeURIComponent(mapId)}/tiles/${encodeURIComponent(layerId)}/${kind}.png`;
     }
   }
 
   function mapRoutes() {
+    const run = $('latest-run').checked && state.jobs.find(j=>j.kind==='propose' && j.arguments.map_id===state.map?.id);
     return state.routes.filter((route) => {
+      if (run && !run.result?.route_ids.includes(route.id)) return false;
       const document = routeDocument(route);
       const layer = route.layer_id ?? route.floor_layer_id ?? route.config?.layer ?? document?.validation?.map_layer;
       const environmentMatch = state.map ? route.map_id === state.map.id : environmentOf(route) === $('environment').value;
-      return environmentMatch && (overview() || layer === undefined || String(layer) === String(activeLayer()?.id)) && (state.filters.has(routeState(route)) || state.filters.has('selected') && state.selected.has(route.id));
+      return environmentMatch && (overview() || layer == null || String(layer) === String(activeLayer()?.id)) && (state.filters.has(routeState(route)) || state.filters.has('selected') && state.selected.has(route.id));
     });
   }
 
   function visibleRoutes() {
     const search = $('route-search').value.toLowerCase().trim();
     return mapRoutes().filter((route) => !search || `${routeName(route)} ${route.id} ${routeState(route)}`.toLowerCase().includes(search)).sort((a, b) => {
+      if ($('route-sort').value === 'score' && Boolean(sparseViews(a)) !== Boolean(sparseViews(b))) return sparseViews(a) ? 1 : -1;
       if ($('route-sort').value === 'distance') return finite(metric(b, 'distance_m', 'length_m')) - finite(metric(a, 'distance_m', 'length_m'));
       if ($('route-sort').value === 'newest') return String(b.created_utc || b.created_at || b.id).localeCompare(String(a.created_utc || a.created_at || a.id));
       return finite(metric(b, 'score', 'total_score', 'quality_score')) - finite(metric(a, 'score', 'total_score', 'quality_score'));
@@ -288,7 +331,7 @@ Copyright (c) 2022 Intel
       button.setAttribute('aria-pressed', String(state.filters.has(button.dataset.state)));
     }
     if (overview() && !routes.length) {
-      $('route-list').innerHTML = '<div class="empty-state"><h3>Explore all levels</h3><p>Choose a floor layer to place pins and generate routes. Earlier routes are under their original map revision.</p></div>';
+      $('route-list').innerHTML = '<div class="empty-state"><h3>Explore all levels</h3><p>Generate routes anywhere in the environment or place pins on the map.</p></div>';
     } else if (!routes.length) {
       $('route-list').innerHTML = `<div class="empty-state"><span class="empty-glyph" aria-hidden="true">⌁</span><h3>${state.routes.length ? 'No matching routes' : 'Your next sequence starts here'}</h3><p>${state.routes.length ? 'Adjust the state filters, environment, or search to see more routes.' : 'Build a floor map, then generate a set of camera routes to compare.'}</p></div>`;
     } else {
@@ -296,9 +339,9 @@ Copyright (c) 2022 Intel
         const key = routeState(route);
         const info = states[key] || states.proposed;
         const check = openJob('validate',route.id);
-        const tag = check ? (check.status === 'queued' ? 'Validation queued' : 'Validating…') : route.validation?.error ? 'Check failed' : route.shortlisted ? 'Shortlisted' : '';
+        const tag = sparseViews(route) ? 'Check scene coverage' : check ? (check.status === 'queued' ? 'Validation queued' : 'Validating…') : route.validation?.error ? 'Check failed' : route.shortlisted ? 'Shortlisted' : '';
         const score = metric(route, 'score', 'total_score', 'quality_score');
-        return `<article class="route-card${state.focused === route.id ? ' focused' : ''}" data-route="${escapeHtml(route.id)}" tabindex="0" aria-label="Inspect ${escapeHtml(routeName(route))}" ${state.focused === route.id ? 'aria-current="true"' : ''}><input type="checkbox" data-select-route="${escapeHtml(route.id)}" aria-label="Select ${escapeHtml(routeName(route))}" ${state.selected.has(route.id) ? 'checked' : ''}><div class="route-card-top"><h3>${escapeHtml(routeName(route))}</h3><span class="route-score">${score === undefined ? '' : number(score, 2)}</span></div><div class="route-card-meta"><span>${number(metric(route, 'distance_m', 'length_m'), 1)} m</span><span>${number(routeDuration(route), 0)} s</span><span>${number(metric(route, 'mean_speed_mps', 'speed_mean_mps', 'average_speed_mps'), 2)} m/s</span></div><div class="route-card-bottom"><span><span class="state-badge" style="--state-color:${info.color}">${escapeHtml(info.label)}</span>${tag ? '<br><span class="native-tag">' + tag + '</span>' : ''}${route.preview?.status === 'complete' ? '<br><span class="preview-ready">▷ Preview ready</span>' : ''}</span>${sparkline(route)}</div></article>`;
+        return `<article class="route-card${state.focused === route.id ? ' focused' : ''}" data-route="${escapeHtml(route.id)}" tabindex="0" aria-label="Inspect ${escapeHtml(routeName(route))}" ${state.focused === route.id ? 'aria-current="true"' : ''}><input type="checkbox" data-select-route="${escapeHtml(route.id)}" aria-label="Select ${escapeHtml(routeName(route))}" ${state.selected.has(route.id) ? 'checked' : ''}><div class="route-card-top"><h3>${escapeHtml(routeName(route))}</h3><span class="route-score">${score === undefined ? '' : number(score, 2)}</span></div><div class="route-card-meta"><span>${number(metric(route, 'distance_m', 'length_m'), 1)} m</span><span>${number(routeDuration(route), 0)} s</span><span>${number(metric(route, 'mean_speed_mps', 'speed_mean_mps', 'average_speed_mps'), 2)} m/s</span></div><div class="route-card-bottom"><span><span class="state-badge" style="--state-color:${info.color}">${escapeHtml(info.label)}</span>${tag ? '<br><span class="native-tag">' + tag + '</span>' : ''}</span>${sparkline(route)}</div></article>`;
       }).join('');
     }
     const selected = state.selected.size;
@@ -307,7 +350,6 @@ Copyright (c) 2022 Intel
     const checked = routes.filter((route) => state.selected.has(route.id)).length;
     $('select-all').checked = routes.length > 0 && checked === routes.length;
     $('select-all').indeterminate = checked > 0 && checked < routes.length;
-    $('queue-selected').disabled = !state.routes.some((route) => state.selected.has(route.id) && routeState(route) === 'approved' && nativePassed(route));
     drawMap();
   }
 
@@ -330,9 +372,9 @@ Copyright (c) 2022 Intel
 
   async function focusRoute(id) {
     if (state.focused !== id) {
+      if (paired()) window.surveyWorld.freeFlight();
       pause();
       state.currentTime = 0;
-      state.previewMetadata = null;
     }
     state.focused = id;
     renderRoutes();
@@ -340,28 +382,52 @@ Copyright (c) 2022 Intel
     updatePlayback();
     drawChart();
     await loadRoute(id);
-    if (mode() === 'review' && id === state.focused) fitRoute();
+    if (paired() && id === state.focused) syncCloud();
+    if ((paired() || mode() === 'review') && id === state.focused) { drawMap(); fitRoute(); }
   }
 
+  function adjacentRoute(direction) {
+    const routes=visibleRoutes();
+    if (!routes.length) return;
+    const index=routes.findIndex(r=>r.id===state.focused);
+    return routes[(Math.max(index,0)+direction+routes.length)%routes.length];
+  }
+  function navigateRoute(direction) {
+    const next=adjacentRoute(direction);
+    if (next) focusRoute(next.id);
+  }
   function renderInspector() {
     const route = currentRoute();
     window.document.body.classList.toggle('has-focus',Boolean(route));
+    const actions=window.document.querySelector('.route-actions');
+    $('review-decide').hidden=mode()!=='review' || !route;
+    if (mode()==='review') {
+      if (actions.parentElement!==$('review-decide')) $('review-decide').append(actions);
+    } else if (actions.parentElement===$('review-decide')) $('route-metrics').before(actions);
+    $('review-name').textContent=route ? routeName(route)+' · '+title(route.state) : 'Choose a route';
+    $('scout-strip').hidden=mode()!=='review' || !route?.visual_scout?.samples?.length;
+    if (!$('scout-strip').hidden && $('scout-strip').dataset.hash!==route.sha256) {
+      $('scout-strip').dataset.hash=route.sha256;
+      $('scout-strip').innerHTML=route.visual_scout.samples.map(s=>`<button data-sample="${s.sample}" title="Native scout · frame ${s.sample+1}"><img loading="lazy" alt="View ${s.sample+1}" src="/api/routes/${route.id}/scout/${s.sample}">${number(s.sample/fps(route),1)} s${s.observable.passed?'':' · Check'}</button>`).join('');
+    }
     $('inspector-empty').hidden = Boolean(route);
     $('inspector-content').hidden = !route;
     $('inspector-state').hidden = !route;
     $('fit-route').disabled = !route;
+    $('fit-route').title = route ? 'Center selected path' : 'Select a route first';
     $('inspector-title').textContent = route ? routeName(route) : 'No route selected';
     $('frustum-note').hidden = !route;
     const fov = routeDocument(route)?.fov_x_deg || route?.fov_x_deg;
     $('frustum-note').textContent = fov ? `Viewing cone: ${number(fov, 1)}° horizontal` : 'Viewing cone: 70° horizontal · display approximation';
     if (!route) {
-      setPreview(null);
       updateActions();
       return;
     }
     const key = routeState(route);
     $('inspector-state').textContent = states[key]?.label || title(key);
     $('inspector-state').style.setProperty('--state-color', (states[key] || states.proposed).color);
+    $('cloud-replay').hidden = !surveyForMap() || mode()==='review';
+    $('cloud-replay').href = '?view=split&route=' + encodeURIComponent(route.id);
     $('route-description').textContent = route.id + (route.shortlisted ? ' · Shortlisted' : '');
     const motion = motionSeries(route);
     const calculatedDistance = motion.positions.reduce((total, point, index, all) => index ? total + Math.hypot(point[0] - all[index - 1][0], point[1] - all[index - 1][1], finite(point[2]) - finite(all[index - 1][2])) : 0, 0);
@@ -376,6 +442,10 @@ Copyright (c) 2022 Intel
       [metric(route, 'max_yaw_accel_deg_s2', 'yaw_accel_max_deg_s2'), '°/s²', 'Peak yaw acceleration', 1],
       [metric(route, 'score', 'total_score', 'quality_score'), '', 'Route score', 2]
     ];
+    if (route.metrics?.region_id != null) {
+      metrics.push([route.metrics.height_range_m, 'm', 'Vertical span', 2], [route.metrics.elevation_change_m,'m','Net climb',2]);
+      $('route-description').textContent += ' · Region ' + route.metrics.region_id;
+    }
     $('route-metrics').innerHTML = metrics.map(([value, unit, label, digits]) => `<div><div class="metric-value">${number(value, digits)}<small>${unit}</small></div><div class="metric-label">${label}</div></div>`).join('');
     const validation = route.validation || {};
     const pass = nativePassed(route);
@@ -390,7 +460,6 @@ Copyright (c) 2022 Intel
     const provenance = [ ['Route ID', route.id], ['Route file', route.document_path || '—'], ...(route.dataset_path ? [['Dataset', route.dataset_path]] : []), ['Map ID', route.map_id], ['Samples', document.samples?.length || route.sample_count || '—'], ['Sample rate', `${number(fps(route), 0)} Hz`], ['Nominal camera height', `${number(document.camera_height_m || document.config?.camera_height_m || 1, 2)} m`], ['Created', route.created_at || route.created_utc || '—'] ];
     $('route-provenance').innerHTML = provenance.map(([key, value]) => `<dt>${key}</dt><dd>${escapeHtml(value)}</dd>`).join('');
     $('route-json').href = `/api/routes/${encodeURIComponent(route.id)}`;
-    setPreview(route.preview);
     updateActions();
   }
 
@@ -400,15 +469,16 @@ Copyright (c) 2022 Intel
     const busy = Boolean(route && [...state.pendingRequests].some((path) => path.includes(`/routes/${encodeURIComponent(route.id)}/`)));
     const terminal = ['queued', 'complete', 'rejected', 'collecting', 'running'].includes(key);
     const checking = route && openJob('validate',route.id);
-    const waitingPreview = route && openJob('preview',route.id);
     let reason = '';
     if (route && checking) {
       const {stage,completed,total} = jobStats(checking);
       reason = checking.status === 'queued' ? 'Validation queued. Approval unlocks after it passes.' : stage + (total ? ' · ' + completed + '/' + total : '') + ' · Waiting for validation';
     } else if (route && terminal) reason = 'Route ' + title(key).toLowerCase();
-    else if (key === 'approved') reason = 'Approved. Ready to queue.';
-    else if (route && !nativePassed(route)) reason = route.validation?.error || 'Run validation to unlock approval. Preview is optional.';
-    else if (route) reason = 'Validation passed. Preview is optional.';
+    else if (key === 'approved') reason = 'Approved. Select this route in Collect when ready.';
+    else if (route && !nativePassed(route)) reason = route.validation?.error || 'Run validation to unlock approval.';
+    else if (route) reason = 'Validation passed. Ready for your decision.';
+    if (route && sparseViews(route)) reason += ' Inspect before approval. ' + sparseViews(route) + ' scout views have less than 60% valid depth within 20 m.';
+    if (route?.metrics?.survey_warnings?.length) reason+=' Survey hints · '+route.metrics.survey_warnings.join(' · ');
     $('approval-reason').textContent = reason;
     $('validate-route').disabled = !route || busy || terminal || Boolean(checking);
     $('validate-route').textContent = checking ? title(checking.status) : nativePassed(route) ? 'Revalidate' : 'Validate';
@@ -416,38 +486,22 @@ Copyright (c) 2022 Intel
       $('validation-status').textContent = reason;
       $('validation-status').className = 'validation-status';
     }
-    $('preview-route').textContent = waitingPreview ? 'Preview ' + waitingPreview.status : route?.preview?.video_url ? 'Play preview' : 'Render preview';
-    $('preview-route').disabled = !route || busy || Boolean(waitingPreview);
-    $('preview-empty-action').disabled = $('preview-route').disabled;
     $('approve-route').disabled = !route || busy || terminal || Boolean(checking) || key === 'approved' || !nativePassed(route);
     $('approve-route').title = reason;
     $('approve-route').textContent = key === 'approved' ? '✓ Route approved' : 'Approve route';
-    $('queue-route').disabled = !route || busy || key !== 'approved' || !nativePassed(route);
-    $('reject-route').disabled = !route || busy || terminal;
+    $('go-collect').hidden = key !== 'approved';
+    $('reconsider').hidden=key!=='rejected';
+    $('reject-route').disabled = !route || busy || terminal || Boolean(checking);
+    const note=$('decision-note');
+    if (note.dataset.version!==route?.sha256) {
+      note.value='';
+      note.dataset.version=route?.sha256 || '';
+    }
+    note.hidden=terminal;
+    note.disabled=busy || Boolean(checking);
     $('play').disabled = !route;
     $('previous-frame').disabled = !route;
     $('next-frame').disabled = !route;
-  }
-
-  function setPreview(preview) {
-    const url = preview?.video_url || preview?.mp4_url || preview?.url || '';
-    if (url !== state.previewUrl) {
-      state.previewUrl = url;
-      const video = $('preview-video');
-      if (url) { video.src = url; video.load(); } else { video.removeAttribute('src'); video.load(); }
-      if (preview?.metadata_url) {
-        const metadataUrl = preview.metadata_url;
-        request(metadataUrl).then((metadata) => {
-          if (state.previewUrl === url) { state.previewMetadata = metadata; updatePlayback(); }
-        }).catch(() => {});
-      }
-    }
-    $('video-empty').hidden = Boolean(url);
-    if (!url) {
-      const pending = currentRoute() && openJob('preview',currentRoute().id);
-      $('video-empty').querySelector('h3').textContent = pending ? (pending.status === 'queued' ? 'Preview queued' : 'Rendering preview') : 'Motion preview';
-      $('video-empty').querySelector('p').textContent = preview?.error || (pending ? 'The preview will appear here when the managed job completes.' : 'Render a preview or play the route on the map.');
-    }
   }
 
   function renderRun() {
@@ -477,7 +531,8 @@ Copyright (c) 2022 Intel
       active ? (stages[progress.phase] || 'Starting Unreal') : pending ? 'Validation queued' : 'Generation complete';
     const stageCount = active && progress.total ? ' · ' + progress.completed + '/' + progress.total : '';
     $('run-stage').textContent = status + stageCount;
-    $('run-summary').textContent = [floor?.name, tried + '/' + total + ' tried', kept + ' kept', (tried-kept) + ' rejected',
+    const regions = new Set(routes.map(r => r.metrics?.region_id).filter(id => id != null));
+    $('run-summary').textContent = [regions.size ? regions.size+' regions' : floor?.name, tried + '/' + total + ' tried', kept + ' kept', result.duplicates?.length ? result.duplicates.length+' duplicates removed' : '', (tried-kept) + ' rejected',
       shortlist.length ? passed + '/' + shortlist.length + ' validated' : '', failed ? failed + ' failed' : '', pending ? pending + ' queued' : ''].filter(Boolean).join('  ·  ');
     $('run-bar').max = done && shortlist.length ? shortlist.length : total;
     $('run-bar').value = done && shortlist.length ? passed + failed : tried;
@@ -487,6 +542,7 @@ Copyright (c) 2022 Intel
     const reasons = new Map();
     for (const {reason} of result.rejections || []) reasons.set(reason, (reasons.get(reason) || 0) + 1);
     const lines = Array.from(reasons, ([reason, count]) => escapeHtml(count + ' × ' + reason));
+    if (run.arguments.config.seed!=null) lines.push('Seed '+escapeHtml(run.arguments.config.seed));
     if (run.error) lines.push(escapeHtml(run.error));
     for (const route of shortlist) {
       const check = checks.find(job => job.arguments.route_id === route.id);
@@ -509,7 +565,7 @@ Copyright (c) 2022 Intel
     const jobs = [...live.filter(j => j.status === 'running'), ...live.filter(j => j.status !== 'running').reverse(), ...recent];
     $('queue-count').textContent = live.length;
     if (!jobs.length) {
-      $('job-list').innerHTML = '<div class="queue-empty">Your queue is clear. Approve a route, then queue its sequence.</div>';
+      $('job-list').innerHTML = '<div class="queue-empty">No jobs yet. Start a batch from Collect.</div>';
       return;
     }
     $('job-list').innerHTML = jobs.map((job, index) => {
@@ -520,7 +576,7 @@ Copyright (c) 2022 Intel
       const total = finite(progress.candidates ?? progress.total ?? sequence.requested_positions ?? managed.total_positions ?? managed.total ?? job.total, 0);
       const percent = total > 0 ? Math.min(100, completed/total*100) : finite(progress.percent ?? progress.progress_percent, 0);
       const running = ['running', 'active', 'pausing'].includes(job.status);
-      const paused = ['paused', 'interrupted', 'failed'].includes(job.status) && job.kind === 'collect';
+      const paused = ['paused', 'interrupted', 'failed'].includes(job.status);
       const pending = ['queued', 'pending'].includes(job.status);
       const finished = terminal.includes(job.status);
       const matched = state.routes.find(r => r.id === job.arguments.route_id);
@@ -549,6 +605,7 @@ Copyright (c) 2022 Intel
   function fitMap() {
     if (!state.map) { state.viewport = { x: 0, y: 0, scale: 20 }; drawMap(); return; }
     const map = state.map;
+    if (map.support_bounds) {fitBounds(map.support_bounds);return;}
     const x = finite(map.origin_xy_m[0]) - map.resolution_m/2;
     const y = finite(map.origin_xy_m[1]) - map.resolution_m/2;
     fitBounds([x, y, x + map.shape[1]*map.resolution_m, y + map.shape[0]*map.resolution_m]);
@@ -593,7 +650,7 @@ Copyright (c) 2022 Intel
       const origin = worldToScreen([finite(map.origin_xy_m[0]) - map.resolution_m/2, finite(map.origin_xy_m[1]) - map.resolution_m/2]);
       for (const [kind, checkbox] of [['occupancy', 'layer-occupancy'], ['elevation', 'layer-floor'], ['clearance', 'layer-clearance']]) {
         if (!$(checkbox).checked) continue;
-        const image = state.images.get(`${map.id}/${activeLayer().id}/${overview() ? 'overview' : kind}`);
+        const image = state.images.get(`${map.id}/${activeLayer().id}/${overview() ? (kind==='occupancy' ? 'overview' : 'overview-'+kind) : kind}`);
         if (!image?.complete || !image.naturalWidth) continue;
         context.save();
         context.translate(origin[0], origin[1]);
@@ -607,8 +664,9 @@ Copyright (c) 2022 Intel
     const scalarKind = $('layer-floor').checked ? 'elevation' : $('layer-clearance').checked ? 'clearance' : null;
     document.querySelectorAll('.occupancy-key').forEach((key) => { key.hidden = Boolean(scalarKind); });
     $('scalar-map-legend').hidden = !scalarKind;
-    if (scalarKind) {
-      const range = activeLayer()?.[`${scalarKind}_range_m`];
+    if (scalarKind && map) {
+      const ranges=map.layers.map(l=>l[scalarKind+'_range_m']);
+      const range=overview()?[Math.min(...ranges.map(r=>r[0])),Math.max(...ranges.map(r=>r[1]))]:activeLayer()[scalarKind+'_range_m'];
       $('scalar-map-legend').innerHTML = `<i class="metric-gradient"></i>${scalarKind === 'elevation' ? 'Floor height' : 'Extra rig clearance'} · ${number(range?.[0], 2)} → ${number(range?.[1], 2)} m`;
     }
     $('map-coverage').hidden = !map;
@@ -616,6 +674,19 @@ Copyright (c) 2022 Intel
     if (map?.coverage?.queried_columns) {
       const area = overview() ? map.coverage.projected_area_m2 : activeLayer().area_m2;
       $('map-coverage').textContent = number(area, 1) + ' m² ' + (overview() ? 'across all levels, overlaps counted once' : 'on this layer') + ' · Gray marks blocked ground. Dark areas have no mapped interior floor.';
+    }
+    if ($('coverage').checked && map) {
+      for (const route of state.routes.filter(r=>r.environment===map.environment)) {
+        const cells=new Set();
+        context.fillStyle=route.dataset_path?'#de345a99':route.approval?'#ffc24870':'#683dbb38';
+        for(const [x,y] of points(route)) {
+          const key=Math.floor(x)+','+Math.floor(y);
+          if(cells.has(key)) continue;
+          cells.add(key);
+          const [a,b]=worldToScreen([Math.floor(x),Math.floor(y)+1]);
+          context.fillRect(a,b,state.viewport.scale,state.viewport.scale);
+        }
+      }
     }
     const grid = niceGrid(state.viewport.scale);
     if ($('grid-visible').checked) {
@@ -791,18 +862,20 @@ Copyright (c) 2022 Intel
     const series = motionSeries(route);
     const margin = { left: 35, right: 15, top: 20, bottom: 24 };
     const plotWidth = width - margin.left - margin.right;
-    const bandHeight = (height - margin.top - margin.bottom)/3;
+    const bandHeight = (height - margin.top - margin.bottom)/4;
     const all = [ ['Speed', 'm/s', series.speed, colors.getPropertyValue('--color-accent').trim(), 0.5], ['Turn', '°/s', series.turn, colors.getPropertyValue('--color-cool').trim(), 15], ['Clearance', 'm', series.clearance, colors.getPropertyValue('--color-ok').trim(), 1] ];
+    all.push(['Camera Z','m',series.positions.map(point=>point[2]),'#da8fd3',0.2]);
     context.font = '8px "Atkinson Hyperlegible Mono",monospace';
     all.forEach(([name, unit, values, color, minimum], band) => {
       const y = margin.top + band*bandHeight;
       const valid = values.filter(Number.isFinite);
-      const maximum = Math.max(minimum, ...valid)*1.1;
+      const baseline = band === 3 && valid.length ? Math.min(...valid) : 0;
+      const maximum = Math.max(minimum, Math.max(...valid)-baseline)*1.1;
       context.strokeStyle = rule; context.lineWidth = 0.5; context.setLineDash([2, 4]);
       for (const fraction of [0, 0.5, 1]) { context.beginPath(); context.moveTo(margin.left, y + fraction*(bandHeight - 22)); context.lineTo(width - margin.right, y + fraction*(bandHeight - 22)); context.stroke(); }
       context.setLineDash([]); context.fillStyle = muted;
-      context.fillText(number(maximum, maximum > 10 ? 0 : 1), 1, y + 3);
-      context.fillText('0', 20, y + bandHeight - 21);
+      context.fillText(number(maximum+baseline, 1), 1, y + 3);
+      context.fillText(number(baseline,1), 1, y + bandHeight - 21);
       context.fillStyle = color; context.font = '9px "Host Grotesk",sans-serif'; context.fillText(`${name} · ${unit}`, margin.left, y - 7);
       if (valid.length) {
         context.strokeStyle = color; context.lineWidth = 1.4; context.beginPath();
@@ -810,7 +883,7 @@ Copyright (c) 2022 Intel
         values.forEach((value, index) => {
           if (!Number.isFinite(value)) { started = false; return; }
           const x = margin.left + index/Math.max(1, values.length - 1)*plotWidth;
-          const py = y + (1 - value/maximum)*(bandHeight - 22);
+          const py = y + (1 - (value-baseline)/maximum)*(bandHeight - 22);
           if (started) context.lineTo(x, py); else context.moveTo(x, py);
           started = true;
         });
@@ -831,13 +904,11 @@ Copyright (c) 2022 Intel
     context.textAlign = 'left';
   }
 
-  function setTime(time, seekVideo = true) {
+  function setTime(time) {
     const route = currentRoute();
     const duration = routeDuration(route);
     state.currentTime = Math.max(0, Math.min(duration - 1/fps(route), time));
-    if (seekVideo && state.previewUrl && Math.abs($('preview-video').currentTime - state.currentTime) > 0.025) {
-      try { $('preview-video').currentTime = state.currentTime; } catch {}
-    }
+    if (mode()==='review' && paired()) window.surveyWorld.seek(state.currentTime);
     updatePlayback(); drawMap(); drawChart();
   }
 
@@ -854,15 +925,11 @@ Copyright (c) 2022 Intel
     $('duration-label').textContent = `${number(duration, 0)} s`;
     $('play').textContent = state.playing ? 'Ⅱ' : '▶';
     $('play').setAttribute('aria-label', state.playing ? 'Pause route' : 'Play route');
-    const exposure = state.previewMetadata?.frames?.[Math.floor(state.currentTime*rate + 1.e-6)]?.exposure_ev ?? state.previewMetadata?.exposure_ev?.[Math.floor(state.currentTime*rate + 1.e-6)] ?? route?.preview?.exposure_ev?.[Math.floor(state.currentTime*rate + 1.e-6)];
-    const recipe = $('preview-panel').querySelector('.preview-recipe');
-    recipe.children[0].textContent = `${route?.preview?.width || 960} × ${route?.preview?.height || 600} · ${number(route?.preview?.fps || 10, 0)} Hz`;
-    recipe.children[1].textContent = `${route?.preview?.light_percent ?? 50}% light · auto exposure${exposure !== undefined ? ` · EV ${number(exposure, 1)}` : ''}`;
+    $('review-source').textContent = paired() ? '3D point cloud · Recorded route poses · No render required' : 'Route trace · No 3D survey available';
   }
 
   function pause() {
     state.playing = false;
-    $('preview-video').pause();
     updatePlayback();
   }
 
@@ -872,10 +939,6 @@ Copyright (c) 2022 Intel
     if (state.currentTime >= routeDuration(currentRoute()) - 2/fps(currentRoute())) setTime(0);
     state.playing = true;
     state.tickTime = performance.now();
-    if (state.previewUrl) {
-      $('preview-video').playbackRate = state.speed;
-      $('preview-video').play().catch((error) => { pause(); toast(`Preview playback failed: ${error.message}`, true); });
-    }
     updatePlayback();
   }
 
@@ -883,9 +946,9 @@ Copyright (c) 2022 Intel
     if (state.playing) {
       const elapsed = Math.min((now - state.tickTime)/1000, 0.1);
       state.tickTime = now;
-      const time = state.previewUrl ? $('preview-video').currentTime : state.currentTime + elapsed*state.speed;
+      const time = state.currentTime + elapsed*state.speed;
       if (time >= routeDuration(currentRoute()) - 1/fps(currentRoute())) pause();
-      setTime(time, false);
+      setTime(time);
     }
     requestAnimationFrame(animate);
   }
@@ -894,6 +957,8 @@ Copyright (c) 2022 Intel
     const count = state.constraints.waypoints.length;
     const start = state.constraints.start;
     const text = start ? `Start X ${number(start[0], 2)} m, Y ${number(start[1], 2)} m · heading ${number(state.constraints.heading_deg, 0)}° · ${count} waypoint${count === 1 ? '' : 's'}` : count ? `${count} waypoint${count === 1 ? '' : 's'} · automatic start and heading` : 'No map pins. The planner will choose a start and heading.';
+    $('clear-constraints').disabled=!start && !count;
+    $('undo-pin').disabled=!state.pinHistory?.length;
     $('constraint-summary').hidden = !start && !count;
     $('constraint-summary').textContent = text;
     $('generate-constraints').textContent = text;
@@ -902,89 +967,9 @@ Copyright (c) 2022 Intel
 
   function setTool(tool) {
     state.tool = tool;
+    $('map-help').textContent = {pan:'Drag to pan or move a pin · Scroll to zoom · Click a route to inspect · Right-click a pin to delete',start:'Drag on the map from the start point toward the desired heading.',waypoint:'Click to add ordered waypoints. Drag a pin to move it.'}[tool];
     for (const button of document.querySelectorAll('[data-tool]')) { button.classList.toggle('active', button.dataset.tool === tool); button.setAttribute('aria-pressed', String(button.dataset.tool === tool)); }
     $('map-stage').classList.toggle('canvas-pin', tool !== 'pan');
-  }
-
-  function bindMap() {
-    const canvas = $('map-canvas');
-    const pointers = new Map();
-    let drag = null;
-    canvas.addEventListener('pointerdown', (event) => {
-      if (event.button !== 0) return;
-      const rect = canvas.getBoundingClientRect();
-      const position = [event.clientX - rect.left, event.clientY - rect.top];
-      pointers.set(event.pointerId, position);
-      canvas.setPointerCapture(event.pointerId);
-      if (pointers.size === 2) {
-        const values = [...pointers.values()];
-        drag = { type: 'pinch', distance: Math.hypot(values[0][0] - values[1][0], values[0][1] - values[1][1]) };
-        return;
-      }
-      drag = { x: position[0], y: position[1], viewport: { ...state.viewport }, moved: false, pointerId: event.pointerId };
-      if (state.tool === 'start' && state.map) { state.constraints.start = screenToWorld(...position); updateConstraints(); }
-    });
-    canvas.addEventListener('pointermove', (event) => {
-      const rect = canvas.getBoundingClientRect();
-      const x = event.clientX - rect.left, y = event.clientY - rect.top;
-      const world = screenToWorld(x, y);
-      $('map-coordinates').textContent = `X ${number(world[0], 2)} m · Y ${number(world[1], 2)} m`;
-      if (pointers.has(event.pointerId)) pointers.set(event.pointerId, [x, y]);
-      if (!drag) return;
-      if (drag.type === 'pinch') {
-        if (pointers.size < 2) return;
-        const values = [...pointers.values()];
-        const distance = Math.hypot(values[0][0] - values[1][0], values[0][1] - values[1][1]);
-        zoom(distance/Math.max(1, drag.distance), (values[0][0] + values[1][0])/2, (values[0][1] + values[1][1])/2);
-        drag.distance = distance;
-        return;
-      }
-      if (Math.hypot(x - drag.x, y - drag.y) > 4) drag.moved = true;
-      if (state.tool === 'pan') { state.viewport.x = drag.viewport.x - (x - drag.x)/state.viewport.scale; state.viewport.y = drag.viewport.y + (y - drag.y)/state.viewport.scale; drawMap(); }
-      if (state.tool === 'start' && state.constraints.start && drag.moved) { state.constraints.heading_deg = (Math.atan2(world[1] - state.constraints.start[1], world[0] - state.constraints.start[0])*180/Math.PI + 360) % 360; updateConstraints(); }
-    });
-    const end = (event) => {
-      if (!drag) return;
-      const previous = drag;
-      pointers.delete(event.pointerId);
-      drag = null;
-      if (event.type === 'pointercancel' || previous.type === 'pinch') return;
-      const rect = canvas.getBoundingClientRect();
-      const position = [event.clientX - rect.left, event.clientY - rect.top];
-      if (state.tool === 'waypoint' && !previous.moved && state.map) { state.constraints.waypoints.push(screenToWorld(...position)); updateConstraints(); }
-      if (state.tool === 'pan' && !previous.moved) {
-        let nearest = null, distance = 15;
-        for (const route of mode() === 'review' && currentRoute() ? [currentRoute()] : mapRoutes()) {
-          for (const point of points(route)) { const screen = worldToScreen(point); const current = Math.hypot(screen[0] - position[0], screen[1] - position[1]); if (current < distance) { nearest = route; distance = current; } }
-        }
-        if (nearest) focusRoute(nearest.id);
-      }
-    };
-    canvas.addEventListener('pointerup', end);
-    canvas.addEventListener('pointercancel', end);
-    canvas.addEventListener('wheel', (event) => { event.preventDefault(); const rect = canvas.getBoundingClientRect(); zoom(Math.exp(-event.deltaY*0.0015), event.clientX - rect.left, event.clientY - rect.top); }, { passive: false });
-    canvas.addEventListener('dblclick', (event) => { if (state.tool !== 'pan') return; const rect = canvas.getBoundingClientRect(); zoom(1.8, event.clientX - rect.left, event.clientY - rect.top); });
-    canvas.addEventListener('keydown', (event) => {
-      if (['+', '=', '-', 'f', 'F', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) event.preventDefault();
-      if (['+', '='].includes(event.key)) zoom(1.3);
-      if (event.key === '-') zoom(1/1.3);
-      if (event.key.toLowerCase() === 'f') fitMap();
-      if (event.key === 'ArrowLeft') state.viewport.x -= 35/state.viewport.scale;
-      if (event.key === 'ArrowRight') state.viewport.x += 35/state.viewport.scale;
-      if (event.key === 'ArrowUp') state.viewport.y += 35/state.viewport.scale;
-      if (event.key === 'ArrowDown') state.viewport.y -= 35/state.viewport.scale;
-      drawMap();
-    });
-    $('zoom-in').addEventListener('click', () => zoom(1.4));
-    $('zoom-out').addEventListener('click', () => zoom(1/1.4));
-    $('fit-map').addEventListener('click', fitMap);
-    $('fit-route').addEventListener('click', fitRoute);
-    document.querySelectorAll('[data-tool]').forEach((button) => button.addEventListener('click', () => setTool(button.dataset.tool)));
-    for (const id of ['layer-occupancy', 'layer-floor', 'layer-clearance', 'grid-visible']) $(id).addEventListener('change', () => {
-      if (id !== 'grid-visible' && $(id).checked) for (const other of ['layer-occupancy', 'layer-floor', 'layer-clearance']) if (other !== id) $(other).checked = false;
-      drawMap();
-    });
-    $('clear-constraints').addEventListener('click', () => { state.constraints = { start: null, heading_deg: 0, waypoints: [] }; updateConstraints(); });
   }
 
   async function fullscreen(element) {
@@ -1027,8 +1012,43 @@ Copyright (c) 2022 Intel
     bar.querySelector('span').textContent = [total ? completed + '/' + total + ' · ' + Math.floor(completed*100/total) + '%' : '',duration(timer) + (job.status === 'queued' ? ' waiting' : ' elapsed'),remaining !== null ? '~' + duration(remaining) + ' left in stage' : '',live.length > 1 ? '+' + (live.length-1) + ' more' : ''].filter(Boolean).join('   ·   ');
   }
 
+  const paired = () => mode()==='review' ? Boolean(surveyForMap()) : mode()==='plan' && state.paired;
+  function surveyForMap() {
+    return state.map?.layers?.[0]?.files?.overview ? state.map : state.maps.find(m=>m.environment===state.map?.environment && m.layers[0]?.files?.overview);
+  }
+  function trackFrame(seconds) {
+    if (!paired() || !currentRoute() || state.currentTime===seconds) return;
+    state.currentTime=seconds;
+    drawMap();
+    updatePlayback();
+  }
+  async function syncCloud() {
+    const survey=surveyForMap();
+    if (!survey || !paired()) return;
+    const id=state.focused;
+    await window.surveyWorld.open(survey,state.routes.filter(r=>r.map_id===state.map.id && r.state!=='rejected'));
+    if (!paired() || id!==state.focused) return;
+    const doc=routeDocument(currentRoute());
+    if (doc) window.surveyWorld.replay(doc,state.currentTime,mode()==='review' ? null : trackFrame,id);
+    else window.surveyWorld.freeFlight();
+    $('rejoin').hidden=!doc;
+  }
+  function pair(enable) {
+    if (enable && !surveyForMap()) { toast('No saved 3D survey for this environment.'); return; }
+    state.paired=enable;
+    showMode('plan');
+    if (enable) {
+      requestAnimationFrame(()=>{
+        drawMap();
+        if (currentRoute()) fitRoute();
+        if (matchMedia('(max-width: 900px)').matches || $('world').getBoundingClientRect().top < 0) $('world').scrollIntoView({block:'nearest'});
+      });
+    }
+  }
+
   function showMode(next) {
-    if (next !== 'review') pause();
+    pause();
+    window.surveyWorld.stop();
     if (next === 'review') setTool('pan');
     const previous = mode();
     document.body.dataset.mode = next;
@@ -1037,35 +1057,37 @@ Copyright (c) 2022 Intel
       $('toggle-list').setAttribute('aria-expanded',!document.body.classList.contains('rail-hidden'));
     }
     document.querySelectorAll('#modes button').forEach(button => button.setAttribute('aria-pressed',button.dataset.mode === next));
-    $('workspace').hidden = next === 'collect';
+    $('workspace').hidden = !['plan','review'].includes(next);
+    document.body.classList.toggle('paired',paired());
+    $('pair').setAttribute('aria-pressed',paired());
+    $('pair').textContent=paired() ? 'Map only' : 'Map + 3D';
+    $('world').hidden = !paired();
+    if (paired()) {
+      if (next==='review') window.surveyWorld.exitAnalysis();
+      syncCloud();
+    } else window.surveyWorld.close();
     $('collect').hidden = next !== 'collect';
+    if (next==='collect') refreshGPU();
+    $('explorer').hidden = next !== 'sequences';
+    if (next==='sequences') sequenceExplorer.open(new URLSearchParams(location.search).get('sequence'));
+    else sequenceExplorer.close();
+    renderInspector();
+    if (next === 'review' && currentRoute()) setTime(state.currentTime);
     if (next === 'review' && !currentRoute()) {
       const routes = visibleRoutes();
-      const first = routes.find(r => r.preview?.video_url) || routes.find(nativePassed) || routes[0];
+      const first = routes.find(nativePassed) || routes[0];
       if (first) focusRoute(first.id);
       else toast('Choose a route or generate candidates in Plan.');
     }
     renderJobs();
     requestAnimationFrame(() => {
       drawMap();
-      if (next === 'review' && currentRoute()) fitRoute(); else if (next === 'plan') fitMap();
+      if (next === 'review' && currentRoute()) fitRoute(); else if (next === 'plan' && !paired()) fitMap();
       drawChart();
     });
   }
 
-  function renderCollections() {
-    const storage = state.storage;
-    if (storage) $('disk').innerHTML = '<strong>' + number(storage.free/2**30,0) + ' GiB free</strong><progress max="' + storage.total + '" value="' + (storage.total-storage.free) + '"></progress><span>' + escapeHtml(storage.path) + '</span>';
-    const jobs = state.jobs.filter(j => j.kind === 'collect');
-    const ready = state.routes.filter(r => r.state === 'approved' && !jobs.some(j => j.arguments.route_id === r.id && j.status === 'paused'));
-    $('datasets').innerHTML = ready.map(r => '<div>' + routeLink(r) + '<span>Approved · ' + number(routeDuration(r),0) + ' s</span><button data-queue="' + escapeHtml(r.id) + '">Queue sequence</button></div>').join('') +
-      jobs.map(job => {
-        const route = state.routes.find(r => r.id === job.arguments.route_id);
-        const managed = job.progress?.managed || job.result?.managed;
-        const seq = managed?.sequences?.[0];
-        return '<div>' + (route ? routeLink(route) : escapeHtml(job.id)) + '<span>' + title(job.status) + (seq?.audit_passed ? ' · Audit passed' : '') + '</span><code>' + escapeHtml(job.arguments.output) + '</code></div>';
-      }).join('') || '<p>Approved routes and saved collections will appear here. Choose a validated route in Review to approve it.</p>';
-  }
+  const renderCollections=window.createCollectionPanel({state, $, number, routeLink, routeName, action, metric, nativePassed, openJob, routeDuration, escapeHtml, title});
 
   function openDrawer(name, content) {
     if ($('drawer-content').contains(queuePanel)) $('queue-home').append(queuePanel);
@@ -1074,6 +1096,35 @@ Copyright (c) 2022 Intel
     else $('drawer-content').replaceChildren(content);
     if (!$('drawer').open) $('drawer').showModal();
   }
+
+  async function showDecisions() {
+    try {
+      const rows = await request('/api/decisions');
+      const entries = rows.map(entry => {
+        const route = state.routes.find(r => r.id === entry.route_id);
+        const status = route?.decision_id === entry.id && route.sha256 === entry.route_sha256 ? 'Latest decision' : 'Earlier decision';
+        return `<section><h3 class="decision-${entry.decision}">${title(entry.decision)} · ${escapeHtml(title(entry.environment))} · v${entry.version}</h3>
+          <p>${route ? routeLink(route) + ' · ' : ''}${escapeHtml(entry.route_id)} · ${status}</p>
+          <p>${escapeHtml(new Date(entry.decided_utc).toLocaleString())} · #${entry.id}</p>
+          ${entry.note ? '<blockquote>'+escapeHtml(entry.note)+'</blockquote>' : ''}
+          <details><summary>Recorded version and validation</summary><pre>${escapeHtml(JSON.stringify(entry,null,2))}</pre></details></section>`;
+      });
+      openDrawer('Decision ledger',`<div class="ledger-tools"><select id="decision-filter" aria-label="Filter decisions"><option value="">All decisions (${rows.length})</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select>
+        <input id="decision-search" class="small-select" placeholder="Search notes or route ID" aria-label="Search decisions">
+        <a href="/api/decisions.csv"  download="decisions.csv">CSV ↓</a><a href="/api/decisions" download="route-decisions.json">Export JSON ↓</a></div>
+        <p>Newest first · Times shown in your local time zone. Route links open the current version.</p>
+        <div id="decision-list"></div>`);
+      function filter() {
+        const choice=$('decision-filter').value;
+        $('decision-list').innerHTML=entries.filter((_,i)=>(!choice || rows[i].decision===choice) && JSON.stringify(rows[i]).toLowerCase().includes($('decision-search').value.toLowerCase())).join('') ||
+          '<p>No matching decisions. Approving or rejecting a route records its exact version here.</p>';
+      }
+      $('decision-filter').onchange=filter;
+      $('decision-search').oninput=filter;
+      filter();
+    } catch (error) { toast(error.message,true); }
+  }
+
 
   function history() {
     const runs = state.jobs.filter(j => j.kind === 'propose');
@@ -1087,16 +1138,22 @@ Copyright (c) 2022 Intel
       const layer = config.layer ?? config.layer_id ?? routes[0]?.layer_id;
       return '<section><h3>' + escapeHtml(map?.name || job.arguments.map_id) + ' · ' + new Date(job.created_utc).toLocaleString() + '</h3><p>' +
         title(job.status) + ' · ' + (job.progress.attempted || 0) + ' tried · ' + ids.length + ' kept · ' + routes.filter(nativePassed).length + ' validated</p>' +
+        '<details><summary>Settings, time and seed</summary><pre>'+escapeHtml(JSON.stringify({config,created:job.created_utc,finished:job.finished_utc,duplicates:job.result?.duplicates},null,2))+'</pre></details>'+
         Array.from(reasons,([reason,count]) => '<p>' + count + ' × ' + escapeHtml(reason) + '</p>').join('') +
-        '<p>' + escapeHtml(job.error || '') + '</p><a href="?map=' + encodeURIComponent(job.arguments.map_id) + '&layer=' + encodeURIComponent(layer) + '">Open layer ↗</a><details><summary>Routes and checks</summary>' +
+        '<p>' + escapeHtml(job.error || '') + '</p><a href="?map=' + encodeURIComponent(job.arguments.map_id) + (layer == null ? '' : '&layer=' + encodeURIComponent(layer)) + '">Open map ↗</a><details><summary>Routes and checks</summary>' +
         routes.map(r => '<p>' + routeLink(r) + ' · ' + escapeHtml(r.validation?.error || openJob('validate',r.id)?.status || routeState(r)) + '</p>').join('') + '</details></section>';
     }).join('') || 'No generation runs yet.');
   }
 
-  function compare() {
+  async function compare() {
     const pair = state.routes.filter(r => state.selected.has(r.id));
     if (pair.length !== 2) return;
+    await Promise.allSettled(pair.map(r=>loadRoute(r.id)));
+    const paths=pair.map(points);
+    if (paths.some(path=>!path.length)) return;
     const rows = [
+      ['Start heading · °',r=>number(routeDocument(r)?.samples[0]?.pose.rotation.yaw)],
+      ['End heading · °',r=>number(routeDocument(r)?.samples.at(-1)?.pose.rotation.yaw)],
       ['Distance · m', r => number(metric(r,'distance_m'))],
       ['Mean speed · m/s',r => number(metric(r,'mean_speed_mps','speed_mean_mps'),2)],
       ['Peak turn · °/s',r => number(metric(r,'max_yaw_rate_deg_s','yaw_rate_max_deg_s'))],
@@ -1109,12 +1166,30 @@ Copyright (c) 2022 Intel
       ['Texture score',r => number(r.score_components?.texture,2)],
       ['Depth relief proxy',r => number(r.score_components?.depth_parallax,2)]
     ];
-    openDrawer('Compare routes','<table><thead><tr><th>Metric</th>' + pair.map(r => '<th>' + routeLink(r) + sparkline(r) + '</th>').join('') +
+    openDrawer('Compare routes','<canvas id="overlap" width="700" height="210" style="width:100%"></canvas><table><thead><tr><th>Metric</th>' + pair.map(r => '<th>' + routeLink(r) + sparkline(r) + '</th>').join('') +
       '</tr></thead><tbody>' + rows.map(([name,value]) => '<tr><td>' + name + '</td>' + pair.map(r => '<td>' + value(r) + '</td>').join('') + '</tr>').join('') +
       '</tbody></table><p>Visual metrics use sampled views. A dash means the measurement is unavailable.</p>');
+    const ctx=$('overlap').getContext('2d');
+    const xs=paths.flat().map(p=>p[0]),ys=paths.flat().map(p=>p[1]);
+    const left=Math.min(...xs),bottom=Math.min(...ys);
+    const scale=Math.min(620/Math.max(.5,Math.max(...xs)-left),160/Math.max(.5,Math.max(...ys)-bottom));
+    paths.forEach((path,i)=>{
+      ctx.strokeStyle=ctx.fillStyle=i?'#68bdc5':'#f7b444';
+      ctx.lineWidth=i?2:5;ctx.beginPath();
+      path.forEach(([x,y])=>ctx.lineTo(22+(x-left)*scale,185-(y-bottom)*scale));ctx.stroke();
+      ctx.fillText(routeName(pair[i])+' · XY',320*i+22,12);
+    });
   }
 
+  async function refreshGPU() {
+    if (mode()!=='collect') return;
+    try {
+      const gpu=await request('/api/gpu');
+      $('capture-health').textContent=gpu ? 'GPU '+gpu[0]+'% · VRAM '+gpu[1]+' / '+gpu[2]+' MiB' : 'GPU unavailable · Run studio doctor';
+    } catch(e) { $('capture-health').textContent=e.message; }
+  }
   function setupWorkspace() {
+    setInterval(refreshGPU,10000);
     $('queue-home').append(queuePanel);
     const actions = document.querySelector('.route-actions');
     $('route-metrics').before(actions);
@@ -1122,6 +1197,18 @@ Copyright (c) 2022 Intel
     $('modes').onclick = event => {
       const button = event.target.closest('button');
       if (button) showMode(button.dataset.mode);
+    };
+    $('cloud-route').onchange=()=>{
+      const id=$('cloud-route').value;
+      if (id) focusRoute(id);
+      else window.surveyWorld.freeFlight();
+    };
+    $('pair').onclick=()=>pair(!paired());
+    $('rejoin').onclick=syncCloud;
+    $('cloud-replay').onclick=event=>{
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      pair(true);
     };
     $('open-review').onclick = () => showMode('review');
     $('toggle-list').onclick = () => {
@@ -1133,14 +1220,38 @@ Copyright (c) 2022 Intel
       requestAnimationFrame(() => { if (currentRoute()) fitRoute(); });
     };
     $('compare').onclick = compare;
+    $('previous-route').onclick=()=>navigateRoute(-1);
+    $('next-route').onclick=$('skip-route').onclick=()=>navigateRoute(1);
+    $('scout-strip').onclick=e=>{const b=e.target.closest('[data-sample]');if(b){pause();setTime(Number(b.dataset.sample)/fps(currentRoute()));}};
+    $('reconsider').onclick=()=>action('/api/routes/'+state.focused+'/reconsider',{},'Returned to review');
+    $('settings').onclick=()=>{
+      const rows=state.environments.map(env=>{
+        const map=state.maps.find(m=>m.environment===env.id && m.coverage?.queried_columns);
+        const routes=state.routes.filter(r=>r.environment===env.id);
+        const counts=[routes.length,routes.filter(r=>r.approval).length,routes.filter(r=>r.dataset_path).length];
+        const status=!env.available?'Source missing':map?'Survey saved':'Ready to build';
+        return '<tr><td><a href="?env='+encodeURIComponent(env.id)+'">'+escapeHtml(env.name)+'</a></td><td>'+status+'</td><td>'+number(map?.coverage?.projected_area_m2,1)+'</td><td>'+counts.join(' / ')+'</td></tr>';
+      });
+      openDrawer('Environments and settings','<p>'+number(state.storage.free/2**30,0)+' GiB available · '+state.reserve+' GiB reserve · Manual collection</p><table><thead><tr><th>Environment</th><th>Map</th><th>Area m²</th><th>Routes / approved / captured</th></tr></thead><tbody>'+rows.join('')+'</tbody></table><p>Counts cover Studio routes. Imported sequence files are listed separately in Sequences.</p><pre>'+escapeHtml(JSON.stringify({ledger:state.ledger,planning:state.defaults,output:state.storage.path},null,2))+'</pre>');
+    };
     $('history').onclick = history;
+    $('ledger').onclick = showDecisions;
+    $('view-paths').onclick=async ()=>{
+      try {
+        const paths=await request('/api/paths');
+        const matches=paths.filter(row=>row.overlaps);
+        const link=id=>{
+          const route=state.routes.find(r=>r.id===id);
+          return route ? routeLink(route) : '<a href="?view=sequences&sequence='+encodeURIComponent(id)+'">'+escapeHtml(id)+'</a>';
+        };
+        openDrawer('Path ledger','<p>'+paths.length+' registered routes · '+matches.length+' match an earlier path or imported sequence.</p><a href="/api/paths" download="route-paths.json">Export ledger ↓</a><table><thead><tr><th>Route</th><th>Matches</th><th>Status</th></tr></thead><tbody>'+
+          matches.map(r=>'<tr><td>'+link(r.route_id)+'</td><td>'+link(r.overlaps)+'</td><td>'+title(r.state)+'</td></tr>').join('')+'</tbody></table>');
+      } catch(error) { toast(error.message,true); }
+    };
     $('activity').onclick = $('show-jobs').onclick = () => openDrawer('Jobs',queuePanel);
     $('close-drawer').onclick = () => $('drawer').close();
     $('drawer').onclose = () => $('queue-home').append(queuePanel);
-    $('datasets').onclick = event => {
-      const id = event.target.dataset.queue;
-      if (id) action('/api/queue',{route_ids:[id]},'Approved route queued for collection');
-    };
+    $('go-collect').onclick=()=>showMode('collect');
     $('job-list').addEventListener('click',async event => {
       const id = event.target.dataset.log;
       if (!id) return;
@@ -1162,6 +1273,8 @@ Copyright (c) 2022 Intel
     $('state-filters').innerHTML = Object.entries(states).map(([key, info]) => `<button class="filter-chip${state.filters.has(key) ? ' active' : ''}" data-state="${key}" style="--state-color:${info.color}" aria-pressed="${state.filters.has(key)}" type="button"><i></i>${info.label}</button>`).join('');
     $('route-legend').innerHTML = ['proposed', 'selected', 'approved', 'queued', 'complete'].map((key) => `<span class="${key}" style="--state-color:${states[key].color}"><i></i>${states[key].label}</span>`).join('');
     $('state-filters').addEventListener('click', (event) => { const button = event.target.closest('[data-state]'); if (!button) return; if (state.filters.has(button.dataset.state)) state.filters.delete(button.dataset.state); else state.filters.add(button.dataset.state); renderRoutes(); });
+    $('latest-run').checked = new URLSearchParams(location.search).has('latest');
+    $('latest-run').onchange = () => { state.selected.clear(); renderRoutes(); };
     $('route-search').addEventListener('input', renderRoutes);
     $('route-sort').addEventListener('change', renderRoutes);
     $('route-list').addEventListener('click', (event) => {
@@ -1173,12 +1286,9 @@ Copyright (c) 2022 Intel
     $('route-list').addEventListener('keydown', (event) => { const card = event.target.closest('[data-route]'); if (card && event.target === card && ['Enter', ' '].includes(event.key)) { event.preventDefault(); focusRoute(card.dataset.route); } });
     $('select-all').addEventListener('change', () => { for (const route of visibleRoutes()) { if ($('select-all').checked) state.selected.add(route.id); else state.selected.delete(route.id); } renderRoutes(); });
     $('clear-selection').addEventListener('click', () => { state.selected.clear(); renderRoutes(); });
-    $('queue-selected').addEventListener('click', () => {
-      const ids = state.routes.filter((route) => state.selected.has(route.id) && routeState(route) === 'approved' && nativePassed(route)).map((route) => route.id);
-      if (ids.length) action('/api/queue', { route_ids: ids }, `${ids.length} approved route${ids.length === 1 ? '' : 's'} queued`);
-    });
     $('refresh').addEventListener('click', refreshState);
     $('environment').addEventListener('change', async () => {
+      if (paired()) pair(false);
       pause(); state.map = null; state.focused = null; state.constraints = { start: null, heading_deg: 0, waypoints: [] }; $('map-empty').hidden = false;
       $('floor-select').innerHTML = '<option value="">No floor layers</option>'; $('floor-label').textContent = 'No floor layer'; $('map-heading').textContent = 'Floor map'; $('map-resolution').textContent = '—'; $('map-extent').textContent = 'Build a map to begin';
       updateMapOptions(); renderRun(); renderRoutes(); renderInspector(); updateConstraints(); drawChart();
@@ -1190,15 +1300,35 @@ Copyright (c) 2022 Intel
       pause();
       state.focused = null;
       state.selected.clear();
+      if (paired()) syncCloud();
+      state.pinHistory=[];
       state.constraints = { start: null, heading_deg: 0, waypoints: [] };
       updateConstraints();
       updateFloor();
       renderInspector();
       drawChart();
     });
-    const buildMap = () => action(`/api/maps/${encodeURIComponent($('environment').value)}/build`, { config: { resolution_m: 0.1 } }, `${title($('environment').value)} map build queued`);
-    $('build-map').addEventListener('click', buildMap); $('build-map-empty').addEventListener('click', buildMap);
-    $('generate-open').addEventListener('click', () => { if (overview()) { toast('Choose a floor layer before generating routes.'); $('floor-select').focus(); return; } updateConstraints(); $('generate-submit').disabled = !state.map; $('generate-dialog').showModal(); });
+    const buildMap = async (force=false) => {
+      const job=await action('/api/maps/'+encodeURIComponent($('environment').value)+'/build',{config:{force}},force?'New revision queued':'Map job queued');
+      if (job) {state.pendingMap=job.id;await refreshState();}
+    };
+    $('build-map').onclick=()=>buildMap();
+    $('rebuild-map').onclick=()=>buildMap(true);
+    $('build-map-empty').onclick=()=>buildMap();
+    const openGeneration = async () => {
+      if (!state.map || state.map.stale) { toast('Build a current map before planning.', true); return; }
+      if (floorAnalysis.regionId()!=null) {
+        const survey=state.maps.find(m=>m.environment===state.map.environment && m.layers[0]?.files?.overview);
+        if (survey && survey.id!==state.map.id) await loadMap(survey.id);
+      }
+      $('region-option').hidden = floorAnalysis.regionId() == null;
+      $('only-region').checked = false;
+      updateConstraints();
+      $('generate-submit').disabled = !state.map || state.map.stale;
+      $('generate-dialog').showModal();
+    };
+    $('generate-open').onclick = openGeneration;
+
     const closeDialog = () => $('generate-dialog').close();
     $('generate-close').addEventListener('click', closeDialog); $('generate-cancel').addEventListener('click', closeDialog);
     $('generate-dialog').addEventListener('click', (event) => { if (event.target === $('generate-dialog')) { const rect = $('generate-dialog').getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) closeDialog(); } });
@@ -1207,23 +1337,37 @@ Copyright (c) 2022 Intel
       event.preventDefault();
       if (!state.map) { toast('Build a floor map before generating routes.', true); return; }
       const config = Object.fromEntries(new FormData($('generate-form')).entries());
+      if (!config.seed) delete config.seed;
       for (const key of Object.keys(config)) if (key !== 'motion_style') config[key] = Number(config[key]);
       if (config.shortlist_count > config.candidate_count) { toast('The shortlist cannot exceed the candidate count.', true); return; }
-      config.layer = activeLayer()?.id;
+      if ($('only-region').checked) config.region_id = floorAnalysis.regionId();
       const constraints = { ...state.constraints, waypoints: [...state.constraints.waypoints] };
       if (!constraints.start) { delete constraints.start; delete constraints.heading_deg; }
       const result = await action('/api/routes/propose', { map_id: state.map.id, config, constraints }, 'Route generation queued');
-      if (result) { closeDialog(); showMode('plan'); }
+      if (result) {
+        closeDialog();
+        $('latest-run').checked = true;
+        if ($('floor-select').querySelector('option[value="all"]')) {
+          $('floor-select').value = 'all';
+          updateFloor();
+        }
+        showMode('plan');
+      }
     });
-    for (const kind of ['validate', 'preview', 'approve', 'reject']) {
+    for (const kind of ['validate', 'approve', 'reject']) {
       $(kind === 'validate' ? 'validate-route' : `${kind}-route`).addEventListener('click', () => {
         const route = currentRoute(); if (!route) return;
-        if (kind === 'preview' && route.preview?.video_url) { showMode('review'); if (!state.playing) togglePlay(); return; }
-        action(`/api/routes/${encodeURIComponent(route.id)}/${kind}`, kind === 'preview' ? { light_percent: 50 } : {}, { validate: 'Native validation queued', preview: '50% light preview queued', approve: 'Route explicitly approved', reject: 'Candidate rejected' }[kind]);
+        const decision = kind==='approve' || kind==='reject';
+        const following=decision && $('advance-route').checked && mode()==='review' ? adjacentRoute(1) : null;
+        const payload = decision ? {note:$('decision-note').value,route_sha256:route.sha256} : {};
+        action(`/api/routes/${encodeURIComponent(route.id)}/${kind}`, payload, { validate: 'Native validation queued', approve: 'Route explicitly approved', reject: 'Candidate rejected' }[kind]).then(result=>{
+          if (result && decision && currentRoute()?.id===route.id) {
+            $('decision-note').value='';
+            if (following && following.id!==route.id) focusRoute(following.id);
+          }
+        });
       });
     }
-    $('preview-empty-action').addEventListener('click', () => $('preview-route').click());
-    $('queue-route').addEventListener('click', () => { const route = currentRoute(); if (route && routeState(route) === 'approved' && nativePassed(route)) action('/api/queue', { route_ids: [route.id] }, 'Approved route queued for collection'); });
     $('job-list').addEventListener('click', (event) => {
       const button = event.target.closest('[data-job-action]'); if (!button) return;
       const boundary = button.closest('.job-controls').querySelector('[data-pause-boundary]')?.value || 'position';
@@ -1233,20 +1377,19 @@ Copyright (c) 2022 Intel
     $('previous-frame').addEventListener('click', () => { pause(); setTime(state.currentTime - 1/fps(currentRoute())); });
     $('next-frame').addEventListener('click', () => { pause(); setTime(state.currentTime + 1/fps(currentRoute())); });
     $('timeline').addEventListener('input', () => { const time = Number($('timeline').value)/fps(currentRoute()); pause(); setTime(time); });
-    $('playback-speed').addEventListener('change', () => { state.speed = Number($('playback-speed').value); $('preview-video').playbackRate = state.speed; });
-    $('preview-video').addEventListener('loadedmetadata', () => { try { $('preview-video').currentTime = state.currentTime; } catch {} });
-    $('preview-video').addEventListener('ended', pause);
-    $('preview-video').addEventListener('error', () => { if (state.previewUrl) toast('The preview video could not be loaded. The route and metrics remain available.', true); });
+    $('playback-speed').addEventListener('change', () => { state.speed = Number($('playback-speed').value); });
     $('motion-canvas').addEventListener('click', (event) => { if (!currentRoute()) return; const rect = $('motion-canvas').getBoundingClientRect(); pause(); setTime((event.clientX - rect.left - 35)/Math.max(1, rect.width - 50)*routeDuration(currentRoute())); });
     document.addEventListener('keydown', (event) => {
-      if (event.defaultPrevented || ['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(event.target.tagName) || $('drawer').open || mode() !== 'review' || $('generate-dialog').open || event.target === $('map-canvas')) return;
+      if (event.defaultPrevented || ['INPUT', 'SELECT', 'TEXTAREA'].includes(event.target.tagName) || (event.target.tagName==='BUTTON' && event.code==='Space') || $('drawer').open || mode() !== 'review' || $('generate-dialog').open || event.target === $('map-canvas')) return;
+      if (event.target===$('cloud') || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+      const shortcut={j:'previous-route',k:'next-route',s:'skip-route',a:'approve-route',r:'reject-route',f:'fit-route'}[event.key.toLowerCase()];
+      if (shortcut) {event.preventDefault();$(shortcut).click();return;}
       if (event.code === 'Space') { event.preventDefault(); togglePlay(); }
       if (event.key === 'ArrowLeft') { event.preventDefault(); pause(); setTime(state.currentTime - 1/fps(currentRoute())); }
       if (event.key === 'ArrowRight') { event.preventDefault(); pause(); setTime(state.currentTime + 1/fps(currentRoute())); }
     });
     $('map-fullscreen').addEventListener('click', () => fullscreen($('map-stage').closest('.map-panel')));
-    $('video-fullscreen').addEventListener('click', () => fullscreen($('preview-panel')));
-    bindMap();
+    window.bindPlanTools({state, $, worldToScreen, screenToWorld, currentRoute, mode, mapRoutes, points, number, routeName, setTool, updateConstraints, drawMap, fitMap, fitRoute, focusRoute, overview, zoom, toast});
     const resize = new ResizeObserver(() => { drawMap(); drawChart(); });
     resize.observe($('map-stage')); resize.observe($('motion-chart'));
     window.addEventListener('themechange', () => { drawChart(); drawMap(); });

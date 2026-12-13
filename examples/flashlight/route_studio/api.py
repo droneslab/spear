@@ -1,37 +1,119 @@
 # Copyright (c) 2025 The SPEAR Development Team
 # Copyright (c) 2022 Intel
 import asyncio
-import hashlib
 import json
 from pathlib import Path
-import uuid
 
 from fastapi import FastAPI
-from starlette.responses import JSONResponse,FileResponse,StreamingResponse
+from starlette.concurrency import run_in_threadpool
+from starlette.responses import JSONResponse,FileResponse,StreamingResponse,Response
 from starlette.staticfiles import StaticFiles
 
-from route_studio.store import Store,now
-from route_studio import runtime
+from route_studio.store import Store
+from route_studio import runtime,operations
 
 
 def create_app(root):
     store=Store(root);app=FastAPI()
+    @app.middleware('http')
+    async def refresh_assets(request,call_next):
+        response=await call_next(request)
+        if not request.url.path.startswith('/api/'):
+            response.headers['Cache-Control']='no-cache, must-revalidate'
+        return response
+
     async def endpoint(request):
         path=request.url.path.rstrip('/');parts=path.split('/');method=request.method
         try:
             body=await request.json() if method=='POST' and request.headers.get('content-length','0')!='0' else {}
-            if path=='/api/state':return JSONResponse(store.state())
+            if path=='/api/decisions' and method=='GET':
+                return JSONResponse(store.decisions(),headers={'Cache-Control':'no-store'})
+            if path=='/api/paths' and method=='GET':
+                from route_studio import ledger
+                return JSONResponse(await run_in_threadpool(ledger.catalog,store),headers={'Cache-Control':'no-store'})
+            if path=='/api/health':
+                import fcntl
+                with (store.root/'worker.lock').open('a') as lock:
+                    try:
+                        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+                        live=False
+                    except BlockingIOError:
+                        live=True
+                return JSONResponse(dict(worker=live,simulator_busy=runtime.busy(),root=str(store.root)))
+            if path=='/api/state':
+                with store.connect() as db:
+                    version=db.execute('SELECT max(id) FROM events').fetchone()[0]
+                tag=f'"studio-v1-{version}"'
+                if request.headers.get('if-none-match')==tag:
+                    return Response(status_code=304)
+                return JSONResponse(dict(store.state(),environments=operations.environments()),headers={'ETag':tag,'Cache-Control':'no-cache'})
+            if path=='/api/decisions.csv':
+                import csv,io
+                stream=io.StringIO()
+                writer=csv.DictWriter(stream,fieldnames=['id','route_id','environment','version','map_id','route_sha256','decision','decided_utc','note'],extrasaction='ignore')
+                writer.writeheader()
+                for row in store.decisions():
+                    if row.get('note','').startswith(('=','+','-','@')):
+                        row['note']="'"+row['note']
+                    writer.writerow(row)
+                return Response(stream.getvalue(),media_type='text/csv')
+            if path=='/api/gpu':
+                return JSONResponse(await run_in_threadpool(operations.gpu))
+            if parts[2]=='sequences' and method=='GET':
+                from route_studio import library
+                entries=library.catalog(store)
+                if len(parts)==3:
+                    return JSONResponse(entries)
+                entry=next((item for item in entries if item['id']==parts[3]),None)
+                if not entry:
+                    raise ValueError('Unknown sequence')
+                if len(parts)==4:
+                    return JSONResponse(await run_in_threadpool(library.detail,entry))
+                if len(parts)==5 and parts[4]=='trajectory.csv':
+                    import csv,io
+                    seq=await run_in_threadpool(library.load,entry)
+                    data=io.StringIO()
+                    writer=csv.writer(data)
+                    writer.writerow(['index','timestamp_ns','x_m','y_m','z_m','pitch_deg','yaw_deg','roll_deg'])
+                    for frame in seq.frames:
+                        pose=frame['pose']
+                        writer.writerow([frame['index'],frame['timestamp_ns'],*[pose['location'][k]/100 for k in 'xyz'],
+                                         *[pose['rotation'][k] for k in ('pitch','yaw','roll')]])
+                    return Response(data.getvalue(),media_type='text/csv')
+                if len(parts)==6 and parts[4]=='statistics':
+                    return JSONResponse(await run_in_threadpool(library.statistics,entry,int(parts[5]),request.query_params))
+                if len(parts)==6 and parts[4]=='frames':
+                    data=await run_in_threadpool(library.frame,entry,int(parts[5]),request.query_params)
+                    return Response(data,media_type='image/png' if request.query_params.get('native')=='1' else 'image/jpeg',headers={'Cache-Control':'private, no-cache'})
+            if len(parts)==5 and parts[2]=='clouds' and method=='GET':
+                mapping=store.get('maps',parts[3])
+                folder=store.root/'clouds'/mapping['id']/'public'
+                name=parts[4]
+                if name not in ('cloud.json','headings.json','floors.json') and not name.endswith('.bin'):
+                    raise ValueError('Unknown cloud resource')
+                file=(folder/name).resolve()
+                if file.parent!=folder or not file.is_file():
+                    return JSONResponse({'error':'No point cloud for this map revision'},status_code=404)
+                return FileResponse(file,headers={'Cache-Control':'no-cache'})
             if path=='/api/maps' and method=='GET':return JSONResponse(store.all('maps'))
             if len(parts)==5 and parts[2]=='maps' and parts[4]=='build' and method=='POST':
                 import clid_sim_dataset as dataset
                 environment='shopping_mall_scene' if parts[3]=='mall' else parts[3]
                 dataset.EnvironmentSpec.from_id(environment)
+                if not any(r['id']==environment and r['available'] for r in operations.environments()):
+                    raise ValueError('Source map is missing for '+environment)
+                if set(body.get('config',{}))-{'force','resolution_m','deadline_seconds','max_columns'}:
+                    raise ValueError('Unknown build options')
                 return JSONResponse(store.enqueue('map',environment=environment,config=body.get('config',{})),status_code=202)
             if len(parts)>=4 and parts[2]=='maps' and method=='GET':
                 mapping=store.get('maps',parts[3])
-                if len(parts)==4:return JSONResponse(mapping)
+                if len(parts)==4:return JSONResponse(await run_in_threadpool(operations.map_summary,store,mapping))
                 if len(parts)==7 and parts[4]=='tiles':
                     layer=next(x for x in mapping['layers'] if str(x['id'])==parts[5]);kind=parts[6].removesuffix('.png')
+                    if kind in ('overview-elevation','overview-clearance'):
+                        from route_studio.mapping import overview_metric
+                        data=await run_in_threadpool(overview_metric,mapping['path'],kind.split('-')[1])
+                        return Response(data,media_type='image/png')
                     if kind not in ('occupancy','elevation','clearance','overview'):raise ValueError('Unknown map layer')
                     name=layer.get('files',{}).get(kind)
                     if not name:raise ValueError('Layer image unavailable')
@@ -47,8 +129,17 @@ def create_app(root):
             if len(parts)>=4 and parts[2]=='routes':
                 row=store.get('routes',parts[3])
                 if len(parts)==4 and method=='GET':return JSONResponse(row|{'document':runtime.document(store,row)})
+                if len(parts)==6 and parts[4]=='scout' and method=='GET':
+                    index=int(parts[5])
+                    sample=next(v for v in row['visual_scout']['samples'] if v['sample']==index)
+                    file=Path(sample['preview_path']).resolve()
+                    if not file.is_relative_to(store.root/'validations') or not file.is_file():
+                        raise ValueError('Scout unavailable')
+                    return FileResponse(file,media_type='image/jpeg')
                 if len(parts)==5 and method=='POST':
                     action=parts[4]
+                    if action=='validate' and row['state'] in ('queued','collecting','complete','rejected'):
+                        raise ValueError('This route is already reserved, collected or rejected')
                     if action=='validate':return JSONResponse(store.enqueue('validate',route_id=row['id']),status_code=202)
                     if action=='preview':
                         dependencies=[]
@@ -57,32 +148,34 @@ def create_app(root):
                         job=store.enqueue('preview',route_id=row['id'],light_percent=float(body.get('light_percent',50)),depends_on=dependencies)
                         store.update('routes',row['id'],preview={'status':'queued','job_id':job['id']})
                         return JSONResponse(job,status_code=202)
+                    if action=='reconsider':
+                        if row['state']!='rejected':
+                            raise ValueError('Only rejected routes can be reconsidered')
+                        state='validated' if row.get('validation',{}).get('passed') else 'proposed'
+                        return JSONResponse(store.update('routes',row['id'],state=state,decision_id=None,approval=None))
                     if action=='approve':
                         doc=runtime.document(store,row);validation=row.get('validation',{})
                         if (validation.get('passed') is not True or validation.get('native') is not True or validation.get('map_id')!=row['map_id']
-                            or validation.get('route_sha256')!=doc['sha256'] or validation.get('identity')!=runtime.current_identity(doc['environment'])):
+                            or validation.get('route_sha256')!=doc['sha256'] or validation.get('identity')!=runtime.survey_identity(store,row,doc)):
                             raise ValueError('Native validation must pass before approval')
-                        return JSONResponse(store.update('routes',row['id'],state='approved',approval={'route_sha256':doc['sha256'],'map_id':row['map_id'],'approved_utc':now(),'actor':'explicit local user action'}))
-                    if action=='reject':
-                        if any(j['kind']=='collect' and j['arguments'].get('route_id')==row['id'] and j['status']=='running' for j in store.all('jobs')):
-                            raise ValueError('Pause an active collection before rejecting its route')
-                        for job in store.all('jobs'):
-                            if job['kind']=='collect' and job['arguments'].get('route_id')==row['id'] and job['status']=='queued':store.update('jobs',job['id'],status='cancelled')
-                        return JSONResponse(store.update('routes',row['id'],state='rejected',approval=None))
-            if path=='/api/queue':
-                if method=='GET':return JSONResponse(store.all('jobs'))
-                result=[];routes=[]
-                for identifier in dict.fromkeys(body.get('route_ids',[])):
-                    row=store.get('routes',identifier);runtime.valid_approval(store,row)
-                    if any(j['kind']=='collect' and j['arguments'].get('route_id')==identifier and j['status'] in ('queued','running','complete') for j in store.all('jobs')) and not body.get('repeat',False):
-                        raise ValueError('Route is already queued or collected')
-                    routes.append(row)
-                for row in routes:
-                    identifier=row['id']
-                    output='/mnt/share/local/eph/clid-sim-dataset/sequences/studio-'+identifier+'-'+uuid.uuid4().hex[:6]
-                    result.append(store.enqueue('collect',route_id=identifier,output=output))
-                    store.update('routes',identifier,state='queued')
-                return JSONResponse(result,status_code=202)
+                    if action in ('approve','reject'):
+                        if body.get('route_sha256',row['sha256'])!=row['sha256']:
+                            raise ValueError('Route version changed. Refresh before deciding.')
+                        return JSONResponse(store.decide(row,action,body.get('note','')))
+            if path=='/api/queue' and method=='GET':
+                return JSONResponse(store.all('jobs'))
+            if path=='/api/batches' and method=='POST':
+                return JSONResponse(await run_in_threadpool(store.start_batch,body.get('route_ids')),status_code=202)
+            if len(parts)==5 and parts[2]=='jobs' and method=='GET' and parts[4]=='reference':
+                job=store.get('jobs',parts[3])
+                if job['kind']!='collect':
+                    raise ValueError('No collection preview')
+                folder=Path(job['arguments']['output']+'.job')
+                preview=json.loads((folder/'preview.json').read_text())
+                image=(folder/preview['assets']['left-reference']).resolve()
+                if image.parent!=folder or not image.is_file():
+                    raise ValueError('No reference yet')
+                return FileResponse(image,media_type='image/jpeg')
             if len(parts)==5 and parts[2]=='jobs' and method=='GET' and parts[4]=='log':
                 job=store.get('jobs',parts[3])
                 files=[]
@@ -100,15 +193,17 @@ def create_app(root):
                 return JSONResponse({'job':job,'logs':logs})
             if len(parts)==5 and parts[2]=='jobs' and method=='POST':
                 job=store.get('jobs',parts[3]);action=parts[4]
+                if action in ('earlier','later','stop-remaining'):
+                    return JSONResponse(store.batch_edit(job['id'],action))
                 if action=='cancel':
-                    if job['status']!='queued':raise ValueError('Only pending jobs can be cancelled')
-                    result=store.update('jobs',job['id'],status='cancelled')
-                    if job['kind']=='collect':store.update('routes',job['arguments']['route_id'],state='approved')
-                    return JSONResponse(result)
+                    return JSONResponse(store.cancel(job['id']))
                 if action=='pause':
                     if job['kind']!='collect':raise ValueError('Pause applies to collection jobs')
                     import component_sequence_jobs as managed
-                    return JSONResponse(managed.pause(job['arguments']['output'],body.get('after',body.get('boundary','sequence'))))
+                    after=body.get('after',body.get('boundary','sequence'))
+                    if after=='sequence' and job['arguments'].get('batch_id'):
+                        return JSONResponse(store.pause_next(job['id']))
+                    return JSONResponse(managed.pause(job['arguments']['output'],after))
                 if action=='resume':
                     if job['status'] not in ('failed','interrupted','paused'):raise ValueError('Job is not paused or interrupted')
                     if job['kind']=='collect':runtime.valid_approval(store,store.get('routes',job['arguments']['route_id']))
@@ -119,7 +214,7 @@ def create_app(root):
                 if parts[4]=='video':return FileResponse(result['path'],media_type='video/mp4')
                 if parts[4]=='metadata':return JSONResponse(result)
             return JSONResponse({'error':'Unknown Studio endpoint'},status_code=404)
-        except (ValueError,KeyError,StopIteration,OSError) as error:
+        except (ValueError,KeyError,StopIteration,OSError,TypeError,IndexError) as error:
             return JSONResponse({'error':str(error)},status_code=409)
 
     async def events(request):
@@ -127,7 +222,7 @@ def create_app(root):
             last=0
             while not await request.is_disconnected():
                 with store.connect() as db:
-                    rows=db.execute('SELECT id,payload FROM events WHERE id>? ORDER BY id LIMIT 100',(last,)).fetchall()
+                    rows=db.execute('SELECT id FROM events WHERE id>? ORDER BY id DESC LIMIT 1',(last,)).fetchall()
                 if rows:
                     last=rows[-1][0];yield 'data: '+json.dumps({'version':last})+'\n\n'
                 else:yield ': keepalive\n\n'

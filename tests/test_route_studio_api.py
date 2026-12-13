@@ -32,7 +32,7 @@ class StudioAPITests(unittest.TestCase):
         self.addCleanup(patch.stop)
         self.store.save('maps',{'id':'map-one','environment':'sewer',**self.identity})
         self.document = {
-            'contract':pipeline.ROUTE_CONTRACT,'environment':'sewer','map_path':'/Game/Test',
+            'contract':pipeline.ROUTE_CONTRACT,'environment':'sewer','map_path':'/Game/Test','map_sha256':'map-original',
             'duration_seconds':1,'fps':2,'camera_height_m':1,
             'samples':[ {'index':i,'timestamp_ns':i*500000000,
                          'pose':{'location':{'x':i*10.0,'y':0.0,'z':100.0},
@@ -72,9 +72,17 @@ class StudioAPITests(unittest.TestCase):
         self.assertEqual(approved['approval']['map_id'],'map-one')
         self.assertIn('approved_utc',approved['approval'])
         with mock.patch.object(runtime,'current_identity',return_value=stale_identity):
-            response = self.client.post('/api/queue',json={'route_ids':['route-one']})
+            response = self.client.post('/api/batches',json={'route_ids':['route-one']})
         self.assertEqual(response.status_code,409,response.text)
         self.assertEqual(self.store.all('jobs'),[])
+
+    def test_fresh_validation_does_not_override_stale_survey_calibration(self):
+        self.store.update('routes','route-one',validation=self.validation())
+        self.store.update('maps','map-one',rig_sha256='old-rig')
+        response=self.client.post('/api/routes/route-one/approve',json={})
+        self.assertEqual(response.status_code,409)
+        self.assertIn('route survey',response.json()['error'])
+        self.assertEqual(self.store.decisions(),[])
 
     def test_changed_route_document_cannot_reuse_review_validation_or_approval(self):
         self.approve()
@@ -85,7 +93,7 @@ class StudioAPITests(unittest.TestCase):
         self.document_path.write_text(json.dumps(changed))
         for method,path,body in [('get','/api/routes/route-one',None),
                                  ('post','/api/routes/route-one/approve',{}),
-                                 ('post','/api/queue',{'route_ids':['route-one']})]:
+                                 ('post','/api/batches',{'route_ids':['route-one']})]:
             with self.subTest(path=path):
                 response = getattr(self.client,method)(path,**({'json':body} if body is not None else {}))
                 self.assertEqual(response.status_code,409,response.text)
@@ -94,18 +102,18 @@ class StudioAPITests(unittest.TestCase):
 
     def test_queue_requires_approval_deduplicates_and_rejection_cancels_pending_capture(self):
         self.store.update('routes','route-one',validation=self.validation())
-        response = self.client.post('/api/queue',json={'route_ids':['route-one']})
+        response = self.client.post('/api/batches',json={'route_ids':['route-one']})
         self.assertEqual(response.status_code,409,response.text)
         self.approve()
-        mixed=self.client.post('/api/queue',json={'route_ids':['route-one','missing-route']})
+        mixed=self.client.post('/api/batches',json={'route_ids':['route-one','missing-route']})
         self.assertEqual(mixed.status_code,409,mixed.text)
         self.assertEqual(self.store.all('jobs'),[])
-        response = self.client.post('/api/queue',json={'route_ids':['route-one']})
+        response = self.client.post('/api/batches',json={'route_ids':['route-one']})
         self.assertEqual(response.status_code,202,response.text)
         job = response.json()[0]
         self.assertEqual(job['kind'],'collect')
         self.assertEqual(self.store.get('routes','route-one')['state'],'queued')
-        duplicate = self.client.post('/api/queue',json={'route_ids':['route-one']})
+        duplicate = self.client.post('/api/batches',json={'route_ids':['route-one']})
         self.assertEqual(duplicate.status_code,409,duplicate.text)
         self.assertEqual(len(self.store.all('jobs')),1)
         rejected = self.client.post('/api/routes/route-one/reject',json={})
@@ -113,8 +121,63 @@ class StudioAPITests(unittest.TestCase):
         self.assertEqual(rejected.json()['state'],'rejected')
         self.assertIsNone(rejected.json()['approval'])
         self.assertEqual(self.store.get('jobs',job['id'])['status'],'cancelled')
-        response = self.client.post('/api/queue',json={'route_ids':['route-one']})
+        response = self.client.post('/api/batches',json={'route_ids':['route-one']})
         self.assertEqual(response.status_code,409,response.text)
+
+    def test_decisions_survive_reopening_and_keep_prior_versions(self):
+        self.store.update('routes','route-one',validation=self.validation())
+        url='/api/routes/route-one/'
+        self.assertEqual(self.client.post(url+'approve',json={'route_sha256':'stale'}).status_code,409)
+        self.assertEqual(self.client.get('/api/decisions').json(),[])
+        approved=self.approve()
+        self.assertEqual(self.client.post(url+'approve',json={}).status_code,200)
+        self.assertEqual(self.client.post(url+'reject',json={'note':'Too dark'}).status_code,200)
+        self.store.update('routes','route-one',version=2,sha256='new-version')
+        with TestClient(create_app(self.root)) as reopened:
+            rows=reopened.get('/api/decisions').json()
+        self.assertEqual([row['decision'] for row in rows],['rejected','approved'])
+        self.assertEqual(rows[0]['note'],'Too dark')
+        self.assertEqual(rows[1]['id'],approved['approval']['decision_id'])
+        self.assertEqual(rows[1]['route_sha256'],self.document['sha256'])
+        self.assertEqual(rows[1]['validation'],self.validation())
+        self.assertEqual(rows[0]['version'],1)
+
+    def test_manual_batch_checks_geometry_before_reserving_any_routes(self):
+        first=self.approve()
+        def another(identifier,z):
+            doc=copy.deepcopy(self.document)
+            for sample in doc['samples']:
+                pos=sample['pose']['location']
+                pos.update(x=10-pos['x'],y=pos['y']+15,z=z)
+            doc.pop('sha256')
+            doc['sha256']=pipeline.digest(doc)
+            path=self.root/'routes'/(identifier+'.json')
+            path.write_text(json.dumps(doc))
+            self.store.save('routes',dict(first,id=identifier,sha256=doc['sha256'],document_path=str(path),
+                validation=dict(self.validation(),route_sha256=doc['sha256']),state='validated',approval=None))
+            self.assertEqual(self.client.post('/api/routes/'+identifier+'/approve',json={}).status_code,200)
+        another('reverse',100)
+        another('other-deck',400)
+        self.assertEqual(self.store.all('jobs'),[])
+        self.assertEqual(self.client.post('/api/queue',json={'route_ids':['route-one']}).status_code,404)
+        bad=self.client.post('/api/batches',json={'route_ids':['route-one','reverse']})
+        self.assertEqual(bad.status_code,409)
+        self.assertIn('overlaps',bad.text)
+        self.assertEqual(self.store.all('jobs'),[])
+        self.assertEqual(self.store.get('routes','route-one')['state'],'approved')
+        jobs=self.client.post('/api/batches',json={'route_ids':['route-one','other-deck']}).json()
+        self.assertEqual([ j['arguments']['position'] for j in jobs ],[1,2])
+        self.assertEqual(len({ j['arguments']['batch_id'] for j in jobs }),1)
+        self.assertEqual(self.client.post('/api/batches',json={'route_ids':['reverse'],'repeat':True}).status_code,409)
+        self.assertEqual(self.store.claim()['id'],jobs[0]['id'])
+        self.assertEqual(self.client.post('/api/jobs/'+jobs[0]['id']+'/cancel').status_code,409)
+        self.assertIsNone(self.store.claim())
+        held=self.client.post('/api/jobs/'+jobs[0]['id']+'/pause',json={'boundary':'sequence'})
+        self.assertEqual(held.json()['id'],jobs[1]['id'])
+        self.store.update('jobs',jobs[0]['id'],status='complete')
+        self.assertIsNone(self.store.claim())
+        self.assertEqual(self.client.post('/api/jobs/'+jobs[1]['id']+'/resume').status_code,200)
+        self.assertEqual(self.store.claim()['id'],jobs[1]['id'])
 
     def test_preview_waits_for_validation_then_precedes_mapping_and_collection(self):
         collection = self.store.enqueue('collect',route_id='route-one',output=str(self.root/'capture'))

@@ -203,6 +203,39 @@ For regenerated Infinigen scenes, keep the corresponding `/home/yashturkar/Works
 
 ## Local Active-Illumination Additions
 
+### Route Studio
+
+[Route Studio](docs/ROUTE_STUDIO.md) is the browser interface for planning
+camera trajectories, reviewing them in a colored RGB-D survey and collecting
+relightable stereo sequences. It runs on the configured Linux simulation host.
+From an SSH session on that host, check the installation and start Studio:
+
+```bash
+/home/yashturkar/Workspace/spear/tools/spear-run sequence studio doctor
+/home/yashturkar/Workspace/spear/tools/spear-run sequence studio
+```
+
+Open the URL printed by the launcher over Tailscale. The web server and
+worker run in tmux and survive SSH logout. After a reboot, run the start
+command again. It reuses existing sessions and picks up queued jobs.
+
+| Workspace | What to do |
+| --- | --- |
+| Plan | Choose a registered environment. Build a survey or load a cached revision, then generate routes. Use **Map + 3D** to inspect the scene. |
+| Review | Scrub the route and check motion, clearance and scout images. Approve or reject the exact route version. |
+| Collect | Select approved routes and press **Start collection**. Monitor saved positions, storage and the independent audit. |
+| Sequences | Open an audited capture, move along its trajectory and adjust light and exposure. Inspect depth, normals and validity masks. |
+
+**Approval alone never starts production capture.** Map building and native
+validation can launch Unreal. Exploring an existing cloud and relighting a
+saved sequence use stored data. These are synthetic camera observations.
+
+The [operator guide](docs/ROUTE_STUDIO.md) covers setup, environment registration,
+configuration, duplicate detection, backups and recovery. For direct file-based
+collection, see [component sequences](docs/COMPONENT_SEQUENCES.md).
+
+### Local environments and launcher
+
 This checkout contains project-specific active-illumination environments and
 helpers beyond upstream/base SPEAR. The table below is an inventory of the
 current reusable maps and their validation state. The canonical machine-readable
@@ -311,6 +344,8 @@ The main project-specific workflows are:
 
 ## More Documentation
 
+- [Route Studio](docs/ROUTE_STUDIO.md) covers the web workflow for relightable stereo sequences.
+- [CLID simulator collection](docs/CLID_SIM_WORKFLOW.md) covers static sweeps, replay, export and acceptance.
 - Our [Getting Started](docs/getting_started.md) tutorial explains how to set up your development environment.
 - Our [Running our Example Applications](docs/running_our_example_applications.md) tutorial explains how to run our example applications.
 - Our [Importing and Exporting Assets](docs/importing_and_exporting_assets.md) tutorial explains how to import and export assets.

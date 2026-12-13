@@ -10,6 +10,7 @@ include the calibrated rig sphere. Consumers must not inflate them again.
 
 from collections import defaultdict, deque
 import hashlib
+from functools import lru_cache
 import io
 import json
 import math
@@ -72,8 +73,6 @@ def _config(value):
 def _identity(environment, config):
     import clid_sim_capture as capture
     environment = 'shopping_mall_scene' if environment == 'mall' else environment
-    if environment not in ('sewer', 'museum', 'shopping_mall_scene'):
-        raise ValueError('Route Studio supports Sewer, Museum and Mall')
     env = capture.dataset.EnvironmentSpec.from_id(environment)
     map_file = capture.REPO/'cpp/unreal_projects/SpearSim/Content'/f'{env.map_path.removeprefix("/Game/")}.umap'
     rig = Path(config.get('rig', capture.DEFAULT_RIG)).expanduser().resolve()
@@ -505,3 +504,16 @@ def tile_png(path, layer, tile_x=0, tile_y=0, tile_size=256):
     selected = source[y:y + int(tile_size),x:x + int(tile_size)]
     tile[:selected.shape[0],:selected.shape[1]] = selected
     return _png(tile)
+
+
+@lru_cache(maxsize=8)
+def overview_metric(folder,kind):
+    # At stacked XY cells both maps use the same highest supported surface.
+    manifest,arrays=load_map(folder)
+    mask=arrays['traversable']
+    heights=np.where(mask,arrays['floor_z_m'],-np.inf)
+    top=np.argmax(heights,axis=0)[None,:,:]
+    key='floor_z_m' if kind=='elevation' else 'clearance_m'
+    values=np.take_along_axis(arrays[key],top,axis=0)[0]
+    ranges=[layer[kind+'_range_m'] for layer in manifest['layers']]
+    return _metric_png(values,mask.any(axis=0),min(v[0] for v in ranges),max(v[1] for v in ranges))

@@ -468,7 +468,15 @@ def component_sequence_workflow(args, extra_args):
 
 def route_studio_workflow(args, extra_args):
     commands = {'studio':'start', 'build-map':'build-map', 'preview-route':'preview', 'propose':'propose'}
-    argv = python_cmd('examples/flashlight/route_studio/cli.py', commands[args.sequence_command])
+    command = args.operation if args.sequence_command=='studio' else commands[args.sequence_command]
+    if command not in ('start','status','stop','restart','doctor','backup','preview','propose','build-map'):
+        return fail('Unknown Studio command.')
+    argv = python_cmd('examples/flashlight/route_studio/cli.py', command)
+    if args.sequence_command=='studio':
+        for option in ('root','host','port'):
+            value=getattr(args,option)
+            if value is not None:
+                argv += ['--'+option,str(value)]
     if args.sequence_command in ('build-map','propose'):
         environment = 'shopping_mall_scene' if args.env == 'mall' else args.env
         try:
@@ -849,7 +857,11 @@ def build_parser() -> argparse.ArgumentParser:
     sequence_render.set_defaults(func=sequence_workflow)
     for command in ('studio', 'build-map', 'preview-route'):
         studio = sequence_subparsers.add_parser(command)
-        if command == 'build-map':
+        if command == 'studio':
+            studio.add_argument('operation', nargs='?', default='start')
+            for option in ('root','host','port'):
+                studio.add_argument('--'+option)
+        elif command == 'build-map':
             studio.add_argument('env')
         elif command == 'preview-route':
             studio.add_argument('--route', required=True)

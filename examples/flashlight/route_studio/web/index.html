@@ -14,19 +14,24 @@ Copyright (c) 2022 Intel
   <link rel="stylesheet" href="theme/tokens.css">
   <link rel="stylesheet" href="theme/base.css">
   <link rel="stylesheet" href="app.css">
-  <script src="app.js" defer></script>
+  <script src="floors.js" defer></script>
+  <script src="world.js" defer></script>
+  <script src="explorer.js" defer></script>
+  <script src="map-tools.js" defer></script>
+  <script src="collection.js" defer></script>
+  <script src="app.js?v=1" defer></script>
 </head>
 <body data-mode="plan">
   <a class="skip-link" href="#workspace">Skip to workspace</a>
   <header class="topbar">
     <a class="wordmark" href="./" aria-label="SPEAR Route Studio"><span class="brand-mark" aria-hidden="true">↗</span> SPEAR <span class="wordmark-divider"></span><span>Route Studio</span><span class="crumb" id="workspace-name">Sewer</span></a>
-    <nav id="modes" aria-label="Workspace"><button data-mode="plan" aria-pressed="true">Plan</button><button data-mode="review">Review</button><button data-mode="collect">Collect</button></nav>
-    <div class="top-actions"><button id="show-jobs">Jobs <span id="job-total">0</span></button><a class="lightning-link" href="http://100.90.92.76:8504/?view=il&amp;fleet=20261211T192541Z_davis120-oct12-uss-enterprise_5f9733ff" target="_blank" rel="noopener">Lightning ↗</a><span id="connection" class="connection"><i></i>Connecting</span><button id="refresh" class="quiet" type="button">↻ Refresh</button><button data-theme-toggle class="quiet" type="button">Light mode</button></div>
+    <nav id="modes" aria-label="Workspace"><button data-mode="plan" aria-pressed="true">Plan</button><button data-mode="review">Review</button><button data-mode="collect">Collect</button><button data-mode="sequences">Sequences</button></nav>
+    <div class="top-actions"><button id="show-jobs">Jobs <span id="job-total">0</span></button><a class="lightning-link" href="http://100.90.92.76:8504/?view=il&amp;fleet=20261211T192541Z_davis120-oct12-uss-enterprise_5f9733ff" target="_blank" rel="noopener">Lightning ↗</a><span id="connection" class="connection"><i></i>Connecting</span><button id="settings" class="quiet" title="Environments and settings">Settings</button><button id="refresh" class="quiet" type="button">↻ Refresh</button><button data-theme-toggle class="quiet" type="button">Light mode</button></div>
   </header>
   <main>
     <button id="activity" hidden><strong></strong><progress max="100"></progress><span></span></button>
     <div id="controls"><button id="toggle-list" aria-expanded="true">☰ Routes</button>
-    <label id="split-label">Map width <input type="range" id="split" min="30" max="70" value="47"></label><button id="history">Run history</button><button id="generate-open" class="primary" type="button"><span aria-hidden="true">＋</span> Generate candidates</button></div>
+    <button id="pair" aria-pressed="false">Map + 3D</button><label id="split-label">Map width <input type="range" id="split" min="30" max="70" value="47"></label><button id="ledger">Decisions</button><button id="history">Run history</button><button id="generate-open" class="primary" type="button"><span aria-hidden="true">＋</span> Generate candidates</button></div>
     <section id="run" hidden aria-label="Latest route generation">
       <div class="run-row">
         <div role="status"><strong id="run-stage"></strong><div id="run-summary"></div></div>
@@ -39,55 +44,181 @@ Copyright (c) 2022 Intel
     <section class="context-bar" aria-label="Environment and map selection">
       <label class="field environment-field"><span>Environment</span><select id="environment"><option value="sewer">Sewer</option><option value="museum">Museum</option><option value="mall">Mall</option></select></label>
       <label class="field map-field"><span>Map revision</span><select id="map-select"><option value="">No map built</option></select></label>
-      <label class="field floor-field"><span>Floor layer</span><select id="floor-select"><option value="">All floors</option></select></label>
+      <label class="field floor-field"><span>Map display</span><select id="floor-select"><option value="">All floors</option></select></label>
       <div class="map-meta"><strong id="map-resolution">—</strong><span id="map-extent">Build a map to begin</span></div>
-      <button id="build-map" type="button">Build map</button>
+      <button id="rebuild-map" hidden>Rebuild</button><button id="build-map" type="button">Build map</button>
     </section>
     <div class="workspace" id="workspace">
       <aside class="route-rail panel" aria-label="Route candidates">
         <div class="panel-heading"><div><p class="eyebrow">ROUTE LIBRARY</p><h2>Candidates <span class="count" id="route-count">0</span></h2></div><button id="clear-selection" class="quiet small" type="button">Clear</button></div>
         <label class="search-field"><span class="visually-hidden">Search routes</span><span aria-hidden="true">⌕</span><input id="route-search" type="search" placeholder="Find a route…"></label>
         <div class="state-filters" id="state-filters" aria-label="Filter route states"></div>
-        <div class="rail-toolbar"><label class="check"><input id="select-all" type="checkbox"> Select visible</label><label><span class="visually-hidden">Sort routes</span><select id="route-sort" class="small-select"><option value="score">Best score</option><option value="newest">Newest</option><option value="distance">Distance</option></select></label></div>
+        <label class="check latest-choice"><input id="latest-run" type="checkbox"> Latest generation only</label><div class="rail-toolbar"><label class="check"><input id="select-all" type="checkbox"> Select visible</label><label><span class="visually-hidden">Sort routes</span><select id="route-sort" class="small-select"><option value="score">Best score</option><option value="newest">Newest</option><option value="distance">Distance</option></select></label></div>
         <div id="route-list" class="route-list"><div class="empty-state"><span class="empty-glyph" aria-hidden="true">⌁</span><h3>Your next sequence starts here</h3><p>Build a floor map, then generate a set of camera routes to compare.</p></div></div>
-        <div class="rail-footer"><button id="compare" disabled class="small" title="Check two routes to compare">Compare 2</button><span id="selection-count">0 selected</span><button id="queue-selected" class="small" type="button" disabled>Queue approved</button></div>
+        <div class="rail-footer"><button id="compare" disabled class="small" title="Check two routes to compare">Compare 2</button><span id="selection-count">0 selected</span></div>
       </aside>
       <div class="studio-main">
         <section class="map-panel panel" aria-labelledby="map-heading">
           <div class="panel-heading"><div><p class="eyebrow">WORLD SPACE · METERS</p><h2 id="map-heading">Floor map</h2></div><div class="map-heading-actions"><button id="fit-map" class="small" type="button">Fit map</button><button id="fit-route" class="small" type="button" disabled>Fit route</button><button id="map-fullscreen" class="icon-button" title="Fullscreen map" aria-label="Fullscreen map" type="button"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M7 3H3v4m10-4h4v4M3 13v4h4m10-4v4h-4"/></svg></button></div></div>
-          <div class="map-tools"><div class="tool-group" aria-label="Map interaction"><button class="tool active" data-tool="pan" title="Pan map" type="button">↔ Pan</button><button class="tool" data-tool="start" title="Click and drag to set a start position and heading" type="button">↗ Start + heading</button><button class="tool" data-tool="waypoint" title="Click to place waypoint constraints" type="button">⌖ Waypoints</button><button id="clear-constraints" class="quiet small" type="button">Clear pins</button></div><div class="tool-group layer-tools"><label class="check"><input id="layer-occupancy" type="checkbox" checked> Occupancy</label><label class="check"><input id="layer-floor" type="checkbox"> Floor height</label><label class="check"><input id="layer-clearance" type="checkbox"> Clearance</label><label class="check"><input id="grid-visible" type="checkbox" checked> Grid</label></div></div>
-          <div class="map-stage" id="map-stage"><canvas id="map-canvas" tabindex="0" aria-label="Interactive floor map with route overlays. Use plus and minus to zoom, arrows to pan, and F to fit."></canvas><div id="map-empty" class="map-empty"><span class="map-cross" aria-hidden="true">⌖</span><h3>A clear view of the world</h3><p>Build the Sewer map to see walkable space and plan your first route.</p><button id="build-map-empty" type="button">Build Sewer map</button></div><div class="map-zoom"><button id="zoom-in" aria-label="Zoom in" type="button">＋</button><button id="zoom-out" aria-label="Zoom out" type="button">−</button></div><div class="map-scale"><span id="scale-bar"></span><span id="scale-label">1 m</span></div><output id="map-coordinates" class="map-coordinates">X — m · Y — m</output><span id="floor-label" class="floor-label">No floor layer</span></div>
+          <div class="map-tools"><div class="tool-group" aria-label="Map interaction"><button class="tool active" data-tool="pan" title="Pan map" type="button">↔ Pan</button><button class="tool" data-tool="start" title="Click and drag to set a start position and heading" type="button">↗ Start + heading</button><button class="tool" data-tool="waypoint" title="Click to place waypoint constraints" type="button">⌖ Waypoints</button><button class="quiet small" id="undo-pin">Undo</button><button id="clear-constraints" class="quiet small" type="button">Clear pins</button></div><div class="tool-group layer-tools"><label class="check"><input id="layer-occupancy" type="checkbox" checked> Occupancy</label><label class="check"><input id="layer-floor" type="checkbox"> Floor height</label><label class="check"><input id="layer-clearance" type="checkbox"> Clearance</label><label class="check"><input id="coverage" type="checkbox"> Coverage</label><label class="check"><input id="grid-visible" type="checkbox" checked> Grid</label></div></div>
+          <p id="map-help" role="status"></p><div class="map-stage" id="map-stage"><canvas id="map-canvas" tabindex="0" aria-label="Interactive floor map with route overlays. Use plus and minus to zoom, arrows to pan, and F to fit."></canvas><div id="map-empty" class="map-empty"><span class="map-cross" aria-hidden="true">⌖</span><h3>No survey loaded</h3><p>Build a survey to see measured surfaces and generate routes.</p><button id="build-map-empty" type="button">Build Sewer map</button></div><div class="map-zoom"><button id="zoom-in" aria-label="Zoom in" type="button">＋</button><button id="zoom-out" aria-label="Zoom out" type="button">−</button></div><div class="map-scale"><span id="scale-bar"></span><span id="scale-label">1 m</span></div><output id="map-coordinates" class="map-coordinates">X — m · Y — m</output><span id="floor-label" class="floor-label">No floor layer</span></div>
           <div class="map-legend"><span class="occupancy-key"><i class="swatch unknown"></i>Unknown</span><span class="occupancy-key"><i class="swatch free"></i>Rig center free</span><span class="occupancy-key"><i class="swatch blocked"></i>Blocked</span><span id="scalar-map-legend" class="scalar-map-legend" hidden></span><span class="legend-note">Obstacle inflation: <strong>46.48 cm</strong> rig radius</span></div>
           <p id="map-coverage" class="map-coverage" hidden></p><div class="route-legend" id="route-legend"></div><p id="frustum-note" class="frustum-note" hidden>Viewing cone: 70° horizontal · display approximation</p>
           <div id="constraint-summary" class="constraint-summary" hidden></div>
         </section>
+        <section id="world" hidden aria-label="Sewer RGB-D point cloud">
+          <div class="world-toolbar">
+            <div class="world-title"><strong>3D survey</strong><span id="cloud-count">Preparing view…</span></div>
+            <button id="rejoin" hidden>Follow route</button><button id="cloud-settings" aria-expanded="false">3D controls</button>
+            <button id="floor-toggle" hidden aria-pressed="false">Floor analysis</button>
+            <div class="world-group" id="perspectives">
+              <button id="inside" aria-pressed="true">Inside</button><button id="orbit-view">Orbit</button><button id="top-view">Top</button>
+            </div>
+            <label class="world-field">Height filter <select id="cloud-layer"><option value="all">All heights</option></select></label>
+            <label class="world-field">Color <select id="cloud-color"><option value="0">RGB</option><option value="1">Height</option></select></label>
+            <select id="cloud-route" aria-label="Optional route playback"><option value="">Free flight</option></select>
+            <button id="cloud-reset">Reset view</button><button id="cloud-full" title="Toggle fullscreen" aria-label="Toggle fullscreen"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M7 3H3v4m10-4h4v4M3 13v4h4m10-4v4h-4"/></svg></button>
+          </div>
+          <div id="world-body">
+          <aside id="floor-panel" hidden>
+            <h2>Floor analysis</h2>
+            <p id="floor-count">Loading measured surfaces…</p>
+            <div class="floor-key"><span>Area per 10 cm · √ scale</span><span>m²</span></div>
+            <canvas id="hist" aria-label="Elevation histogram. Click a peak or select it below."></canvas>
+            <div class="floor-key"><span>■ Flat support</span><span>▧ All interior hits</span></div>
+            <output id="hist-value">Hover to inspect height · click a peak</output>
+            <label>Candidate elevation<select id="floor-group"></select></label>
+            <label>Connected surface<select id="floor-region"></select></label>
+            <div id="floor-stats"></div>
+            <div class="floor-controls"><button id="floor-fit">Focus surface</button><button id="floor-all">Show all</button></div>
+            <label>View <select id="floor-angle"><option value="orbit">Oblique</option><option value="x">Side · X and height</option><option value="y">Side · Y and height</option></select></label>
+            <label>RGB context <input type="range" id="floor-opacity" min="0" max="100" value="32"></label>
+            <label><input type="checkbox" id="floor-overlay" checked> Highlight candidate surfaces</label>
+            <label><input type="checkbox" id="floor-cuts"> Show links cut by old bands</label>
+            <details><summary>How to read this</summary><p>Colors mark elevation groups. Pink marks possible transitions. Gray marks unresolved patches. Points are drawn through the cloud to reveal boundaries. Red dots mark all old cuts. The count below the region selector includes only cuts retained in the selected regions.</p>
+            <p>Flat patches have at most 16 cm of local relief in a 70 cm window. Peaks use flat support area smoothed over 30 cm. Stability counts matches within 30 cm across four smoothing widths.</p>
+            <p>Regions under 5 m² and lower returns within 1.5 m of another support were filtered. RGB-D overlap measures support samples within 15 cm of a cloud point in the same tile. No candidate is certified as a floor.</p></details>
+          </aside>
+          <div id="cloud-stage">
+            <canvas id="cloud" tabindex="0" aria-label="3D point cloud. Drag to look around, scroll to move, or use WASD to fly."></canvas>
+            <div id="cloud-note" role="status" hidden></div>
+            <div id="cloud-loading" hidden>
+              <span id="cloud-phase" role="status"></span><span id="cloud-counts"></span>
+              <progress id="cloud-progress" aria-label="3D tiles for current view"></progress>
+              <button id="cloud-retry" hidden>Retry</button>
+            </div>
+            <div id="survey-info"><span id="survey-badge">SEWER</span><span id="survey-status"></span></div>
+            <div id="cloud-nav">
+              <div><strong>Navigator</strong><button id="minimize" aria-expanded="true" aria-label="Toggle navigator">−</button></div>
+              <canvas id="cloud-minimap" width="500" height="420" aria-label="Click a surveyed location to enter it"></canvas>
+              <p>Click a location to enter</p>
+            </div>
+            <div id="cloud-info"><span id="cloud-position"></span><span id="cloud-detail"></span></div>
+          </div>
+          </div>
+          <div id="cloud-playback" hidden>
+            <button id="cloud-play">Play</button><input type="range" id="cloud-time" aria-label="Route frame" min="0" max="599" value="0"><output id="cloud-frame"></output>
+            <span>Point cloud replay</span>
+          </div>
+          <div id="world-strip">
+            <span id="world-help">Drag to look · Scroll to move · WASD to fly · Q/E down/up</span>
+            <label>Point size <input id="cloud-size" type="range" min="55" max="230" value="135"></label>
+            <label><input id="cloud-cut" type="checkbox"> Cut above <output id="cut-m">5.0 m</output><input id="cloud-z" type="range" min="-10" max="28" step=".25" value="5"></label>
+          </div>
+          <div id="world-caption">Calibrated left RGB-D · 50% flashlight · Per-view display exposure · 4 cm voxels · Lighting is baked into the points. Gaps show missing observations.</div>
+        </section>
+
         <section class="inspection-grid" aria-label="Synchronized route inspection">
           <div class="preview-panel panel" id="preview-panel">
-            <div class="panel-heading"><div><p class="eyebrow">NATIVE RENDER PREVIEW</p><h2>Left camera</h2></div><button id="video-fullscreen" class="icon-button" aria-label="Fullscreen preview" title="Fullscreen preview" type="button"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M7 3H3v4m10-4h4v4M3 13v4h4m10-4v4h-4"/></svg></button></div>
-            <div class="video-stage"><video id="preview-video" playsinline preload="metadata" aria-label="Left camera route preview"></video><div id="video-empty" class="video-empty"><span aria-hidden="true">▷</span><h3>See the route in motion</h3><p>Select a candidate and render its native preview.</p><button id="preview-empty-action" type="button" disabled>Render preview</button></div><span class="camera-badge">LEFT</span></div>
-            <div class="preview-recipe"><span>960 × 600 · 10 Hz</span><span>50% light · auto exposure</span></div>
+            <div id="review-nav">
+            <button id="previous-route" title="J">← Previous</button>
+            <strong id="review-name"></strong><button id="skip-route" title="S">Skip</button>
+            <button id="next-route" title="K">Next →</button>
+            <label class="check"><input type="checkbox" id="advance-route"> Auto-advance</label>
+            </div><div id="review-source" class="detail-note"></div>
             <div class="playback"><div class="playback-buttons"><button id="previous-frame" title="Previous frame (←)" aria-label="Previous frame" type="button">‹</button><button id="play" class="play-button" title="Play or pause (Space)" aria-label="Play route" type="button">▶</button><button id="next-frame" title="Next frame (→)" aria-label="Next frame" type="button">›</button></div><output id="time-readout" class="num">0.0 / 60.0 s</output><label><span class="visually-hidden">Playback speed</span><select id="playback-speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label></div>
             <label class="timeline-label"><span class="visually-hidden">Route frame</span><input id="timeline" type="range" min="0" max="599" step="1" value="0" disabled></label><div class="timeline-labels"><span>0 s</span><output id="frame-readout">Frame — / —</output><span id="duration-label">60 s</span></div>
           </div>
-          <div class="motion-panel panel"><div class="panel-heading"><div><p class="eyebrow">SYNCHRONIZED METRICS</p><h2>Motion profile</h2></div></div><div id="motion-chart" class="motion-chart"><canvas id="motion-canvas" aria-label="Route speed in meters per second, turn rate in degrees per second, and clearance in meters over time"></canvas></div><div class="chart-legend"><span><i style="--line:var(--color-accent)"></i>Speed · m/s</span><span><i style="--line:var(--color-cool)"></i>Turn · °/s</span><span><i style="--line:var(--color-ok)"></i>Clearance · m</span></div><p class="chart-note">Each metric has its own vertical scale. Move the timeline to inspect a frame.</p></div>
+          <div id="review-decide" class="panel" hidden></div><div id="scout-strip" hidden></div><div class="motion-panel panel"><div class="panel-heading"><div><p class="eyebrow">SYNCHRONIZED METRICS</p><h2>Motion profile</h2></div></div><div id="motion-chart" class="motion-chart"><canvas id="motion-canvas" aria-label="Route speed in meters per second, turn rate in degrees per second, and clearance in meters over time"></canvas></div><div class="chart-legend"><span><i style="--line:var(--color-accent)"></i>Speed · m/s</span><span><i style="--line:var(--color-cool)"></i>Turn · °/s</span><span><i style="--line:var(--color-ok)"></i>Clearance · m</span></div><p class="chart-note">Each metric has its own vertical scale. Move the timeline to inspect a frame.</p></div>
         </section>
       </div>
       <aside class="inspector panel" aria-label="Selected route details">
         <div class="panel-heading"><div><p class="eyebrow">ROUTE INSPECTOR</p><h2 id="inspector-title">No route selected</h2></div><span id="inspector-state" class="state-badge" hidden></span></div>
         <div id="inspector-empty" class="inspector-empty"><span aria-hidden="true">↗</span><p>Choose a candidate to inspect its shape, smoothness, and native validation.</p></div>
-        <div id="inspector-content" hidden><p id="route-description" class="route-description"></p><div id="route-metrics" class="metric-grid"></div><div class="detail-section"><h3>Validation</h3><div id="validation-status" class="validation-status"></div><div id="native-scout" class="native-scout"></div></div><div class="route-actions"><button id="open-review">Review motion →</button><div id="approval-reason" role="status"></div><button id="validate-route" type="button">Validate natively</button><button id="preview-route" type="button">Render preview</button><button id="approve-route" class="primary" type="button" disabled>Approve route</button><button id="queue-route" type="button" disabled>Queue sequence</button><button id="reject-route" class="danger quiet" type="button">Reject candidate</button></div><details class="metadata-disclosure"><summary>Route provenance</summary><dl id="route-provenance"></dl><a id="route-json" target="_blank" rel="noopener">Open route document ↗</a></details></div>
+        <div id="inspector-content" hidden><p id="route-description" class="route-description"></p><div id="route-metrics" class="metric-grid"></div><div class="detail-section"><h3>Validation</h3><div id="validation-status" class="validation-status"></div><div id="native-scout" class="native-scout"></div></div><div class="route-actions"><button id="open-review">Review in 3D →</button><a id="cloud-replay" hidden>Map + 3D</a><div id="approval-reason" role="status"></div><button id="validate-route" type="button">Validate natively</button><input id="decision-note" aria-label="Optional decision note" placeholder="Decision note (optional)" maxlength="1000"><button id="approve-route" class="primary" type="button" disabled>Approve route</button><button id="go-collect" hidden>Open Collect →</button><button id="reconsider" hidden>Reconsider</button><button id="reject-route" class="danger quiet" type="button">Reject candidate</button></div><details class="metadata-disclosure"><summary>Route provenance</summary><dl id="route-provenance"></dl><a id="route-json" target="_blank" rel="noopener">Open route document ↗</a></details></div>
       </aside>
     </div>
+    <section id="explorer" hidden>
+      <div class="seq-head">
+        <div><p class="eyebrow">AUDITED CAPTURES</p><h1>Sequence explorer</h1></div>
+        <select id="seq-list" aria-label="Captured sequence"></select>
+      </div>
+      <p id="seq-error" role="status"></p>
+      <div id="seq-view" hidden>
+        <div class="seq-grid">
+          <section class="panel">
+            <div class="seq-tools">
+              <select id="seq-mode" aria-label="Image source">
+                <option value="relight">Relit stereo</option><option value="reference">Saved reference</option><option value="direct">Direct at settings</option><option value="error">Absolute error</option><option value="sweep">50-setting sheet</option><option>A</option><option>F</option><option>C1</option><option>C2</option>
+                <option value="depth">Depth · m</option><option value="valid">Validity mask</option><option value="normals">Surface normals</option>
+              </select>
+              <select id="seq-eye" aria-label="Camera"><option value="stereo">Both eyes</option><option value="left">Left</option><option value="right">Right</option></select>
+              <label class="check"><input type="checkbox" id="seq-native"> Native</label><button id="seq-expand">Fullscreen</button>
+            </div>
+            <div id="seq-stage">
+              <img id="seq-image" alt="Stereo frame" hidden>
+              <span id="seq-busy" role="status">Loading frame…</span>
+            </div>
+            <p id="seq-caption"></p>
+            <div class="seq-tools">
+              <button id="seq-compare">Pin settings for comparison</button>
+              <button id="seq-stats">Measure frame</button>
+              <a id="seq-export" download="frame.png">Save PNG</a>
+              <a id="seq-csv" download="trajectory.csv">Trajectory CSV</a>
+            </div>
+            <div id="seq-measures" hidden></div>
+            <div class="seq-settings">
+              <label>Light <output id="seq-light-value"></output><input id="seq-light" type="range" min="0" step="1"></label>
+              <label>Exposure <output id="seq-exposure-value"></output><input id="seq-exposure" type="range" min="0" step="1"></label>
+              <label id="seq-depth-row" hidden>Depth limit <output id="seq-range-value"></output><input id="seq-range" type="range" min="1" max="20" value="10"></label>
+              <button id="seq-reset">50% · 4 ms</button>
+            </div>
+          </section>
+          <aside class="panel seq-route">
+            <h2>Camera trajectory</h2>
+            <canvas id="seq-map" aria-label="Click the trajectory to seek"></canvas>
+            <p id="seq-pose"></p>
+            <p id="seq-summary"></p>
+          </aside>
+        </div>
+        <div class="panel seq-time">
+          <button id="seq-prev" aria-label="Previous frame">‹</button><button id="seq-play">Play</button><button id="seq-next" aria-label="Next frame">›</button>
+          <input type="range" id="seq-frame" min="0" step="1" value="0" aria-label="Sequence frame">
+          <output id="seq-time-value"></output>
+        </div>
+        <div id="seq-library"></div>
+        <details class="panel seq-files"><summary>Files, calibration and audit</summary><pre id="seq-meta"></pre></details>
+      </div>
+    </section>
+
     <section id="collect" hidden>
+      <div id="capture-health"></div>
       <div id="disk" class="panel"></div>
-      <section class="panel collection-table"><h2>Sequences</h2><div id="datasets"></div></section>
+      <section class="panel collection-table">
+        <div class="batch-head"><h2>Approved routes</h2><button id="view-paths">Path ledger</button><label class="check"><input id="batch-all" type="checkbox"> Select all</label></div>
+        <p>Choose routes to capture in order. Approval alone never starts a job.</p>
+        <div id="batch-routes"></div>
+        <div class="batch-head"><span id="batch-estimate"></span><button class="primary" id="batch-start" disabled>Start collection</button></div>
+        <details><summary>Ledger and duplicate policy</summary><p id="batch-policy"></p></details>
+      </section>
+      <section class="panel collection-table"><h2>Collection history</h2><div id="datasets"></div></section>
       <div id="queue-home"></div>
     </section>
     <dialog id="drawer"><div class="drawer-head"><h2 id="drawer-title"></h2><button id="close-drawer">Close ×</button></div><div id="drawer-content"></div></dialog>
     <section class="queue-panel panel" aria-labelledby="queue-heading"><div class="panel-heading"><div><p class="eyebrow">ACTIVITY</p><h2 id="queue-heading">Jobs <span class="count" id="queue-count">0</span></h2></div><p class="queue-caption">One native job at a time · pause at a saved position or sequence boundary</p></div><div id="job-list" class="job-list"></div></section>
     <footer class="page-footer"><span>SPEAR Route Studio</span><span>World coordinates in meters · renderer previews are synthetic</span><span id="updated-at">Waiting for workspace</span></footer>
   </main>
-  <dialog id="generate-dialog" class="generate-dialog"><form id="generate-form"><div class="dialog-heading"><div><p class="eyebrow">ROUTE SETTINGS</p><h2>Generate routes</h2></div><button id="generate-close" class="icon-button" aria-label="Close generation settings" type="button">×</button></div><p class="dialog-lead">The planner checks the selected layer. Shortlisted paths go to Unreal for collision and motion checks.</p><div class="form-grid"><label class="field"><span>Candidates</span><input name="candidate_count" type="number" min="1" max="100" step="1" value="30" required></label><label class="field"><span>Shortlist</span><input name="shortlist_count" type="number" min="1" max="30" step="1" value="5" required></label><label class="field"><span>Duration · s</span><input name="duration_seconds" type="number" min="1" max="600" value="60" required></label><label class="field"><span>Sample rate · Hz</span><input name="sample_rate_hz" type="number" min="1" max="30" value="10" required></label><label class="field"><span>Maximum speed · m/s</span><input name="speed_mps" type="number" min="0.05" max="2" step="0.05" value="0.5" required></label><label class="field"><span>Camera height · m</span><input name="camera_height_m" type="number" min="0.2" max="3" step="0.1" value="1" required></label><label class="field"><span>Maximum yaw rate · °/s</span><input name="max_yaw_rate_deg_s" type="number" min="1" max="90" value="15" required></label><label class="field"><span>Minimum turn radius · m</span><input name="min_turn_radius_m" type="number" min="0.1" max="10" step="0.1" value="0.8" required></label><label class="field"><span>Preferred turn radius · m</span><input name="preferred_turn_radius_m" type="number" min="0.8" max="10" step="0.1" value="2" required></label><label class="field"><span>Minimum moving speed · m/s</span><input name="min_speed_mps" type="number" min="0.05" max="2" step="0.05" value="0.2" required></label><label class="field"><span>Linear acceleration · m/s²</span><input name="max_accel_mps2" type="number" min="0.05" max="2" step="0.05" value="0.3" required></label><label class="field"><span>Yaw acceleration · °/s²</span><input name="max_yaw_accel_deg_s2" type="number" min="1" max="90" value="10" required></label><label class="field"><span>Random seed</span><input name="seed" type="number" min="0" value="42" required></label><label class="field"><span>Route style</span><input name="motion_style" value="smooth_exploration" type="hidden"><span class="fixed-field">Smooth exploration</span></label></div><div id="generate-constraints" class="dialog-constraints">No map pins. The planner will choose a start and heading.</div><p class="detail-note">The map already includes the 46.48 cm rig footprint. Candidates remain proposals until native validation passes and you explicitly approve them.</p><div class="dialog-footer"><button id="generate-cancel" type="button">Cancel</button><button id="generate-submit" class="primary" type="submit">Generate 30 candidates</button></div></form></dialog>
+  <dialog id="generate-dialog" class="generate-dialog"><form id="generate-form"><div class="dialog-heading"><div><p class="eyebrow">ROUTE SETTINGS</p><h2>Generate routes</h2></div><button id="generate-close" class="icon-button" aria-label="Close generation settings" type="button">×</button></div><p class="dialog-lead">The planner searches connected ground across the environment, including measured slopes and steps. Shortlisted routes go to Unreal for validation.</p><label id="region-option" class="check" hidden><input id="only-region" type="checkbox"> Limit to the highlighted region</label><div class="form-grid"><label class="field"><span>Candidates</span><input name="candidate_count" type="number" min="1" max="100" step="1" value="30" required></label><label class="field"><span>Shortlist</span><input name="shortlist_count" type="number" min="1" max="30" step="1" value="5" required></label><label class="field"><span>Duration · s</span><input name="duration_seconds" type="number" min="1" max="600" value="60" required></label><label class="field"><span>Sample rate · Hz</span><input name="sample_rate_hz" type="number" min="1" max="30" value="10" required></label><label class="field"><span>Maximum speed · m/s</span><input name="speed_mps" type="number" min="0.05" max="2" step="0.05" value="0.5" required></label><label class="field"><span>Camera height · m</span><input name="camera_height_m" type="number" min="0.2" max="3" step="0.1" value="1" required></label><label class="field"><span>Maximum yaw rate · °/s</span><input name="max_yaw_rate_deg_s" type="number" min="1" max="90" value="15" required></label><label class="field"><span>Minimum turn radius · m</span><input name="min_turn_radius_m" type="number" min="0.1" max="10" step="0.1" value="0.8" required></label><label class="field"><span>Preferred turn radius · m</span><input name="preferred_turn_radius_m" type="number" min="0.8" max="10" step="0.1" value="2" required></label><label class="field"><span>Minimum moving speed · m/s</span><input name="min_speed_mps" type="number" min="0.05" max="2" step="0.05" value="0.2" required></label><label class="field"><span>Linear acceleration · m/s²</span><input name="max_accel_mps2" type="number" min="0.05" max="2" step="0.05" value="0.3" required></label><label class="field"><span>Yaw acceleration · °/s²</span><input name="max_yaw_accel_deg_s2" type="number" min="1" max="90" value="10" required></label><label class="field"><span>Random seed</span><input name="seed" type="number" min="0" placeholder="Automatic"></label><label class="field"><span>Route style</span><input name="motion_style" value="smooth_exploration" type="hidden"><span class="fixed-field">Smooth exploration</span></label></div><div id="generate-constraints" class="dialog-constraints">No map pins. The planner will choose a start and heading.</div><p class="detail-note">The map already includes the 46.48 cm rig footprint. Candidates remain proposals until native validation passes and you explicitly approve them.</p><div class="dialog-footer"><button id="generate-cancel" type="button">Cancel</button><button id="generate-submit" class="primary" type="submit">Generate 30 candidates</button></div></form></dialog>
   <div id="toasts" class="toasts" aria-live="polite"></div>
   <noscript><div class="noscript">Route Studio needs JavaScript for map interaction and job controls.</div></noscript>
 </body>

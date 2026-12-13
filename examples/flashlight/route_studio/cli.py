@@ -19,6 +19,7 @@ import uuid
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT/'examples/flashlight'))
 from route_studio.store import Store, DEFAULT_ROOT, now
+from route_studio import operations,ledger
 
 
 def _environment(value):
@@ -96,21 +97,20 @@ def _available_port(host, requested):
 
 def _start(args):
     store = Store(args.root)
+    options=ledger.settings(store.root)['server']
     endpoint_path = store.root/'endpoint.json'
+    day=time.strftime('%Y%m%d',time.gmtime())
+    if not any((store.root/'backups').glob('daily-'+day+'*.sqlite3')):
+        store.backup('daily-'+day)
     endpoint = json.loads(endpoint_path.read_text()) if endpoint_path.is_file() else {}
-    if args.host:
-        host = args.host
-    elif endpoint.get('host'):
-        host = endpoint['host']
-    else:
-        command = ['tailscale','ip','-4']
-        print(shlex.join(command), flush=True)
-        host = subprocess.check_output(command, text=True).strip().splitlines()[0]
-    suffix = '' if store.root == Path(DEFAULT_ROOT).resolve() else '-' + hashlib.sha256(str(store.root).encode()).hexdigest()[:8]
-    worker_session = 'spear-route-studio-worker' + suffix
-    web_session = 'spear-route-studio-web' + suffix
+    worker_session,web_session = operations.names(store)
     web_running = _has_session(web_session)
-    port = args.port if args.port is not None else endpoint.get('port',8782)
+    host=args.host or options['host']
+    if web_running and endpoint.get('host'):
+        host=endpoint['host']
+    elif host=='tailscale':
+        host=subprocess.check_output(['tailscale','ip','-4'],text=True).strip().splitlines()[0]
+    port=args.port if args.port is not None else int(options['port'])
     if web_running:
         host = endpoint.get('host', host)
         port = endpoint.get('port', port)
@@ -120,6 +120,9 @@ def _start(args):
         if (web_running if session == web_session else _has_session(session)):
             continue
         argv = [sys.executable,'-u',str(Path(__file__).resolve()),*tail,'--root',str(store.root)]
+        logfile=store.root/'logs'/(session+'.log')
+        if logfile.exists() and logfile.stat().st_size>50*1024**2:
+            logfile.replace(logfile.with_suffix('.log.1'))
         command = ('env OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 OPENCV_FOR_THREADS_NUM=2 '
                    + shlex.join(argv) + ' >> ' + shlex.quote(str(store.root/'logs'/(session + '.log'))) + ' 2>&1')
         _run(['tmux','new-session','-d','-s',session,'-c',str(ROOT),command], check=True)
@@ -156,29 +159,44 @@ def main(argv=None):
     parser.add_argument('--light-percent', type=float, default=50)
     parser.add_argument('--output-dir')
     parser.add_argument('--motion-profile', default='slam')
-    parser.add_argument('--duration', '--duration-seconds', dest='duration_seconds', type=float, default=60)
-    parser.add_argument('--fps', '--sample-rate-hz', dest='fps', type=float, default=10)
-    parser.add_argument('--count', '--shortlist-count', dest='count', type=int, default=5)
-    parser.add_argument('--candidates', '--candidate-count', dest='candidates', type=int, default=30)
-    parser.add_argument('--height', '--camera-height-m', dest='camera_height_m', type=float, default=1)
-    parser.add_argument('--speed', '--speed-mps', dest='speed_mps', type=float, default=0.5)
-    parser.add_argument('--min-speed-mps', type=float, default=0.2)
-    parser.add_argument('--max-yaw-rate-deg-s', type=float, default=15)
-    parser.add_argument('--max-yaw-accel-deg-s2', type=float, default=10)
-    parser.add_argument('--max-accel-mps2', type=float, default=0.3)
-    parser.add_argument('--min-turn-radius-m', type=float, default=0.8)
-    parser.add_argument('--preferred-turn-radius-m', type=float, default=2)
-    parser.add_argument('--seed', type=int, default=0)
+    parser.add_argument('--duration', '--duration-seconds', dest='duration_seconds', type=float)
+    parser.add_argument('--fps', '--sample-rate-hz', dest='fps', type=float)
+    parser.add_argument('--count', '--shortlist-count', dest='count', type=int)
+    parser.add_argument('--candidates', '--candidate-count', dest='candidates', type=int)
+    parser.add_argument('--height', '--camera-height-m', dest='camera_height_m', type=float)
+    parser.add_argument('--speed', '--speed-mps', dest='speed_mps', type=float)
+    parser.add_argument('--min-speed-mps', type=float)
+    parser.add_argument('--max-yaw-rate-deg-s', type=float)
+    parser.add_argument('--max-yaw-accel-deg-s2', type=float)
+    parser.add_argument('--max-accel-mps2', type=float)
+    parser.add_argument('--min-turn-radius-m', type=float)
+    parser.add_argument('--preferred-turn-radius-m', type=float)
+    parser.add_argument('--seed', type=int)
     parser.add_argument('--start', '--start-m', dest='start_m', type=float, nargs=2)
     parser.add_argument('--heading', '--heading-deg', dest='heading_deg', type=float)
     parser.add_argument('--waypoint', type=float, nargs=2, action='append', default=[])
     parser.add_argument('--waypoints', type=json.loads, default=[])
     parser.add_argument('--layer', '--layer-id', dest='layer_id', type=int)
+    parser.add_argument('--region',dest='region_id',type=int)
     parser.add_argument('--resolution-m', type=float)
     parser.add_argument('--deadline-seconds', type=float)
     parser.add_argument('--max-fine-cells', type=int)
+    parser.add_argument('--max-columns',type=int)
     parser.add_argument('--force', action='store_true')
     args = parser.parse_args(argv)
+    if Path(args.root).resolve()==Path(DEFAULT_ROOT) and not Path('/mnt/share/local').is_mount():
+        raise ValueError('Dataset volume /mnt/share/local is not mounted')
+    if args.command in ('doctor','status','stop','restart','backup'):
+        store=Store(args.root)
+        if args.command=='backup':
+            return store.backup()
+        if args.command in ('doctor','status'):
+            print(json.dumps(operations.status(store,args.command=='doctor'),indent=2))
+            return
+        operations.stop(store)
+        if args.command=='stop':
+            return
+        return _start(args)
     if args.command == 'worker':
         from route_studio.worker import run
         return run(args.root)
@@ -194,6 +212,8 @@ def main(argv=None):
         return _start(args)
     elif args.command == 'build-map':
         config = { key:getattr(args,key) for key in ('resolution_m','deadline_seconds','max_fine_cells') if getattr(args,key) is not None }
+        if args.max_columns is not None:
+            config['max_columns']=args.max_columns
         if args.force:
             config['force'] = True
         job = Store(args.root).enqueue('map', environment=_environment(args.env), config=config)
@@ -203,10 +223,17 @@ def main(argv=None):
         from route_studio.planner import DEFAULTS, _configuration
         store = Store(args.root)
         mapping = _latest_map(store, args.env, args.map_id)
-        config = { key:getattr(args,key) for key in DEFAULTS }
+        config = ledger.settings(store.root)['planner']
+        config['seed']=None
+        config.update({key:getattr(args,key) for key in DEFAULTS if getattr(args,key) is not None})
         config.update(start_m=args.start_m, heading_deg=args.heading_deg, waypoints=args.waypoints + args.waypoint)
         if args.layer_id is not None:
             config['layer_id'] = args.layer_id
+        if args.region_id is not None:
+            config['region_id'] = args.region_id
+        if config['seed'] is None:
+            import secrets
+            config['seed']=secrets.randbits(32)
         config = _configuration(config)
         arguments = {'map_id':mapping['id'], 'config':config, 'constraints':{}}
         if args.output_dir is not None:

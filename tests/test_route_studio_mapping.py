@@ -42,6 +42,27 @@ class NativeQueries:
 
 
 class MappingTests(unittest.TestCase):
+    def test_full_survey_offset_coordinates_stacked_floors_and_clearance(self):
+        from route_studio import survey
+        from route_studio.planner import _Grid
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/'request.json').write_text('{"radius_cm":46.48}')
+            (root/'scan-complete.json').write_text('{"low":[4000,-500,0],"high":[4003,-498,100]}')
+            records=[]
+            for y in range(-500,-497):
+                for x in range(4000,4004):
+                    for z in (600,200):
+                        records.append((x,y,z,9+2*(x>4000)+4*(y>-500)))
+            np.array(records,dtype='i4,i4,f4,u1').tofile(root/'strip-0000000.bin')
+            env=SimpleNamespace(environment_id='example',map_path='/Game/Example',display_name='Example')
+            manifest=survey.assemble(root,root/'map',env,dict(map_sha256='m',rig_sha256='r'),'sample')
+            self.assertEqual(manifest['coverage']['queried_columns'],12)
+            self.assertEqual(manifest['coverage']['regions'],2)
+            self.assertEqual(manifest['origin_xy_m'],[400,-50])
+            self.assertEqual(_Grid(root/'map',{'layer':0}).floor([[400,-50]])[0],6)
+            self.assertEqual(_Grid(root/'map',{'layer':1}).floor([[400,-50]])[0],2)
+
     def test_dense_tiles_expand_beyond_seeds_and_preserve_stacked_floors(self):
         config = mapping._config({'max_fine_cells':1000})
         query = NativeQueries()

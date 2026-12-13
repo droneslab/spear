@@ -1,5 +1,7 @@
 # Copyright (c) 2025 The SPEAR Development Team
 # Copyright (c) 2022 Intel
+import datetime
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -41,29 +43,51 @@ def execute(store, job):
     store.update('jobs',job['id'],pid=os.getpid())
     try:
         if kind=='map':
-            from route_studio.mapping import build_map,load_map
+            from route_studio import mapping,survey
             config=args.get('config',{})
-            survey=next((m for m in store.all('maps') if m['environment']==args['environment']
-                         and m['coverage'].get('queried_columns') and m['resolution_m']==config.get('resolution_m',.1)),None)
-            with pipeline.lock(Path('/tmp/spear-component-native-writer.lock')):
-                if survey and not config.keys()-{'resolution_m'} and all(survey[k]==v for k,v in runtime.current_identity(args['environment']).items()):
-                    manifest,_=load_map(survey['path'])
-                    callback({'stage':'cached','map_id':manifest['id']})
-                else:
-                    manifest=build_map(args['environment'],store.root/'maps'/args['environment'],config,callback)
-            manifest=json.loads(pipeline.parents.canonical_json(manifest))
-            if 'path' not in manifest:
-                manifest['path']=manifest.get('directory',str(store.root/'maps'/args['environment']/manifest['id']))
+            if 'max_fine_cells' in config:
+                config['max_columns']=config.pop('max_fine_cells')
+            identity=runtime.current_identity(args['environment'])
+            candidates=[ m for m in store.all('maps') if m['environment']==args['environment']
+                         and m['coverage'].get('queried_columns') and all(m[k]==v for k,v in identity.items()) ]
+            cached=max(candidates,key=lambda m:m.get('created_at',''),default=None)
+            if cached and not config.get('force'):
+                manifest,_=mapping.load_map(cached['path'])
+                directory=Path(cached['path'])
+                cloud=store.root/'clouds'/cached['id']/'public'/'cloud.json'
+                if not (directory/'network.npz').is_file() or not cloud.is_file() or not json.loads(cloud.read_text())['complete']:
+                    raise ValueError('Incomplete survey files. Use Rebuild map to create a new revision.')
+                manifest.update(path=str(directory),cloud_ready=True)
+                callback({'stage':'cached','map_id':manifest['id']})
+            else:
+                from route_studio.ledger import settings
+                args['config']=settings(store.root)['survey'] | config
+                manifest=survey.build(store,job,callback)
             store.save('maps',manifest)
             result={'map_id':manifest['id']}
         elif kind=='propose':
             from route_studio.planner import propose_routes
             mapping=store.get('maps',args['map_id'])
+            if not all(mapping[k]==v for k,v in runtime.current_identity(mapping['environment']).items()):
+                raise ValueError('Map or rig changed. Rebuild the map before planning.')
             config=args.get('config',{}) | args.get('constraints',{})
+            from route_studio import ledger
+            paths=ledger.history(store,store.all('routes'))
             proposed=propose_routes(mapping['path'],config,callback)
+            from route_studio import quality
+            quality.score(store,mapping,proposed['routes'])
             result={'route_ids':[],'rejections':proposed.get('rejections',[])}
-            for rank,entry in enumerate(proposed['routes']):
-                doc=entry['route'];identifier='route-'+uuid.uuid4().hex[:12]
+            result['duplicates']=[]
+            for entry in proposed['routes']:
+                doc=entry['route']
+                match=paths.match(doc)
+                if match:
+                    result['duplicates'].append({'candidate_index':entry['candidate_index'],'matches':match})
+                    result['rejections'].append({'candidate_index':entry['candidate_index'],'reason':'Repeated 3D path'})
+                    continue
+                rank=len(result['route_ids'])
+                identifier='route-'+uuid.uuid4().hex[:12]
+                paths.add(identifier,doc)
                 folder=store.root/'routes'/identifier;folder.mkdir()
                 path=folder/(doc['sha256']+'.json');pipeline.write_json(path,doc)
                 points=[[sample['pose']['location'][key]/100 for key in ('x','y')] for sample in doc['samples']]
@@ -73,6 +97,9 @@ def execute(store, job):
                      'polyline':points[::max(1,len(points)//200)],'config':proposed.get('config',config),'validation':{},'approval':None,'preview':None,'created_utc':now()}
                 row=json.loads(pipeline.parents.canonical_json(row));store.save('routes',row);result['route_ids'].append(identifier)
                 if row['shortlisted']:store.enqueue('validate',route_id=identifier)
+            result['seed']=proposed['config']['seed']
+            result['settings']=proposed['config']
+            pipeline.write_json(store.root/'jobs'/(job['id']+'.json'),result)
             if args.get('output_dir'):
                 output=pipeline.local(args['output_dir']);output.mkdir(parents=True,exist_ok=True)
                 pipeline.write_json(output/'studio-proposals.json',result)
@@ -87,13 +114,21 @@ def execute(store, job):
         elif kind=='collect':
             row=store.get('routes',args['route_id']);runtime.valid_approval(store,row)
             import component_sequence_jobs as managed
+            if args.get('route_sha256',row['sha256'])!=row['sha256']:
+                raise ValueError('Route changed after batch selection')
             output=Path(args['output'])
+            session='spear-components-'+hashlib.sha256(str(managed.job_directory(output)).encode()).hexdigest()[:12]
+            store.update('jobs',job['id'],tmux_session=session)
             review={key:row.get(key) for key in ('id','sha256','map_id','approval','validation','visual_scout','document_path')}
             pipeline.write_json(managed.job_directory(output)/'route-studio-review.json',review)
             current=managed.status(output)
-            if current is None or current.get('status') not in ('queued','initializing','collecting','draining','auditing','complete'):
-                action='resume-components' if (output/'manifest.json').exists() else 'collect-components'
-                argv=[str(pipeline.REPO/'tools/spear-run'),'sequence',action,'--route',row['document_path'],'--output-dir',str(output),'--detach','--profile','quality','--max-seconds','86400']
+            abandoned = (current and current['status']=='queued' and not current.get('worker')
+                         and (datetime.datetime.fromisoformat(now())-datetime.datetime.fromisoformat(current['updated_utc'])).total_seconds()>30)
+            if abandoned or current is None or current.get('status') not in ('queued','initializing','collecting','draining','auditing','complete'):
+                action='resume-components' if current or (output/'manifest.json').exists() else 'collect-components'
+                from route_studio.ledger import settings
+                reserve=int(settings(store.root)['collection']['minimum_free_gib']*2**30)
+                argv=[str(pipeline.REPO/'tools/spear-run'),'sequence',action,'--route',row['document_path'],'--output-dir',str(output),'--detach','--profile','quality','--max-seconds','86400','--minimum-free-bytes',str(reserve)]
                 print(shlex.join(argv),flush=True);subprocess.run(argv,check=True)
             store.update('routes',row['id'],state='collecting')
             while True:
@@ -118,6 +153,8 @@ def execute(store, job):
         if args.get('route_id'):
             row=store.get('routes',args['route_id'])
             if kind=='validate':store.update('routes',row['id'],validation={'passed':False,'error':str(error)},state='proposed')
+            elif kind=='collect' and row.get('approval'):
+                store.update('routes',row['id'],state='approved')
             elif kind=='preview':store.update('routes',row['id'],preview={'status':'failed','error':str(error)})
         store.update('jobs',job['id'],status='failed',error=str(error),finished_utc=now())
         print('Job failed '+job['id']+': '+str(error),flush=True)
@@ -130,7 +167,11 @@ def run(root):
         for job in store.all('jobs'):
             if job['status']!='running':continue
             pid=job.get('pid')
-            try:alive=pid and bool((Path('/proc')/str(pid)/'cmdline').read_bytes())
+            # Only the offline planner can outlive the exclusive Studio worker.
+            # A reused PID after reboot must not strand a job in "running".
+            try:
+                argv=(Path('/proc')/str(pid)/'cmdline').read_bytes().split(b'\0') if pid else []
+                alive=job['kind']=='propose' and b'run-job' in argv and job['id'].encode() in argv
             except OSError:alive=False
             if not alive:
                 if job['kind']=='collect':store.update('jobs',job['id'],status='queued')

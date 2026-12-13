@@ -3,11 +3,20 @@
 
 # Route proposals and component sequences
 
-The existing `spear` shell alias runs `/home/yashturkar/Workspace/spear/tools/spear-run`.
-Two independent tools implement optional inspection followed by collection from
-immutable route files. No fixed map quotas, LLM calls or mandatory human review.
-Building/installing the scripts does not start a capture. Native runtime paths
-still need a bounded smoke test on this machine before production use.
+For the browser workflow, start [Route Studio](ROUTE_STUDIO.md) with
+`/home/yashturkar/Workspace/spear/tools/spear-run sequence studio`.
+Studio records versioned decisions and starts production only when the operator
+selects approved routes in **Collect** and starts a batch. Use
+`spear sequence propose sewer --motion-profile slam` to enqueue a connected
+route search on a saved Studio survey.
+
+The commands below use the standalone file workflow. The `spear` shell alias
+runs `/home/yashturkar/Workspace/spear/tools/spear-run`. Without
+`--motion-profile slam`, the proposer writes to the specified directory.
+Direct `collect-components` commands launch capture without going through
+Studio's decision ledger or batch duplicate checks. See the
+[two-pose acceptance record](agent_harness/notes/2026-12-13-studio-v1.md)
+for the tested configuration and scope.
 
 Use the existing `spear-env` capture installation. Additional dependencies are
 `mcap`, `mcap-ros2-support`, `scikit-image` (the shared renderer imports MCAP

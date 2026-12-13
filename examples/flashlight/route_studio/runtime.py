@@ -45,14 +45,23 @@ def document(store, row):
     return value
 
 
-def valid_approval(store, row):
-    value = document(store,row)
+def survey_identity(store, row, value):
     mapping = store.get('maps',row['map_id'])
     identity = current_identity(value['environment'])
+    if (mapping['environment'] != value['environment'] or row['environment'] != value['environment']
+        or value.get('map_sha256') != identity['map_sha256']
+        or any(mapping.get(k) != v for k,v in identity.items())):
+        raise ValueError('Map or calibration differs from the route survey. Rebuild the map and generate a new route.')
+    return identity
+
+
+def valid_approval(store, row):
+    value = document(store,row)
+    identity = survey_identity(store,row,value)
     validation = row.get('validation',{})
     approval = row.get('approval') or {}
     if (validation.get('passed') is not True or validation.get('native') is not True or validation.get('map_id') != row['map_id'] or validation.get('route_sha256') != value['sha256']
-        or approval.get('route_sha256') != value['sha256'] or approval.get('map_id') != mapping['id']
+        or approval.get('route_sha256') != value['sha256'] or approval.get('map_id') != row['map_id']
         or validation.get('identity') != identity):
         raise ValueError('Route requires current native validation and explicit approval')
     return value
@@ -62,6 +71,7 @@ def validate(store, row, progress):
     import clid_sim_capture as capture
     from route_studio.planner import fit_supported_height,motion_metrics
     value = document(store,row)
+    identity = survey_identity(store,row,value)
     instance,scout = None,None
     with pipeline.lock(Path('/tmp/spear-component-native-writer.lock')):
         if busy():
@@ -102,6 +112,9 @@ def validate(store, row, progress):
                 sample['height_above_native_support_m'] = float((point[2]-supported[2]+height)/100)
             final['validation'].update(native_validation_status='passed',native_collision_positions=len(points),rig_radius_cm=query.radius_cm,height_profile=height_profile)
             metrics = motion_metrics(final['samples'],final['fps'])
+            if 'region_id' in value['validation']:
+                metrics.update(height_range_m=float(np.ptp(fitted[:,2])/100),
+                               elevation_change_m=float((fitted[-1,2]-fitted[0,2])/100))
             config = row.get('config',{})
             for field,key,default in [('max_speed_mps','speed_mps',.5),('max_yaw_rate_deg_s','max_yaw_rate_deg_s',15),('max_yaw_accel_deg_s2','max_yaw_accel_deg_s2',10),('max_accel_mps2','max_accel_mps2',.3)]:
                 if metrics.get(field,0) > config.get(key,default)+1.e-3:
@@ -114,7 +127,7 @@ def validate(store, row, progress):
             if final['sha256'] != row['sha256']:
                 path = Path(row['document_path']).parent/(final['sha256']+'.json')
                 pipeline.write_json(path,final)
-                row.update(document_path=str(path),sha256=final['sha256'],version=row.get('version',1)+1,approval=None,preview=None)
+                row.update(document_path=str(path),sha256=final['sha256'],version=row.get('version',1)+1,approval=None,preview=None,decision_id=None)
             from clid_scout_session import LowresScoutSession
             import clid_scene_content as content
             scout = LowresScoutSession(instance,game,__import__('sewer_stereo_raw').load_calibration(RIG),controls,store.root/'validations'/row['id'])
@@ -155,8 +168,11 @@ def validate(store, row, progress):
             components.update(texture=float(np.mean([x['texture_tile_coverage'] for x in observations])),
                               depth_parallax=float(np.mean([x['observable']['valid_depth_fraction_0_20m']*min(1,x['depth_iqr_m']/max(.5,x['median_depth_m'] or .5)) for x in observations])))
             score = sum(components.get(key,0)*weight for key,weight in [('smoothness',.3),('exploration',.25),('clearance',.1),('texture',.2),('depth_parallax',.15)])
-            evidence = {'passed':True,'status':'passed','native':True,'route_sha256':final['sha256'],'map_id':row['map_id'],'identity':current_identity(value['environment']),'positions':len(points),'validated_utc':now(),'rig_radius_cm':query.radius_cm,'height_profile':height_profile}
-            row.update(state='validated',validation=evidence,visual_scout=visual,score=score,score_components=components,
+            if identity != survey_identity(store,row,final):
+                raise ValueError('Map or calibration changed during validation')
+            evidence = {'passed':True,'status':'passed','native':True,'route_sha256':final['sha256'],'map_id':row['map_id'],'identity':identity,'positions':len(points),'validated_utc':now(),'rig_radius_cm':query.radius_cm,'height_profile':height_profile}
+            state = 'approved' if row.get('approval') else 'validated'
+            row.update(state=state,validation=evidence,visual_scout=visual,score=score,score_components=components,
                        metrics={**row.get('metrics',{}),**metrics,'scout_pass_fraction':visual['passed_samples']/len(observations),'scout_features_mean':visual['mean_feature_count'],
                                 'texture_status':'native_scouted','depth_parallax_status':'depth_relief_proxy_scouted','native_validation_status':'passed',
                                 'depth_parallax_scope':'Valid depth fraction times interquartile depth relief divided by median depth; approximation, not triangulated parallax'})

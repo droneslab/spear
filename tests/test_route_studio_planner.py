@@ -83,6 +83,37 @@ class RouteStudioPlannerTests(unittest.TestCase):
         self.assertEqual(sorted(entry['candidate_index'] for entry in result['routes']), [0,1,2])
         self.assertGreaterEqual(result['routes'][0]['score'], result['routes'][1]['score'])
 
+    def test_environment_route_climbs_steps_without_switching_to_overlapping_deck(self):
+        from route_studio import regions
+        self.straight_map(layers=2)
+        source = self.folder/'native.bin'
+        source.write_bytes(b'test survey')
+        path = self.folder/'manifest.json'
+        manifest = json.loads(path.read_text())
+        manifest.update(id='survey',identity={'native_sha256':hashlib.sha256(source.read_bytes()).hexdigest()})
+        path.write_text(json.dumps(manifest))
+        # Two decks overlap for 8 m. The lower one continues up twenty 10 cm
+        # steps, with a swept edge across each riser. Only it reaches both pins.
+        lower = np.arange(401)
+        upper = np.arange(80,161)
+        x = np.r_[lower,upper]
+        z = np.r_[np.clip((lower-60)//4,0,20)*10,np.full(len(upper),600)]
+        points = np.column_stack((x*10,np.full(len(x),10),z))
+        ends = np.r_[lower[1:],401+np.arange(1,len(upper))]
+        def build(links):
+            regions.export(self.folder,source,{'map_id':'survey'},points,np.ones(len(x),bool),
+                           links,links-1,np.ones(len(links),bool),np.r_[lower*0,upper*0+1],points[:1])
+        build(ends)
+        config = {'candidates':1,'start_m':[1,.1],'waypoints':[[16,.1]],'heading_deg':0}
+        route = planner.propose_routes(self.folder,config)['routes'][0]
+        self.assertAlmostEqual(route['metrics']['elevation_change_m'],2,places=2)
+        self.assertLessEqual(route['metrics']['max_accel_mps2'],.301)
+        self.assertLessEqual(route['metrics']['max_speed_mps'],.501)
+        self.assertEqual(route['metrics']['stationary_samples'],0)
+        build(ends[ends!=104])
+        with self.assertRaisesRegex(ValueError,'No connected region'):
+            planner.propose_routes(self.folder,config)
+
     def test_unknown_gap_and_failed_native_edge_are_never_connected(self):
         for unknown in (True,False):
             with self.subTest(unknown=unknown):

@@ -159,13 +159,11 @@ class LowresScoutSession:
         replay.run_live_viewport_warmup(self.instance, self.pawn, self.pc, desc,
                                        self.flashlight, self.spot, self.command, 30)
 
-    def __call__(self, candidate):
+    def capture_rgbd(self, pose):
         import render_recorded_path as replay
         import sewer_stereo_raw as stereo
         import stereo_capture_session as stereo_session
         orbit = replay.orbit_collection
-        started = time.monotonic()
-        pose = candidate['pose']
         if self.sensor is None:
             self.open(pose)
         w = self.warp
@@ -197,6 +195,13 @@ class LowresScoutSession:
         depth = cv2.remap(depth, w['map_x'], w['map_y'], cv2.INTER_NEAREST, borderMode=cv2.BORDER_CONSTANT, borderValue=float('nan'))
         if not np.isfinite(rgb).all() or rgb.shape[:2] != depth.shape:
             raise ValueError('Scouting pixels are nonfinite or RGB/depth shapes disagree')
+        return rgb,depth,data['identities'][0]
+
+    def __call__(self, candidate):
+        started = time.monotonic()
+        pose = candidate['pose']
+        rgb,depth,identity = self.capture_rgbd(pose)
+        w = self.warp
         validation = self.validate_depth(candidate, depth)
         identifier = candidate.get('id') or hashlib.sha256(str(pose).encode()).hexdigest()[:16]
         filename = self.output/f'{identifier}.jpg'
@@ -212,7 +217,7 @@ class LowresScoutSession:
                               'depth_convention':'calibrated optical-axis depth, unaligned to real ZED',
                               'depth_capture_source':'SCS_SceneDepth;RTF_R32f;Float32x1;UE centimeters divided by100',
                               'depth_validation':validation,
-                              'lens_map_sha256':w['map_sha256'], 'transaction_identity':data['identities'][0],
+                              'lens_map_sha256':w['map_sha256'], 'transaction_identity':identity,
                               'pose_sha256':hashlib.sha256(str(pose).encode()).hexdigest(),
                               'target_shape':list(depth.shape), 'raw_depth_path':str(depth_path),
                               'scout_seconds':time.monotonic() - started,
