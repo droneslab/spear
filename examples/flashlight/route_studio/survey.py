@@ -201,7 +201,7 @@ def assemble(root, folder, env, identity, identifier):
 
 
 def build(store,job,progress):
-    from route_studio import cloud_capture,cloud_fusion,cloud_headings
+    from route_studio import cloud_capture,cloud_fusion,cloud_headings,stream_tiles
     request=job['arguments']
     config=request.get('config',{})
     if config.get('resolution_m',.1)!=.1:
@@ -234,6 +234,8 @@ def build(store,job,progress):
         cloud_fusion.fuse(cloud,staging/'public',progress)
         (staging/'public').rename(cloud/'public')
     cloud_headings.main(cloud)
+    progress(dict(phase='Preparing browser tiles'))
+    stream_tiles.prepare(cloud/'public')
     summary=json.loads((cloud/'public/cloud.json').read_text())
     if not summary['complete'] or not summary['count']:
         raise RuntimeError('No complete cloud was produced')

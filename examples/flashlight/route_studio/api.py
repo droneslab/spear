@@ -89,11 +89,16 @@ def create_app(root):
                 mapping=store.get('maps',parts[3])
                 folder=store.root/'clouds'/mapping['id']/'public'
                 name=parts[4]
-                if name not in ('cloud.json','headings.json','floors.json') and not name.endswith('.bin'):
+                if name=='cloud.json' and request.query_params.get('packed')=='1' and 'gzip' in request.headers.get('accept-encoding','') and (folder/'stream.json').is_file():
+                    name='stream.json'
+                if name not in ('cloud.json','stream.json','headings.json','floors.json') and not name.endswith(('.bin','.gz')):
                     raise ValueError('Unknown cloud resource')
                 file=(folder/name).resolve()
                 if file.parent!=folder or not file.is_file():
                     return JSONResponse({'error':'No point cloud for this map revision'},status_code=404)
+                if name.endswith('.gz'):
+                    return FileResponse(file,media_type='application/octet-stream',headers={
+                        'Content-Encoding':'gzip','Cache-Control':'private, max-age=31536000, immutable'})
                 return FileResponse(file,headers={'Cache-Control':'no-cache'})
             if path=='/api/maps' and method=='GET':return JSONResponse(store.all('maps'))
             if len(parts)==5 and parts[2]=='maps' and parts[4]=='build' and method=='POST':

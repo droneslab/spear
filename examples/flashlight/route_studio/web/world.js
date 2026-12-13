@@ -98,7 +98,16 @@ window.surveyWorld = (() => {
     return Math.hypot(tile.x+6-eye[0],tile.y+6-eye[1]);
   }
   function urlFor(tile,high) {
+    if (survey.transport==='byte-planes-v1') return high ? tile.count_file : tile.low_file;
     return tile.name+(high ? '' : '.low')+'.bin?v='+tile.version;
+  }
+  function unpack(bytes,count) {
+    const src=new Uint8Array(bytes), dst=new Uint8Array(bytes.byteLength);
+    for (let channel=0;channel<10;channel++) {
+      let index=channel*count;
+      for (let out=channel;out<dst.length;out+=10) dst[out]=src[index++];
+    }
+    return dst;
   }
   async function fetchTile(tile,high) {
     const id = urlFor(tile,high), generation = epoch;
@@ -109,10 +118,12 @@ window.surveyWorld = (() => {
       if (!response.ok) throw Error('Missing tile ' + tile.name);
       const bytes = await response.arrayBuffer();
       if (epoch !== generation) return;
-      if (bytes.byteLength%10) throw Error('Incomplete point buffer');
+      const count=high ? tile.count : tile.low;
+      if (bytes.byteLength!==count*10) throw Error('Incomplete point buffer');
+      const vertices=id.endsWith('.gz') ? unpack(bytes,count) : bytes;
       const buffer = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
-      gl.bufferData(gl.ARRAY_BUFFER,bytes,gl.STATIC_DRAW);
+      gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
       buffers.set(id,{buffer,count:bytes.byteLength/10,high,used:performance.now()});
     } catch(error) {
       if (epoch===generation) failed.add(id);
@@ -122,9 +133,13 @@ window.surveyWorld = (() => {
       redraw();
     }
   }
-  function visibleTiles(eye,forward) {
+  function visibleTiles(eye,forward,right,up,w,h) {
     let budget = 5500000;
     const wanted = [];
+    // Same perspective as the vertex shader. Keep a tile if any part of
+    // its bounding box could cross a frustum plane.
+    const planes=[forward,shift(right,forward,w/(1.8*h)),shift(right.map(x=>-x),forward,w/(1.8*h)),
+      shift(up,forward,1/1.8),shift(up.map(x=>-x),forward,1/1.8)];
     const sorted = survey.tiles.map(t => ({t,d:dist(t,eye)})).sort((a,b)=>a.d-b.d);
     for (const {t,d} of sorted) {
       if (view==='inside') {
@@ -133,6 +148,7 @@ window.surveyWorld = (() => {
       }
       const high = camera.distance<=45 && d<20 && budget>0;
       if (high) budget-=t.count;
+      if (t.bounds && planes.some(n=>n.reduce((sum,v,i)=>sum+v*(t.bounds[v>0?1:0][i]-eye[i]),0)<-.2)) continue;
       wanted.push([t,high]);
     }
     return wanted;
@@ -192,7 +208,7 @@ window.surveyWorld = (() => {
     gl.uniform1f(uniform('byHeight'),+$('cloud-color').value);
     gl.uniform1f(uniform('brightness'),floorAnalysis.active() ? Number($('floor-opacity').value)/100 : 1);
     let count=0, detail=0, ready=0, errors=0;
-    const wanted=visibleTiles(eye,forward);
+    const wanted=visibleTiles(eye,forward,right,up,w,h);
     for (const [tile,high] of wanted) {
       const id=urlFor(tile,high);
       if (buffers.has(id)) ready++;
@@ -358,7 +374,7 @@ window.surveyWorld = (() => {
   async function load(first) {
     const generation=epoch;
     try {
-      const [response,responseYaw]=await Promise.all(['cloud.json','headings.json'].map(file=>fetch(mapUrl+file,{cache:'no-store'})));
+      const [response,responseYaw]=await Promise.all(['cloud.json?packed=1','headings.json'].map(file=>fetch(mapUrl+file,{cache:'no-store'})));
       if (!response.ok) throw Error('This map has no RGB-D survey yet.');
       const data=await response.json();
       if (generation!==epoch || !visible) return;
