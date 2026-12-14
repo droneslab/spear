@@ -13,7 +13,7 @@ from route_studio import runtime
 import component_sequence_pipeline as pipeline
 
 
-def check(scene,folder):
+def check(scene,folder,views=None,progress=None):
     import clid_sim_capture as capture
     import render_recorded_path as replay
     import sewer_stereo_raw as stereo
@@ -22,7 +22,7 @@ def check(scene,folder):
         return
     env=capture.dataset.EnvironmentSpec.from_id(scene['alias'])
     x,y=scene['loop'][0]
-    a,b=scene['loop'][2]
+    a,b=scene['loop'][-1 if views else 2]
     rows=[]
     with pipeline.lock(Path('/tmp/spear-component-native-writer.lock')):
         pipeline.require_idle_runtime()
@@ -32,8 +32,10 @@ def check(scene,folder):
             pipeline.verify_map(instance,game,env.map_path)
             runtime.configure_world(instance,game,scene['alias'])
             scout=LowresScoutSession(instance,game,stereo.load_calibration(runtime.RIG),controls,folder/'previews',960,600)
-            for name,px,py,yaw in [('deck',x,y,24),('service',x,b,0),('pumps',a,b,94)]:
-                pose=dict(location=dict(x=px*100,y=py*100,z=100.),rotation=dict(pitch=0.,roll=0.,yaw=float(yaw)))
+            shots=[(f'v{i}',*pose) for i,pose in enumerate(views)] if views else [
+                ('deck',x,y,1,24,0),('service',x,b,1,0,0),('pumps',a,b,1,94,0)]
+            for name,px,py,z,yaw,pitch in shots:
+                pose=dict(location=dict(x=px*100,y=py*100,z=z*100.),rotation=dict(pitch=float(pitch),roll=0.,yaw=float(yaw)))
                 for power in (0,10,50,100):
                     if scout.sensor is None:
                         scout.open(pose)
@@ -44,13 +46,14 @@ def check(scene,folder):
                     image=folder/'previews'/f'{name}-{power}.jpg'
                     if not cv2.imwrite(str(image),np.round(display[:,:,::-1]*255).astype(np.uint8)):
                         raise IOError(str(image))
+                    if progress:progress(dict(phase='Rendering '+name,completed=len(rows)+1,total=4*len(shots)))
                     rows.append(dict(zone=name,pose=pose,power=power,mean_linear=float(rgb.mean()),transaction=tx,
                         valid_depth=float(((depth>0)&(depth<20)).mean()),edge_fraction=float((np.abs(np.diff(display.mean(2),axis=1))>.04).mean())))
         finally:
             if scout is not None: scout.close()
             instance.close()
     registry.write(folder/'light-check.json',dict(views=rows,display='Fixed 4096/65535 and gamma 1/2.2',
-        increased=[rows[i+3]['mean_linear']>rows[i]['mean_linear'] for i in (0,4,8)]))
+        increased=[rows[i+3]['mean_linear']>rows[i]['mean_linear'] for i in range(0,len(rows),4)]))
 
 
 def report(scene,manifest):

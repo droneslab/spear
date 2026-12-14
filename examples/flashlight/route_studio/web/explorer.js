@@ -31,10 +31,15 @@ window.sequenceExplorer=(()=>{
     return response;
   }
   function draw() {
-    if (!sequence || !$('map').clientWidth) return;
-    const canvas=$('map'), ctx=canvas.getContext('2d'), w=canvas.clientWidth,h=canvas.clientHeight;
-    const ratio=window.devicePixelRatio;
-    canvas.width=w*ratio;canvas.height=h*ratio;ctx.scale(ratio,ratio);
+    const stage=$('map-stage'), w=stage.clientWidth, h=stage.clientHeight;
+    if (!sequence || w<=56 || h<=56) return;
+    // Size the bitmap from its container so it cannot resize its own flex row.
+    const canvas=$('map'), ctx=canvas.getContext('2d'), ratio=window.devicePixelRatio || 1;
+    const width=Math.round(w*ratio), height=Math.round(h*ratio);
+    if (canvas.width!==width) canvas.width=width;
+    if (canvas.height!==height) canvas.height=height;
+    ctx.setTransform(width/w,0,0,height/h,0,0);
+    ctx.clearRect(0,0,w,h);
     const samples=sequence.route.samples;
     const xs=samples.map(s=>s.pose.location.x/100),ys=samples.map(s=>s.pose.location.y/100);
     const left=Math.min(...xs),right=Math.max(...xs),low=Math.min(...ys),high=Math.max(...ys);
@@ -66,15 +71,25 @@ window.sequenceExplorer=(()=>{
   function update() {
     if (!sequence) return;
     const mode=$('mode').value,relit=['relight','direct','error'].includes(mode),ref=mode==='reference';
-    $('light').disabled=$('exposure').disabled=$('reset').disabled=!relit;
-    $('light-value').value=relit?power()+'%':ref?'50%':'—';
-    $('exposure-value').value=relit?exposure().toLocaleString()+' µs':ref?'4,000 µs':'—';
+    const photo=['A','F','A+F'].includes(mode),signed=['C1','C2'].includes(mode);
+    $('channel').hidden=!(photo||signed);
+    $('channel').options[0].textContent=signed?'Mean · RGGB':'RGB · Demosaiced';
+    $('amplification').hidden=$('signed').hidden=!signed;
+    $('signed').firstElementChild.textContent='−'+1/$('amplification').value;
+    $('signed').lastElementChild.textContent='+'+1/$('amplification').value;
+    $('stats').hidden=photo||signed;
+    $('light').disabled=!relit;
+    $('exposure').disabled=$('reset').disabled=!(relit||photo);
+    $('light-value').value=relit?power()+'%':ref?'50%':photo?(mode==='A'?'0%':'100%'):'—';
+    $('exposure-value').value=(relit||photo)?exposure().toLocaleString()+' µs':ref?'4,000 µs':'—';
     $('depth-row').hidden=mode!=='depth';
     $('range-value').value=$('range').value+' m';
     const frame=sequence.route.samples[index()];
     $('time-value').value='Frame '+(index()+1)+' / '+sequence.frames+' · '+(frame.timestamp_ns/1e9).toFixed(2)+' s';
     draw();
     const params=new URLSearchParams({mode,eye:$('eye').value,light:power(),exposure:exposure(),range:$('range').value});
+    if (photo||signed) params.set('channel',$('channel').value);
+    if (signed) params.set('amplification',$('amplification').value);
     if (pinned && mode==='relight') {
       params.set('compare',1);params.set('lightB',pinned.light);params.set('exposureB',pinned.exposure);
     }
@@ -86,7 +101,7 @@ window.sequenceExplorer=(()=>{
     clearTimeout(prefetchTimer);
     if(activeFrame && activeFrame.path!==desired) activeFrame.controller.abort();
     $('export').href=desired+'&native=1';
-    $('export').download=sequence.id+'-'+index()+'-'+mode+'.png';
+    $('export').download=sequence.id+'-'+index()+'-'+mode+((photo||signed)?'-'+$('channel').value:'')+(photo?'-'+exposure()+'us':signed?'-'+$('amplification').value+'x':'')+'.png';
     $('csv').href=url(sequence.id)+'/trajectory.csv';
     $('busy').textContent='Loading frame '+(index()+1)+'…';
     $('busy').hidden=false;
@@ -110,9 +125,13 @@ window.sequenceExplorer=(()=>{
       imageURL=src;
       $('busy').hidden=true;$('stage').classList.remove('loading');
       const mode=$('mode').value;
-      const source={direct:'Direct simulation at selected settings',error:'Absolute synthetic RAW error · black to yellow · 0–255 DN, clipped',sweep:'Sampled sweep · columns 10–100% · rows 250 to 66,667 µs',depth:'Optical-axis depth · blue near → red far · 0–'+$('range').value+' m · black invalid',valid:'White = valid geometry',normals:'Camera XYZ mapped to RGB · black invalid',
-        reference:'Saved synthetic RAW · 50% · 4,000 µs',relight:'Reconstructed from coefficients · '+power()+'% · '+exposure().toLocaleString()+' µs'}[mode] || mode+' · mean across CFA planes · signed log scale, midpoint = zero';
-      $('caption').textContent=($('eye').value==='stereo'?'Left / Right':$('eye').value)+' · '+source+(['reference','relight'].includes(mode)?' · 12 dB · fixed gamma 1/2.2':'');
+      const channel=$('channel').value;
+      const photo={A:'Ambient · flashlight off',F:'Flashlight only · 100% minus 0% · negatives clipped for display','A+F':'Full light · 100%'};
+      const source=photo[mode]?photo[mode]+' · '+(channel==='all'?'Demosaiced RGB':channel+' plane · grayscale')+' · '+exposure().toLocaleString()+' µs':
+        ['C1','C2'].includes(mode)?mode+' · '+(channel==='all'?'RGGB mean':channel+' plane')+' · signed linear coefficient · '+$('amplification').value+'× display · blue negative / orange positive':
+        {direct:'Direct simulation at selected settings',error:'Absolute synthetic RAW error · black to yellow · 0–255 DN, clipped',sweep:'Sampled sweep · columns 10–100% · rows 250 to 66,667 µs',depth:'Optical-axis depth · blue near → red far · 0–'+$('range').value+' m · black invalid',valid:'White = valid geometry',normals:'Camera XYZ mapped to RGB · black invalid',
+        reference:'Saved synthetic RAW · 50% · 4,000 µs',relight:'Reconstructed from coefficients · '+power()+'% · '+exposure().toLocaleString()+' µs'}[mode];
+      $('caption').textContent=($('eye').value==='stereo'?'Left / Right':$('eye').value)+' · '+source+(['reference','relight','A','F','A+F'].includes(mode)?' · 12 dB · fixed gamma 1/2.2':'');
       if (pinned && mode==='relight') $('caption').textContent+=' · Top current / bottom '+pinned.light+'% at '+pinned.exposure+' µs';
       if (!$('native').checked && index()+1<sequence.frames && mode==='relight' && !pinned) {
         const next=target.replace('/frames/'+index()+'?', '/frames/'+(index()+1)+'?');
@@ -198,7 +217,7 @@ window.sequenceExplorer=(()=>{
       }
     } catch(error){panel.textContent=error.message;}
   };
-  for (const name of ['frame','light','exposure','mode','eye','range']) $(name).oninput=()=>{stop();update();};
+  for (const name of ['frame','light','exposure','mode','eye','range','channel','amplification']) $(name).oninput=()=>{stop();update();};
   $('reset').onclick=()=>{stop();reset();};
   $('prev').onclick=()=>{stop();$('frame').value=index()-1;update();};
   $('next').onclick=()=>{stop();$('frame').value=index()+1;update();};
@@ -214,6 +233,6 @@ window.sequenceExplorer=(()=>{
     stop();$('frame').value=nearest;update();
   };
   $('expand').onclick=()=>document.fullscreenElement ? document.exitFullscreen() : $('stage').requestFullscreen();
-  new ResizeObserver(draw).observe($('map'));
+  new ResizeObserver(draw).observe($('map-stage'));
   return {open,close};
 })();

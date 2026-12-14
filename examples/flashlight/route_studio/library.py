@@ -18,7 +18,7 @@ from route_studio.ledger import settings
 
 
 def catalog(store):
-    entries = list(settings(store.root)['imports'])
+    entries = [entry for entry in settings(store.root)['imports'] if not entry.get('hidden')]
     for job in store.all('jobs'):
         if job['kind']!='collect' or job['status']!='complete':
             continue
@@ -128,7 +128,44 @@ def statistics(entry,index,params):
                     depth_histogram=np.histogram(valid,bins=20,range=(0,20))[0].tolist(),brightness=curve)
 
 
-def image(sequence,index,eye,mode,power,exposure,limit,native=False):
+CHANNELS = ('R','G1','G2','B')
+COMPONENTS = ('A','F','A+F','C1','C2')
+
+
+@lru_cache(maxsize=2)
+def display_planes(sequence,index,eye,file_revision):
+    # Keep the archive's original precision for signed residual inspection.
+    with read(sequence,index,eye+'_components') as archive:
+        return {key:archive[key].astype(np.float32,copy=False) for key in ('A','F','C1','C2')}
+
+
+def component_image(values,response,mode,exposure,channel,amplification):
+    planes = values['A'] + values['F'] if mode=='A+F' else values[mode]
+    height,width = planes.shape[1:]
+    residual = mode in ('C1','C2')
+    if not residual:
+        linear = planes*np.float32(exposure/response['reference']['exposure_us'])
+        raw = renderer().bayer_from_linear(linear,response)
+        if channel=='all':
+            return renderer().display_bayer(raw)
+        row,col = divmod(CHANNELS.index(channel),2)
+        signal = raw[row::2,col::2].astype(np.float32)/65535
+        gray = np.rint(signal**(1/2.2)*255).astype(np.uint8)
+        bgr = cv2.cvtColor(gray,cv2.COLOR_GRAY2BGR)
+    else:
+        value = planes.mean(axis=0) if channel=='all' else planes[CHANNELS.index(channel)]
+        # Fixed symmetric linear scale. Zero is neutral for every eye and frame.
+        scaled = np.clip(value*amplification,-1,1)
+        neutral = np.array([42,36,32],np.float32)
+        negative = np.array([244,165,62],np.float32)
+        positive = np.array([50,153,255],np.float32)
+        colors = neutral + np.maximum(-scaled,0)[...,None]*(negative-neutral)
+        colors += np.maximum(scaled,0)[...,None]*(positive-neutral)
+        bgr = np.rint(colors).astype(np.uint8)
+    return cv2.resize(bgr,(width*2,height*2),interpolation=cv2.INTER_NEAREST)
+
+
+def image(sequence,index,eye,mode,power,exposure,limit,native=False,channel='all',amplification=1000):
     if mode in ('relight','error','direct'):
         values=coefficients(sequence,index,eye)
         raw=renderer().synthetic_bayer(values,sequence.manifest['response'],power/100,float(np.log2(exposure/4000)))
@@ -141,11 +178,10 @@ def image(sequence,index,eye,mode,power,exposure,limit,native=False):
                 return cv2.applyColorMap(np.minimum(error,255).astype(np.uint8),cv2.COLORMAP_INFERNO)
             raw=ref
         bgr=renderer().display_bayer(raw)
-    elif mode in ('A','F','C1','C2'):
-        value=coefficients(sequence,index,eye)[mode].astype(np.float32).mean(axis=0)
-        signed=np.sign(value)*np.log1p(np.abs(value)*100)/np.log(101)
-        bgr=cv2.applyColorMap(np.clip(128+127*signed,0,255).astype(np.uint8),cv2.COLORMAP_TWILIGHT_SHIFTED)
-        bgr=cv2.resize(bgr,tuple(sequence.manifest['image_size']),interpolation=cv2.INTER_NEAREST)
+    elif mode in COMPONENTS:
+        item=sequence.frames[index]['artifacts'][eye+'_components']
+        values=display_planes(sequence,index,eye,revision(artifact(sequence.root,item['path'])))
+        bgr=component_image(values,sequence.manifest['response'],mode,exposure,channel,amplification)
     elif mode=='sweep':
         values={ k:v[:,::10,::10] for k,v in coefficients(sequence,index,eye).items() }
         rows=[]
@@ -187,7 +223,11 @@ def frame(entry,index,params):
             raise ValueError('Invalid frame or display settings')
         eyes=('left','right') if eye=='stereo' else (eye,)
         native=params.get('native')=='1'
-        images=[ image(sequence,index,side,mode,power,exposure,limit,native) for side in eyes ]
+        channel=params.get('channel','all')
+        amplification=int(params.get('amplification',1000))
+        if channel not in ('all',*CHANNELS) or amplification not in (1,10,100,1000,10000):
+            raise ValueError('Invalid Bayer channel or residual amplification')
+        images=[image(sequence,index,side,mode,power,exposure,limit,native,channel,amplification) for side in eyes]
         if params.get('compare')=='1':
             power_b=int(params['lightB'])
             exp_b=int(params['exposureB'])

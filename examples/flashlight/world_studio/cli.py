@@ -26,16 +26,20 @@ def main():
     parser.add_argument('--clutter')
     parser.add_argument('--lux',type=float)
     args=parser.parse_args()
+    if args.command=='configure':
+        from world_studio.drafts import configure
+        return configure()
     if args.command=='presets':
         return generator.DEFAULT
     if args.command=='list':
         return registry.entries()
     if args.command in ('status','resume'):
+        kinds=('world','indoor')
         store=Store()
         if args.command=='status':
-            return [ j for j in store.all('jobs') if j['kind']=='world' ]
+            return [ j for j in store.all('jobs') if j['kind'] in kinds ]
         job=store.get('jobs',args.identifier)
-        if job['kind']!='world' or job['status'] not in ('failed','interrupted'):
+        if job['kind'] not in kinds or job['status'] not in ('failed','interrupted'):
             raise ValueError('Expected a failed or interrupted world job')
         return store.update('jobs',job['id'],status='queued',error=None)
     if args.command in ('regenerate','inspect'):
@@ -45,6 +49,8 @@ def main():
         record=json.loads(Path(found[0]['world_manifest']).read_text())
         if args.command=='inspect':
             return record
+        if record['alias'].startswith('ws_indoor_'):
+            raise ValueError('Duplicate an indoor world from Worlds to create an editable draft')
         spec=record['spec']
     elif args.command in ('plan','generate'):
         spec=json.loads(args.config.read_text()) if args.config else dict(family=args.type)

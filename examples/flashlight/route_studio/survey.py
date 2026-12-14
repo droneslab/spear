@@ -128,15 +128,16 @@ def assemble(root, folder, env, identity, identifier):
     if keep.sum()<100:
         # Open-air maps need no ceiling. Preserve measured collision limits.
         keep=np.ones(len(x),bool)
-    if env.environment_id.startswith('ws_pool_'):
+    if env.environment_id.startswith(('ws_pool_','ws_indoor_')):
         from world_studio.registry import manifest as world_manifest
         world=world_manifest(env.environment_id)
         px,py=free['f0']/10,free['f1']/10
         intended=np.zeros(len(x),bool)
         for a,b0,c0,d in world['supports']:
             intended |= (px>=a)&(px<=c0)&(py>=b0)&(py<=d)
-        a,b0,c0,d=world['basin']
-        intended &= ~((px>=a-.5)&(px<=c0+.5)&(py>=b0-.5)&(py<=d+.5))
+        if 'basin' in world:
+            a,b0,c0,d=world['basin']
+            intended &= ~((px>=a-.5)&(px<=c0+.5)&(py>=b0-.5)&(py<=d+.5))
         keep &= intended & (np.abs(z)<3)
     u=np.flatnonzero(keep)
     keep[u[1:][(key[u[1:]]==key[u[:-1]]) & (z[u[:-1]]-z[u[1:]]<150)]]=False

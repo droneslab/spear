@@ -1,0 +1,147 @@
+/* Copyright (c) 2025 The SPEAR Development Team
+Copyright (c) 2022 Intel */
+/* Lightning sequence review console: header, controls, metric strips. */
+:root{--gutter:clamp(16px,1.25vw,36px);--radius-control:6px;--control-height:40px}
+body .topbar,body .top-actions,body main{width:calc(100% - 2 * var(--gutter));max-width:none;margin-inline:auto;padding-inline:0}
+body .topbar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-lg);height:auto;padding-block:var(--space-lg);border-bottom:1px solid var(--color-rule)}
+body .wordmark{font-weight:600;font-size:var(--text-lg);letter-spacing:-.04em;text-decoration:none}
+#workspace-name{display:none}
+body #modes{display:flex;align-items:center;gap:var(--space-md);padding:0;background:none;border:0;order:0;width:auto}
+body #modes button,body #modes button[aria-pressed=true]{flex:none;background:none;color:var(--color-muted);border:0;border-radius:0;padding:var(--space-xs) 0;font-size:var(--text-sm);font-weight:400;line-height:1.5}
+body #modes button[aria-pressed=true]{color:var(--color-ink);box-shadow:0 2px 0 var(--color-accent)}
+body #modes{padding-bottom:2px;overflow:visible}
+body .top-actions{display:flex;gap:16px;justify-content:flex-end;margin-top:12px}
+body .top-actions button,body .top-actions .lightning-link{font-size:14px;color:var(--color-muted);border:0;padding:0;background:none;text-decoration:none}
+body .top-actions .connection{font-size:12px}
+body .theme-toggle,#world-builder :is(button,select,input:not([type=range])){min-height:40px;font-family:var(--font-body);font-size:14px;border:1px solid var(--color-muted);border-radius:6px;background:var(--color-paper);padding:8px 12px;color:var(--color-ink);font-weight:500}
+body .theme-toggle:hover,#world-builder button:hover{background:var(--color-paper-2)}
+body[data-mode=worlds] :is(#controls,.context-bar,#activity,#run,.page-footer){display:none}
+body[data-mode=worlds] main{padding-block:0 32px}
+body[data-mode=worlds] .top-actions{position:relative;margin-top:0;height:0;top:48px;padding-right:135px;pointer-events:none}
+body[data-mode=worlds] .top-actions>*{pointer-events:auto}
+body[data-mode=worlds] .top-actions :is(.lightning-link,#refresh){display:none}
+#world-builder{font-size:16px;line-height:1.5}
+#world-builder h1{font-size:var(--text-display);letter-spacing:var(--tracking-display)}
+#world-builder h2{font-size:var(--text-section);letter-spacing:var(--tracking-display)}
+.ws-heading{display:flex;align-items:flex-end;justify-content:space-between;padding-block:24px 16px;gap:20px}
+.ws-heading>div:first-child{max-width:60%}
+.ws-heading p{color:var(--color-muted);margin-top:8px}
+.ws-bar,.ws-row,#draft-pins{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ws-bar{margin-block:16px;background:var(--color-paper-2);border:1px solid var(--color-rule);border-radius:10px;padding:16px}
+#world-builder label{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--color-muted);font-weight:500}
+#world-builder #draft-search{width:min(440px,100%)}
+#world-builder button.primary{background:var(--color-accent);border-color:var(--color-accent);color:var(--color-accent-ink)}
+#world-builder button:disabled{opacity:.45}
+.ws-stats{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--color-rule);margin-block:24px;color:var(--color-muted);font-size:14px}
+.ws-stats>div{padding:16px;border-right:1px solid var(--color-rule)}
+.ws-stats>div:first-child{padding-left:0}
+.ws-stats>div:last-child{border:0}
+.ws-stats strong{display:block;font:400 clamp(1.3rem,2.2vw,2.1rem)/1.5 var(--font-outlier);color:var(--color-ink)}
+#draft-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:24px}
+#draft-cards article,#draft-chat,#draft-progress{padding:16px;border:1px solid var(--color-rule);border-radius:10px;min-width:0}
+#world-builder .ws-cover{width:100%;height:clamp(160px,17vw,300px);padding:0;background:#111920;border:0;overflow:hidden;margin-bottom:18px}
+.ws-cover :is(img,canvas){width:100%;height:100%;object-fit:contain}
+.ws-cover img{object-fit:cover}
+#draft-cards p,#draft-stage p,#draft-warning,#world-builder dialog p{font-size:14px;color:var(--color-muted);margin-block:12px}
+#draft-progress{font-size:14px;margin-bottom:16px}
+#world-builder #draft-progress button{float:right;min-height:0;border:0;padding:0;color:var(--color-cool)}
+#draft-progress progress{display:block;width:100%;height:6px;accent-color:var(--color-cool);margin-top:12px}
+#draft-status{color:var(--color-accent);overflow-wrap:anywhere}
+.draft-grid{display:flex;gap:20px}
+#draft-chat{display:flex;flex-direction:column;gap:12px;width:300px;min-width:235px;max-width:48%;resize:horizontal;overflow:auto;height:clamp(490px,65vh,850px)}
+#draft-thread{flex:1;overflow:auto}
+#world-builder #draft-thread button{display:block;white-space:normal;text-align:left;padding:12px;width:100%;border:none;border-top:1px solid var(--color-rule);font-weight:400;overflow-wrap:anywhere}
+#world-builder #draft-thread button[aria-pressed=true]{background:var(--color-paper-2);box-shadow:inset 2px 0 var(--color-accent)}
+#draft-thread small{color:var(--color-muted)}
+#draft-thread p{margin-block:6px}
+#draft-stage{flex:1;min-width:0}
+#draft-screen{position:relative;height:clamp(350px,49vh,760px);overflow:hidden;background:#15191c;border-radius:8px;margin-bottom:12px}
+#draft-screen:fullscreen{height:100vh}
+#draft-screen span{position:absolute;bottom:8px;left:8px;padding:6px 10px;color:white;background:#10161aca;font-size:12px;border-radius:5px}
+#draft-view{width:100%;height:100%;transform:scaleX(-1);touch-action:none;cursor:grab}
+#draft-map{position:absolute;top:12px;right:12px;width:25%;max-height:40%;border-radius:6px;cursor:crosshair}
+#draft-map.large{width:54%;max-height:78%}
+#draft-stage input{width:74px}
+#draft-images{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-block:16px}
+#draft-images img{width:100%;border-radius:8px}
+#world-builder textarea,#world-builder dialog{background:var(--color-paper);color:var(--color-ink);border:1px solid var(--color-rule-2);padding:12px;border-radius:8px}
+#world-builder textarea{width:100%;min-height:100px;resize:vertical;font-size:14px}
+#world-builder dialog{width:min(540px,96vw);margin:auto;padding:24px;overflow-wrap:anywhere}
+#world-builder dialog::backdrop{background:#070910b5}
+#world-builder dialog :is(h2,label,details){margin-bottom:12px;justify-content:space-between}
+#draft-pins img{width:55px}
+#draft-approve{margin-left:auto}
+@media(max-width:960px){:root{--gutter:16px}body .topbar{flex-wrap:wrap;gap:12px}body #modes{order:3;width:100%;overflow-x:auto}body[data-mode=worlds] .top-actions{position:static;height:auto;padding:12px 0 0}.draft-grid{flex-direction:column}#draft-chat{max-width:none;width:100%;height:340px;resize:none}#draft-stage{order:-1}.ws-stats{grid-template-columns:1fr 1fr}.ws-stats>div:nth-child(odd){padding-left:0}.ws-stats>div:nth-child(even){border:0}#draft-images{grid-template-columns:1fr}.ws-heading{flex-wrap:wrap}.ws-heading>div:first-child{max-width:100%}}
+
+#world-builder button.ws-cover{padding:0;border:none;background:#121c23}
+#draft-parameters input[type=number]{width:100px}
+#draft-parameters input[type=range]{min-width:65px;width:43%}
+#draft-parameters label{text-transform:capitalize}
+body[data-mode=worlds] .top-actions{top:66px}
+body[data-mode=worlds] .top-actions:has(+main #draft-library[hidden]){padding-right:0;top:40px}
+#world-builder:has(#draft-library[hidden]) .ws-heading{padding-block:12px 0;align-items:center}
+#world-builder:has(#draft-library[hidden]) .ws-heading p{display:none}
+#world-builder:has(#draft-library[hidden]) .ws-heading h1{padding-top:8px}
+#draft-controls{margin-block:12px;padding:10px}
+#draft-progress{padding:10px 14px;margin-bottom:12px;font-size:14px}
+#draft-chat{height:clamp(420px,calc(100dvh - 310px),850px)}
+#draft-screen{height:clamp(290px,calc(100dvh - 470px),750px)}
+#draft-stage .ws-row{gap:8px}
+#draft-stage p{margin-block:8px}
+#draft-stage :is(button,select){min-height:34px}
+#draft-stage label{gap:6px}
+#draft-thread{position:relative}
+#draft-parameters details{margin-block:14px}
+@media(max-width:960px){body .topbar{padding-block:14px}#draft-chat{height:340px}}
+
+
+#expand-plan{display:none}
+/* Landscape workspaces use the full window. Keep the compact layout on phones. */
+@media (min-width:1100px) and (orientation:landscape){
+  body:not([data-mode=worlds]) .topbar{padding-block:10px;justify-content:flex-start;gap:clamp(24px,3vw,80px)}
+  body:not([data-mode=worlds]) .theme-toggle{margin-left:auto}
+  body:not([data-mode=worlds]) .top-actions{position:absolute;right:calc(var(--gutter) + 118px);top:0;height:60px;margin:0;width:auto}
+  body:not([data-mode=worlds]) main{padding-block:8px 12px}
+  #seq-stage:not(:fullscreen){height:clamp(310px,54dvh,1100px)}
+  #draft-screen:not(:fullscreen){height:max(300px,calc(100dvh - 465px))}
+  #draft-chat{height:max(450px,calc(100dvh - 308px));width:clamp(280px,20vw,460px)}
+  body[data-mode=plan]{--rail:clamp(228px,15vw,320px);--gap:10px}
+  body[data-mode=plan] :is(#controls,.context-bar,#run,#activity){margin-bottom:8px}
+  body[data-mode=plan] :is(#controls,.context-bar) button{min-height:32px;padding:6px 10px}
+  body[data-mode=plan] .context-bar{padding:6px 10px;gap:12px;align-items:center}
+  body[data-mode=plan] .context-bar .field{flex-direction:row;align-items:center;min-width:0}
+  body[data-mode=plan] .field span{white-space:nowrap;font-size:12px}
+  body[data-mode=plan] .context-bar .field select{min-width:0;max-width:19vw;padding:6px 9px}
+  body[data-mode=plan] .map-field{max-width:460px}
+  body[data-mode=plan] .map-field select{flex:1}
+  body[data-mode=plan] #run{padding:6px 12px}
+  body[data-mode=plan] #run:not(:has(details[open])){display:flex;align-items:center;gap:20px}
+  body[data-mode=plan] .run-row{flex:1}
+  body[data-mode=plan] #run-report{margin-top:0}
+  body[data-mode=plan] #run-lines{max-height:18vh;overflow:auto}
+  body[data-mode=plan] .workspace{--panel-height:max(420px,calc(100dvh - var(--plan-offset,220px) - 12px))}
+  body[data-mode=plan] .workspace :is(.route-rail,.studio-main){height:var(--panel-height);min-height:0}
+  body[data-mode=plan] .route-list{min-height:96px}
+  body[data-mode=plan] .studio-main{grid-template-rows:minmax(0,1fr)}
+  body[data-mode=plan] .map-panel:not(:fullscreen){display:flex;flex-direction:column;height:100%;min-height:0}
+  body[data-mode=plan] .map-panel:not(:fullscreen) .map-stage{height:auto;min-height:180px;flex:1}
+  body[data-mode=plan] #map-canvas{position:absolute;inset:0}
+  body[data-mode=plan] .map-panel:not(:fullscreen),body[data-mode=plan] #world:not(:fullscreen){overflow:auto}
+  body[data-mode=plan] #world-body{min-height:210px}
+  body[data-mode=plan] .map-panel .panel-heading{padding:6px 10px;min-height:40px;flex-wrap:wrap}
+  body[data-mode=plan] .map-tools{padding:5px 9px;gap:4px}
+  body[data-mode=plan] #map-help{padding:4px 10px;max-width:none}
+  body[data-mode=plan] #expand-plan{display:inline-flex}
+  body[data-mode=plan] #controls{flex-wrap:wrap}
+  body[data-mode=plan].expanded-plan :is(#toggle-list,#run,.context-bar,.route-rail,.inspector,#map-help,.topbar,.top-actions){display:none!important}
+  body[data-mode=plan].expanded-plan .workspace{grid-template-columns:minmax(0,1fr)}
+  body[data-mode=plan].expanded-plan #expand-plan{color:var(--color-accent)}
+  body[data-mode=plan] .world-toolbar{padding:6px 10px}
+  body[data-mode=plan] .workspace .inspector{max-height:var(--panel-height)}
+  body.paired[data-mode=plan] .workspace .inspector{max-height:none}
+  body[data-mode=plan] .page-footer{display:none}
+}
+@media (min-width:1100px) and (max-width:1500px){
+  body[data-mode=plan] .map-meta{display:none}
+  body[data-mode=plan] .context-bar .field select{max-width:21vw}
+}

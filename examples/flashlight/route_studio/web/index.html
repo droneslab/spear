@@ -19,47 +19,22 @@ Copyright (c) 2022 Intel
   <script src="explorer.js" defer></script>
   <script src="map-tools.js" defer></script>
   <script src="collection.js" defer></script>
-  <script src="world-builder.js" defer></script>
+  <script src="drafts.js" defer></script>
+  <link rel="stylesheet" href="studio.css">
   <script src="app.js?v=1" defer></script>
 </head>
 <body data-mode="plan">
   <a class="skip-link" href="#workspace">Skip to workspace</a>
   <header class="topbar">
-    <a class="wordmark" href="./" aria-label="SPEAR Route Studio"><span class="brand-mark" aria-hidden="true">↗</span> SPEAR <span class="wordmark-divider"></span><span id="studio-title">Route Studio</span><span class="crumb" id="workspace-name">Sewer</span></a>
+    <a class="wordmark" href="./" aria-label="SPEAR Route Studio">SPEAR<span id="studio-title" hidden>Route Studio</span><span class="crumb" id="workspace-name">Sewer</span></a>
     <nav id="modes" aria-label="Workspace"><button data-mode="worlds">Worlds</button><button data-mode="plan" aria-pressed="true">Plan</button><button data-mode="review">Review</button><button data-mode="collect">Collect</button><button data-mode="sequences">Sequences</button></nav>
-    <div class="top-actions"><button id="show-jobs">Jobs <span id="job-total">0</span></button><a class="lightning-link" href="http://100.90.92.76:8504/?view=il&amp;fleet=20261211T192541Z_davis120-oct12-uss-enterprise_5f9733ff" target="_blank" rel="noopener">Lightning ↗</a><span id="connection" class="connection"><i></i>Connecting</span><button id="settings" class="quiet" title="Environments and settings">Settings</button><button id="refresh" class="quiet" type="button">↻ Refresh</button><button data-theme-toggle class="quiet" type="button">Light mode</button></div>
-  </header>
+    <button data-theme-toggle class="theme-toggle" type="button">Light mode</button></header><div class="top-actions"><button id="show-jobs">Jobs <span id="job-total">0</span></button><a class="lightning-link" href="http://100.90.92.76:8504/?view=il&amp;campaign=20261212T230353Z_davis120-il-v1_aa74a9d7" target="_blank" rel="noopener">Lightning ↗</a><span id="connection" class="connection"><i></i>Connecting</span><button id="settings" class="quiet" title="Environments and settings">Settings</button><button id="refresh" class="quiet" type="button">↻ Refresh</button></div>
   <main>
     <button id="activity" hidden><strong></strong><progress max="100"></progress><span></span></button>
   <section id="world-builder" hidden>
-    <div class="drawer-head"><div><p class="eyebrow">WORLD STUDIO</p><h2>Abandoned municipal pool</h2></div><span id="wb-state" class="eyebrow"></span></div>
-    <div class="wb-layout">
-      <form id="wb-form">
-        <label>Master seed<input name="seed" type="number" required min="0" max="4294967295" value="42"></label>
-        <button type="button" id="wb-roll">Shuffle unlocked seeds</button>
-        <div id="wb-seeds"></div>
-        <fieldset><legend>Footprint · m</legend>
-          <label>Width<input name="width" type="number" min="38" max="80" value="42" required></label>
-          <label>Length<input name="buildingLength" type="number" min="28" max="60" value="30" required></label>
-          <label>Pool length<input name="poolL" type="number" min="15" max="50" value="25" step=".5" required></label>
-          <label>Pool width<input name="poolW" type="number" min="8" max="25" value="12.5" step=".5" required></label>
-        </fieldset>
-        <label>Clutter<select name="clutterLevel"><option>low</option><option selected>medium</option><option>high</option></select></label>
-        <label>Damage<input type="range" name="damage" min="0" max="1" step=".05" value=".65"></label>
-        <label>Dampness<input type="range" name="dampness" min="0" max="1" step=".05" value=".4"></label>
-        <label>Ambient target · lux<input name="lux" type="number" min="1" max="100" value="10" step=".5" required></label>
-        <div class="wb-buttons"><button type="button" id="wb-save">Save JSON</button><label>Load JSON<input id="wb-load" type="file" accept=".json"></label></div>
-      </form>
-      <section><p class="eyebrow">PREDICTED LAYOUT · SINGLE LEVEL</p><svg id="wb-plan" role="img" aria-label="Pool floor plan"></svg>
-        <div id="wb-stats"></div><p id="wb-status" role="status"></p>
-        <div class="wb-buttons"><button class="primary" id="wb-build" disabled>Build world</button><button id="wb-jobs">View jobs</button></div>
-        <p>Change a setting or shuffle seeds to build a new revision. Review routes in Plan.</p>
-      </section>
-    </div>
-    <h3>World history</h3><div id="wb-history"></div>
   </section>
     <div id="controls"><button id="toggle-list" aria-expanded="true">☰ Routes</button>
-    <button id="pair" aria-pressed="false">Map + 3D</button><label id="split-label">Map width <input type="range" id="split" min="30" max="70" value="47"></label><button id="ledger">Decisions</button><button id="history">Run history</button><button id="generate-open" class="primary" type="button"><span aria-hidden="true">＋</span> Generate candidates</button></div>
+    <button id="pair" aria-pressed="false">Map + 3D</button><label id="split-label">Map width <input type="range" id="split" min="30" max="70" value="47"></label><button id="expand-plan" type="button" aria-pressed="false" aria-controls="workspace">Expand workspace</button><button id="ledger">Decisions</button><button id="history">Run history</button><button id="generate-open" class="primary" type="button"><span aria-hidden="true">＋</span> Generate candidates</button></div>
     <section id="run" hidden aria-label="Latest route generation">
       <div class="run-row">
         <div role="status"><strong id="run-stage"></strong><div id="run-summary"></div></div>
@@ -199,10 +174,23 @@ Copyright (c) 2022 Intel
           <section class="panel">
             <div class="seq-tools">
               <select id="seq-mode" aria-label="Image source">
-                <option value="relight">Relit stereo</option><option value="reference">Saved reference</option><option value="direct">Direct at settings</option><option value="error">Absolute error</option><option value="sweep">50-setting sheet</option><option>A</option><option>F</option><option>C1</option><option>C2</option>
+                <option value="relight">Relit stereo</option><option value="reference">Saved reference</option><option value="direct">Direct at settings</option><option value="error">Absolute error</option><option value="sweep">50-setting sheet</option>
+                <optgroup label="Components">
+                  <option value="A">A · Ambient</option><option value="F">F · Flashlight only</option>
+                  <option value="A+F">A + F · Full light</option>
+                  <option value="C1">C1 · Signed correction</option><option value="C2">C2 · Signed correction</option>
+                </optgroup>
                 <option value="depth">Depth · m</option><option value="valid">Validity mask</option><option value="normals">Surface normals</option>
               </select>
               <select id="seq-eye" aria-label="Camera"><option value="stereo">Both eyes</option><option value="left">Left</option><option value="right">Right</option></select>
+              <select id="seq-channel" aria-label="Bayer channel" hidden>
+                <option value="all">RGB · Demosaiced</option>
+                <option>R</option><option>G1</option><option>G2</option><option>B</option>
+              </select>
+              <select id="seq-amplification" aria-label="Signed correction display amplification" hidden>
+                <option value="1">1×</option><option value="10">10×</option><option value="100">100×</option>
+                <option value="1000" selected>1,000×</option><option value="10000">10,000×</option>
+              </select>
               <label class="check"><input type="checkbox" id="seq-native"> Native</label><button id="seq-expand">Fullscreen</button>
             </div>
             <div id="seq-stage">
@@ -210,6 +198,7 @@ Copyright (c) 2022 Intel
               <span id="seq-busy" role="status">Loading frame…</span>
             </div>
             <p id="seq-caption"></p>
+            <div id="seq-signed" hidden><span></span><i></i>0<i></i><span></span></div>
             <div class="seq-tools">
               <button id="seq-compare">Pin settings for comparison</button>
               <button id="seq-stats">Measure frame</button>
@@ -226,7 +215,9 @@ Copyright (c) 2022 Intel
           </section>
           <aside class="panel seq-route">
             <h2>Camera trajectory</h2>
-            <canvas id="seq-map" aria-label="Click the trajectory to seek"></canvas>
+            <div id="seq-map-stage">
+              <canvas id="seq-map" aria-label="Click the trajectory to seek"></canvas>
+            </div>
             <p id="seq-pose"></p>
             <p id="seq-summary"></p>
           </aside>

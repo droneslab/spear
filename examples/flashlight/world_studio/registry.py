@@ -50,8 +50,13 @@ def install():
                                          target_scene_count=1,usability=item['status'])
 
 
+PRIVATE={}
+
+
 def manifest(alias):
-    if not alias.startswith('ws_pool_'):
+    if alias in PRIVATE:
+        return PRIVATE[alias]
+    if not alias.startswith(('ws_pool_','ws_indoor_')):
         return None
     item=entries().get(alias)
     if not item:

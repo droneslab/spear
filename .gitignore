@@ -102,6 +102,7 @@ examples/flashlight/japanese_office_actors.json
 wandb/
 
 *.umap
+/cpp/unreal_projects/SpearSim/Content/SPEAR/Scenes/Generated/
 
 # Generated Tower run artifacts. Keep small metadata, packets, memory, and
 # tracked evidence visible; hide bulky/reproducible media and raw run logs.

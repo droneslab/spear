@@ -179,6 +179,29 @@ class StudioAPITests(unittest.TestCase):
         self.assertEqual(self.client.post('/api/jobs/'+jobs[1]['id']+'/resume').status_code,200)
         self.assertEqual(self.store.claim()['id'],jobs[1]['id'])
 
+    def test_pause_controls_follow_batch_and_hold_only_next_job(self):
+        def add(position):
+            return self.store.enqueue('collect',batch_id='b',position=position,output=str(self.root/str(position)))
+        first=add(1)
+        self.store.claim()
+        def active():
+            return self.store.state()['active_job']
+        self.assertFalse(active()['can_pause_sequence'])
+        second=add(2)
+        third=add(3)
+        self.assertTrue(active()['can_pause_sequence'])
+        path='/api/jobs/'+first['id']+'/pause'
+        for _ in range(2):
+            held=self.client.post(path,json={'boundary':'sequence'})
+            self.assertEqual(held.json()['id'],second['id'])
+        self.assertEqual(active()['pause_requested'],'sequence')
+        self.assertEqual(self.store.get('jobs',third['id'])['status'],'queued')
+        self.store.update('jobs',second['id'],status='queued')
+        self.assertFalse(active().get('pause_requested'))
+        with mock.patch('component_sequence_jobs.pause',return_value={'pause_requested':'position'}):
+            self.assertEqual(self.client.post(path,json={'boundary':'position'}).status_code,200)
+        self.assertEqual(active()['pause_requested'],'position')
+
     def test_preview_waits_for_validation_then_precedes_mapping_and_collection(self):
         collection = self.store.enqueue('collect',route_id='route-one',output=str(self.root/'capture'))
         mapping = self.store.enqueue('map',environment='sewer',config={})

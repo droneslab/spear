@@ -32,14 +32,14 @@ def busy():
 
 
 def configure_world(instance,game,environment):
-    if environment.startswith('ws_pool_'):
+    if environment.startswith(('ws_pool_','ws_indoor_')):
         import render_recorded_path as replay
         from clid_scout_session import paired_frame
         paired_frame(instance,lambda:replay.flashlight_live.scale_scene_light_intensities(game,.5))
 
 
 def current_identity(environment):
-    if environment.startswith('ws_pool_'):
+    if environment.startswith(('ws_pool_','ws_indoor_')):
         from world_studio import registry
         registry.install()
         registry.verify(environment)

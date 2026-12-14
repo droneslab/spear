@@ -131,13 +131,17 @@ Copyright (c) 2022 Intel
       state.maps = next.maps || [];
       state.routes = (next.routes || []).map((route) => ({ ...route, id: String(route.id) }));
       state.jobs = next.jobs || [];
-      worldBuilder.update(state.jobs,state.routes);
+      draftStudio.update(state.jobs,state.routes);
       if (state.ready && next.environments?.length!==$('environment').options.length) {
         for (const env of next.environments || []) if (![...$('environment').options].some(o=>o.value===env.id)) $('environment').add(new Option(env.name,env.id));
       }
       let numberAssigned = 0;
       for (const route of [...state.routes].reverse()) {
 
+        if (route.environment?.startsWith('ws_') && route.name?.startsWith(route.environment+'_')) {
+          const label=state.environments.find(e=>e.id===route.environment)?.name.split(' · ')[0] || 'World';
+          route.name=label+' · Route '+route.name.slice(route.environment.length+1);
+        }
         if (!route.name) {
           route.name = 'Route ' + String(++numberAssigned).padStart(2,'0');
         }
@@ -247,7 +251,7 @@ Copyright (c) 2022 Intel
       }
       $('map-resolution').textContent = `${number(map.resolution_m*100, 1)} cm / cell`;
       $('map-extent').textContent = [number(map.shape[1]*map.resolution_m,1)+' × '+number(map.shape[0]*map.resolution_m,1)+' m',map.points?map.points.toLocaleString()+' points':'',map.coverage?.regions?map.coverage.regions+' regions':''].filter(Boolean).join(' · ');
-      $('map-heading').textContent = `${title($('environment').value)} floor map`;
+      $('map-heading').textContent = `${$('environment').selectedOptions[0]?.text} floor map`;
       $('map-extent').title = [map.map_path,map.created_at,map.build_seconds && number(map.build_seconds)+' s',map.coverage?.scope].filter(Boolean).join(' · ');
       if(map.stale) toast('The source map or calibration changed. Rebuild before generating routes.',true);
       $('map-empty').hidden = true;
@@ -559,6 +563,17 @@ Copyright (c) 2022 Intel
   }
 
 
+  function pauseControls(job) {
+    const id = escapeHtml(job.id);
+    if (job.pause_requested) {
+      return `<span role="status" class="pause-notice">Pause requested · after ${escapeHtml(job.pause_requested)}</span>`;
+    }
+    const select = job.can_pause_sequence
+      ? `<select data-pause-boundary="${id}" aria-label="Pause boundary"><option value="position">After position</option><option value="sequence">After sequence</option></select>`
+      : '';
+    return `${select}<button data-job-action="pause" data-job="${id}" type="button">${select ? 'Pause' : 'Pause after position'}</button>`;
+  }
+
   function renderJobs() {
     renderRun();
     activity();
@@ -572,7 +587,9 @@ Copyright (c) 2022 Intel
       $('job-list').innerHTML = '<div class="queue-empty">No jobs yet. Start a batch from Collect.</div>';
       return;
     }
-    $('job-list').innerHTML = jobs.map((job, index) => {
+    const list = $('job-list');
+    const rows = document.createElement('template');
+    rows.innerHTML = jobs.map((job, index) => {
       const progress = job.progress || {};
       const managed = progress.managed || job.result?.managed || {};
       const sequence = managed.sequences?.[managed.active_index ?? 0] || {};
@@ -587,8 +604,25 @@ Copyright (c) 2022 Intel
       const name = title(job.kind) + (matched ? ' · ' + routeName(matched) : '');
       const phase = job.error || progress.phase || progress.stage || managed.phase || managed.stage || job.phase || job.message || '';
       const runtime = finished && job.started_utc ? ' · ' + duration(jobStats(job).elapsed) : '';
-      return `<div class="job-row"><span class="job-number">${String(index + 1).padStart(2, '0')}</span><div><div class="job-name">${escapeHtml(name)} <span class="job-status ${escapeHtml(job.status)}">· ${escapeHtml(title(job.status))}</span></div><div class="job-subtitle">${escapeHtml(job.route_id || job.arguments?.route_id || job.environment || job.arguments?.environment || job.id)}${phase ? ` · ${escapeHtml(phase)}` : ''}${runtime}</div></div><div class="job-progress"><span>${total ? `${completed} / ${total} ${job.kind === 'collect' || job.kind === 'collection' ? 'positions' : job.kind === 'propose' ? 'candidates' : 'steps'}` : escapeHtml(job.message || (finished ? title(job.status) : progress.queried_cells ? `${progress.queried_cells.toLocaleString()} cells queried · ${progress.pending_tiles || 0} pending tiles` : 'Waiting for a progress update'))}</span><div><i style="width:${finished && ['complete', 'completed'].includes(job.status) ? 100 : percent}%"></i></div></div><div class="job-controls"><button data-log="${escapeHtml(job.id)}">Details</button>${running && job.kind === 'collect' ? `<select data-pause-boundary="${escapeHtml(job.id)}" aria-label="Pause boundary"><option value="position">After position</option><option value="sequence">After sequence</option></select><button data-job-action="pause" data-job="${escapeHtml(job.id)}" type="button">Pause</button>` : ''}${paused ? `<button data-job-action="resume" data-job="${escapeHtml(job.id)}" type="button">Resume</button>` : ''}${pending ? `<button data-job-action="cancel" data-job="${escapeHtml(job.id)}" class="quiet danger" type="button">Cancel</button>` : ''}${job.log_url ? `<a href="${escapeHtml(job.log_url)}" target="_blank" rel="noopener">Log ↗</a>` : ''}</div></div>`;
+      return `<div class="job-row"><span class="job-number">${String(index + 1).padStart(2, '0')}</span><div><div class="job-name">${escapeHtml(name)} <span class="job-status ${escapeHtml(job.status)}">· ${escapeHtml(title(job.status))}</span></div><div class="job-subtitle">${escapeHtml(job.route_id || job.arguments?.route_id || job.environment || job.arguments?.environment || job.id)}${phase ? ` · ${escapeHtml(phase)}` : ''}${runtime}</div></div><div class="job-progress"><span>${total ? `${completed} / ${total} ${job.kind === 'collect' || job.kind === 'collection' ? 'positions' : job.kind === 'propose' ? 'candidates' : 'steps'}` : escapeHtml(job.message || (finished ? title(job.status) : progress.queried_cells ? `${progress.queried_cells.toLocaleString()} cells queried · ${progress.pending_tiles || 0} pending tiles` : 'Waiting for a progress update'))}</span><div><i style="width:${finished && ['complete', 'completed'].includes(job.status) ? 100 : percent}%"></i></div></div><div class="job-controls"><button data-log="${escapeHtml(job.id)}">Details</button>${running && job.kind === 'collect' ? pauseControls(job) : ''}${paused ? `<button data-job-action="resume" data-job="${escapeHtml(job.id)}" type="button">Resume</button>` : ''}${pending ? `<button data-job-action="cancel" data-job="${escapeHtml(job.id)}" class="quiet danger" type="button">Cancel</button>` : ''}${job.log_url ? `<a href="${escapeHtml(job.log_url)}" target="_blank" rel="noopener">Log ↗</a>` : ''}</div></div>`;
     }).join('');
+
+    // Keep the actual select in place while progress changes, even with its menu open.
+    const choices = new Map([...list.querySelectorAll('[data-pause-boundary]')].map(el => [el.dataset.pauseBoundary, el.value]));
+    for (const [i, row] of [...rows.content.children].entries()) {
+      const old = list.children[i];
+      const controls = row.querySelector('.job-controls');
+      if (old?.querySelector('.job-controls')?.isEqualNode(controls)) {
+        for (const [j, cell] of [...row.children].entries()) {
+          if (cell !== controls && !cell.isEqualNode(old.children[j])) old.children[j].replaceWith(cell);
+        }
+      } else {
+        const select = row.querySelector('[data-pause-boundary]');
+        if (select && choices.has(select.dataset.pauseBoundary)) select.value = choices.get(select.dataset.pauseBoundary);
+        if (old) old.replaceWith(row); else list.append(row);
+      }
+    }
+    while (list.children.length > jobs.length) list.lastElementChild.remove();
   }
 
   function worldToScreen(point) {
@@ -599,10 +633,17 @@ Copyright (c) 2022 Intel
     return [state.viewport.x + (x - state.mapSize.width/2)/state.viewport.scale, state.viewport.y - (y - state.mapSize.height/2)/state.viewport.scale];
   }
 
-  function fitBounds(bounds) {
+  // Refit only while the user has left the fitted viewport untouched.
+  let fitted;
+  function applyBounds(bounds) {
     state.viewport.x = (bounds[0] + bounds[2])/2;
     state.viewport.y = (bounds[1] + bounds[3])/2;
     state.viewport.scale = Math.max(0.1, Math.min((state.mapSize.width - 80)/Math.max(bounds[2] - bounds[0], 1), (state.mapSize.height - 80)/Math.max(bounds[3] - bounds[1], 1)));
+    fitted = {bounds, ...state.viewport};
+  }
+
+  function fitBounds(bounds) {
+    applyBounds(bounds);
     drawMap();
   }
 
@@ -676,7 +717,10 @@ Copyright (c) 2022 Intel
   function drawMap() {
     const { context: context, width, height } = resizeCanvas($('map-canvas'));
     if (!width || !height) return;
+    const resized = width !== state.mapSize.width || height !== state.mapSize.height;
     state.mapSize = { width, height };
+    if (fitted && ['x','y','scale'].some(key => fitted[key] !== state.viewport[key])) fitted = null;
+    if (resized && fitted) applyBounds(fitted.bounds);
     positionCameraMarker();
     context.clearRect(0, 0, width, height);
     context.fillStyle = '#11171c';
@@ -763,7 +807,7 @@ Copyright (c) 2022 Intel
         context.lineWidth = 1.5;
         context.beginPath(); context.arc(x,y,11,0,2*Math.PI); context.fill(); context.stroke();
         context.fillStyle = '#fff'; context.font = 'bold 10px sans-serif'; context.textAlign = 'center';
-        context.fillText(routeName(route).replace('Route ',''),x,y+3);
+        context.fillText(routeName(route).split('Route ').at(-1).replace(/^0+(?=\d)/,''),x,y+3);
         context.restore();
       }
     }
@@ -1041,12 +1085,13 @@ Copyright (c) 2022 Intel
     bar.hidden = !job;
     if (!job) return;
     const {completed,total,stage,remaining} = jobStats(job);
+    const label = job.status === 'running' && job.pause_requested ? 'Pause requested · after ' + job.pause_requested : stage;
     const route = state.routes.find(r => r.id === job.arguments.route_id);
     const timer = Math.max(0,(Date.now()-Date.parse(job.started_utc || job.created_utc))/1000);
-    bar.querySelector('strong').textContent = (job.status === 'queued' ? title(job.kind) + ' queued' : stage) + (route ? ' · ' + routeName(route) : '');
+    bar.querySelector('strong').textContent = (['queued','pending'].includes(job.status) ? title(job.kind) + ' queued' : label) + (route ? ' · ' + routeName(route) : '');
     const meter = bar.querySelector('progress');
     if (total) meter.value = completed*100/total; else meter.removeAttribute('value');
-    bar.querySelector('span').textContent = [total ? completed + '/' + total + ' · ' + Math.floor(completed*100/total) + '%' : '',duration(timer) + (job.status === 'queued' ? ' waiting' : ' elapsed'),remaining !== null ? '~' + duration(remaining) + ' left in stage' : '',live.length > 1 ? '+' + (live.length-1) + ' more' : ''].filter(Boolean).join('   ·   ');
+    bar.querySelector('span').textContent = [total ? completed + '/' + total + ' · ' + Math.floor(completed*100/total) + '%' : '',duration(timer) + (['queued','pending'].includes(job.status) ? ' waiting' : ' elapsed'),remaining !== null ? '~' + duration(remaining) + ' left in stage' : '',live.length > 1 ? '+' + (live.length-1) + ' more' : ''].filter(Boolean).join('   ·   ');
   }
 
   const paired = () => mode()==='review' ? Boolean(surveyForMap()) : mode()==='plan' && state.paired;
@@ -1083,17 +1128,24 @@ Copyright (c) 2022 Intel
     }
   }
 
+  function expandPlan(expanded) {
+    document.body.classList.toggle('expanded-plan',expanded);
+    $('expand-plan').setAttribute('aria-pressed',expanded);
+    $('expand-plan').textContent=expanded?'Restore workspace':'Expand workspace';
+  }
+
   function showMode(next) {
     pause();
     window.surveyWorld.stop();
     if (next === 'review') setTool('pan');
     const previous = mode();
+    if (next !== 'plan') expandPlan(false);
     document.body.dataset.mode = next;
     const worlds = next === 'worlds';
     $('world-builder').hidden = !worlds;
     $('studio-title').textContent = worlds ? 'World Studio' : 'Route Studio';
     document.title = 'SPEAR · ' + $('studio-title').textContent;
-    if (worlds) worldBuilder.open();
+    if (worlds) {draftStudio.open();}
     if (worlds || previous==='worlds') {
       const url=new URL(location.href);
       if (worlds) url.searchParams.set('view','worlds');
@@ -1260,13 +1312,13 @@ Copyright (c) 2022 Intel
       pair(true);
     };
     $('open-review').onclick = () => showMode('review');
+    $('expand-plan').onclick = () => expandPlan(!document.body.classList.contains('expanded-plan'));
     $('toggle-list').onclick = () => {
       const hidden = document.body.classList.toggle('rail-hidden');
       $('toggle-list').setAttribute('aria-expanded',!hidden);
     };
     $('split').oninput = () => {
       $('workspace').style.setProperty('--map-share',$('split').value + '%');
-      requestAnimationFrame(() => { if (currentRoute()) fitRoute(); });
     };
     $('compare').onclick = compare;
     $('previous-route').onclick=()=>navigateRoute(-1);
@@ -1274,6 +1326,7 @@ Copyright (c) 2022 Intel
     $('scout-strip').onclick=e=>{const b=e.target.closest('[data-sample]');if(b){pause();setTime(Number(b.dataset.sample)/fps(currentRoute()));}};
     $('reconsider').onclick=()=>action('/api/routes/'+state.focused+'/reconsider',{},'Returned to review');
     $('settings').onclick=()=>{
+      if(mode()==='worlds'){ draftStudio.settings();return; }
       const rows=state.environments.map(env=>{
         const map=state.maps.find(m=>m.environment===env.id && m.coverage?.queried_columns);
         const routes=state.routes.filter(r=>r.environment===env.id);
@@ -1439,6 +1492,16 @@ Copyright (c) 2022 Intel
     });
     $('map-fullscreen').addEventListener('click', () => fullscreen($('map-stage').closest('.map-panel')));
     window.bindPlanTools({state, $, worldToScreen, screenToWorld, currentRoute, mode, mapRoutes, points, number, routeName, setTool, updateConstraints, drawMap, fitMap, fitRoute, focusRoute, overview, zoom, toast});
+    // Account for wrapped controls and the optional activity/report rows.
+    const workspace = $('workspace');
+    function sizePlan() {
+      if (mode() !== 'plan' || workspace.hidden) return;
+      const top = Math.ceil(workspace.getBoundingClientRect().top + window.scrollY);
+      workspace.style.setProperty('--plan-offset', top+'px');
+    }
+    const layout = new ResizeObserver(sizePlan);
+    for (const el of document.querySelectorAll('.topbar,.top-actions,main > :is(#controls,#run,#activity,#notice,.context-bar)')) layout.observe(el);
+    window.addEventListener('resize',sizePlan);
     const resize = new ResizeObserver(() => { drawMap(); drawChart(); });
     resize.observe($('map-stage')); resize.observe($('motion-chart'));
     window.addEventListener('themechange', () => { drawChart(); drawMap(); });

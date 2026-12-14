@@ -28,6 +28,12 @@ def create_app(root):
             body=await request.json() if method=='POST' and request.headers.get('content-length','0')!='0' else {}
             if parts[2]=='worlds':
                 from world_studio import generator,pipeline as worlds,registry
+                if parts[3:4]==['drafts']:
+                    from world_studio import drafts
+                    if method=='POST' and request.headers.get('origin')!=str(request.base_url).rstrip('/'):
+                        raise ValueError('Use the Studio viewer for draft changes')
+                    data=await run_in_threadpool(drafts.dispatch,store,path,method,body)
+                    return data if isinstance(data,FileResponse) else JSONResponse(data)
                 if path=='/api/worlds' and method=='GET':
                     return JSONResponse(dict(preset=generator.DEFAULT,entries=registry.entries()))
                 if path=='/api/worlds/plan' and method=='POST':
@@ -205,6 +211,10 @@ def create_app(root):
                 if job['kind']=='collect':
                     folder=Path(job['arguments']['output']+'.job')
                     files=[folder/name for name in ('worker.log','0-collect.log','0-audit.log')]
+                elif job['kind']=='indoor':
+                    from world_studio import registry
+                    folder=registry.ROOT/'worlds'/job['arguments']['environment']
+                    files=[folder/'build.log',folder/'build-error.txt',*(store.root/'runs'/job['id']).glob('*/scan.log')]
                 elif job['kind']=='world':
                     from world_studio import registry
                     args=job['arguments']
@@ -227,15 +237,18 @@ def create_app(root):
                     return JSONResponse(store.cancel(job['id']))
                 if action=='pause':
                     if job['kind']!='collect':raise ValueError('Pause applies to collection jobs')
+                    if job['status']!='running':raise ValueError('Collection is no longer active')
                     import component_sequence_jobs as managed
                     after=body.get('after',body.get('boundary','sequence'))
                     if after=='sequence' and job['arguments'].get('batch_id'):
                         return JSONResponse(store.pause_next(job['id']))
-                    return JSONResponse(managed.pause(job['arguments']['output'],after))
+                    result=managed.pause(job['arguments']['output'],after)
+                    store.update('jobs',job['id'],pause_requested=after)
+                    return JSONResponse(result)
                 if action=='resume':
                     if job['status'] not in ('failed','interrupted','paused'):raise ValueError('Job is not paused or interrupted')
                     if job['kind']=='collect':runtime.valid_approval(store,store.get('routes',job['arguments']['route_id']))
-                    return JSONResponse(store.update('jobs',job['id'],status='queued',error=None))
+                    return JSONResponse(store.update('jobs',job['id'],status='queued',error=None,pause_requested=None))
             if len(parts)==5 and parts[2]=='previews' and method=='GET':
                 job=store.get('jobs',parts[3]);result=job.get('result',{})
                 if job['kind']!='preview' or job['status']!='complete':raise ValueError('Preview is not complete')

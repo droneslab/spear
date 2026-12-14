@@ -155,9 +155,9 @@ class Store:
         return self.save('jobs',self._job(kind,arguments))
 
     def _job(self,kind,arguments):
-        priorities = {'preview':10,'validate':20,'map':30,'world':40,'propose':0,'collect':100}
+        priorities = {'preview':10,'validate':20,'map':30,'world':40,'indoor':40,'propose':0,'collect':100}
         return {'id':kind+'-'+uuid.uuid4().hex[:12],'kind':kind,'arguments':arguments,'priority':priorities[kind],
-                'status':'pending' if kind=='world' else 'queued','created_utc':now(),'progress':{},'error':None,'pid':None}
+                'status':'pending' if kind in ('world','indoor') else 'queued','created_utc':now(),'progress':{},'error':None,'pid':None}
 
     def start_batch(self, identifiers):
         from route_studio import runtime,ledger
@@ -252,6 +252,17 @@ class Store:
             self._save(db,'jobs',pending[index])
             return self._save(db,'jobs',selected)
 
+    @staticmethod
+    def next_sequence(active,jobs):
+        args=active['arguments']
+        if not args.get('batch_id'):
+            return None
+        return min((job for job in jobs if job['kind']=='collect'
+                    and job['arguments'].get('batch_id')==args['batch_id']
+                    and job['arguments']['position']>args['position']
+                    and job['status'] not in ('complete','cancelled')),
+                   key=lambda job:job['arguments']['position'],default=None)
+
     def pause_next(self,identifier):
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
@@ -259,17 +270,19 @@ class Store:
             if active['status']!='running':
                 raise ValueError('Collection is no longer active')
             jobs=[json.loads(p) for p, in db.execute('SELECT payload FROM jobs')]
-            for job in sorted(jobs,key=lambda j:j['arguments'].get('position',0)):
-                if job['status']=='queued' and job['arguments'].get('batch_id')==active['arguments']['batch_id']:
-                    job.update(status='paused',progress={'phase':'waiting for manual resume'})
-                    return self._save(db,'jobs',job)
-            raise ValueError('No remaining queued sequence in this batch')
+            job=self.next_sequence(active,jobs)
+            if job and job['status']=='paused':
+                return job
+            if not job or job['status']!='queued':
+                raise ValueError('No remaining queued sequence in this batch')
+            job.update(status='paused',progress={'phase':'waiting for manual resume'})
+            return self._save(db,'jobs',job)
 
     def claim(self, offline=False):
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             rows = [json.loads(row[0]) for row in db.execute('SELECT payload FROM jobs')]
-            candidates = [r for r in rows if (r['status']=='queued' or (r['kind']=='world' and r['status']=='pending')) and ((r['kind']=='propose') == offline)]
+            candidates = [r for r in rows if (r['status']=='queued' or (r['kind'] in ('world','indoor') and r['status']=='pending')) and ((r['kind']=='propose') == offline)]
             for value in sorted(candidates,key=lambda r:(r['priority'],r['created_utc'])):
                 batch=value['arguments'].get('batch_id')
                 if batch and any(r['arguments'].get('batch_id')==batch
@@ -296,6 +309,11 @@ class Store:
         target=Path(config['sequence_root'])
         disk = shutil.disk_usage(next(p for p in (target,*target.parents) if p.exists()))
         for job in jobs:
+            if job['kind']=='collect' and job['status']=='running':
+                following=self.next_sequence(job,jobs)
+                job['can_pause_sequence']=bool(following and following['status']=='queued')
+                if following and following['status']=='paused' and not job.get('pause_requested'):
+                    job['pause_requested']='sequence'
             if job['kind']=='preview':
                 job.get('result',{}).pop('frames',None)
         return {'maps':self.all('maps'),'routes':self.all('routes'),'jobs':jobs,
