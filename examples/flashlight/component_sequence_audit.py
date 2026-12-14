@@ -74,8 +74,92 @@ def depth_receipt(value):
         collision, rendered = sample['collision_depth_m'], sample['rendered_depth_m']
         if collision is not None and rendered is not None and np.isfinite([collision,rendered]).all() and 0 < collision <= 20 and 0 < rendered < 19.9:
             errors.append(abs(collision - rendered)/(.1 + .05*collision))
+    if value.get('method') == 'dense_9x9_depth_retry_v1':
+        pixels = { (round(x/10*1919),round(y/10*1199)) for x in range(1,10) for y in range(1,10) }
+        if len(errors) < 27 or len(value['samples']) != 81 or {tuple(s['pixel_xy']) for s in value['samples']} != pixels:
+            raise ValueError('Dense depth retry requires the full grid and at least 27 correspondences')
     if value.get('accepted') is not True or len(errors) < 3 or np.median(errors) > 1 or np.mean(np.asarray(errors) <= 1) < .6:
         raise ValueError('Depth/collision ray criterion fails on recomputation')
+
+
+def stereo_depth_evidence(arrays, calibration, eye, dense, footprint=False):
+    """Reproject optical-axis depth in both directions and at disputed rays."""
+    import cv2
+    from clid_scout_session import compare_depth_samples
+    rays = dense['samples']
+    pixels = {(round(x/10*1919),round(y/10*1199)) for x in range(1,10) for y in range(1,10)}
+    measured = compare_depth_samples([r for r in rays if r['rendered_depth_m'] is not None])
+    if (dense.get('method') != 'dense_9x9_depth_retry_v1' or len(rays) != 81
+            or {tuple(r['pixel_xy']) for r in rays} != pixels
+            or measured['failure_kind'] != 'local_geometry_disagreement'
+            or measured['comparable_samples'] < 27):
+        raise ValueError('Stereo fallback requires a complete local disagreement check')
+    bad = []
+    anchors = 0
+    for ray in rays:
+        x,y = map(int,ray['pixel_xy'])
+        z = ray['rendered_depth_m']
+        c = ray['collision_depth_m']
+        if z is not None and 0 < z < 19.9 and c is not None and 0 < c <= 20:
+            if abs(float(arrays[eye+'_depth'][y,x])-z) > 1.e-5:
+                raise ValueError('Depth receipt does not match the image')
+            if abs(z-c) <= .1+.05*c:
+                anchors += 1
+            else:
+                bad.append([x,y])
+    if anchors < 9 or not bad:
+        raise ValueError('Insufficient independent metric anchors')
+    R = np.asarray(calibration['R_left_to_right'],float)
+    T = np.asarray(calibration['T_left_to_right_m'],float)
+    result = dict(anchors=anchors)
+    for source, target in [('left','right'),('right','left')]:
+        a,b = [calibration['cameras']['flir_'+k] for k in (source,target)]
+        rotation,offset = (R,T) if source=='left' else (R.T,-R.T@T)
+        depth = arrays[source+'_depth']
+        other = arrays[target+'_depth']
+        if np.ptp(depth[depth>0]) < 1.e-4:
+            raise ValueError('Constant depth cannot establish stereo consistency')
+        def agreement(uv,minimum,required,edges=False):
+            z = depth[uv[:,1],uv[:,0]]
+            ideal = cv2.undistortPoints(uv.astype(float).reshape(-1,1,2),np.array(a['K'],float),np.array(a['D'],float)).reshape(-1,2)
+            xyz = (np.column_stack((ideal,np.ones(len(z))))*z[:,None])@rotation.T+offset
+            valid = (z>0)&(z<19.9)&(xyz[:,2]>.05)&(xyz[:,2]<20)
+            xyz = xyz[valid]
+            if len(xyz)<minimum:
+                raise ValueError('Insufficient stereo depth coverage')
+            uv2 = cv2.projectPoints(xyz,np.zeros(3),np.zeros(3),np.array(b['K'],float),np.array(b['D'],float))[0].reshape(-1,2)
+            x,y = np.rint(uv2).astype(int).T
+            inside = (x>=0)&(x<1920)&(y>=0)&(y<1200)
+            expected = xyz[inside,2]
+            observed = other[y[inside],x[inside]]
+            matches = int(np.sum((observed>0)&(np.abs(observed-expected)<=.03+.02*expected)))
+            counts = dict(matches=matches,overlap=len(expected))
+            if edges:
+                # Preserve the nearest result. At a silhouette, check the four
+                # enclosing texels without inventing depth between two surfaces.
+                points = uv2[inside]
+                low = np.floor(points).astype(int)
+                high = np.ceil(points).astype(int)
+                full = ((low>=0)&(high<[1920,1200])).all(axis=1)
+                u,v = low[full].T
+                U,V = high[full].T
+                patch = np.stack([other[v,u],other[v,U],other[V,u],other[V,U]],axis=1)
+                limit = .03+.02*expected[full,None]
+                edge = (patch.min(axis=1)>0)&(np.ptp(patch,axis=1)>limit[:,0])
+                supported = (np.abs(patch-expected[full,None])<=limit).any(axis=1)
+                nearest = np.abs(observed[full]-expected[full])<=limit[:,0]
+                counts['nearest_matches'] = matches
+                counts['edge_matches'] = int(np.sum(edge & supported & ~nearest))
+                matches += counts['edge_matches']
+                counts['matches'] = matches
+            if len(expected)<minimum or matches<required*len(expected):
+                raise ValueError(f'Stereo depth disagreement from {source}: {matches}/{len(expected)}')
+            return counts
+        grid = np.mgrid[10:1200:20,10:1920:20].reshape(2,-1)[::-1].T
+        result[source] = agreement(grid,len(grid)//4,.90)
+        if source==eye:
+            result['disputed'] = agreement(np.asarray(bad),max(3,len(bad)//2),.75,edges=footprint)
+    return result
 
 
 def verified_buffers(root, frame, required):
@@ -204,10 +288,18 @@ def audit(directory):
                 raise ValueError('Ground-truth units, handedness or motion differ')
         for eye in ('left','right'):
             minimum = min(minimum,payload(root,frame,eye,1200,1920,buffers))
-            depth_receipt(metadata['geometry'][eye]['depth_validation'])
+            value = metadata['geometry'][eye]['depth_validation']
+            if value.get('method') in ('stereo_reprojection_v1','stereo_reprojection_v2'):
+                depths = {k+'_depth':np.load(io.BytesIO(buffers[k+'_depth']),allow_pickle=False) for k in ('left','right')}
+                evidence = stereo_depth_evidence(depths,manifest['calibration'],eye,value['collision_check'],
+                                                 footprint=value['method']=='stereo_reprojection_v2')
+                if value.get('accepted') is not True or evidence != value['evidence']:
+                    raise ValueError('Stereo fallback receipt mismatch')
+            else:
+                depth_receipt(value)
         del buffers
     report.update(complete=manifest['status'] == 'complete' and count == len(route['samples']),
                   collision_and_depth_verified_frames=count,requested_frames=len(route['samples']),
-                  scope='All committed artifact hashes; native components/reference/depth/masks/normals; exact route/time/ROS ground-truth binding; calibrated rig collision receipts; independently recomputed depth-ray criteria',
+                  scope='All committed artifact hashes; native components/reference/depth/masks/normals; exact route/time/ROS ground-truth binding; calibrated rig collision receipts; recomputed depth rays or calibrated bidirectional stereo fallback',
                   minimum_valid_normal_fraction=None if count == 0 else minimum,support_probe_counts=supports)
     return report

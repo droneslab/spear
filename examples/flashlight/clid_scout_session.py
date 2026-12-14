@@ -86,12 +86,12 @@ class LowresScoutSession:
         self.volumes = []
         self.count = 0
 
-    def validate_depth(self, candidate, depth):
+    def validate_depth(self, candidate, depth, grid=(0.2,0.5,0.8)):
         import clid_sim_capture as capture
         w = self.warp
         height, width = depth.shape
         pixels = np.asarray([ (round(x*(width - 1)), round(y*(height - 1)))
-                              for y in (0.2,0.5,0.8) for x in (0.2,0.5,0.8) ], dtype=np.float64)
+                              for y in grid for x in grid ], dtype=np.float64)
         ideal = cv2.undistortPoints(pixels.reshape(-1,1,2), w['target_K'],
                                    np.asarray(self.calibration['cameras']['flir_left']['D'],dtype=float)).reshape(-1,2)
         origin = np.asarray([ candidate['pose']['location'][axis] for axis in 'xyz' ])

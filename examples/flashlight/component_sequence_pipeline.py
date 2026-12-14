@@ -552,6 +552,32 @@ def runtime_collision_check(query, pose, previous, height):
             'supported_camera_cm':np.asarray(supported),'segment_checked':previous is not None}
 
 
+def check_capture_depth(scout, candidate, data, defer_stereo=False):
+    initial = data['provenance']['depth_validation']
+    if initial['accepted'] is True:
+        return
+    result = initial
+    if initial['failure_kind'] == 'local_geometry_disagreement':
+        # Reuse the captured depth and pose. The wider grid includes all nine original pixels.
+        grid = tuple(i/10 for i in range(1,10))
+        result = scout.validate_depth(candidate,data['depth_meters'],grid=grid)
+        result.update(method='dense_9x9_depth_retry_v1',initial_check=initial)
+        if result['comparable_samples'] < 27:
+            result.update(accepted=False,failure_kind='insufficient_dense_correspondences')
+        data['provenance']['depth_validation'] = result
+    for check in (initial,result):
+        for ray in check['samples']:
+            for key in ('collision_depth_m','rendered_depth_m'):
+                if ray[key] is not None and not math.isfinite(ray[key]):
+                    ray[key] = None
+    receipt = scout.output/f"{candidate['id']}-depth-check-{time.time_ns()}.json"
+    write_json(receipt,dict(candidate=candidate,validation=result))
+    if defer_stereo and result['failure_kind']=='local_geometry_disagreement':
+        return
+    if result['accepted'] is not True:
+        raise ValueError(f"Native depth validation failed ({result['failure_kind']}). See {receipt}")
+
+
 class Runtime:
     def __init__(self, route, args, scratch):
         import clid_sim_capture as capture
@@ -678,9 +704,9 @@ class Runtime:
                 scout.warp, scout.calibration, scout.output = warp, calibration, self.scratch/eye
                 scout.output.mkdir(parents=True, exist_ok=True)
             try:
-                data = scout({'id':str(sample['index']),'pose':eye_pose})
-                if data['provenance']['depth_validation']['accepted'] is not True:
-                    raise ValueError('Native depth validation failed')
+                candidate = {'id':str(sample['index']),'pose':eye_pose}
+                data = scout(candidate)
+                check_capture_depth(scout,candidate,data,defer_stereo=True)
                 geometry_metadata[eye] = data['provenance']
                 depth,mask,normals = geometry(data['depth_meters'],calibration['cameras']['flir_left'],rays=self.geometry_maps[eye])
                 arrays[eye+'_depth'],arrays[eye+'_valid'],arrays[eye+'_normals'] = depth,mask,normals
@@ -692,6 +718,14 @@ class Runtime:
                     from clid_scout_session import paired_frame
                     paired_frame(self.instance,lambda:scout.spot.SetVisibility(bNewVisibility=False,bPropagateToChildren=True))
             self.measure_stage('geometry',tick)
+        for eye in ('left','right'):
+            check = geometry_metadata[eye]['depth_validation']
+            if not check['accepted']:
+                from component_sequence_audit import stereo_depth_evidence
+                evidence = stereo_depth_evidence(arrays,self.calibration,eye,check,footprint=True)
+                geometry_metadata[eye]['depth_validation'] = dict(method='stereo_reprojection_v2',
+                    accepted=True,collision_check=check,evidence=evidence)
+                print(f"Frame {sample['index']} {eye} stereo fallback passed: {evidence}",flush=True)
         return arrays,{'runtime':records,'qa':metrics,'collision':collision,'geometry':geometry_metadata,'eye_poses':self.stereo.stereo_eye_poses(pose,self.calibration)}
 
     def measure_stage(self, name, tick):

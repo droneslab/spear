@@ -26,6 +26,67 @@ class Query:
 
 
 class PipelineTests(unittest.TestCase):
+    def test_stereo_depth_checks_disputed_region(self):
+        from component_sequence_audit import stereo_depth_evidence
+        camera = dict(K=[[1450,0,960],[0,1450,600],[0,0,1]],D=[0.]*5)
+        rig = dict(cameras=dict(flir_left=camera,flir_right=camera),
+                   R_left_to_right=np.eye(3),T_left_to_right_m=[-.16,0,0])
+        z = np.broadcast_to(np.linspace(3,6,1200,dtype=np.float32)[:,None],(1200,1920))
+        rays = []
+        for y in range(1,10):
+            for x in range(1,10):
+                u,v = round(x/10*1919),round(y/10*1199)
+                rays.append(dict(pixel_xy=[u,v],collision_depth_m=2 if y<=4 else z[v,u],rendered_depth_m=z[v,u]))
+        receipt = dict(samples=rays,method='dense_9x9_depth_retry_v1')
+        arrays = dict(left_depth=z,right_depth=z.copy())
+        evidence = stereo_depth_evidence(arrays,rig,'left',receipt)
+        self.assertEqual(evidence['disputed']['matches'],36)
+        for ray in rays[:36]:
+            u,v = ray['pixel_xy']
+            arrays['right_depth'][v,round(u-232/z[v,u])] = 8
+        with self.assertRaisesRegex(ValueError,'Stereo depth disagreement'):
+            stereo_depth_evidence(arrays,rig,'left',receipt)
+
+        edge = stereo_depth_evidence(arrays,rig,'left',receipt,footprint=True)['disputed']
+        self.assertEqual(edge['nearest_matches'],0)
+        self.assertEqual(edge['edge_matches'],36)
+        for ray in rays[:36]:
+            u,v = ray['pixel_xy']
+            x = int(np.floor(u-232/z[v,u]))
+            arrays['right_depth'][v:v+2,x:x+2] = 8
+        with self.assertRaisesRegex(ValueError,'Stereo depth disagreement'):
+            stereo_depth_evidence(arrays,rig,'left',receipt,footprint=True)
+
+    def test_depth_retry_rechecks_same_image_and_audits_grid(self):
+        from clid_scout_session import compare_depth_samples
+        from component_sequence_audit import depth_receipt
+        rays = [dict(pixel_xy=[round(x/10*1919),round(y/10*1199)],collision_depth_m=2.,rendered_depth_m=2.)
+                for x in range(1,10) for y in range(1,10)]
+        for ray in rays[:4]:
+            ray['rendered_depth_m'] = 5.
+        with tempfile.TemporaryDirectory() as directory:
+            scout = SimpleNamespace(output=Path(directory),validate_depth=mock.Mock(return_value=compare_depth_samples(rays)))
+            data = dict(provenance=dict(depth_validation=compare_depth_samples(rays[:9])),depth_meters=object())
+            candidate = dict(id='172')
+            pipeline.check_capture_depth(scout,candidate,data)
+            self.assertIs(scout.validate_depth.call_args.args[1],data['depth_meters'])
+            result = data['provenance']['depth_validation']
+            self.assertFalse(result['initial_check']['accepted'])
+            depth_receipt(result)
+            result['samples'] = rays[:26]
+            with self.assertRaises(ValueError):
+                depth_receipt(result)
+            scout.validate_depth.return_value = compare_depth_samples(rays[:26])
+            data['provenance']['depth_validation'] = compare_depth_samples(rays[:9])
+            with self.assertRaisesRegex(ValueError,'insufficient_dense'):
+                pipeline.check_capture_depth(scout,candidate,data)
+            scout.validate_depth.reset_mock()
+            data['provenance']['depth_validation'] = compare_depth_samples([])
+            with self.assertRaisesRegex(ValueError,'backend_invalid'):
+                pipeline.check_capture_depth(scout,candidate,data)
+            scout.validate_depth.assert_not_called()
+            self.assertEqual(len(list(Path(directory).glob('172-depth-check-*.json'))),3)
+
     def route(self):
         samples = pipeline.route_samples([[0,0,100],[3000,0,100]],1,10,0.5,1,Query())
         value = {'contract':pipeline.ROUTE_CONTRACT,'duration_seconds':1,'fps':10,'samples':samples}
