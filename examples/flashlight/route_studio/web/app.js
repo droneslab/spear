@@ -131,6 +131,8 @@ Copyright (c) 2022 Intel
       state.maps = next.maps || [];
       state.routes = (next.routes || []).map((route) => ({ ...route, id: String(route.id) }));
       state.jobs = next.jobs || [];
+      renderStill();
+      updateMovie();
       draftStudio.update(state.jobs,state.routes);
       if (state.ready && next.environments?.length!==$('environment').options.length) {
         for (const env of next.environments || []) if (![...$('environment').options].some(o=>o.value===env.id)) $('environment').add(new Option(env.name,env.id));
@@ -370,6 +372,7 @@ Copyright (c) 2022 Intel
       const index = state.routes.findIndex((route) => route.id === id);
       if (index !== -1) state.routes[index] = { ...state.routes[index], ...detail, id, document };
       if (state.focused === id) {
+        updateMovie();
         renderInspector();
         updatePlayback();
         drawMap();
@@ -406,6 +409,8 @@ Copyright (c) 2022 Intel
   }
   function renderInspector() {
     const route = currentRoute();
+    $('movie-open').hidden=!route;
+    if(movieRoute && (!paired() || movieRoute!==route?.id || movieHash!==route?.sha256))closeStill();
     window.document.body.classList.toggle('has-focus',Boolean(route));
     const actions=window.document.querySelector('.route-actions');
     $('review-decide').hidden=mode()!=='review' || !route;
@@ -625,12 +630,13 @@ Copyright (c) 2022 Intel
     while (list.children.length > jobs.length) list.lastElementChild.remove();
   }
 
+  // Unreal +X is forward and +Y is right. Positive yaw turns clockwise.
   function worldToScreen(point) {
-    return [state.mapSize.width/2 + (point[0] - state.viewport.x)*state.viewport.scale, state.mapSize.height/2 - (point[1] - state.viewport.y)*state.viewport.scale];
+    return [state.mapSize.width/2 + (point[0] - state.viewport.x)*state.viewport.scale, state.mapSize.height/2 + (point[1] - state.viewport.y)*state.viewport.scale];
   }
 
   function screenToWorld(x, y) {
-    return [state.viewport.x + (x - state.mapSize.width/2)/state.viewport.scale, state.viewport.y - (y - state.mapSize.height/2)/state.viewport.scale];
+    return [state.viewport.x + (x - state.mapSize.width/2)/state.viewport.scale, state.viewport.y + (y - state.mapSize.height/2)/state.viewport.scale];
   }
 
   // Refit only while the user has left the fitted viewport untouched.
@@ -695,7 +701,7 @@ Copyright (c) 2022 Intel
     const {width,height}=state.mapSize;
     const outside=x<0 || y<0 || x>width || y>height;
     const marker=$('camera-marker');
-    const angle=Math.atan2(-forward[1],forward[0]);
+    const angle=Math.atan2(forward[1],forward[0]);
     marker.classList.toggle('vertical',Math.hypot(forward[0],forward[1])<.001);
     marker.style.transform='translate('+x+'px,'+y+'px) rotate('+angle+'rad)';
     if (locate.classList.contains('outside')!==outside) {
@@ -703,8 +709,171 @@ Copyright (c) 2022 Intel
       locate.textContent=outside?'⌖ Camera off map · Center':'⌖ Center camera';
     }
   }
+  // A still is bound to the pose at click time, never the moving camera.
+  let stillId=null,stillMap=null,stillRequest=0;
+  let movieRoute=null,movieHash=null,movieURL=null,movieFetch=null,movieSource=null;
+  const video=$('movie-video');
+  let movieReady=false;
+  function releaseMovie(){
+    movieFetch?.abort();movieFetch=null;
+    movieReady=false;
+    video.pause();video.removeAttribute('src');video.load();
+    if(movieURL) URL.revokeObjectURL(movieURL);
+    movieURL=movieSource=movieRoute=movieHash=null;
+    $('movie').hidden=true;
+    $('still-panel').classList.remove('movie-mode');
+    $('movie-full').disabled=true;
+    pause();
+  }
+  function previewJob(){
+    return state.jobs.find(j=>j.kind==='preview' && j.arguments.route_id===movieRoute &&
+      j.arguments.native_video && j.arguments.route_sha256===movieHash);
+  }
+  function updateMovie(){
+    if(!movieRoute)return;
+    const row=currentRoute(),job=previewJob();
+    if(row?.id!==movieRoute || row?.sha256!==movieHash){closeStill();return;}
+    const button=$('movie-prepare'),label=$('movie-status');
+    const pending=['queued','running'].includes(job?.status);
+    if(!samples(row).length){
+      button.hidden=true;
+      label.textContent='Loading route…';
+      return;
+    }
+    const ready=row.preview?.status==='complete' && row.preview.route_sha256===movieHash &&
+      row.preview.frame_count===samples(row).length && row.preview.light_percent===50 && row.preview.video_url;
+    button.hidden=false;
+    button.textContent=pending?'Stop':'Prepare';
+    button.disabled=pending?!!job.stop_requested:!nativePassed(row);
+    if(pending){
+      const progress=job.progress||{};
+      label.textContent=job.stop_requested?'Stopping…':(progress.phase||'Queued')+(progress.total?' · '+progress.completed+' / '+progress.total:'');
+    }else if(ready){
+      button.hidden=true;
+      if(movieSource!==ready)loadMovie(ready,row.preview);
+    }else label.textContent=job?.error || (!nativePassed(row)?'Validate this route first.':
+      'Left eye · 900 × 600 center crop · 50% light · '+samples(row).length+' frames. '+(row.dataset_path?'Uses audited reference frames.':'Uses the preview camera.'));
+  }
+  async function loadMovie(url,meta){
+    movieSource=url;movieReady=false;pause();
+    const controller=movieFetch=new AbortController();
+    $('movie-status').textContent='Loading the complete video…';
+    try{
+      const response=await fetch(url,{signal:controller.signal});
+      if(!response.ok)throw Error('Video unavailable');
+      const blob=await response.blob();
+      if(controller!==movieFetch)return;
+      movieURL=URL.createObjectURL(blob);
+      video.oncanplay=()=>{
+        if(controller!==movieFetch)return;
+        if(Math.abs(video.duration-meta.frame_count/meta.fps)>.15){$('movie-status').textContent='Incomplete video. Check the preview job.';return;}
+        video.oncanplay=null;
+        movieReady=true;
+        $('movie-full').disabled=false;
+        updatePlayback();
+        $('movie-status').textContent='Ready · '+meta.frame_count+' frames · '+meta.width+' × '+meta.height+' · '+meta.light_percent+'% light · '+meta.exposure_mode;
+        video.currentTime=state.currentTime;
+      };
+      video.onerror=()=>{if(controller===movieFetch){movieReady=false;pause();$('movie-status').textContent='Unable to decode video. Check browser H.264 support.';}};
+      video.src=movieURL;
+    }catch(e){if(controller===movieFetch)$('movie-status').textContent=e.message;}
+  }
+  $('movie-open').onclick=()=>{
+    if(!currentRoute())return;
+    if(document.fullscreenElement===$('world'))document.exitFullscreen();
+    closeStill();pause();window.surveyWorld.stop();
+    movieRoute=state.focused;movieHash=currentRoute().sha256;
+    updatePlayback();syncCloud();
+    $('still-panel').hidden=$('movie').hidden=false;
+    $('still-panel').classList.add('movie-mode');
+    $('movie-name').textContent=routeName(currentRoute());
+    updateMovie();
+  };
+  $('movie-prepare').onclick=async()=>{
+    const job=previewJob();
+    if(['queued','running'].includes(job?.status)){
+      await action('/api/jobs/'+job.id+'/cancel',{},'Stop requested');
+    }else if(confirm('Prepare a 900 × 600 preview of every pose at 50% light?')){
+      await action('/api/routes/'+movieRoute+'/preview',{native_video:true},'Route video queued');
+    }
+    updateMovie();
+  };
+  video.onended=()=>{if(movieReady){setTime(video.duration,true);pause();}};
+  $('movie-full').onclick=()=>$('movie').requestFullscreen();
+  window.surveyWorld.onStop(pause);
+  $('cloud-play').onclick=togglePlay;
+  $('cloud-time').oninput=()=>{pause();setTime(+$('cloud-time').value/fps(currentRoute()));};
+  function closeStill(){
+    if(movieRoute)releaseMovie();
+    stillRequest++;
+    stillMap=stillId=null;
+    $('still-panel').hidden=true;
+    $('still-image').removeAttribute('src');
+    $('still-open').disabled=surveyCamera?.view!=='inside';
+    $('still-open').textContent='Render view';
+  }
+  function renderStill(initial){
+    if(!stillMap)return;
+    const recent=state.jobs.filter(j=>j.kind==='still' && j.arguments.map_id===stillMap && j.arguments.recipe==='native_mean8_v2' && j.status==='complete');
+    const job=initial || state.jobs.find(j=>j.id===stillId);
+    const result=job?.status==='complete' && job.result;
+    const image=$('still-image'),link=$('still-native'),history=$('still-history');
+    const pending=!job || ['running','queued'].includes(job.status);
+    $('still-open').disabled=pending || surveyCamera?.view!=='inside';
+    $('still-open').textContent=pending?'Rendering…':'Render again';
+    image.hidden=link.hidden=!result;
+    $('still-display').textContent='';
+    history.hidden=pending||recent.length<1;
+    if(!history.hidden){
+      history.replaceChildren(...recent.map(j=>new Option('Still · '+new Date(j.created_utc).toLocaleTimeString(),j.id)));
+      history.value=stillId;
+    }
+    const message=$('still-message');
+    message.hidden=!!result;
+    if(result){
+      if(image.getAttribute('src')!==result.url)image.src=result.url;
+      link.href=result.url;
+      $('still-display').textContent='Auto display '+result.ev.toFixed(1)+' EV · 8 samples · '+result.seconds.toFixed(1)+' s '+(result.warm?'warm':'cold');
+    }else{
+      message.textContent=!job?'Requesting still…':job.status==='queued'?'Queued · waiting for Unreal':job.error||job.progress?.phase||title(job.status);
+    }
+    if(job){
+      const {location,rotation}=job.arguments.pose;
+      $('still-pose').textContent='Captured pose · '+['x','y','z'].map(k=>(location[k]/100).toFixed(2)).join(', ')+' m · yaw '+rotation.yaw.toFixed(1)+'° · pitch '+rotation.pitch.toFixed(1)+'°';
+    }
+  }
+  $('still-history').onchange=e=>{stillId=e.target.value;renderStill();};
+  $('still-close').onclick=closeStill;
+  $('still-open').onclick=async()=>{
+    if(!surveyCamera || surveyCamera.view!=='inside')return;
+    if(movieRoute)closeStill();
+    pause();window.surveyWorld.stop();
+    const {eye,forward,mapId}=surveyCamera;
+    const pose={eye,yaw:Math.atan2(forward[1],forward[0])*180/Math.PI,
+      pitch:Math.atan2(forward[2],Math.hypot(forward[0],forward[1]))*180/Math.PI};
+    const token=++stillRequest;
+    if(document.fullscreenElement===$('world'))await document.exitFullscreen();
+    stillMap=mapId;stillId=null;
+    $('still-panel').hidden=false;$('still-pose').textContent='';
+    renderStill();
+    if(matchMedia('(max-width: 1199px)').matches)$('still-panel').scrollIntoView({block:'nearest'});
+    try{
+      const job=await request('/api/maps/'+encodeURIComponent(mapId)+'/still',pose);
+      if(token!==stillRequest)return;
+      stillId=job.id;
+      renderStill(job);
+      await refreshState();
+    }catch(error){
+      if(token!==stillRequest)return;
+      $('still-message').textContent=error.message;
+      $('still-open').disabled=false;$('still-open').textContent='Retry render';
+    }
+  };
   window.surveyWorld.onCamera(camera=>{
+    if(stillMap && stillMap!==camera?.mapId)closeStill();
     surveyCamera=camera;
+    if(!stillMap||!$('still-image').hidden)$('still-open').disabled=camera?.view!=='inside';
+    $('still-open').title=camera?.view==='inside'?'Render this pose once at 50% light':'Choose Inside to render a camera view';
     positionCameraMarker();
   });
   $('locate-camera').onclick=()=>{
@@ -735,7 +904,6 @@ Copyright (c) 2022 Intel
         if (!image?.complete || !image.naturalWidth) continue;
         context.save();
         context.translate(origin[0], origin[1]);
-        context.scale(1, -1);
         context.globalAlpha = 1;
         context.imageSmoothingEnabled = false;
         context.drawImage(image, 0, 0, map.shape[1]*map.resolution_m*scale, map.shape[0]*map.resolution_m*scale);
@@ -764,15 +932,15 @@ Copyright (c) 2022 Intel
           const key=Math.floor(x)+','+Math.floor(y);
           if(cells.has(key)) continue;
           cells.add(key);
-          const [a,b]=worldToScreen([Math.floor(x),Math.floor(y)+1]);
+          const [a,b]=worldToScreen([Math.floor(x),Math.floor(y)]);
           context.fillRect(a,b,state.viewport.scale,state.viewport.scale);
         }
       }
     }
     const grid = niceGrid(state.viewport.scale);
     if ($('grid-visible').checked) {
-      const minimum = screenToWorld(0, height);
-      const maximum = screenToWorld(width, 0);
+      const minimum = screenToWorld(0, 0);
+      const maximum = screenToWorld(width, height);
       context.strokeStyle = '#afc5d013';
       context.lineWidth = 1;
       context.fillStyle = '#93a8b17a';
@@ -858,7 +1026,7 @@ Copyright (c) 2022 Intel
       const angle = routeHeading(route, index, path);
       const fov = Math.PI*finite(routeDocument(route)?.fov_x_deg || route?.fov_x_deg, 70)/180;
       const radius = 35;
-      context.save(); context.translate(...point); context.rotate(-angle);
+      context.save(); context.translate(...point); context.rotate(angle);
       context.beginPath(); context.moveTo(0, 0); context.arc(0, 0, radius, -fov/2, fov/2); context.closePath();
       context.fillStyle = '#f2c26624'; context.fill(); context.strokeStyle = '#f2c26699'; context.lineWidth = 1; context.stroke();
       context.fillStyle = '#f2c266'; context.strokeStyle = '#11171c'; context.lineWidth = 2;
@@ -895,7 +1063,7 @@ Copyright (c) 2022 Intel
     });
     if (state.constraints.start) {
       const point = worldToScreen(state.constraints.start);
-      const angle = -state.constraints.heading_deg*Math.PI/180;
+      const angle = state.constraints.heading_deg*Math.PI/180;
       context.strokeStyle = '#f2c266'; context.lineWidth = 2;
       context.beginPath(); context.moveTo(...point); context.lineTo(point[0] + Math.cos(angle)*35, point[1] + Math.sin(angle)*35); context.stroke();
     }
@@ -985,11 +1153,12 @@ Copyright (c) 2022 Intel
     context.textAlign = 'left';
   }
 
-  function setTime(time) {
+  function setTime(time,fromMovie=false) {
     const route = currentRoute();
     const duration = routeDuration(route);
     state.currentTime = Math.max(0, Math.min(duration - 1/fps(route), time));
-    if (mode()==='review' && paired()) window.surveyWorld.seek(state.currentTime);
+    if (movieReady && !fromMovie) video.currentTime=state.currentTime;
+    if (paired()) window.surveyWorld.seek(state.currentTime);
     updatePlayback(); drawMap(); drawChart();
   }
 
@@ -1004,27 +1173,42 @@ Copyright (c) 2022 Intel
     $('time-readout').textContent = `${number(state.currentTime, 1)} / ${number(duration, 1)} s`;
     $('frame-readout').textContent = route ? `Frame ${Math.min(frames, Math.floor(state.currentTime*rate + 1.e-6) + 1)} / ${frames}` : 'Frame — / —';
     $('duration-label').textContent = `${number(duration, 0)} s`;
+    $('play').disabled=$('cloud-play').disabled=!route || Boolean(movieRoute && !movieReady);
+    $('cloud-play').textContent=state.playing?'Pause':'Play';
     $('play').textContent = state.playing ? 'Ⅱ' : '▶';
     $('play').setAttribute('aria-label', state.playing ? 'Pause route' : 'Play route');
-    $('review-source').textContent = paired() ? '3D point cloud · Recorded route poses · No render required' : 'Route trace · No 3D survey available';
+    $('review-source').textContent = movieRoute?'3D survey + route video':paired() ? '3D point cloud · Recorded route poses · No render required' : 'Route trace · No 3D survey available';
   }
 
   function pause() {
+    const wasLinked = state.playing && movieReady && movieRoute===state.focused;
+    video.pause();
     state.playing = false;
+    if (wasLinked) setTime(video.currentTime,true);
     updatePlayback();
   }
 
   function togglePlay() {
-    if (!currentRoute()) return;
+    if (!currentRoute() || (movieRoute && !movieReady)) return;
     if (state.playing) { pause(); return; }
     if (state.currentTime >= routeDuration(currentRoute()) - 2/fps(currentRoute())) setTime(0);
+    if(movieReady){
+      video.playbackRate=state.speed;
+      video.play().catch(error=>{
+        if(movieReady && error.name!=='AbortError'){pause();toast(error.message,true);}
+      });
+    }
     state.playing = true;
     state.tickTime = performance.now();
     updatePlayback();
   }
 
   function animate(now) {
-    if (state.playing) {
+    if (state.playing && movieReady) {
+      const rate=fps(currentRoute());
+      const frame=Math.floor(video.currentTime*rate);
+      if(frame!==Math.round(state.currentTime*rate))setTime(frame/rate,true);
+    } else if (state.playing) {
       const elapsed = Math.min((now - state.tickTime)/1000, 0.1);
       state.tickTime = now;
       const time = state.currentTime + elapsed*state.speed;
@@ -1098,12 +1282,6 @@ Copyright (c) 2022 Intel
   function surveyForMap() {
     return state.map?.layers?.[0]?.files?.overview ? state.map : state.maps.find(m=>m.environment===state.map?.environment && m.layers[0]?.files?.overview);
   }
-  function trackFrame(seconds) {
-    if (!paired() || !currentRoute() || state.currentTime===seconds) return;
-    state.currentTime=seconds;
-    drawMap();
-    updatePlayback();
-  }
   async function syncCloud() {
     const survey=surveyForMap();
     if (!survey || !paired()) return;
@@ -1111,7 +1289,7 @@ Copyright (c) 2022 Intel
     await window.surveyWorld.open(survey,state.routes.filter(r=>r.map_id===state.map.id && r.state!=='rejected'));
     if (!paired() || id!==state.focused) return;
     const doc=routeDocument(currentRoute());
-    if (doc) window.surveyWorld.replay(doc,state.currentTime,mode()==='review' ? null : trackFrame,id);
+    if (doc) window.surveyWorld.replay(doc,state.currentTime,id);
     else window.surveyWorld.freeFlight();
     $('rejoin').hidden=!doc;
   }
@@ -1139,6 +1317,7 @@ Copyright (c) 2022 Intel
     window.surveyWorld.stop();
     if (next === 'review') setTool('pan');
     const previous = mode();
+    if(previous!==next)closeStill();
     if (next !== 'plan') expandPlan(false);
     document.body.dataset.mode = next;
     const worlds = next === 'worlds';
@@ -1388,7 +1567,10 @@ Copyright (c) 2022 Intel
     $('route-list').addEventListener('keydown', (event) => { const card = event.target.closest('[data-route]'); if (card && event.target === card && ['Enter', ' '].includes(event.key)) { event.preventDefault(); focusRoute(card.dataset.route); } });
     $('select-all').addEventListener('change', () => { for (const route of visibleRoutes()) { if ($('select-all').checked) state.selected.add(route.id); else state.selected.delete(route.id); } renderRoutes(); });
     $('clear-selection').addEventListener('click', () => { state.selected.clear(); renderRoutes(); });
-    $('refresh').addEventListener('click', refreshState);
+    $('refresh').addEventListener('click', () => {
+      if (mode()==='worlds') draftStudio.open();
+      refreshState();
+    });
     $('environment').addEventListener('change', async () => {
       if (paired()) pair(false);
       pause(); state.map = null; state.focused = null; state.constraints = { start: null, heading_deg: 0, waypoints: [] }; $('map-empty').hidden = false;
@@ -1479,7 +1661,7 @@ Copyright (c) 2022 Intel
     $('previous-frame').addEventListener('click', () => { pause(); setTime(state.currentTime - 1/fps(currentRoute())); });
     $('next-frame').addEventListener('click', () => { pause(); setTime(state.currentTime + 1/fps(currentRoute())); });
     $('timeline').addEventListener('input', () => { const time = Number($('timeline').value)/fps(currentRoute()); pause(); setTime(time); });
-    $('playback-speed').addEventListener('change', () => { state.speed = Number($('playback-speed').value); });
+    $('playback-speed').addEventListener('change', () => { state.speed = Number($('playback-speed').value);video.playbackRate=state.speed; });
     $('motion-canvas').addEventListener('click', (event) => { if (!currentRoute()) return; const rect = $('motion-canvas').getBoundingClientRect(); pause(); setTime((event.clientX - rect.left - 35)/Math.max(1, rect.width - 50)*routeDuration(currentRoute())); });
     document.addEventListener('keydown', (event) => {
       if (event.defaultPrevented || ['INPUT', 'SELECT', 'TEXTAREA'].includes(event.target.tagName) || (event.target.tagName==='BUTTON' && event.code==='Space') || $('drawer').open || mode() !== 'review' || $('generate-dialog').open || event.target === $('map-canvas')) return;

@@ -28,7 +28,9 @@ Copyright (c) 2022 Intel
   <header class="topbar">
     <a class="wordmark" href="./" aria-label="SPEAR Route Studio">SPEAR<span id="studio-title" hidden>Route Studio</span><span class="crumb" id="workspace-name">Sewer</span></a>
     <nav id="modes" aria-label="Workspace"><button data-mode="worlds">Worlds</button><button data-mode="plan" aria-pressed="true">Plan</button><button data-mode="review">Review</button><button data-mode="collect">Collect</button><button data-mode="sequences">Sequences</button></nav>
-    <button data-theme-toggle class="theme-toggle" type="button">Light mode</button></header><div class="top-actions"><button id="show-jobs">Jobs <span id="job-total">0</span></button><a class="lightning-link" href="http://100.90.92.76:8504/?view=il&amp;campaign=20261212T230353Z_davis120-il-v1_aa74a9d7" target="_blank" rel="noopener">Lightning ↗</a><span id="connection" class="connection"><i></i>Connecting</span><button id="settings" class="quiet" title="Environments and settings">Settings</button><button id="refresh" class="quiet" type="button">↻ Refresh</button></div>
+    <div class="top-actions"><button id="show-jobs">Jobs <span id="job-total">0</span></button><a class="lightning-link" href="http://100.90.92.76:8504/?view=il&amp;campaign=20261212T230353Z_davis120-il-v1_aa74a9d7" target="_blank" rel="noopener">Lightning ↗</a><span id="connection" class="connection"><i></i>Connecting</span><button id="settings" class="quiet" title="Environments and settings">Settings</button><button id="refresh" class="quiet" type="button">↻ Refresh</button></div>
+    <button data-theme-toggle class="theme-toggle" type="button">Light mode</button>
+  </header>
   <main>
     <button id="activity" hidden><strong></strong><progress max="100"></progress><span></span></button>
   <section id="world-builder" hidden>
@@ -84,7 +86,7 @@ Copyright (c) 2022 Intel
         <section id="world" hidden aria-label="Sewer RGB-D point cloud">
           <div class="world-toolbar">
             <div class="world-title"><strong>3D survey</strong><span id="cloud-count">Preparing view…</span></div>
-            <button id="rejoin" hidden>Follow route</button><button id="cloud-settings" aria-expanded="false">3D controls</button>
+            <button id="movie-open" hidden>Route video</button><button id="still-open" disabled title="Render one full-resolution image from this camera" aria-controls="still-panel">Render view</button><button id="rejoin" hidden>Follow route</button><button id="cloud-settings" aria-expanded="false">3D controls</button>
             <button id="floor-toggle" hidden aria-pressed="false">Floor analysis</button>
             <div class="world-group" id="perspectives">
               <button id="inside" aria-pressed="true">Inside</button><button id="orbit-view">Orbit</button><button id="top-view">Top</button>
@@ -143,6 +145,24 @@ Copyright (c) 2022 Intel
           <div id="world-caption">Calibrated left RGB-D · 50% flashlight · Per-view display exposure · 4 cm voxels · Lighting is baked into the points. Gaps show missing observations.</div>
         </section>
 
+        <section id="still-panel" class="panel" hidden aria-label="Unreal still">
+          <div class="world-toolbar"><div class="world-title"><strong id="movie-name"></strong><strong>Unreal still</strong><span>Left camera · 1920 × 1200 · 50% light</span></div>
+            <button id="still-close" aria-label="Close still panel">Close ×</button>
+          </div>
+          <div id="movie" hidden>
+            <video id="movie-video" playsinline muted preload="auto"></video>
+            <div id="movie-bar"><button id="movie-prepare">Prepare</button>
+            <button id="movie-full" disabled>Fullscreen</button></div>
+            <p id="movie-status" role="status"></p>
+          </div>
+          <div id="still-stage"><img id="still-image" hidden alt="Full-resolution Unreal still">
+            <div id="still-message" role="status"></div></div>
+          <div id="still-footer">
+            <p id="still-pose"></p><p id="still-display"></p>
+            <div><select id="still-history" aria-label="Recent stills on this map" hidden></select>
+            <a id="still-native" target="_blank" rel="noopener" hidden>Full size ↗</a></div>
+          </div>
+        </section>
         <section class="inspection-grid" aria-label="Synchronized route inspection">
           <div class="preview-panel panel" id="preview-panel">
             <div id="review-nav">

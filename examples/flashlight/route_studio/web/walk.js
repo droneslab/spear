@@ -31,7 +31,7 @@ function plan(){
   const {width:w,length:h}=data.spec;
   const scale=Math.min(560/w,300/h);
   floor.width=w*scale;floor.height=h*scale;
-  ctx.setTransform(scale,0,0,-scale,0,floor.height);
+  ctx.setTransform(scale,0,0,scale,0,0);
   ctx.fillStyle='#22414a';ctx.fillRect(0,0,w,h);
   if(data.basin){const [x,y,X,Y]=data.basin;ctx.fillStyle='#11262e';ctx.fillRect(x,y,X-x,Y-y);}
   for(const o of data.objects){
@@ -41,7 +41,7 @@ function plan(){
     ctx.fillRect(x-a/2,y-b/2,Math.max(a,.22),Math.max(b,.22));
   }
   for(const [name,[x,y,X,Y]] of Object.entries(data.rooms)){
-    ctx.save();ctx.translate((x+X)/2,(y+Y)/2);ctx.scale(1/scale,-1/scale);
+    ctx.save();ctx.translate((x+X)/2,(y+Y)/2);ctx.scale(1/scale,1/scale);
     ctx.font='bold 16px sans-serif';ctx.textAlign='center';ctx.fillStyle='white';ctx.shadowBlur=4;ctx.shadowColor='#000';
     ctx.fillText(name,0,5,(X-x)*scale-6);ctx.restore();
   }
@@ -85,7 +85,7 @@ function render(t){
     const w=data.spec.width,h=data.spec.length;
     const k=Math.max(w/camera.aspect,h)*.56;
     const top=new T.OrthographicCamera(-k*camera.aspect,k*camera.aspect,k,-k,.1,200);
-    top.position.set(w/2,60,-h/2);top.scale.x=-1;top.up.set(0,0,-1);top.lookAt(w/2,0,-h/2);
+    top.position.set(w/2,60,-h/2);top.up.set(0,0,1);top.lookAt(w/2,0,-h/2);
     renderer.render(scene,top);
   }else renderer.render(scene,camera);
   plan();
@@ -173,7 +173,7 @@ canvas.onkeydown=e=>{keys.add(e.key.toLowerCase());draw();};
 canvas.onkeyup=e=>keys.delete(e.key.toLowerCase());
 canvas.onblur=()=>keys.clear();
 floor.onclick=e=>{
-  const r=floor.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*data.spec.width,y=(r.bottom-e.clientY)/r.height*data.spec.length;
+  const r=floor.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*data.spec.width,y=(e.clientY-r.top)/r.height*data.spec.length;
   if(free(x,y)){pose[0]=x;pose[1]=y;setOrbit(false);canvas.focus();}
 };
 $('draft-orbit').onclick=()=>setOrbit(!orbit);

@@ -2,24 +2,21 @@
 Copyright (c) 2022 Intel */
 /* Lightning sequence review console: header, controls, metric strips. */
 :root{--gutter:clamp(16px,1.25vw,36px);--radius-control:6px;--control-height:40px}
-body .topbar,body .top-actions,body main{width:calc(100% - 2 * var(--gutter));max-width:none;margin-inline:auto;padding-inline:0}
-body .topbar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-lg);height:auto;padding-block:var(--space-lg);border-bottom:1px solid var(--color-rule)}
+body .topbar,body main{width:calc(100% - 2 * var(--gutter));max-width:none;margin-inline:auto;padding-inline:0}
+body .topbar{display:flex;align-items:center;justify-content:flex-start;gap:clamp(20px,2vw,40px);height:auto;padding-block:10px;border-bottom:1px solid var(--color-rule)}
 body .wordmark{font-weight:600;font-size:var(--text-lg);letter-spacing:-.04em;text-decoration:none}
 #workspace-name{display:none}
 body #modes{display:flex;align-items:center;gap:var(--space-md);padding:0;background:none;border:0;order:0;width:auto}
 body #modes button,body #modes button[aria-pressed=true]{flex:none;background:none;color:var(--color-muted);border:0;border-radius:0;padding:var(--space-xs) 0;font-size:var(--text-sm);font-weight:400;line-height:1.5}
 body #modes button[aria-pressed=true]{color:var(--color-ink);box-shadow:0 2px 0 var(--color-accent)}
 body #modes{padding-bottom:2px;overflow:visible}
-body .top-actions{display:flex;gap:16px;justify-content:flex-end;margin-top:12px}
+body .top-actions{display:flex;gap:16px;justify-content:flex-end;margin-left:auto;align-items:center}
 body .top-actions button,body .top-actions .lightning-link{font-size:14px;color:var(--color-muted);border:0;padding:0;background:none;text-decoration:none}
 body .top-actions .connection{font-size:12px}
 body .theme-toggle,#world-builder :is(button,select,input:not([type=range])){min-height:40px;font-family:var(--font-body);font-size:14px;border:1px solid var(--color-muted);border-radius:6px;background:var(--color-paper);padding:8px 12px;color:var(--color-ink);font-weight:500}
 body .theme-toggle:hover,#world-builder button:hover{background:var(--color-paper-2)}
 body[data-mode=worlds] :is(#controls,.context-bar,#activity,#run,.page-footer){display:none}
 body[data-mode=worlds] main{padding-block:0 32px}
-body[data-mode=worlds] .top-actions{position:relative;margin-top:0;height:0;top:48px;padding-right:135px;pointer-events:none}
-body[data-mode=worlds] .top-actions>*{pointer-events:auto}
-body[data-mode=worlds] .top-actions :is(.lightning-link,#refresh){display:none}
 #world-builder{font-size:16px;line-height:1.5}
 #world-builder h1{font-size:var(--text-display);letter-spacing:var(--tracking-display)}
 #world-builder h2{font-size:var(--text-section);letter-spacing:var(--tracking-display)}
@@ -71,14 +68,12 @@ body[data-mode=worlds] .top-actions :is(.lightning-link,#refresh){display:none}
 #world-builder dialog :is(h2,label,details){margin-bottom:12px;justify-content:space-between}
 #draft-pins img{width:55px}
 #draft-approve{margin-left:auto}
-@media(max-width:960px){:root{--gutter:16px}body .topbar{flex-wrap:wrap;gap:12px}body #modes{order:3;width:100%;overflow-x:auto}body[data-mode=worlds] .top-actions{position:static;height:auto;padding:12px 0 0}.draft-grid{flex-direction:column}#draft-chat{max-width:none;width:100%;height:340px;resize:none}#draft-stage{order:-1}.ws-stats{grid-template-columns:1fr 1fr}.ws-stats>div:nth-child(odd){padding-left:0}.ws-stats>div:nth-child(even){border:0}#draft-images{grid-template-columns:1fr}.ws-heading{flex-wrap:wrap}.ws-heading>div:first-child{max-width:100%}}
+@media(max-width:960px){:root{--gutter:16px}body .topbar{flex-wrap:wrap;gap:12px}body #modes{order:3;width:100%;overflow-x:auto}.draft-grid{flex-direction:column}#draft-chat{max-width:none;width:100%;height:340px;resize:none}#draft-stage{order:-1}.ws-stats{grid-template-columns:1fr 1fr}.ws-stats>div:nth-child(odd){padding-left:0}.ws-stats>div:nth-child(even){border:0}#draft-images{grid-template-columns:1fr}.ws-heading{flex-wrap:wrap}.ws-heading>div:first-child{max-width:100%}}
 
 #world-builder button.ws-cover{padding:0;border:none;background:#121c23}
 #draft-parameters input[type=number]{width:100px}
 #draft-parameters input[type=range]{min-width:65px;width:43%}
 #draft-parameters label{text-transform:capitalize}
-body[data-mode=worlds] .top-actions{top:66px}
-body[data-mode=worlds] .top-actions:has(+main #draft-library[hidden]){padding-right:0;top:40px}
 #world-builder:has(#draft-library[hidden]) .ws-heading{padding-block:12px 0;align-items:center}
 #world-builder:has(#draft-library[hidden]) .ws-heading p{display:none}
 #world-builder:has(#draft-library[hidden]) .ws-heading h1{padding-top:8px}
@@ -92,15 +87,22 @@ body[data-mode=worlds] .top-actions:has(+main #draft-library[hidden]){padding-ri
 #draft-stage label{gap:6px}
 #draft-thread{position:relative}
 #draft-parameters details{margin-block:14px}
+@media(max-width:1099px){
+  body .topbar{flex-wrap:wrap;gap:10px}
+  body #modes{width:100%;order:3;overflow-x:auto}
+  body .top-actions{gap:12px}
+}
+@media(max-width:440px){
+  body .top-actions button,body .theme-toggle{font-size:12px}
+  body .theme-toggle{padding:6px 8px;min-height:32px}
+  body #modes{gap:12px}
+}
 @media(max-width:960px){body .topbar{padding-block:14px}#draft-chat{height:340px}}
 
 
 #expand-plan{display:none}
 /* Landscape workspaces use the full window. Keep the compact layout on phones. */
 @media (min-width:1100px) and (orientation:landscape){
-  body:not([data-mode=worlds]) .topbar{padding-block:10px;justify-content:flex-start;gap:clamp(24px,3vw,80px)}
-  body:not([data-mode=worlds]) .theme-toggle{margin-left:auto}
-  body:not([data-mode=worlds]) .top-actions{position:absolute;right:calc(var(--gutter) + 118px);top:0;height:60px;margin:0;width:auto}
   body:not([data-mode=worlds]) main{padding-block:8px 12px}
   #seq-stage:not(:fullscreen){height:clamp(310px,54dvh,1100px)}
   #draft-screen:not(:fullscreen){height:max(300px,calc(100dvh - 465px))}
@@ -145,3 +147,24 @@ body[data-mode=worlds] .top-actions:has(+main #draft-library[hidden]){padding-ri
   body[data-mode=plan] .map-meta{display:none}
   body[data-mode=plan] .context-bar .field select{max-width:21vw}
 }
+
+#still-panel{display:flex;flex-direction:column;min-width:0;min-height:0}
+#still-stage{background:#06090c;display:grid;place-items:center;position:relative;flex:1;min-height:170px}
+#still-image{width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+#still-message{color:#eee;padding:18px;overflow-wrap:anywhere}
+#still-footer{padding:12px;color:var(--color-muted);font-size:12px}
+#still-footer>div{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+#still-native{color:var(--color-accent)}
+#still-history{max-width:100%}
+#still-open{color:var(--color-accent)}
+body.paired .studio-main:has(#still-panel:not([hidden])){grid-template-columns:minmax(0,calc(var(--map-share,47%) * .62)) minmax(0,1fr) minmax(0,1.15fr)}
+@media(max-width:1199px){
+  body.paired .studio-main:has(#still-panel:not([hidden])){grid-template-columns:minmax(0,var(--map-share,47%)) minmax(0,1fr);height:auto;grid-template-rows: minmax(480px,65dvh) auto}
+  #still-panel{grid-column:1/-1;min-height:65dvh}
+}
+
+#still-panel:not(.movie-mode) #movie-name,.movie-mode :is(#still-stage,#still-footer),.movie-mode #movie-name~*{display:none}
+#movie{display:flex;flex-direction:column;min-height:0;flex:1;background:var(--color-paper)}
+#movie-video{position:static;width:100%;height:0;flex:1;min-height:160px;object-fit:contain;background:#06090c}
+#movie-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px}
+#movie-status{padding:0 12px 12px;font-size:13px;color:var(--color-muted)}

@@ -126,7 +126,7 @@ window.draftStudio=(()=>{
  function thumbnail(canvas,s){
    const w=s.spec.width||s.spec.building.width_m,h=s.spec.length||s.spec.building.length_m;
    const c=canvas.getContext('2d');canvas.width=960;canvas.height=420;
-   const k=Math.min(880/w,360/h);c.translate(480-k*w/2,210+k*h/2);c.scale(k,-k);
+   const k=Math.min(880/w,360/h);c.translate(480-k*w/2,210-k*h/2);c.scale(k,k);
    c.fillStyle='#253741';c.fillRect(0,0,w,h);
    for(const o of s.objects){
      const [x,y,z]=o.at,[a,b,t]=o.size;if(z-t/2>1.6||z+t/2<.1)continue;

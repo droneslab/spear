@@ -26,6 +26,16 @@ def create_app(root):
         path=request.url.path.rstrip('/');parts=path.split('/');method=request.method
         try:
             body=await request.json() if method=='POST' and request.headers.get('content-length','0')!='0' else {}
+            if len(parts)==5 and parts[2]=='maps' and parts[4]=='still' and method=='POST':
+                from route_studio import still
+                mapping=store.get('maps',parts[3])
+                return JSONResponse(await run_in_threadpool(still.request,store,mapping,body),status_code=202)
+            if len(parts)==4 and parts[2]=='stills' and method=='GET' and parts[3].endswith('.png'):
+                from route_studio import still
+                job=store.get('jobs',parts[3][:-4])
+                if job['kind']!='still' or job['status']!='complete':
+                    raise ValueError('Render unavailable')
+                return FileResponse(still.image_path(store,job),media_type='image/png')
             if parts[2]=='worlds':
                 from world_studio import generator,pipeline as worlds,registry
                 if parts[3:4]==['drafts']:
@@ -171,6 +181,11 @@ def create_app(root):
                         raise ValueError('This route is already reserved, collected or rejected')
                     if action=='validate':return JSONResponse(store.enqueue('validate',route_id=row['id']),status_code=202)
                     if action=='preview':
+                        if body.get('native_video'):
+                            if not row.get('validation',{}).get('passed') or row['validation'].get('route_sha256')!=row['sha256']:
+                                raise ValueError('Validate this route first')
+                            return JSONResponse(store.enqueue('preview',route_id=row['id'],native_video=True,
+                                route_sha256=row['sha256'],light_percent=50),status_code=202)
                         dependencies=[]
                         if row.get('validation',{}).get('route_sha256')!=row['sha256']:
                             dependencies=[store.enqueue('validate',route_id=row['id'])['id']]
@@ -234,6 +249,8 @@ def create_app(root):
                 if action in ('earlier','later','stop-remaining'):
                     return JSONResponse(store.batch_edit(job['id'],action))
                 if action=='cancel':
+                    if job['status']=='running' and job['kind']=='preview' and job['arguments'].get('native_video'):
+                        return JSONResponse(store.update('jobs',job['id'],stop_requested=True))
                     return JSONResponse(store.cancel(job['id']))
                 if action=='pause':
                     if job['kind']!='collect':raise ValueError('Pause applies to collection jobs')
@@ -248,7 +265,7 @@ def create_app(root):
                 if action=='resume':
                     if job['status'] not in ('failed','interrupted','paused'):raise ValueError('Job is not paused or interrupted')
                     if job['kind']=='collect':runtime.valid_approval(store,store.get('routes',job['arguments']['route_id']))
-                    return JSONResponse(store.update('jobs',job['id'],status='queued',error=None,pause_requested=None))
+                    return JSONResponse(store.update('jobs',job['id'],status='queued',error=None,pause_requested=None,stop_requested=False))
             if len(parts)==5 and parts[2]=='previews' and method=='GET':
                 job=store.get('jobs',parts[3]);result=job.get('result',{})
                 if job['kind']!='preview' or job['status']!='complete':raise ValueError('Preview is not complete')

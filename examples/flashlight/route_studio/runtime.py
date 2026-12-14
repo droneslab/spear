@@ -198,27 +198,14 @@ def validate(store, row, progress):
                 instance.close()
 
 
-def preview(store, row, job, progress):
-    import imageio_ffmpeg
+@contextlib.contextmanager
+def preview_camera(value,folder,power):
     import clid_sim_capture as capture
     import render_recorded_path as replay
     import stereo_capture_session as session
     import sewer_stereo_raw as stereo
     from clid_scout_session import LowresScoutSession,paired_frame
-    value = document(store,row)
-    if row.get('validation',{}).get('route_sha256') != value['sha256']:
-        raise ValueError('Preview requires current native route validation')
-    power = float(job['arguments'].get('light_percent',50))
-    if not 0 <= power <= 100:
-        raise ValueError('Light percentage must be within0..100')
-    key = pipeline.digest({'route':value['sha256'],'identity':current_identity(value['environment']),'light_percent':power,'width':960,'height':600,'auto_exposure':'log_luminance_tau0.8_v1'})
-    folder = store.root/'previews'/key
-    folder.mkdir(exist_ok=True)
-    if (folder/'preview.json').is_file() and (folder/'preview.mp4').is_file():
-        return json.loads((folder/'preview.json').read_text())
-    instance,scout,encoder = None,None,None
-    frames = []
-    fps = value['fps']
+    instance=scout=None
     with pipeline.lock(Path('/tmp/spear-component-native-writer.lock')):
         if busy():
             raise RuntimeError('Unreal is busy')
@@ -231,43 +218,74 @@ def preview(store, row, job, progress):
             orbit = replay.orbit_collection
             import beacon_power_response
             command = orbit.LightCommand(True,beacon_power_response.intensity(power,None),0.,0.)
-            argv = [imageio_ffmpeg.get_ffmpeg_exe(),'-hide_banner','-loglevel','error','-y','-f','rawvideo','-pixel_format','rgb24','-video_size','960x600','-framerate',str(fps),'-i','pipe:0','-an','-c:v','libx264','-preset','fast','-crf','20','-pix_fmt','yuv420p','-movflags','+faststart',str(folder/'preview.partial.mp4')]
+            def capture_rgb(pose):
+                w=scout.warp
+                rig = stereo.stereo_eye_poses(pose,scout.calibration)
+                def begin():
+                    desc = session._desc(pose,w['width'],w['height'],scout.volumes)
+                    replay.align_structured_scene_capture(game,scout.sensor,[scout.components[0]],[scout.descs[0]],desc,w['width'],w['height'],apply_post_process_volumes=False)
+                    scout.components[0].ConfigureLumenRawLinearCapture()
+                    session._configure_projection(scout.components[0],w)
+                    scout.flashlight.K2_SetActorLocationAndRotation(NewLocation=rig['light']['location'],NewRotation=rig['light']['rotation'],bSweep=False,bTeleport=True)
+                    orbit.set_light_enabled(scout.spot,command)
+                    orbit.capture_scene([scout.components[0]],component_descs=[scout.descs[0]],disable_render_history=True)
+                def end(unused):
+                    raw = scout.components[0].read_pixels()['arrays']['data'].copy()
+                    session._capture_evidence(scout.components[0],w)
+                    return raw
+                raw = paired_frame(instance,begin,end)
+                rgb = cv2.remap(np.asarray(raw[:,:,:3],dtype=np.float32),w['map_x'],w['map_y'],cv2.INTER_LINEAR)
+                if not np.isfinite(rgb).all():raise ValueError('Preview contains nonfinite pixels')
+                return rgb
+            yield capture_rgb
+        finally:
+            if scout is not None:scout.close()
+            if instance is not None:instance.close()
+
+
+def preview_display(rgb,ev,fps):
+    luminance = np.maximum(rgb@np.array([.2126,.7152,.0722],np.float32),1.e-6)
+    meter = float(np.percentile(luminance,60));target=float(np.clip(math.log2(.18/meter),-8,8))
+    ev = target if ev is None else ev+(target-ev)*(1-math.exp(-1/fps/.8))
+    exposed = np.maximum(rgb,0)*2**ev
+    display = np.power(exposed/(1+exposed),1/2.2)
+    image = np.clip(display*255+.5,0,255).astype(np.uint8)
+    return image,ev,meter
+
+
+def preview(store, row, job, progress):
+    import imageio_ffmpeg
+    value = document(store,row)
+    if row.get('validation',{}).get('route_sha256') != value['sha256']:
+        raise ValueError('Preview requires current native route validation')
+    power = float(job['arguments'].get('light_percent',50))
+    if not 0 <= power <= 100:
+        raise ValueError('Light percentage must be within0..100')
+    key = pipeline.digest({'route':value['sha256'],'identity':current_identity(value['environment']),'light_percent':power,'width':900,'height':600,'auto_exposure':'log_luminance_tau0.8_v1'})
+    folder = store.root/'previews'/key
+    folder.mkdir(exist_ok=True)
+    if (folder/'preview.json').is_file() and (folder/'preview.mp4').is_file():
+        return json.loads((folder/'preview.json').read_text())
+    encoder = None
+    frames = []
+    fps = value['fps']
+    with preview_camera(value,folder,power) as capture_rgb:
+        try:
+            argv = [imageio_ffmpeg.get_ffmpeg_exe(),'-hide_banner','-loglevel','error','-y','-f','rawvideo','-pixel_format','rgb24','-video_size','900x600','-framerate',str(fps),'-i','pipe:0','-an','-c:v','libx264','-preset','fast','-crf','20','-pix_fmt','yuv420p','-movflags','+faststart',str(folder/'preview.partial.mp4')]
             import shlex
             print(shlex.join(argv),flush=True)
             with (folder/'ffmpeg.log').open('w') as log:
                 encoder = subprocess.Popen(argv,stdin=subprocess.PIPE,stderr=log)
                 ev = None
                 for i,sample in enumerate(value['samples']):
-                    pose = sample['pose'];w=scout.warp
-                    rig = stereo.stereo_eye_poses(pose,scout.calibration)
-                    def begin():
-                        desc = session._desc(pose,w['width'],w['height'],scout.volumes)
-                        replay.align_structured_scene_capture(game,scout.sensor,[scout.components[0]],[scout.descs[0]],desc,w['width'],w['height'],apply_post_process_volumes=False)
-                        scout.components[0].ConfigureLumenRawLinearCapture()
-                        session._configure_projection(scout.components[0],w)
-                        scout.flashlight.K2_SetActorLocationAndRotation(NewLocation=rig['light']['location'],NewRotation=rig['light']['rotation'],bSweep=False,bTeleport=True)
-                        orbit.set_light_enabled(scout.spot,command)
-                        orbit.capture_scene([scout.components[0]],component_descs=[scout.descs[0]],disable_render_history=True)
-                    def end(unused):
-                        raw = scout.components[0].read_pixels()['arrays']['data'].copy()
-                        session._capture_evidence(scout.components[0],w)
-                        return raw
-                    raw = paired_frame(instance,begin,end)
-                    rgb = cv2.remap(np.asarray(raw[:,:,:3],dtype=np.float32),w['map_x'],w['map_y'],cv2.INTER_LINEAR)
-                    if not np.isfinite(rgb).all():raise ValueError('Preview contains nonfinite pixels')
-                    luminance = np.maximum(rgb@np.array([.2126,.7152,.0722],np.float32),1.e-6)
-                    meter = float(np.percentile(luminance,60));target=float(np.clip(math.log2(.18/meter),-8,8))
-                    ev = target if ev is None else ev+(target-ev)*(1-math.exp(-1/fps/.8))
-                    exposed = np.maximum(rgb,0)*2**ev
-                    display = np.power(exposed/(1+exposed),1/2.2)
-                    image = np.clip(display*255+.5,0,255).astype(np.uint8)
+                    image,ev,meter=preview_display(capture_rgb(sample['pose'])[:,30:930],ev,fps)
                     encoder.stdin.write(image.tobytes())
                     frames.append({'index':i,'timestamp_ns':sample['timestamp_ns'],'exposure_ev':ev,'meter_luminance':meter})
                     if i%10==0:progress({'phase':'preview_render','completed':i+1,'total':len(value['samples'])})
                 encoder.stdin.close();code=encoder.wait();encoder=None
                 if code:raise RuntimeError('Video encoding failed')
             (folder/'preview.partial.mp4').replace(folder/'preview.mp4')
-            result={'status':'complete','route_sha256':value['sha256'],'key':key,'path':str(folder/'preview.mp4'),'fps':fps,'width':960,'height':600,'light_percent':power,'frame_count':len(frames),'exposure_mode':'temporally smoothed preview display auto exposure','frames':frames}
+            result={'status':'complete','route_sha256':value['sha256'],'key':key,'path':str(folder/'preview.mp4'),'fps':fps,'width':900,'height':600,'crop_left_px':30,'light_percent':power,'frame_count':len(frames),'exposure_mode':'temporally smoothed preview display auto exposure','frames':frames}
             pipeline.write_json(folder/'preview.json',result)
             progress({'phase':'preview_complete','completed':len(frames),'total':len(frames)})
             return result
@@ -275,5 +293,3 @@ def preview(store, row, job, progress):
             if encoder is not None:
                 if encoder.stdin:encoder.stdin.close()
                 encoder.terminate();encoder.wait()
-            if scout is not None:scout.close()
-            if instance is not None:instance.close()

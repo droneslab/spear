@@ -155,7 +155,7 @@ class Store:
         return self.save('jobs',self._job(kind,arguments))
 
     def _job(self,kind,arguments):
-        priorities = {'preview':10,'validate':20,'map':30,'world':40,'indoor':40,'propose':0,'collect':100}
+        priorities = {'still':10,'preview':10,'validate':20,'map':30,'world':40,'indoor':40,'propose':0,'collect':100}
         return {'id':kind+'-'+uuid.uuid4().hex[:12],'kind':kind,'arguments':arguments,'priority':priorities[kind],
                 'status':'pending' if kind in ('world','indoor') else 'queued','created_utc':now(),'progress':{},'error':None,'pid':None}
 
@@ -278,11 +278,13 @@ class Store:
             job.update(status='paused',progress={'phase':'waiting for manual resume'})
             return self._save(db,'jobs',job)
 
-    def claim(self, offline=False):
+    def claim(self, offline=False, stills_only=False):
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             rows = [json.loads(row[0]) for row in db.execute('SELECT payload FROM jobs')]
             candidates = [r for r in rows if (r['status']=='queued' or (r['kind'] in ('world','indoor') and r['status']=='pending')) and ((r['kind']=='propose') == offline)]
+            if stills_only:
+                candidates=[j for j in candidates if j['kind']=='still']
             for value in sorted(candidates,key=lambda r:(r['priority'],r['created_utc'])):
                 batch=value['arguments'].get('batch_id')
                 if batch and any(r['arguments'].get('batch_id')==batch

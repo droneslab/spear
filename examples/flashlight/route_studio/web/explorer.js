@@ -44,7 +44,7 @@ window.sequenceExplorer=(()=>{
     const xs=samples.map(s=>s.pose.location.x/100),ys=samples.map(s=>s.pose.location.y/100);
     const left=Math.min(...xs),right=Math.max(...xs),low=Math.min(...ys),high=Math.max(...ys);
     const scale=Math.min((w-56)/Math.max(1,right-left),(h-56)/Math.max(1,high-low));
-    const point=(x,y)=>[w/2+(x-(left+right)/2)*scale,h/2-(y-(low+high)/2)*scale];
+    const point=(x,y)=>[w/2+(x-(left+right)/2)*scale,h/2+(y-(low+high)/2)*scale];
     pixels=xs.map((x,i)=>point(x,ys[i]));
     const step=Math.max(1,Math.ceil(35/scale));
     ctx.strokeStyle='#293540';ctx.lineWidth=1;ctx.beginPath();
@@ -62,7 +62,7 @@ window.sequenceExplorer=(()=>{
     path(pixels,'#72bcb9');path(pixels.slice(0,index()+1),'#ffc359');
     ctx.fillStyle='#eee';ctx.fillText('S',pixels[0][0]+10,pixels[0][1]);ctx.fillText('E',pixels.at(-1)[0]+10,pixels.at(-1)[1]);
     const pose=samples[index()].pose;
-    ctx.translate(...pixels[index()]);ctx.rotate(-pose.rotation.yaw*Math.PI/180);
+    ctx.translate(...pixels[index()]);ctx.rotate(pose.rotation.yaw*Math.PI/180);
     ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(-7,-7);ctx.lineTo(-4,0);ctx.lineTo(-7,7);ctx.closePath();
     ctx.strokeStyle='#0a0e12';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#ffc359';ctx.fill();
     $('pose').textContent=['x','y','z'].map(k=>k.toUpperCase()+' '+(pose.location[k]/100).toFixed(2)+' m').join(' · ')+' · yaw '+pose.rotation.yaw.toFixed(1)+'°';

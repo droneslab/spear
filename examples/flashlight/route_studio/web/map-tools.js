@@ -73,7 +73,7 @@ window.bindPlanTools = function({state, $, worldToScreen, screenToWorld, current
         }
         return;
       }
-      if (state.tool === 'pan') { state.viewport.x = drag.viewport.x - (x - drag.x)/state.viewport.scale; state.viewport.y = drag.viewport.y + (y - drag.y)/state.viewport.scale; drawMap(); }
+      if (state.tool === 'pan') { state.viewport.x = drag.viewport.x - (x - drag.x)/state.viewport.scale; state.viewport.y = drag.viewport.y - (y - drag.y)/state.viewport.scale; drawMap(); }
       if (state.tool === 'start' && state.constraints.start && drag.moved) { state.constraints.heading_deg = (Math.atan2(world[1] - state.constraints.start[1], world[0] - state.constraints.start[0])*180/Math.PI + 360) % 360; updateConstraints(); }
     });
     const end = (event) => {
@@ -104,8 +104,8 @@ window.bindPlanTools = function({state, $, worldToScreen, screenToWorld, current
       if (event.key.toLowerCase() === 'f') fitMap();
       if (event.key === 'ArrowLeft') state.viewport.x -= 35/state.viewport.scale;
       if (event.key === 'ArrowRight') state.viewport.x += 35/state.viewport.scale;
-      if (event.key === 'ArrowUp') state.viewport.y += 35/state.viewport.scale;
-      if (event.key === 'ArrowDown') state.viewport.y -= 35/state.viewport.scale;
+      if (event.key === 'ArrowUp') state.viewport.y -= 35/state.viewport.scale;
+      if (event.key === 'ArrowDown') state.viewport.y += 35/state.viewport.scale;
       drawMap();
     });
     $('zoom-in').addEventListener('click', () => zoom(1.4));

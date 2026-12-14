@@ -14,7 +14,7 @@ import uuid
 
 import component_sequence_pipeline as pipeline
 from route_studio.store import Store,now
-from route_studio import runtime
+from route_studio import runtime,route_video
 
 
 def progress(store, job, value):
@@ -38,11 +38,13 @@ def preview_summary(jobid, result):
     return {key:value for key,value in result.items() if key not in ('frames','path')} | {'video_url':'/api/previews/'+jobid+'/video','metadata_url':'/api/previews/'+jobid+'/metadata'}
 
 
-def execute(store, job):
+def execute(store, job, still_session=None):
     kind=job['kind'];args=job['arguments'];callback=lambda value:progress(store,job,value)
     store.update('jobs',job['id'],pid=os.getpid())
     try:
-        if kind=='indoor':
+        if kind=='still':
+            result=still_session.render(store,job,callback)
+        elif kind=='indoor':
             from world_studio import promotion
             result=promotion.run(store,job,callback)
         elif kind=='world':
@@ -115,7 +117,8 @@ def execute(store, job):
         elif kind=='preview':
             row=store.get('routes',args['route_id'])
             store.update('routes',row['id'],preview={'status':'running','job_id':job['id']})
-            result=runtime.preview(store,row,job,callback)
+            prepare=route_video.prepare if args.get('native_video') else runtime.preview
+            result=prepare(store,row,job,callback)
             store.update('routes',row['id'],preview=preview_summary(job['id'],result))
         elif kind=='collect':
             row=store.get('routes',args['route_id']);runtime.valid_approval(store,row)
@@ -155,6 +158,10 @@ def execute(store, job):
             result={'output':str(output),'managed':current}
         else:raise ValueError('Unknown Studio job kind')
         store.update('jobs',job['id'],status='complete',result=result,finished_utc=now())
+    except route_video.Cancelled:
+        if args.get('route_id'):
+            store.update('routes',args['route_id'],preview=None)
+        store.update('jobs',job['id'],status='cancelled',finished_utc=now())
     except BaseException as error:
         if isinstance(error,BlockingIOError):
             store.update('jobs',job['id'],status='queued',error=None)
@@ -168,6 +175,29 @@ def execute(store, job):
         store.update('jobs',job['id'],status='failed',error=str(error),finished_utc=now())
         print('Job failed '+job['id']+': '+str(error),flush=True)
         traceback.print_exc()
+
+
+def serve_stills(store,job):
+    # Reuse the editor briefly. Yield immediately when another native job is due.
+    from route_studio.still import Session,IDLE_SECONDS
+    session=Session()
+    try:
+        while job:
+            execute(store,job,session)
+            if store.get('jobs',job['id'])['status']!='complete':
+                return
+            deadline=time.monotonic()+IDLE_SECONDS
+            job=None
+            while time.monotonic()<deadline:
+                candidates=[j for j in store.all('jobs') if j['status'] in ('pending','queued') and j['kind']!='propose']
+                if any(j['kind']!='still' for j in candidates):
+                    return
+                if candidates:
+                    job=store.claim(stills_only=True)
+                    break
+                time.sleep(1)
+    finally:
+        session.close()
 
 
 def run(root):
@@ -198,6 +228,9 @@ def run(root):
             if not runtime.busy():
                 job=store.claim()
                 if job is not None:
-                    execute(store,job)
+                    if job['kind']=='still':
+                        serve_stills(store,job)
+                    else:
+                        execute(store,job)
                     continue
             time.sleep(1)

@@ -14,12 +14,12 @@ window.surveyWorld = (() => {
   const failed = new Set();
   let gl, program, map, survey, floorImage, mapUrl, refresh, frame, visible = false, view = 'inside';
   let flights = 0, epoch = 0, previous = 0, lastLocation;
-  let route, playing = false, playStart = 0, onFrame, opening;
+  let route, opening, onStop;
   let minZ = -30, maxZ = 40;
   function basis() {
     const c = Math.cos(camera.yaw), s = Math.sin(camera.yaw), p = Math.cos(camera.pitch), q = Math.sin(camera.pitch);
     const forward = [c*p,s*p,q];
-    return {forward,right:view==='inside' ? [-s,c,0] : [s,-c,0],up:[-c*q,-s*q,p],eye:shift(camera.target,forward,-camera.distance)};
+    return {forward,right:[-s,c,0],up:[-c*q,-s*q,p],eye:shift(camera.target,forward,-camera.distance)};
   }
   function message(value) {
     $('cloud-note').textContent = value;
@@ -176,12 +176,6 @@ window.surveyWorld = (() => {
   function draw(time) {
     frame = 0;
     if (!visible || !survey) return;
-    if (playing && route) {
-      const index = Math.floor((time-playStart)*route.fps/1000);
-      follow(clamp(index,0,route.samples.length-1));
-      if (index >= route.samples.length-1) stop();
-      else redraw();
-    }
     const dt = Math.min(.07,(time-previous)/1000);
     previous=time;
     const {forward,right,up} = basis();
@@ -193,7 +187,7 @@ window.surveyWorld = (() => {
       redraw();
     }
     const {eye}=basis();
-    cameraListener?.({mapId:map.id,eye,forward});
+    cameraListener?.({mapId:map.id,eye,forward,view});
     const ratio=Math.min(devicePixelRatio,1.6);
     const w=Math.round(canvas.clientWidth*ratio), h=Math.round(canvas.clientHeight*ratio);
     if (canvas.width!==w || canvas.height!==h) {canvas.width=w;canvas.height=h;}
@@ -235,13 +229,13 @@ window.surveyWorld = (() => {
   }
 
   function mapXY(x,y) {
-    return [(x-map.origin_xy_m[0])*mini.width/(map.shape[1]*map.resolution_m),mini.height-(y-map.origin_xy_m[1])*mini.height/(map.shape[0]*map.resolution_m)];
+    return [((x-map.origin_xy_m[0])/map.resolution_m+.5)*mini.width/map.shape[1],((y-map.origin_xy_m[1])/map.resolution_m+.5)*mini.height/map.shape[0]];
   }
   function navigatorMap(eye,forward) {
     const ctx=mini.getContext('2d');
     ctx.clearRect(0,0,mini.width,mini.height);
     if (floorImage?.naturalWidth) {
-      ctx.save();ctx.translate(0,mini.height);ctx.scale(1,-1);
+      ctx.save();
       ctx.globalAlpha=.52;ctx.drawImage(floorImage,0,0,mini.width,mini.height);ctx.restore();
     }
     ctx.fillStyle='#b5ece4';
@@ -259,7 +253,7 @@ window.surveyWorld = (() => {
       ctx.stroke();
     }
     const [x,y]=mapXY(...(view==='inside'?eye:camera.target));
-    ctx.save();ctx.translate(x,y);ctx.rotate(-Math.atan2(forward[1],forward[0]));
+    ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(forward[1]*mini.height/map.shape[0],forward[0]*mini.width/map.shape[1]));
     ctx.fillStyle='#ffbb42';ctx.strokeStyle='#131b22';ctx.lineWidth=3;
     ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(-10,-10);ctx.lineTo(-6,0);ctx.lineTo(-10,10);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
   }
@@ -276,13 +270,11 @@ window.surveyWorld = (() => {
     return best;
   }
   function stop() {
-    playing=false;
-    $('cloud-play').textContent='Play';
+    onStop?.();
   }
   function freeFlight() {
     stop();
     route=null;
-    onFrame=null;
     $('cloud-route').value='';
     $('cloud-playback').hidden=true;
   }
@@ -294,15 +286,13 @@ window.surveyWorld = (() => {
     camera.distance=0;
     $('cloud-time').value=index;
     $('cloud-frame').value=(index/route.fps).toFixed(1)+' / '+route.duration_seconds+' s';
-    onFrame?.(index/route.fps);
   }
-  function replay(doc,seconds,callback,id) {
+  function replay(doc,seconds,id) {
     if (!visible || !survey || !doc) return;
-    if (route?.sha256===doc.sha256 && onFrame===callback) return;
+    if (route?.sha256===doc.sha256) return;
     stop();
     route=doc;
     $('cloud-route').value=id;
-    onFrame=callback;
     view='inside';
     $('cloud-layer').value='all';
     $('cloud-cut').checked=false;
@@ -312,15 +302,6 @@ window.surveyWorld = (() => {
     follow(clamp(Math.round(seconds*route.fps),0,route.samples.length-1));
     redraw();
   }
-  $('cloud-time').oninput=()=>{stop();follow(+$('cloud-time').value);redraw();};
-  $('cloud-play').onclick=()=>{
-    if (playing) {stop();return;}
-    if (+$('cloud-time').value>=route.samples.length-1) follow(0);
-    playStart=performance.now()-1000*$('cloud-time').value/route.fps;
-    playing=true;
-    $('cloud-play').textContent='Pause';
-    redraw();
-  };
   function perspective(name,point) {
     freeFlight();
     if (!survey) return;
@@ -335,7 +316,7 @@ window.surveyWorld = (() => {
     } else {
       const [x,y]=map.origin_xy_m;
       camera.target=[x+map.shape[1]*map.resolution_m/2,y+map.shape[0]*map.resolution_m/2,survey.stations[0].xyz_m[2]];
-      camera.yaw=Math.PI/2;
+      camera.yaw=-Math.PI/2;
       camera.pitch=name==='top' ? -Math.PI/2 : -1.06;
       camera.distance=1.25*map.resolution_m*Math.max(map.shape[0],map.shape[1]*canvas.clientHeight/Math.max(1,canvas.clientWidth));
     }
@@ -510,7 +491,7 @@ window.surveyWorld = (() => {
       const {right,up}=basis(), scale=Math.max(4,camera.distance)/canvas.clientHeight;
       camera.target=shift(shift(camera.target,right,-dx*scale),up,dy*scale);
     } else {
-      camera.yaw+=dx*(view==='inside' ? .005 : -.005);
+      camera.yaw+=dx*.005;
       camera.pitch=clamp(camera.pitch-dy*.005,-Math.PI/2,Math.PI/2);
     }
     pointers.set(event.pointerId,[event.clientX,event.clientY]);
@@ -527,8 +508,8 @@ window.surveyWorld = (() => {
   mini.onclick=e=>{
     if (!survey) return;
     const rect=mini.getBoundingClientRect();
-    const x=(e.clientX-rect.left)/rect.width*map.shape[1]*map.resolution_m+map.origin_xy_m[0];
-    const y=(rect.bottom-e.clientY)/rect.height*map.shape[0]*map.resolution_m+map.origin_xy_m[1];
+    const x=((e.clientX-rect.left)/rect.width*map.shape[1]-.5)*map.resolution_m+map.origin_xy_m[0];
+    const y=((e.clientY-rect.top)/rect.height*map.shape[0]-.5)*map.resolution_m+map.origin_xy_m[1];
     const station=nearest(x,y);
     if (station) { $('cloud-cut').checked=false;perspective('inside',station); }
   };
@@ -553,5 +534,5 @@ window.surveyWorld = (() => {
     follow(clamp(Math.floor(seconds*route.fps+1.e-6),0,route.samples.length-1));
     redraw();
   }
-  return {onCamera(listener){cameraListener=listener;},open,close,replay,freeFlight,stop,seek,exitAnalysis:()=>analysis(false)};
+  return {onStop(listener){onStop=listener;},onCamera(listener){cameraListener=listener;},open,close,replay,freeFlight,stop,seek,exitAnalysis:()=>analysis(false)};
 })();

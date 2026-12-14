@@ -134,6 +134,38 @@ Web logs are in
 and worker logs are in
 `/mnt/share/local/eph/clid-sim-dataset/route-studio/logs/spear-route-studio-worker.log`.
 
+## Prepare a route video
+
+Select a validated route in **Map + 3D**. **Route video** opens its saved
+preview or offers **Prepare**. Only Prepare queues work. New route videos are 900 × 600.
+They use the 960 × 600 calibrated preview camera at 50% light with 30 pixels
+cropped from each side. Matching audited sequences reuse their downsampled
+left-eye references with the same crop. Stop preserves completed frames for reuse. The worker checks
+for a stop between capture steps. The player downloads the completed video
+before enabling Play. The older 960 × 600 previews remain playable and are
+labelled with their size. The main Play button and timeline control both views. Close the video panel to play just the survey.
+
+## Render a still
+
+In **Map + 3D**, use the Inside camera and click **Render view** to
+open the optional still panel. Playback pauses at the current pose.
+Moving the survey camera leaves the still unchanged until **Render again**.
+Closing the panel leaves submitted work in Jobs. On narrower screens
+the panel appears below the map and survey.
+
+Each request uses the calibrated stereo capture pipeline for one frozen
+pose with the flashlight fixed at 50% (1,700 cd), eight samples and
+1920 × 1200 left-eye output. Lighting warmup frames are discarded. The
+PNG uses independent automatic display exposure and highlight compression.
+The calibrated lens has a different field of view from the survey canvas.
+A free-flight render does not validate a route or start a collection.
+
+Unreal is shared with the collection queue. After a render the worker keeps
+the scene loaded for up to 90 seconds, yielding to other native jobs.
+Repeated requests for the same map, calibration, recipe and pose reuse the
+saved PNG. Images and timing receipts live under
+/mnt/share/local/eph/clid-sim-dataset/route-studio/stills.
+
 ## Explore Sewer in 3D
 
 On landscape screens at least 1,100 CSS pixels wide, **Expand workspace**
@@ -309,7 +341,7 @@ violates the support or motion limits. Each saved pose records the native
 support height and its actual camera height above that support; the route
 records the filter and maximum deviation.
 
-The optional command-line video preview is the calibrated left camera at **960 × 600**, rendered
+The optional command-line video preview is the calibrated left camera cropped to **900 × 600**, rendered
 at every route pose: 600 frames at **10 Hz** for a default route, with **50%
 light**. It applies a temporally smoothed display auto exposure, with a 0.8 s
 time constant, recording per-frame exposure. This display exposure is
