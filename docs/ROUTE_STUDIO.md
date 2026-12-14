@@ -136,6 +136,11 @@ and worker logs are in
 
 ## Explore Sewer in 3D
 
+On landscape screens at least 1,100 CSS pixels wide, **Expand workspace**
+hides the route list and setup rows. **Restore workspace** brings them back.
+Adjust **Map width** to change the split. Fitted views follow the available
+space until you manually pan or zoom.
+
 Use **Map + 3D** in Plan to keep the route list, map and 3D survey together.
 The cyan dot tracks the 3D camera on the floor map. Its white arrow shows
 the horizontal viewing direction. **Center camera** pans the map to the camera
@@ -232,8 +237,12 @@ Use **Pin settings for comparison** in Sequences and then adjust light or
 exposure. Top is current, bottom is pinned. Native uses original resolution
 for the regular image views. Save PNG exports a display image, not sensor RAW.
 Trajectory CSV contains UE XYZ in metres, angles in degrees and timestamps in ns.
-The sweep contact sheet samples coefficients for all 50 settings. Component
-images show a signed log transform of the four-plane mean. **Measure frame**
+The sweep contact sheet samples coefficients for all 50 settings. A, F and A + F
+show ambient, full flashlight contribution and full light respectively.
+Exposure applies before Bayer display. Negative F clips only for display.
+Choose R, G1, G2 or B to inspect individual planes. C1 and C2 use signed
+linear colors with a fixed scale per amplification setting. Blue is negative,
+orange positive. Use individual channels to avoid cancellation in the mean. **Measure frame**
 computes native RAW statistics, a sampled response curve and depth histogram
 for the selected eye (left in stereo). Direct and error views and PSNR/SSIM
 require a corresponding saved reference or linear anchor. Error color clips
@@ -251,7 +260,7 @@ The optional settings file on this machine is
 | `deduplication` | Match distance, overlap fraction and reverse-path policy |
 | `collection` | Quality profile, free disk reserve and manual start |
 | `sequence_root` | Absolute local output directory |
-| `imports` | Previously audited captures to include in the library and path ledger |
+| `imports` | Previously audited captures. Set `hidden` to `true` on an import to keep only its path ledger entry |
 
 Older flat threshold keys remain readable. Restart after changing server
 settings and refresh the browser to pick up new form defaults.

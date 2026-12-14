@@ -5,6 +5,9 @@ Copyright (c) 2022 Intel
 
 # Start here
 
+Keep replies short and use simple language. Lead with the result. The user
+will ask for details if needed. Give full paths when referring to files.
+
 This is Spear's standalone agent entry point, adapted from Lightning's
 `docs/agent_harness`. Use these files directly for current context, decisions,
 and evidence. Project commands and contracts stay in existing docs.
