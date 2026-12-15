@@ -1,0 +1,47 @@
+{
+  "nature_reserve_forest": {
+    "source": "https://polyhaven.com/a/nature_reserve_forest",
+    "license": "https://polyhaven.com/license",
+    "download": {
+      "size": 29076709,
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/nature_reserve_forest_4k.hdr",
+      "md5": "fdaaaba1128fff06452410648f79346f"
+    }
+  },
+  "jolcham_oak_bark_01": {
+    "source": "https://polyhaven.com/a/jolcham_oak_bark_01",
+    "license": "https://polyhaven.com/license",
+    "download": {
+      "size": 1936622,
+      "md5": "a74acddb27c17674d94498c1be7f0495",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/jolcham_oak_bark_01/jolcham_oak_bark_01_diff_1k.jpg"
+    }
+  },
+  "rock_face_03": {
+    "source": "https://polyhaven.com/a/rock_face_03",
+    "license": "https://polyhaven.com/license",
+    "download": {
+      "size": 927082,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_face_03/rock_face_03_diff_1k.jpg",
+      "md5": "e4c34abb1aad5befe12754fad507147a"
+    }
+  },
+  "brown_mud_leaves_01": {
+    "source": "https://polyhaven.com/a/brown_mud_leaves_01",
+    "license": "https://polyhaven.com/license",
+    "download": {
+      "size": 1206953,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_leaves_01/brown_mud_leaves_01_diff_1k.jpg",
+      "md5": "5340848384f9bb19bfa6e7ac459683d7"
+    }
+  },
+  "forest_leaves_03": {
+    "source": "https://polyhaven.com/a/forest_leaves_03",
+    "license": "https://polyhaven.com/license",
+    "download": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_leaves_03/forest_leaves_03_diff_1k.jpg",
+      "size": 1000751,
+      "md5": "d407c7adebb2d943107eb91a30a9f909"
+    }
+  }
+}

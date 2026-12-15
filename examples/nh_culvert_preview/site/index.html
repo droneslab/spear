@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- Copyright (c) 2025 The SPEAR Development Team
+Copyright (c) 2022 Intel -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Culvert 110 · Portal study</title>
+<script>if(new URLSearchParams(location.search).has("view")||new URLSearchParams(location.search).has("m"))location.replace("explore.html"+location.search)</script>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="review.css">
+<link rel="icon" href="data:,"></head><body>
+<header><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 26v-4a17 17 0 0 1 34 0v4M8 26v-4a12 12 0 0 1 24 0v4M13 26v-4a7 7 0 0 1 14 0v4M3 31h34M13 36h14"/></svg><div><h1>Culvert 110</h1><p>Erie Canal · Medina, NY</p></div></div>
+<nav id="switch"><button id="stills" aria-pressed="true">Portal study</button><button id="film">Flythrough</button><a href="explore.html">Explore 3D</a><a href="explore.html?view=section">Cutaway</a></nav>
+<div class="tools"><button id="info">Field notes ↗</button><button id="toggle" title="Hide or show controls" aria-label="Hide or show controls"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5"><rect x="1.5" y="3" width="17" height="14" rx="2"/><path d="M13 3v14"/></svg></button></div></header>
+<main>
+<section class="stage">
+<div class="toolbar">
+<div class="leftset"><h2 id="heading"></h2><span id="subtitle"></span></div>
+<div id="mtype"><button data-mode="render">Render</button><button data-mode="split" title="Compare the field photo with the latest render">Compare</button><button data-mode="previous" title="Compare the earlier and latest renders">Before / after</button><button data-mode="source">Field photo</button><button data-mode="sphere" id="sphereBtn">360°</button></div>
+</div>
+<div id="photoStage">
+ <div id="bounds">
+  <img id="sim" alt="Blender Cycles reconstruction" src="real/3_066.png">
+  <img id="actual" hidden alt="Field image">
+  <span id="tabL" hidden>Field</span><span id="tabR" hidden>Render</span>
+  <div id="swipe" hidden><b>↔</b></div>
+  <input type="range" id="divider" min="0" max="100" value="50" aria-label="Field and render split" hidden>
+  <canvas id="sphere" tabindex="0" hidden></canvas><video id="movie" preload="none" playsinline muted loop controls hidden poster="real/Entry.png"></video>
+ </div>
+ <button id="expand" aria-label="Fullscreen" title="Fullscreen">⤢</button>
+ <div id="pending">Loading render…</div>
+</div>
+<div class="footline"><span id="legend"></span><a id="full" target="_blank" rel="noopener">Full size ↗</a></div>
+<div id="rail"></div>
+</section>
+<aside>
+ <div class="subhead"><h2 id="sideHeading">Field reference</h2><button id="refZoom">↗</button></div>
+ <button id="photo"><img id="ref" alt="Field reference"></button>
+ <div class="reftext"><strong id="reference"></strong><p id="refdetail"></p></div>
+ <p id="caveat"></p>
+ <div class="pane" id="beamPane" hidden><h2>Inspection light</h2><div class="mini"><button data-light="-off">Off</button><button data-light="-low">Low</button><button data-light="">High</button></div><p>Same camera and exposure. Light output is illustrative.</p></div>
+ <div class="pane"><h2>Reconstruction</h2>
+ <dl><dt>Bore diameter</dt><dd>1.20 m</dd><dt>Barrel length</dt><dd>66 m</dd><dt>Camera poses</dt><dd>24</dd><dt>3D feature points</dt><dd>8,902</dd></dl>
+ <p>Three 4K drone clips guide the shape. The bore diameter sets the scale. Foliage and lighting are approximate.</p>
+ </div>
+ <div class="pane"><h2>Explore the full crossing</h2><p>Walk the 66 m model with a flashlight. The live model uses simplified lighting and geometry.</p>
+ <a class="go" href="explore.html" id="enter">Enter 3D view →</a></div>
+</aside></main>
+<dialog id="notes"><button class="x" aria-label="Close">×</button><h2>About this reconstruction</h2>
+<h3>Near portal · May conditions</h3><p>24 drone frames recovered a sparse camera model. A filtered set of 4,076 feature tracks guides the bank shape. The inlet was rebuilt from the scanned opening and the curved edges visible in the footage. The camera fit and opening guide the layout. Plants, moss, sediment and ripples were placed for visual realism. Some sunlight remains in the soil texture from the drone footage.</p>
+<h3>Compare the evidence</h3><p><b>Compare</b> shows the field photo on the left. The drone view is the closest match. Other photos use different angles, lenses and exposures. The water level varies by season. <b>Before / after</b> shows both Blender renders from the same position, with each pass using its own lighting and display exposure.</p>
+<h3>What's simulated</h3><p>The stills and flythrough use Blender Cycles. Lighting and exposure are artistic and uncalibrated. Textured plant meshes, the sky and surface materials use <a href="https://polyhaven.com/license" target="_blank" rel="noopener">Poly Haven CC0 assets</a>. Explore 3D uses simplified geometry and lighting. Conditions beyond about 16.5 m remain uncertain.</p>
+<h3>Field projects</h3><p><a href="https://droneslab.github.io/NH/" target="_blank">NightHawk</a> &nbsp; · &nbsp; <a href="https://droneslab.github.io/vision/" target="_blank">VISION</a> &nbsp; · &nbsp; <a href="https://droneslab.github.io/INSPECTOR/" target="_blank">INSPECTOR</a></p></dialog>
+<dialog id="detail"><button class="x" aria-label="Close">×</button><img id="large" alt="Field image"><p id="source"></p></dialog>
+<script src="review.js?grove=1"></script></body></html>

@@ -1,0 +1,202 @@
+{
+  "meadow_2": {
+    "source": "https://polyhaven.com/a/meadow_2",
+    "license": "CC0 https://polyhaven.com/license",
+    "files": [
+      {
+        "size": 6280107,
+        "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/meadow_2_2k.hdr",
+        "md5": "5df4449d333ec6b6b729f7c9eeb85c32"
+      }
+    ]
+  },
+  "near_the_river_01": {
+    "source": "https://polyhaven.com/a/near_the_river_01",
+    "license": "CC0 https://polyhaven.com/license",
+    "files": [
+      {
+        "size": 6542461,
+        "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/near_the_river_01_2k.hdr",
+        "md5": "8ad8c398a386909f557e9d7ed3cf0ecd"
+      }
+    ]
+  },
+  "brown_mud_rocks_01": {
+    "source": "https://polyhaven.com/a/brown_mud_rocks_01",
+    "license": "CC0 https://polyhaven.com/license",
+    "files": [
+      {
+        "size": 3144138,
+        "md5": "3c7428ffc65d46762cb0975d6cf7bdfc",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_rocks_01/brown_mud_rocks_01_diff_2k.jpg"
+      },
+      {
+        "size": 2676813,
+        "md5": "2e1bfe1081a570dd4ac94174deb2a1c6",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_rocks_01/brown_mud_rocks_01_rough_2k.jpg"
+      },
+      {
+        "size": 4213708,
+        "md5": "13a3265c7953e93cd964dd7c3215505e",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_rocks_01/brown_mud_rocks_01_nor_gl_2k.jpg"
+      },
+      {
+        "size": 635930,
+        "md5": "af3ede48d2e68e5e692c1e8313359668",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_rocks_01/brown_mud_rocks_01_disp_2k.jpg"
+      }
+    ]
+  },
+  "forest_ground_05": {
+    "source": "https://polyhaven.com/a/forest_ground_05",
+    "license": "CC0 https://polyhaven.com/license",
+    "files": [
+      {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_ground_05/forest_ground_05_diff_2k.jpg",
+        "md5": "ecdf24a0fae46cf53010fdde41086a98",
+        "size": 2760081
+      },
+      {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_ground_05/forest_ground_05_rough_2k.jpg",
+        "md5": "73408c1237dd37df61cd0f0ccbdd44ee",
+        "size": 1452625
+      },
+      {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_ground_05/forest_ground_05_nor_gl_2k.jpg",
+        "md5": "2785228c8cc88a8ea518506db16a0ac0",
+        "size": 4830561
+      },
+      {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_ground_05/forest_ground_05_disp_2k.jpg",
+        "md5": "c31f972d9cdc702a72ab40156599bf5b",
+        "size": 1296721
+      }
+    ]
+  },
+  "rusty_metal_04": {
+    "source": "https://polyhaven.com/a/rusty_metal_04",
+    "license": "CC0 https://polyhaven.com/license",
+    "files": [
+      {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_04/rusty_metal_04_diff_2k.jpg",
+        "md5": "4506564abb3ff16ff7a3dfecf0386ba8",
+        "size": 3463347
+      },
+      {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_04/rusty_metal_04_nor_gl_2k.jpg",
+        "md5": "b524a2a880732090097c02371c9d21d7",
+        "size": 3582694
+      },
+      {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_04/rusty_metal_04_rough_2k.jpg",
+        "md5": "bf8eb527dd96b3491add04fc07c92455",
+        "size": 2548882
+      }
+    ]
+  },
+  "rust_coarse_01": {
+    "source": "https://polyhaven.com/a/rust_coarse_01",
+    "license": "CC0 https://polyhaven.com/license",
+    "files": [
+      {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rust_coarse_01/rust_coarse_01_diff_2k.jpg",
+        "size": 3519719,
+        "md5": "c1f3d0f3e8ea08bfed17bd27a5bb4a45"
+      },
+      {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rust_coarse_01/rust_coarse_01_nor_gl_2k.jpg",
+        "size": 3685688,
+        "md5": "70e8ba5a8244cffb052b9ba194610867"
+      },
+      {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rust_coarse_01/rust_coarse_01_rough_2k.jpg",
+        "size": 2845362,
+        "md5": "10a240a8a6e841e9667497377df90f72"
+      }
+    ]
+  },
+  "metal_plate_02": {
+    "source": "https://polyhaven.com/a/metal_plate_02",
+    "license": "CC0 https://polyhaven.com/license",
+    "files": [
+      {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_diff_2k.jpg",
+        "md5": "519b43cf88b4b6ea74bd259e976f2170",
+        "size": 2604239
+      },
+      {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_nor_gl_2k.jpg",
+        "md5": "59a2c571e7dd601276f0efbd9c75bb3a",
+        "size": 565185
+      },
+      {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/metal_plate_02/metal_plate_02_rough_2k.jpg",
+        "md5": "4d719f94800aaf6a77cf8b22ce503116",
+        "size": 3818263
+      }
+    ]
+  },
+  "leafy_grass": {
+    "source": "https://polyhaven.com/a/leafy_grass",
+    "license": "CC0 https://polyhaven.com/license",
+    "files": [
+      {
+        "size": 4766204,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leafy_grass/leafy_grass_diff_2k.jpg",
+        "md5": "8014f4dace676a62ed71b3dd76119dae"
+      },
+      {
+        "size": 6047262,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leafy_grass/leafy_grass_nor_gl_2k.jpg",
+        "md5": "ea5e91abe01dc5e5d7028c68c3bc9194"
+      },
+      {
+        "size": 2545281,
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leafy_grass/leafy_grass_disp_2k.jpg",
+        "md5": "9c0a5f6c375be590bda0c28e2c1dfa2a"
+      }
+    ]
+  },
+  "brown_mud_02": {
+    "source": "https://polyhaven.com/a/brown_mud_02",
+    "license": "CC0 https://polyhaven.com/license",
+    "files": [
+      {
+        "size": 2163682,
+        "md5": "a2dd06f0df9ce45cc0c5abdd6c1629b2",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_02/brown_mud_02_diff_2k.jpg"
+      },
+      {
+        "size": 4234657,
+        "md5": "4b3d0c1b97e25041c988ee3000c5aac4",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_02/brown_mud_02_nor_gl_2k.jpg"
+      },
+      {
+        "size": 585864,
+        "md5": "8d13a31133acfb15f9a64846a96c9706",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_02/brown_mud_02_disp_2k.jpg"
+      }
+    ]
+  },
+  "river_small_rocks": {
+    "source": "https://polyhaven.com/a/river_small_rocks",
+    "license": "CC0 https://polyhaven.com/license",
+    "files": [
+      {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/river_small_rocks/river_small_rocks_diff_2k.jpg",
+        "size": 3908784,
+        "md5": "5e92928b04ca9484c3923d40f18777aa"
+      },
+      {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/river_small_rocks/river_small_rocks_nor_gl_2k.jpg",
+        "size": 4999539,
+        "md5": "5e9760f36a646b82629f2a69449dd49d"
+      },
+      {
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/river_small_rocks/river_small_rocks_disp_2k.jpg",
+        "size": 788627,
+        "md5": "00da281edec2f0b9fbfae61c261ff008"
+      }
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "license": "CC0 1.0",
+  "source": "https://polyhaven.com/license",
+  "assets": {
+    "grass_medium_01": {
+      "source": "https://polyhaven.com/a/grass_medium_01",
+      "authors": {
+        "Rob Tuytel": "Photography",
+        "Rico Cilliers": "Modeling"
+      }
+    },
+    "grass_medium_02": {
+      "source": "https://polyhaven.com/a/grass_medium_02",
+      "authors": {
+        "Rico Cilliers": "All"
+      }
+    },
+    "nettle_plant": {
+      "source": "https://polyhaven.com/a/nettle_plant",
+      "authors": {
+        "Rob Tuytel": "Photography",
+        "Rico Cilliers": "modeling"
+      }
+    },
+    "weed_plant_02": {
+      "source": "https://polyhaven.com/a/weed_plant_02",
+      "authors": {
+        "Rob Tuytel": "Photography",
+        "Rico Cilliers": "Modeling"
+      }
+    },
+    "dandelion_01": {
+      "source": "https://polyhaven.com/a/dandelion_01",
+      "authors": {
+        "Rob Tuytel": "Photography",
+        "Rico Cilliers": "Modeling"
+      }
+    },
+    "dry_branches_medium_01": {
+      "source": "https://polyhaven.com/a/dry_branches_medium_01",
+      "authors": {
+        "Rico Cilliers": "All"
+      }
+    }
+  }
+}

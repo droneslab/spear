@@ -1,0 +1,12 @@
+/.venv/
+/node_modules/
+/input/
+/model/
+/work/
+/refs/
+__pycache__/
+/site/*
+!/site/*.html
+!/site/*.css
+!/site/review.js
+!/site/LICENSE*.txt

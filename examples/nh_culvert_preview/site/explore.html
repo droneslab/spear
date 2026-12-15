@@ -1,0 +1,78 @@
+<!doctype html>
+<!-- Copyright (c) 2025 The SPEAR Development Team
+Copyright (c) 2022 Intel -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Culvert 110 · Medina field reconstruction</title><link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,"></head>
+<body>
+<header>
+<div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 26v-4a17 17 0 0 1 34 0v4M8 26v-4a12 12 0 0 1 24 0v4M13 26v-4a7 7 0 0 1 14 0v4M3 31h34M13 36h14"/></svg><div><h1>Culvert 110</h1><p>Erie Canal · Medina, NY</p></div></div>
+<nav id="modes"><a href="./" style="color:#ffbe4a;text-decoration:none;white-space:nowrap">Portal study</a><button data-mode="walk">Traverse</button><button data-mode="site">Site</button><button data-mode="section">Cutaway</button><button data-mode="raw">Original scan</button></nav>
+<div class="tools"><button id="info">Field notes ↗</button><button id="toggle" title="Toggle controls" aria-label="Toggle controls"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.5"><rect x="1.5" y="3" width="17" height="14" rx="2"/><path d="M13 3v14"/></svg></button></div>
+</header>
+<main>
+<section class="stage">
+<div id="viewport">
+<canvas id="scene" tabindex="0" aria-label="Interactive 3D reconstruction"></canvas>
+<div id="badge"><i></i><span id="viewname">Assembling site</span></div>
+<div id="inset"></div>
+<div id="pinlayer" hidden>
+<button data-at="0">Inlet <b>0 m</b></button>
+<button data-at="14.5">Lining <b>14.5 m</b></button>
+<button data-at="33">Canal <b>33 m</b></button>
+<button data-at="66">Outlet <b>66 m · est.</b></button>
+<span id="sectiondot"></span>
+</div>
+<div id="pairview" hidden><img id="pairshot" alt="Field reference"><span id="pairtitle"></span></div>
+<div id="vtools"><button id="creek" title="Look out from the inlet toward the trees">Creek view</button><button id="pair" aria-pressed="false">Compare</button><button id="home" title="Reset camera">Reset</button><button id="expand" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" width="17" height="17"><path d="M2 7V2H7 M13 2H18V7 M18 13V18H13 M7 18H2V13" stroke-width="1.6"/></svg></button></div>
+<div id="help"></div>
+<div id="progress" role="status">Opening the entrance scan…</div>
+</div>
+<div class="timeline">
+<div class="line"><button id="play" class="primary">▶ &nbsp; Traverse</button><output id="station">−4.0 m</output><span id="location"></span><div class="end"><button id="reverse" title="Reverse direction">Turn around</button><select id="pace" aria-label="Travel speed"><option value=".5">0.5 m/s</option><option selected value="1">1 m/s</option><option value="2">2 m/s</option><option value="5">5 m/s</option></select></div></div>
+<div id="profile"><svg viewBox="-6 -10 78 12" preserveAspectRatio="none" aria-hidden="true">
+<path fill="#3f4538" d="M-6 0 L0 -1.25 14 -7.7 19.5 -8 22 -5.55 44 -5.5 46.3 -7.9 50 -7.8 66 -1.25 72 0V2H-6Z"/>
+<path fill="#315160" d="M19.8 -7.72H46.1L44 -5.5H22Z"/>
+<path stroke="#7a9fa6" stroke-width=".14" d="M19.8 -7.72H46.1"/>
+<path stroke="#889177" fill="none" stroke-width=".15" d="M-6 0 L0 -1.25 14 -7.7 19.5 -8 22 -5.55 44 -5.5 46.3 -7.9 50 -7.8 66 -1.25 72 0"/>
+<path stroke="#80adff" stroke-width=".95" d="M0 -.6H16.5"/><path stroke="#56d8bc" stroke-width=".95" d="M0 -.6H1.5"/><path stroke="#c29759" stroke-width=".95" stroke-dasharray=".6 .19" d="M16.5 -.6H66"/>
+</svg><span id="watertext">ERIE CANAL</span><div id="pointer"></div>
+<input id="seek" aria-label="Station along bore in metres" type="range" min="-6" max="72" step=".01" value="-4">
+</div>
+<div class="axis"><button data-at="0" style="left:7.692%">0 m · Inlet</button><button data-at="14.5" style="left:26.28%">14.5 · Seam</button><button data-at="33" style="left:50%">33 · Middle</button><button data-at="66" style="left:92.31%">66 · Outlet</button></div>
+</div>
+</section>
+<aside>
+<div class="subhead"><h2>Field reference</h2><button id="photoExpand" title="Expand field photo">↗</button></div>
+<button id="photo" aria-label="View field image"><img id="ref" alt="Field reference from the culvert"></button>
+<div class="line reftext"><div><strong id="reftitle"></strong><p id="refdetail"></p></div>
+<div class="end arrows"><button id="prev" aria-label="Previous reference">‹</button><button id="next" aria-label="Next reference">›</button></div></div>
+<p id="caveat"></p>
+<div class="pane" id="lighting"><h2>Inspection camera</h2>
+<label>Daylight <select id="lightMode"><option value="sun">Filtered sun</option><option value="cloud">Overcast</option></select></label>
+<label class="tick"><input type="checkbox" id="lens" checked>Camera optics</label>
+<label class="tick"><input type="checkbox" id="reflection" checked>Live water reflections</label>
+<label>Flashlight <output id="beamOut"></output><input type="range" id="beam" min="0" max="100" value="55"></label>
+<label>Display exposure <output id="evOut"></output><input type="range" id="ev" min="-3" max="4" step=".25" value="0"></label>
+<label>Bore camera height <output id="heightOut"></output><input type="range" id="height" min=".2" max="1" step=".01" value=".62"></label>
+<p>Artistic lighting · uncalibrated</p></div>
+<div class="pane" id="layers"><h2>Site layers</h2>
+<label class="tick"><input type="checkbox" id="tint">Color by evidence</label>
+<div class="keys"><span>Fitted scan</span><span>Field-guided</span><span>Inferred</span></div>
+<label class="tick"><input type="checkbox" id="stream" checked>Shallow water</label>
+<label class="tick"><input type="checkbox" id="brush" checked>Added vegetation</label>
+<label class="tick"><input type="checkbox" id="fill" checked>Reconstruction</label>
+</div>
+<div class="pane" id="rawnotes" hidden><h2>Source geometry</h2><p>The supplied meshes in their original proportions, with the water plane and wire guide shown for context. The guide is 100 m long. No extra terrain or tunnel lining.</p><button id="rawinlet">Inspect entrance</button></div>
+</aside>
+</main>
+<dialog id="detail"><button class="x" aria-label="Close">×</button><img id="large" alt="Selected reference"><p id="source"></p></dialog>
+<dialog id="notes"><button class="x" aria-label="Close">×</button>
+<h2>Culvert 110 · Reconstruction notes</h2><p>This is a browser study for visual review. Measurements are in local metres. No survey-grade georeferencing, collision validation or calibrated photometry.</p>
+<h3>01 &nbsp; What came from Blender</h3><p>The two vertex-colored meshes are the scanned banks and a partial flared entrance. Original scan retains their proportions in a rotated local frame with a schematic wire guide. The working view uses simplified bank meshes and a scale-corrected inlet. Surface capture contains baked lighting and holes.</p>
+<h3>02 &nbsp; What the field data supports</h3><p>The <a href="https://droneslab.github.io/NH/" target="_blank">NightHawk study</a> identifies the crossing. <a href="https://droneslab.github.io/vision/" target="_blank">VISION</a> reports a 66 m passage and 1.2 m diameter. A fit to 32 registered stereo depth images gave a median diameter of 1.215 m. The scanned entrance was about 1.10 m across. Its first 1.5 m of pipe is retained here with an approximate 1.09× scale correction.</p>
+<p>Metal ribs repeat at about 67 mm, estimated from scan periodicity. VISION imagery and camera poses place a change in lining near 14–15 m. Surface detail uses cylindrical reprojection of field images and synthetic weathering. Field photos are examples, not pixel-aligned views.</p>
+<h3>03 &nbsp; What is inferred</h3><p>The May drone footage guides the creek bend, stones and first trees outside the inlet. Individual plants, the woodland beyond and the opposite end of the pipe are inferred. For this fit, the original bank positions are compressed only along the crossing axis, using an assumed far station near 90 m on the guide. The near trees have geometry. The distant trees use a 6K panoramic view rendered from the procedural woodland, with approximate parallax. Terrain and foliage use precomputed shadows. The inferred outlet in Traverse reuses the detailed, mirrored inlet with variations in planting. The canal surface, missing terrain, vegetation, outlet, grade, water level, seams and most of the barrel are approximations. The pipe is level. The profile below the view is schematic.</p>
+<p>Review the two ends and the lining change before using this model for simulation. The unmodified source is kept separately from the browser model.</p>
+</dialog>
+<script type="module" src="app.js?grove=1"></script></body></html>
